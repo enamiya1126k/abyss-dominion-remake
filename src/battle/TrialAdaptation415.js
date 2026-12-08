@@ -1,6 +1,7 @@
 import {SPECIES} from '../data/species.js';
 import {endgameCharacter} from '../data/endgameCharacters.js';
-// Fixed tier coefficients: never derived from the opposing boss or the player's stats.
+// Legacy coefficients for manual challenges saved before Build619 only.
+// New Deep Abyss / Ten-God challenges receive no trial adaptation.
 export const TRIAL_ADAPTATION415=Object.freeze({
  projection50:Object.freeze({hp:96,atk:54,matk:54,def:48,mdef:48,spd:9}),
  projection100:Object.freeze({hp:204,atk:111,matk:111,def:104,mdef:104,spd:17}),
@@ -16,9 +17,20 @@ export function chapterRates415(tier=0,elite=0,vault=false){const bonus=elite>0?
 const bindings=globalThis[Symbol.for('abyss.trialAdaptation415')]??=new WeakMap();
 export function teamRates415(stage=1){const p=Math.max(0,Math.min(1,((Number(stage)||1)-40)/50));return {hp:12+18*p,atk:8+12*p,matk:8+12*p,def:6+4*p,mdef:6+4*p,spd:16+12*p};}
 export function tacticalRates415(floor=1){const progress=Math.max(0,Math.min(1,((Number(floor)||1)-1)/99));return {hp:1+2*progress,atk:1+progress,matk:1+progress,def:1+.5*progress,mdef:1+.5*progress,spd:1+progress};}
+function legacyManualTrialRates619(b){
+ const saved=b.trialAdaptation415;
+ if(saved?.version!==1||saved.tier!==b.preludeChoiceId||!Object.prototype.hasOwnProperty.call(TRIAL_ADAPTATION415,saved.tier))return null;
+ const units=saved.units;if(!units||typeof units!=='object'||Array.isArray(units))return null;
+ // Keep an already-saved fight's HP, shields and single-trait state on their
+ // original scale until it ends. Fresh encounters never carry this snapshot.
+ const hasSavedUnit=(b.party??[]).some(u=>u?.id&&trialEligible415(u)&&Object.prototype.hasOwnProperty.call(units,u.id)&&Number.isFinite(units[u.id]?.hp)&&units[u.id].hp>=0);
+ return hasSavedUnit?TRIAL_ADAPTATION415[saved.tier]:null;
+}
 export function trialTier415(b){
  if(!b||b.onlineMode||b.pvp||b.raid||b.isPvp||['online','raid','pvp'].includes(b.mode))return null;
- if(b.manualEndgameChallenge&&b.specialBattleType==='emergency')return TRIAL_ADAPTATION415[b.preludeChoiceId]??null;
+ // Return here even without a legacy snapshot: do not fall through to the
+ // ordinary party-role / floor preparation bonuses for a new manual trial.
+ if(b.manualEndgameChallenge&&b.specialBattleType==='emergency')return legacyManualTrialRates619(b);
  if(b.specialBattleType==='mother422'||b.specialBattleType==='practice450')return null;
  if(b.specialBattleType==='chapterTwo'&&!b.trialAdaptation415?.units)return null;
  if(!chapterPreparationReady415(b))return null;

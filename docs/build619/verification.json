@@ -1,0 +1,21 @@
+{
+  "base_commit": "50d5dad0877c6754b9dfc84c50222fd88e3a639f",
+  "version": "3.1.298",
+  "build": 619,
+  "command": "node --experimental-vm-modules --test tests/build619-manual-trial.test.mjs tools/build619/release.test.mjs",
+  "passed": 38,
+  "failed": 0,
+  "skipped": 0,
+  "runtime_files": [
+    "index.html",
+    "src/main.js",
+    "src/battle/TrialAdaptation415.js",
+    "src/ui/BattlePreparation415.js",
+    "src/core/config.js",
+    "src/worldRaid/WorldRaidOfflineCache430.js",
+    "world-raid-offline619-sw.js",
+    "world-raid-offline619-assets.json"
+  ],
+  "scope": "New manual Deep Abyss / Ten-God adaptation removed; valid prior saved battles retain old scale until completion.",
+  "validation": "Actual trial module and boot script in VM; catalog/browser boundaries mocked. No full player-save battle simulation or device visual test."
+}

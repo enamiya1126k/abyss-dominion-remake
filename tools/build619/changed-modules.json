@@ -1,0 +1,7 @@
+[
+  "src/main.js",
+  "src/battle/TrialAdaptation415.js",
+  "src/ui/BattlePreparation415.js",
+  "src/core/config.js",
+  "src/worldRaid/WorldRaidOfflineCache430.js"
+]
