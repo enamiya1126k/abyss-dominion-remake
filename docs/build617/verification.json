@@ -1,0 +1,37 @@
+{
+  "baseCommit": "3e825f89005702674091c51d5aab218964d09164",
+  "build": 617,
+  "appVersion": "3.1.296",
+  "runtime": "Node.js v24.22.3",
+  "tests": {
+    "passed": 309,
+    "failed": 0,
+    "skipped": 1
+  },
+  "skipReason": "Chromium browser binary unavailable; no iPhone/Safari live verification",
+  "checks": {
+    "mainChange": "Only the retired formation click handler was removed",
+    "formation": "Only the retired online tab and its two-column wrapper layout changed",
+    "balanceConfiguration": "Identical to Build616 except APP_VERSION",
+    "unrelatedImportAliasesChanged": 0,
+    "offlineAssetList": "Unchanged, 1487 entries",
+    "serverFilesChanged": 0,
+    "saveSchema": 84,
+    "runnersRules": 24
+  },
+  "testSummary": {
+    "returncode": 0,
+    "test_files": 21,
+    "summary": [
+      "# tests 310",
+      "# suites 0",
+      "# pass 309",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 1",
+      "# todo 0",
+      "# duration_ms 1907.371091"
+    ],
+    "errors": []
+  }
+}
