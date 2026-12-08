@@ -1,7 +1,21 @@
-# Keep development reports, previews, tools, and tests out of the public game.
-# The files remain in the repository; only the GitHub Pages output excludes them.
+# Keep development outputs out of the public game to fit GitHub Pages limits.
+# These files remain in GitHub. Standalone player guides in build393-395 stay public.
 exclude:
   - docs
-  - artifacts
   - tools
   - tests
+  - artifacts/build165-floor-boss-frames-contact-sheet.png
+  - artifacts/build165-floor-boss-source-sheets
+  - artifacts/build383
+  - artifacts/build384
+  - artifacts/build385
+  - artifacts/build386
+  - artifacts/build387
+  - artifacts/build388
+  - artifacts/build389
+  - artifacts/build390
+  - artifacts/build391
+  - artifacts/build392
+  - artifacts/v260-assets-contact-sheet.png
+  - artifacts/v261-corrections-contact-sheet.png
+  - artifacts/v261-source-sheets
