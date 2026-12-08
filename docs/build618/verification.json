@@ -1,0 +1,17 @@
+{
+  "build": 618,
+  "appVersion": "3.1.297",
+  "baseCommit": "5f77923c5abc6ef311339669a83d71acff2c480f",
+  "testsPassed": 9,
+  "testsFailed": 0,
+  "testsSkipped": 0,
+  "formationCssChanged": false,
+  "combatLogicChanged": false,
+  "saveSchemaChanged": false,
+  "serverChanges": false,
+  "cssFilesReviewed": 306,
+  "mobileBrowserGeometry": {
+    "status": "not_run",
+    "reason": "Local Chromium is unavailable and the cloud browser does not permit the local data-URL fixture. No mobile-rendering pass is claimed."
+  }
+}

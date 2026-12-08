@@ -1,0 +1,6 @@
+[
+  "src/main.js",
+  "src/ui/screens/FormationScreen.js",
+  "src/core/config.js",
+  "src/worldRaid/WorldRaidOfflineCache430.js"
+]

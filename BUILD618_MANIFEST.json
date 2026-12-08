@@ -1,0 +1,86 @@
+{
+  "build": 618,
+  "appVersion": "3.1.297",
+  "baseCommit": "5f77923c5abc6ef311339669a83d71acff2c480f",
+  "compatibleBaseBuilds": [
+    617
+  ],
+  "saveSchema": 84,
+  "requiresServerRestart": false,
+  "testsPassed": 9,
+  "testsFailed": 0,
+  "testsSkipped": 0,
+  "mobileBrowserGeometry": "not_run",
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 309215,
+      "sha256": "27c34636c8b56d0d0f1937ccd8b712436b743557d270d5467269865661ffc9cc"
+    },
+    {
+      "path": "src/ui/screens/FormationScreen.js",
+      "bytes": 9278,
+      "sha256": "e7e22ae8052737acb368861b5746cc31cde6f4d1d251403965fcdc93ccf759b5"
+    },
+    {
+      "path": "src/core/config.js",
+      "bytes": 2257,
+      "sha256": "3d610142be14357e742bc5f6971a911c9778a9e952b6b3388d7345a560ff51da"
+    },
+    {
+      "path": "src/worldRaid/WorldRaidOfflineCache430.js",
+      "bytes": 2884,
+      "sha256": "909c6e979d7a81d5cca97cb2548b9c1db53f1f92379c0063cb2950667a2c33cd"
+    },
+    {
+      "path": "world-raid-offline618-sw.js",
+      "bytes": 2502,
+      "sha256": "328aadd519bd24930463cc71633e01dc6802f28ad3245989b57c27bea4fcca6a"
+    },
+    {
+      "path": "world-raid-offline618-assets.json",
+      "bytes": 60651,
+      "sha256": "ad0cc363e30284cb6da46be819183273008320fe4eafff5e31b5df59047d96f0"
+    },
+    {
+      "path": "README_BUILD618.md",
+      "bytes": 2089,
+      "sha256": "83ebf985b74ea6e616e575dc2a01b828a594816b1c9c4b9fb28640ee4360d283"
+    },
+    {
+      "path": "docs/build618/verification.json",
+      "bytes": 521,
+      "sha256": "aeee2481f8e8640023f336d2653a3a0fc6c4509c51df8c1486874696b6b7d580"
+    },
+    {
+      "path": "tools/build618/changed-modules.json",
+      "bytes": 130,
+      "sha256": "7cf6979d801db1b754856dd44639118ecc3110b7b3271f4ec0fb7c06f1fd4f56"
+    },
+    {
+      "path": "tools/build618/formation.test.mjs",
+      "bytes": 3548,
+      "sha256": "2b72e051a01cb54324f7a78e478076e64f5b1e2ef5b4c20aae20f5781e340623"
+    },
+    {
+      "path": "tools/build618/formation-fixture.mjs",
+      "bytes": 8007,
+      "sha256": "d48b218607aa509c9052dfe8c77fcebdeae607c12b2d31abff955d3fdedd054a"
+    },
+    {
+      "path": "tools/build618/fixtures/FormationScreen617.js.txt",
+      "bytes": 9798,
+      "sha256": "b90b3222f0236ee4c2730941192329e68891aa742b2d6d221aea210a7e68407e"
+    },
+    {
+      "path": "tools/build618/release.test.mjs",
+      "bytes": 8442,
+      "sha256": "c33392ef288aef4afb7efc6a0213593ae8dacb11f68a79eddd99c79bf55cf4e9"
+    },
+    {
+      "path": "tools/build618/fixtures/release617-aliases.json",
+      "bytes": 23707,
+      "sha256": "abd03a1665c7f5368505fb3f799ea1039b3ed23c8c1a84e4ae53b04714f91b57"
+    }
+  ]
+}
