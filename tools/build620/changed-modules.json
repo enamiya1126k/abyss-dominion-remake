@@ -1,0 +1,9 @@
+[
+  "src/main.js",
+  "src/core/HeroAllianceSystem.js",
+  "src/core/EndgameUltimateSystem.js",
+  "src/worldRaid/WorldRaidView432.js",
+  "src/ui/BattleAffinity620.js",
+  "src/core/config.js",
+  "src/worldRaid/WorldRaidOfflineCache430.js"
+]

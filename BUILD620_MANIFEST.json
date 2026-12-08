@@ -1,0 +1,79 @@
+{
+  "build": 620,
+  "version": "3.1.299",
+  "base_commit": "59db72411989b61d36b74ed53f264e0e261ac9fa",
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 310780,
+      "sha256": "d61ad5e74c55ef080ff593395237c2396c30b49ce2bca4ad324c51296de0c02c",
+      "blob_sha": "7003d20a728d1c572f1a10a89cbe3137f8b7b597"
+    },
+    {
+      "path": "src/main.js",
+      "bytes": 1164304,
+      "sha256": "2bf2476e1a697724ca93913953ea1081678ba246cfdeebb3f8aa60cd12e47ef9",
+      "blob_sha": "83a968f0fe00150e4de99397533ca145dc8e32e3"
+    },
+    {
+      "path": "src/core/HeroAllianceSystem.js",
+      "bytes": 19322,
+      "sha256": "bb61bed657ec1c919ca6fd2a871d3053a1ddaa1106267184f8188609f823b8f0",
+      "blob_sha": "0340f72dbc97690474836cdbb7a49400521f322f"
+    },
+    {
+      "path": "src/core/EndgameUltimateSystem.js",
+      "bytes": 34292,
+      "sha256": "1970545d84ba6b7ba0c544ea286a4f7b373be5be387e1e8b1543169d8e133a6d",
+      "blob_sha": "11475bd4d21d55251b6c6aa438005de63e2257ae"
+    },
+    {
+      "path": "src/worldRaid/WorldRaidView432.js",
+      "bytes": 9624,
+      "sha256": "aa43aacb019ce5a2fce931f43bee324e8249a76516fcb684a1d5db5683a849b8",
+      "blob_sha": "84b5f6c89c18856a43b9ed65189e6ac3abed42b5"
+    },
+    {
+      "path": "src/ui/BattleAffinity620.js",
+      "bytes": 2697,
+      "sha256": "2acb02c6c9e3d39d54d2d71c13453ae135f483550da045645e0b23df3dd5ee4a",
+      "blob_sha": "b776ced6647e2ffbea47b2ce7974cb38a97941aa"
+    },
+    {
+      "path": "src/core/config.js",
+      "bytes": 2257,
+      "sha256": "6af052f55678a1f0a5219c2b51616079a3eb36eb1fe0be0a9becdfd0e743362a",
+      "blob_sha": "bb62bd841fd71959cd15f40ab446e24fc3415b97"
+    },
+    {
+      "path": "src/worldRaid/WorldRaidOfflineCache430.js",
+      "bytes": 2884,
+      "sha256": "0a01433993b323a5984ab2b13e8c843f12136e0852efda356e30a2a0460198df",
+      "blob_sha": "6cfad12d473f700846044844e615a7d063f81a64"
+    },
+    {
+      "path": "src/Styles/build620-raid-name.css",
+      "bytes": 571,
+      "sha256": "c36bd1c6a601789cc9c08353bcc939e67fbc0565cfbe3d69bd2c1b548b9f2c28",
+      "blob_sha": "d35563d596f9f35af1e368ae237d494ffd2d95d2"
+    },
+    {
+      "path": "src/Styles/build620-battle-affinity.css",
+      "bytes": 725,
+      "sha256": "f23a83f462afe9c0a82b4ea11db99aca83a4b08efd5aafaf498465fb6bc49315",
+      "blob_sha": "d05a31600782575f60f14f2549c9183ca7b5e29d"
+    },
+    {
+      "path": "world-raid-offline620-sw.js",
+      "bytes": 2502,
+      "sha256": "98e11c6e03b2deae30a51cbc8ba6b7c3ed39b6a4f855918f660a8ba2c852462c",
+      "blob_sha": "58b0649c7aabf6941b104fc8a7d5db81c6ae82de"
+    },
+    {
+      "path": "world-raid-offline620-assets.json",
+      "bytes": 60774,
+      "sha256": "95ef58405d238e9a5adb6fd1b6837b4b1a2c29e5dbec033598690dd6e0a250ef",
+      "blob_sha": "2be5fe86bb3bd32500e68446313f491355a2ad8c"
+    }
+  ]
+}

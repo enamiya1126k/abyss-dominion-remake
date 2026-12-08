@@ -13,6 +13,11 @@ export function raidSummary432(state){
  const c=state?.campaign;if(!c)return '';
  return `<div class="world-raid-hp428" role="progressbar" aria-label="全員共通のボスHP" aria-valuemin="0" aria-valuemax="${n(c.maxHp)}" aria-valuenow="${n(c.hp)}"><i style="width:${Math.min(100,Math.max(0,c.hp/Math.max(1,c.maxHp)*100))}%"></i><b>HP ${n(c.hp)} / ${n(c.maxHp)}</b></div>${c.circle432?.shield>0?`<div class="raid-shield432">障壁 ${n(c.circle432.shield)} / ${n(c.circle432.maxShield)}</div>`:''}`;
 }
+function raidBossHeading620(boss){
+ if(boss.id!=='abyss-amalga'||boss.name!=='終焉融骸・アビス＝マルガ')return `<h2>${esc(boss.name)}</h2>`;
+ const [epithet,name]=boss.name.split('・');
+ return `<h2 class="raid-boss-name620" aria-label="${esc(boss.name)}"><span class="raid-boss-epithet620">${esc(epithet)}</span><span class="raid-boss-proper620">${esc(name)}</span></h2>`;
+}
 export function raidLobby432(client){
  const state=client.onlineState430??client.state,c=state?.campaign,bank=client.offline.bank(),tickets=client.offline.available(),connected=client.connected();
  if(!c)return raidFrame432(`<p>${connected?'ボスを確認中…':'接続待ち。オフライン用の挑戦があれば下から再開できます。'}</p><button data-world-refresh>更新</button>`)+`<details class="raid-offline432" open><summary>オフラインで遊ぶ</summary>${worldRaidOfflineView430(client.offline,state)}</details>`;
@@ -24,7 +29,7 @@ export function raidLobby432(client){
  const canUseTicket=Boolean(playable)&&(!connected||remaining<=0);
  const buttonDisabled=canUseTicket?false:disabled;
  return `${client.error?`<p class="raid-message432" role="alert">${esc(client.error)}</p>`:''}
- ${raidFrame432(`<div class="raid-boss-stage432"><small>第${n(c.sequence)}戦</small><img src="${esc(asset)}" alt="${esc(boss.name)}"><h2>${esc(boss.name)}</h2></div>${raidSummary432(state)}<div class="raid-quota432"><span>今日の残り <b>${quota.fresh?`${n(quota.remaining)} / 3回`:`${quota.today}回 保存済み`}</b></span><small>${quota.fresh?"毎日0時に回復":"本日の枠は接続後に確認"}</small></div><button class="raid-challenge432" ${start} ${buttonDisabled?'disabled':''}>${client.pending?'受付を確認中…':canUseTicket?'保存した挑戦で遊ぶ':remaining<=0?'本日の挑戦は終了':'挑戦する'}</button>${tickets.length?`<small class="raid-ticket-count432">保存分：本日 ${quota.today}回${quota.older?` ＋ 前日分 ${quota.older}回`:""}</small>`:''}${client.pending?'<button data-world-retry>受付を再確認</button>':''}`,'raid-boss-panel432')}
+ ${raidFrame432(`<div class="raid-boss-stage432"><small>第${n(c.sequence)}戦</small><img src="${esc(asset)}" alt="${esc(boss.name)}">${raidBossHeading620(boss)}</div>${raidSummary432(state)}<div class="raid-quota432"><span>今日の残り <b>${quota.fresh?`${n(quota.remaining)} / 3回`:`${quota.today}回 保存済み`}</b></span><small>${quota.fresh?"毎日0時に回復":"本日の枠は接続後に確認"}</small></div><button class="raid-challenge432" ${start} ${buttonDisabled?'disabled':''}>${client.pending?'受付を確認中…':canUseTicket?'保存した挑戦で遊ぶ':remaining<=0?'本日の挑戦は終了':'挑戦する'}</button>${tickets.length?`<small class="raid-ticket-count432">保存分：本日 ${quota.today}回${quota.older?` ＋ 前日分 ${quota.older}回`:""}</small>`:''}${client.pending?'<button data-world-retry>受付を再確認</button>':''}`,'raid-boss-panel432')}
  ${raidFrame432(`<header class="raid-section-head432"><h2>ダメージランキング</h2><button data-world-panel429="ranking">全順位 ›</button></header><div class="raid-ranking-list439 raid-lobby-ranking441">${rows.map(r=>worldRaidRankingCard441(r,{playerId:client.transport.selfId})).join('')||`<p class="raid-empty432">${rank?'まだ参加者はいません':connected?'順位を確認中…':'最後に取得した順位はありません'}</p>`}</div><div class="raid-mine432"><span>あなた <b>${mine?`${n(mine.rank)}位`:c.myRank?`${n(c.myRank)}位`:'—'}</b></span><strong>${n(mine?.damage??c.myDamage)} <small>ダメージ</small></strong></div>`)}
  <div class="raid-footer432"><button data-raid-exchange432>カケラ交換所 <b>${n(materials)}個 ›</b></button><button data-world-panel429="ranking">討伐報酬${client.transport.worldRaidRewards429?.pending?'・未受取あり':''} ›</button></div>
  <details class="raid-offline432" data-raid-details432="offline" ${client.details432?.offline?'open':''}><summary>オフラインで遊ぶ${tickets.length?`（${tickets.length}回分）`:''}</summary>${worldRaidOfflineView430(client.offline,state)}</details>

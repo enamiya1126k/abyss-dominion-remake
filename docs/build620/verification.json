@@ -1,0 +1,41 @@
+{
+  "build": 620,
+  "version": "3.1.299",
+  "baseline_commit": "59db72411989b61d36b74ed53f264e0e261ac9fa",
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-reporter=tap",
+    "tests/build620-affinity.test.mjs",
+    "tests/build620-hero-affinity.test.mjs",
+    "tests/build620-main-presentation.test.mjs",
+    "tests/build620-raid-name.test.mjs",
+    "tests/build620-ultimate-affinity.test.mjs",
+    "tools/build620/release.test.mjs"
+  ],
+  "results": {
+    "tests": 44,
+    "pass": 44,
+    "fail": 0,
+    "skipped": 0
+  },
+  "runtime_files": 12,
+  "verification": {
+    "main_damage_equivalence_cases": 40,
+    "hero_seeded_baseline_cases": 8,
+    "ultimate_seeded_baseline_cases": 8,
+    "popup_measurement": "Production floatText in a controlled DOM; numeric HTML, animation draws, coordinates, font sizing, wait and removal timers match Build619. The note appears after both original sizing frames.",
+    "intro": "Production battleIntro compared against Build619 across 13 branches with and without biome; only the central biome banner is omitted.",
+    "raid": "Only the specified boss heading changes; other two raid lobby outputs and all other target-boss markup match Build619.",
+    "save": "Save schema 84 and key retained; actual boot script and worker cache transition tested with controlled browser APIs.",
+    "historical_import_aliases": 435,
+    "offline_assets_before": 1487,
+    "offline_assets_after": 1490
+  },
+  "limits": [
+    "DOM tests use controlled layout measurements, not a browser layout engine.",
+    "Local Chromium and Playwright browser executables are unavailable.",
+    "iPhone Safari viewport rendering and scroll verification have not been performed."
+  ]
+}
