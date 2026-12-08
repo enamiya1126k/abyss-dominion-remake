@@ -2758,7 +2758,6 @@ function openRoleGuide436(){
 function bindFormation(){
  document.querySelector('[data-role-guide436]')?.addEventListener('click',openRoleGuide436);
  document.getElementById("backFormation")?.addEventListener("click",()=>{const target=formationOrigin;formationOrigin="home";returnFromMenu(target)});
- document.querySelector('[data-party-tab="online"]')?.addEventListener("click",()=>go("onlineParty"));
  const rarityDrawer=document.querySelector("[data-formation-rarity-drawer]");
  const setRarityDrawer=open=>{
   if(!rarityDrawer)return;

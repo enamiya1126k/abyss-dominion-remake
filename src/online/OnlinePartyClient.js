@@ -4701,7 +4701,7 @@ export class OnlinePartyController {
 
   _requestRoomLeave({ exitAfter = false, onComplete = null } = {}) {
     if (!this.roomState) {
-      if (exitAfter) { const complete = typeof onComplete === "function" ? onComplete : this.onBack; this.disconnect({ leave: false, quiet: true }); complete(); }
+      if (exitAfter) { const complete = typeof onComplete === "function" ? onComplete : this.onBack; if (this.disconnect({ leave: false, quiet: true }) !== false) complete(); }
       else this._clearRoom({ reason: "leaveWithoutRoom" });
       return;
     }
@@ -4776,13 +4776,25 @@ export class OnlinePartyController {
 
   requestExit(onComplete = null) {
     const complete = typeof onComplete === "function" ? onComplete : this.onBack;
-    complete();
+    // Only the legacy foreground screen owns RoomStore membership. Ranking,
+    // world raids and party games share this controller's background socket.
+    if (!this.mounted) { complete(); return true; }
+    // A room can be created or resumed before its first snapshot arrives.
+    // Keep the foreground screen until the existing leave/ACK path can own it.
+    if (!this.roomState && !this.pendingLeaveOnReconnect && (
+      this.helloAckPending || this.connectionModePending || this.personalHubPending || this.pendingRoomJoinId
+      || this.ws && typeof WebSocket !== "undefined" && this.ws.readyState === WebSocket.CONNECTING
+    )) {
+      this.toast("接続状態を確認中です。確認後にもう一度戻ってください");
+      return false;
+    }
+    if (!this.pendingLeaveOnReconnect && !this._confirmRoomExit()) return false;
+    this._requestRoomLeave({ exitAfter: true, onComplete: complete });
     return true;
   }
 
   leaveRoom() {
-    if (!this._confirmRoomExit()) return;
-    this._requestRoomLeave();
+    return this.requestExit();
   }
 
   async copyInvite() {
