@@ -1,0 +1,55 @@
+{
+  "build": 619,
+  "version": "3.1.298",
+  "base_commit": "50d5dad0877c6754b9dfc84c50222fd88e3a639f",
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 309749,
+      "sha256": "98e56786a308282bf2d1bb5b46436431c7a697ecf2a7b3de12f6c63b03e68056",
+      "blob_sha": "2bd5838aa61f4da7db9b8a0175becc76ea0f319a"
+    },
+    {
+      "path": "src/main.js",
+      "bytes": 1162795,
+      "sha256": "4129749155eee46c65f04b446b02cfc1ab8febffd953a6297ce82f0ae381532e",
+      "blob_sha": "dbc2664f24cfb03c1e3eb737728f257f52131000"
+    },
+    {
+      "path": "src/battle/TrialAdaptation415.js",
+      "bytes": 7850,
+      "sha256": "20fe5b50a2ef01b18fb3fdb31b03cba57e0699069064d9ecf6d3cce4393eab06",
+      "blob_sha": "5899bdf50e3e0cb26188e9f75cb19e8bd99f2219"
+    },
+    {
+      "path": "src/ui/BattlePreparation415.js",
+      "bytes": 2743,
+      "sha256": "253e283871f838c65bfd376e6ee92e61d57398ab0a753735cfa30fafa3a2641b",
+      "blob_sha": "b98f13146c7b371b31de18002b73aafa561fc874"
+    },
+    {
+      "path": "src/core/config.js",
+      "bytes": 2257,
+      "sha256": "3bfe19ba92f69299824c7810dfccbfeca5a2b5f108960cdbaac5cec71b3ff81b",
+      "blob_sha": "2aec8546ef66a5be1c4f2feec43e5f5d33332b5c"
+    },
+    {
+      "path": "src/worldRaid/WorldRaidOfflineCache430.js",
+      "bytes": 2884,
+      "sha256": "1d6c20079596081d04fa10581e8334e1c4eb81eff1dfc0fcb5e32342e728b750",
+      "blob_sha": "c393eca0c7419e666f794247f92878baf9af2bb1"
+    },
+    {
+      "path": "world-raid-offline619-sw.js",
+      "bytes": 2502,
+      "sha256": "417320b381a7f87eec6393dd9a8700d4d8101f108ad21a500c507c3919cd53b6",
+      "blob_sha": "dafc4b917528c53c7f4df4937612fba1a702d23f"
+    },
+    {
+      "path": "world-raid-offline619-assets.json",
+      "bytes": 60651,
+      "sha256": "ad0cc363e30284cb6da46be819183273008320fe4eafff5e31b5df59047d96f0",
+      "blob_sha": "be032f41f5e7d3cb60047e8bd78098cc07d744e0"
+    }
+  ]
+}
