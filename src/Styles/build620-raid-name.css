@@ -1,0 +1,20 @@
+/* The agreed title/name split applies only to Abyss Amalga's lobby heading. */
+#app .world-raid432 .raid-boss-stage432 > h2.raid-boss-name620 {
+  min-width: 0;
+  max-width: 100%;
+  justify-self: stretch;
+  font-size: clamp(16px, 5vw, 19px);
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+#app .world-raid432 .raid-boss-name620 > .raid-boss-epithet620,
+#app .world-raid432 .raid-boss-name620 > .raid-boss-proper620 {
+  display: block;
+  white-space: nowrap;
+}
+
+#app .world-raid432 .raid-boss-name620 > .raid-boss-epithet620 {
+  font-size: .72em;
+  line-height: 1.4;
+}
