@@ -1,0 +1,7 @@
+# Keep development reports, previews, tools, and tests out of the public game.
+# The files remain in the repository; only the GitHub Pages output excludes them.
+exclude:
+  - docs
+  - artifacts
+  - tools
+  - tests
