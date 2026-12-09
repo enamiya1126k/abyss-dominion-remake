@@ -1,0 +1,300 @@
+/* Build629: the approved encounter header, only for the four campaign heroes. */
+#app .battle-screen.side-battle-v2.special-battle.campaign-hero-battle629 {
+ grid-template-rows:auto auto minmax(0,1fr) auto!important;
+ grid-template-areas:"header" "order" "arena" "commands"!important;
+}
+#app .battle-screen.side-battle-v2.special-battle.campaign-hero-battle629.has-pair-resonance405 {
+ grid-template-rows:auto auto 28px minmax(0,1fr) auto!important;
+ grid-template-areas:"header" "order" "resonance" "arena" "commands"!important;
+}
+#app .campaign-hero-battle629 > .campaign-hero-header629 {
+ --hero-frame-slice629:200;
+ position:relative;
+ isolation:isolate;
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto auto auto;
+ gap:0;
+ min-width:0;
+ min-height:0;
+ height:auto;
+ margin:0;
+ padding:8px 10px 9px;
+ border:1px solid #80612e;
+ border-radius:5px;
+ background:linear-gradient(115deg,#151018,#08070c 60%,#1b1020);
+ color:#fff0d0;
+ box-shadow:inset 0 0 0 2px #0a0709,0 4px 14px #0009;
+ font-family:"Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif;
+}
+#app .campaign-hero-battle629 > .campaign-hero-header629::after {
+ content:"";
+ position:absolute;
+ z-index:3;
+ inset:0;
+ border:20px solid transparent;
+ border-image-source:url("../../assets/ui/build629/hero-frame.png");
+ border-image-slice:var(--hero-frame-slice629);
+ border-image-repeat:stretch;
+ pointer-events:none;
+}
+#app .campaign-hero-header629__scene {
+ position:relative;
+ isolation:isolate;
+ display:grid;
+ grid-template-columns:84px minmax(0,1fr) 56px;
+ gap:7px;
+ align-items:center;
+ min-width:0;
+ min-height:64px;
+ padding:0 5px 0 0;
+ overflow:hidden;
+ background:linear-gradient(90deg,#100d13 0%,#130d18a8 42%,#140d1d30 70%,#130b18ad),url("../../assets/ui/build629/hero-castle.png") right 48% / cover no-repeat;
+}
+#app .campaign-hero-header629__portrait {
+ position:relative;
+ align-self:stretch;
+ display:block;
+ width:84px;
+ min-height:64px;
+ overflow:hidden;
+ filter:drop-shadow(0 0 5px #5c76d55e);
+}
+#app .campaign-hero-header629__portrait img {
+ position:absolute;
+ display:block;
+ left:50%;
+ top:-17px;
+ width:112px;
+ height:112px;
+ max-width:none;
+ max-height:none;
+ object-fit:contain;
+ transform:translateX(-50%);
+ pointer-events:none;
+ user-select:none;
+}
+#app .campaign-hero-header629[data-campaign-hero629="myth_enami"] .campaign-hero-header629__portrait img {top:-6px}
+#app .campaign-hero-header629[data-campaign-hero629="myth_rion"] .campaign-hero-header629__portrait img {top:-14px}
+#app .campaign-hero-header629[data-campaign-hero629="myth_hide"] .campaign-hero-header629__portrait img {top:-14px}
+#app .campaign-hero-header629__identity {
+ position:relative;
+ z-index:1;
+ display:grid;
+ align-content:center;
+ justify-items:start;
+ gap:1px;
+ min-width:0;
+ padding:3px 0;
+ text-shadow:0 2px 3px #000,0 0 12px #000;
+}
+#app .campaign-hero-header629__identity > span {
+ display:flex;
+ align-items:center;
+ gap:7px;
+ width:100%;
+ color:#ead6a9;
+ font-size:12px;
+ font-weight:700;
+ line-height:1.25;
+ letter-spacing:.15em;
+}
+#app .campaign-hero-header629__identity > span::after {
+ content:"";
+ flex:1 1 24px;
+ max-width:54px;
+ height:1px;
+ background:linear-gradient(90deg,#b59557,transparent);
+}
+#app .campaign-hero-header629__identity > strong {
+ display:block;
+ max-width:100%;
+ margin:0;
+ color:#fff0ca;
+ font-size:clamp(25px,7vw,32px);
+ font-weight:700;
+ line-height:1.15;
+ letter-spacing:.05em;
+ overflow-wrap:anywhere;
+}
+#app .campaign-hero-header629 .campaign-hero-header629__round {
+ box-sizing:border-box;
+ position:relative;
+ z-index:1;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:2px;
+ min-width:0;
+ width:56px;
+ min-height:56px;
+ height:auto;
+ padding:5px 2px;
+ border:1px solid #d8b96e;
+ border-radius:50%;
+ background:radial-gradient(circle at 45% 25%,#49324f,#190f23 65%,#09070d);
+ box-shadow:inset 0 0 0 2px #15101b,inset 0 0 0 3px #7b6239,0 2px 5px #000;
+}
+#app .campaign-hero-header629 .campaign-hero-header629__round > small {
+ color:#f5e1b8;
+ font-family:inherit;
+ font-size:9px;
+ font-weight:700;
+ line-height:1.2;
+ letter-spacing:.03em;
+ white-space:nowrap;
+}
+#app .campaign-hero-header629 .campaign-hero-header629__round > b {
+ max-width:100%;
+ color:#ffe2a2;
+ font-family:Georgia,"Times New Roman",serif;
+ font-size:var(--hero-round-size629,28px);
+ font-weight:700;
+ line-height:1;
+ letter-spacing:0;
+ overflow-wrap:anywhere;
+ text-align:center;
+ text-shadow:0 2px 2px #000;
+}
+#app .campaign-hero-header629__speech {
+ position:relative;
+ z-index:1;
+ min-width:0;
+ padding:6px 7px 5px;
+ border-block:1px solid #b9944f80;
+ background:linear-gradient(100deg,#09070ce8,#1a101fe8 55%,#08070be8);
+ box-shadow:inset 0 1px #f5d99212;
+ text-align:center;
+}
+#app .campaign-hero-header629__quote {
+ margin:0;
+ color:#fff0d6;
+ font-size:12px;
+ font-weight:600;
+ line-height:1.5;
+ letter-spacing:.025em;
+ overflow-wrap:anywhere;
+ text-wrap:pretty;
+ text-shadow:0 1px 2px #000;
+}
+#app .campaign-hero-header629__persistence {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ min-width:0;
+ margin-top:3px;
+ color:#e3c687;
+ font-size:10px;
+ line-height:1.4;
+ letter-spacing:.025em;
+}
+#app .campaign-hero-header629__persistence > span {min-width:0;overflow-wrap:anywhere}
+#app .campaign-hero-header629__persistence::before,
+#app .campaign-hero-header629__persistence::after {
+ content:"";
+ flex:0 1 28px;
+ height:1px;
+ background:linear-gradient(90deg,transparent,#a58549);
+}
+#app .campaign-hero-header629__persistence::after {transform:rotate(180deg)}
+#app .campaign-hero-header629__controls {
+ position:relative;
+ z-index:1;
+ display:grid;
+ grid-template-columns:1.25fr 1fr 1fr;
+ align-items:stretch;
+ gap:7px;
+ min-width:0;
+ padding:6px 5px 0;
+}
+#app .campaign-hero-header629 .campaign-hero-header629__controls > button {
+ position:relative;
+ box-sizing:border-box;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:6px;
+ width:100%;
+ min-width:44px;
+ min-height:44px!important;
+ height:auto;
+ margin:0;
+ padding:7px 6px;
+ border:1px solid #a38cba;
+ border-radius:4px;
+ background:linear-gradient(135deg,#41304d,#22152e 65%,#35223e);
+ color:#fff0e5;
+ box-shadow:inset 0 0 0 2px #110d1b,inset 0 0 0 3px #83678c70,0 2px 4px #0009;
+ font-family:inherit;
+ font-size:15px;
+ font-weight:700;
+ line-height:1.2;
+ letter-spacing:.03em;
+ text-align:center;
+ text-shadow:0 1px 2px #000;
+ overflow-wrap:anywhere;
+ touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;
+}
+#app .campaign-hero-header629 .campaign-hero-header629__controls > button::after {
+ content:"";
+ position:absolute;
+ inset:4px;
+ border:1px solid #e2c89128;
+ border-radius:1px;
+ pointer-events:none;
+}
+#app .campaign-hero-header629 #toggleBattleAuto {display:flex;gap:5px}
+#app .campaign-hero-header629 #toggleBattleAuto > span {font-size:12px;line-height:1.2;letter-spacing:.02em}
+#app .campaign-hero-header629 #toggleBattleAuto > b {font-size:15px;line-height:1.2}
+#app .campaign-hero-header629 #toggleBattleAuto.enabled {
+ border-color:#efd186;
+ background:linear-gradient(135deg,#73531f,#3a260b 60%,#5c3b15);
+ color:#fff0b8;
+ box-shadow:inset 0 0 0 2px #241705,inset 0 0 0 3px #c49b5380,0 0 9px #d2a33f32;
+}
+#app .campaign-hero-header629 #battleSpeed {font-size:20px;letter-spacing:.02em}
+#app .campaign-hero-header629 #escapeBattle {
+ border-color:#c28a86;
+ background:linear-gradient(135deg,#67282e,#35121f 65%,#4f1b29);
+ color:#ffe0d8;
+ box-shadow:inset 0 0 0 2px #210b13,inset 0 0 0 3px #9e5b5c70,0 2px 4px #0009;
+}
+#app .campaign-hero-header629 .campaign-hero-header629__controls > button:disabled {opacity:.55;cursor:default}
+#app .campaign-hero-header629 .campaign-hero-header629__controls > button:focus-visible {outline:2px solid #fff0b3;outline-offset:2px}
+#app .campaign-hero-header629 .campaign-hero-header629__controls > button:active:not(:disabled) {filter:brightness(1.18);transform:translateY(1px)}
+
+@media(max-width:350px) {
+ #app .campaign-hero-battle629 > .campaign-hero-header629 {padding-inline:7px}
+ #app .campaign-hero-header629__scene {grid-template-columns:72px minmax(0,1fr) 52px;gap:5px;min-height:60px}
+ #app .campaign-hero-header629__portrait {width:72px;min-height:60px}
+ #app .campaign-hero-header629__portrait img {width:104px;height:104px}
+ #app .campaign-hero-header629 .campaign-hero-header629__round {width:52px;min-height:52px}
+ #app .campaign-hero-header629__identity > strong {font-size:25px}
+ #app .campaign-hero-header629__quote {font-size:11px}
+ #app .campaign-hero-header629__controls {gap:5px;padding-inline:3px}
+}
+@media(orientation:landscape) and (max-height:520px) {
+ #app .battle-screen.side-battle-v2.special-battle.campaign-hero-battle629 {
+  grid-template-rows:auto auto minmax(0,1fr)!important;
+  grid-template-areas:"header header" "order order" "arena commands"!important;
+ }
+ #app .battle-screen.side-battle-v2.special-battle.campaign-hero-battle629.has-pair-resonance405 {
+  grid-template-rows:auto auto 28px minmax(0,1fr)!important;
+  grid-template-areas:"header header" "order order" "resonance resonance" "arena commands"!important;
+ }
+ #app .campaign-hero-battle629 > .campaign-hero-header629 {
+  grid-template-columns:minmax(230px,.8fr) minmax(0,1.2fr);
+  grid-template-rows:auto auto;
+  column-gap:9px;
+  padding-block:6px;
+ }
+ #app .campaign-hero-header629__scene {grid-column:1;grid-row:1;min-height:56px;grid-template-columns:72px minmax(0,1fr) 52px}
+ #app .campaign-hero-header629__portrait {width:72px;min-height:56px}
+ #app .campaign-hero-header629__portrait img {width:100px;height:100px}
+ #app .campaign-hero-header629 .campaign-hero-header629__round {width:52px;min-height:52px}
+ #app .campaign-hero-header629__speech {grid-column:2;grid-row:1;align-self:center}
+ #app .campaign-hero-header629__controls {grid-column:1/-1;grid-row:2;grid-template-columns:1fr 1fr 1fr;padding-top:4px}
+}
