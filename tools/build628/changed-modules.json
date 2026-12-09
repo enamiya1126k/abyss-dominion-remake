@@ -1,0 +1,7 @@
+[
+  "src/main.js",
+  "src/core/NoticeSystem.js",
+  "src/core/config.js",
+  "src/worldRaid/WorldRaidOfflineCache430.js",
+  "src/worldRaid/OfflineReadiness621.js"
+]

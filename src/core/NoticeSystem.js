@@ -1,6 +1,17 @@
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:"build628-endgame-attempt-display",
+  kind:"update",
+  icon:"⚔️",
+  label:"アップデート",
+  publishedAt:"2026-12-09",
+  title:"深淵・十神の挑戦回数表示を改善",
+  body:"本日の残り挑戦回数と、上限に達した際の案内を分かりやすくしました。",
+  details:["深淵・十神の挑戦回数は全キャラクター・全段階で共通の1日3回です","残り回数が0回になると「本日の挑戦は終了」と表示します。毎日0時〈日本時間〉に回復します","「人物・権能・装備」の閲覧では挑戦回数を消費しません。上限到達後も確認できます","挑戦回数の上限・戦闘バランス・報酬は変更していません","古い更新記事を非表示にしました。毎日配布・未受取報酬・現在のサーバー案内は引き続き確認できます"]
+ },
+ {
   id:"v210-battle-presentation",
+  archived:true,
   kind:"update",
   icon:"⚔️",
   label:"アップデート",
@@ -11,6 +22,7 @@ export const NOTICE_DEFINITIONS=Object.freeze([
  },
  {
   id:"v210-battle-balance",
+  archived:true,
   kind:"maintenance",
   icon:"🛠️",
   label:"バランス調整",
@@ -21,6 +33,7 @@ export const NOTICE_DEFINITIONS=Object.freeze([
  },
  {
   id:"v250-magic-circles",
+  archived:true,
   kind:"update",
   icon:"✨",
   label:"新機能",
@@ -31,6 +44,7 @@ export const NOTICE_DEFINITIONS=Object.freeze([
  },
  {
   id:"v250-slot-pickup",
+  archived:true,
   kind:"event",
   icon:"🔮",
   label:"召喚",
@@ -41,6 +55,7 @@ export const NOTICE_DEFINITIONS=Object.freeze([
  },
  {
   id:"v250-new-monsters",
+  archived:true,
   kind:"update",
   icon:"🌌",
   label:"新キャラ",
@@ -51,6 +66,7 @@ export const NOTICE_DEFINITIONS=Object.freeze([
  },
  {
   id:"v250-battle-renewal",
+  archived:true,
   kind:"update",
   icon:"⚔️",
   label:"アップデート",
@@ -61,6 +77,7 @@ export const NOTICE_DEFINITIONS=Object.freeze([
  },
  {
   id:"alpha-110-112",
+  archived:true,
   kind:"update",
   icon:"✨",
   label:"アップデート",
@@ -70,6 +87,7 @@ export const NOTICE_DEFINITIONS=Object.freeze([
  },
  {
   id:"summon-rates",
+  archived:true,
   kind:"update",
   icon:"🔮",
   label:"アップデート",
@@ -79,6 +97,7 @@ export const NOTICE_DEFINITIONS=Object.freeze([
  },
  {
   id:"endgame-emergency",
+  archived:true,
   kind:"event",
   icon:"🌌",
   label:"イベント",
@@ -108,6 +127,7 @@ export const NOTICE_DEFINITIONS=Object.freeze([
  },
  {
   id:"save-stability",
+  archived:true,
   kind:"maintenance",
   icon:"🛠️",
   label:"メンテナンス",
@@ -150,7 +170,12 @@ export function normalizeNoticeState(state){
  return state.notices;
 }
 
-function noticeDefinitionsForState(notices){return notices.serverMaintenance.active?[SERVER_MAINTENANCE_NOTICE,...NOTICE_DEFINITIONS]:NOTICE_DEFINITIONS}
+function noticeDefinitionsForState(notices){
+ // Archive articles in the catalog, not in player saves. Display and unread
+ // counts must use the same visible set, while existing read IDs stay intact.
+ const visible=NOTICE_DEFINITIONS.filter(notice=>notice.archived!==true);
+ return notices.serverMaintenance.active?[SERVER_MAINTENANCE_NOTICE,...visible]:visible;
+}
 export function activeNoticeDefinitions(state){return noticeDefinitionsForState(normalizeNoticeState(state))}
 
 export function setServerMaintenanceState(state,offline,{now=Date.now()}={}){
