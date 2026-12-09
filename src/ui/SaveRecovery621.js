@@ -2,13 +2,17 @@ import {initializeSaveCoordination621,readStoredSave621} from '../services/SaveC
 
 let startupSave621=null;
 let startupPromise621=null;
+let startupCoordination621=null;
 let protection621=null;
 let protectionHandler621=null;
 let protectionListener621=false;
+let runtimeFailure625=null;
 const notifiedHandlers621=new WeakSet();
 
 export function saveProtectionCopy621(reason={}) {
   switch(reason.code){
+    case 'SAVE_RUNTIME_ERROR625':
+      return {title:reason.phase==='startup'?'ゲームを起動できませんでした':'処理を続けられませんでした',body:'エラーが発生したため、ゲームの進行と、この画面からの保存を停止しました。',help:'読み直すと、最後に保存された状態から再開します。保存前の変更は戻る場合があります。繰り返す場合は、エラー情報をお知らせください。',rescue:true};
     case 'SAVE_WRITER_BUSY':
       return {title:'別の画面で起動しています',body:'同じゲームを同時に保存しないよう、この画面での起動を待機しています。',help:'開いているゲーム画面に戻るか、その画面を閉じてから読み直してください。',rescue:false};
     case 'SAVE_CONFLICT':
@@ -28,6 +32,41 @@ export function saveProtectionCopy621(reason={}) {
 }
 
 export function getStartupSave621(){return startupSave621;}
+
+function pendingRuntimeFailure625(){
+  return runtimeFailure625??(typeof window!=='undefined'?window.__abyssRuntimeFailure625:null);
+}
+
+function stopRuntimeWrites625(){
+  // Releasing the writer is synchronous and must precede DOM work or cleanup:
+  // pagehide, a disposer or an already pending action may still call save().
+  startupCoordination621?.release?.('SAVE_RUNTIME_ERROR625');
+}
+
+function handleRuntimeFailure625(reason){
+  if(runtimeFailure625)return;
+  runtimeFailure625={...reason,code:'SAVE_RUNTIME_ERROR625',lastSavedAt:startupSave621?.lastSavedAt??null};
+  if(typeof window!=='undefined')window.__abyssRuntimeFailure625=runtimeFailure625;
+  stopRuntimeWrites625();
+  // A pre-existing save/load protection already explains the recovery needed.
+  // A secondary error must not replace that first useful diagnosis.
+  if(protection621&&protection621.code!=='SAVE_RUNTIME_ERROR625'){notifyProtection621();return;}
+  try{
+    if(typeof document!=='undefined')document.getElementById('runtime-recovery625')?.remove();
+    showSaveProtection621(runtimeFailure625);
+  }finally{
+    // Even a failing DOM lookup must not leave the game running after the
+    // writer has been blocked. Preserve any earlier save-protection reason.
+    protection621??=runtimeFailure625;
+    notifyProtection621();
+  }
+}
+
+function installRuntimeRecovery625(){
+  if(typeof window==='undefined')return;
+  window.__abyssHandleRuntimeFailure625=handleRuntimeFailure625;
+  if(window.__abyssRuntimeFailure625)handleRuntimeFailure625(window.__abyssRuntimeFailure625);
+}
 
 export function setSaveProtectionHandler621(handler){
   protectionHandler621=typeof handler==='function'?handler:null;
@@ -50,8 +89,11 @@ function rescueSource621(reason){
 
 export function showSaveProtection621(reason={}){
   if(typeof document==='undefined')return;
-  const normalized={...reason,code:reason.code??'SAVE_STORAGE_UNAVAILABLE'};
+  const normalized=reason.code==='SAVE_RUNTIME_ERROR625'&&runtimeFailure625
+    ?runtimeFailure625:{...reason,code:reason.code??'SAVE_STORAGE_UNAVAILABLE'};
   const existing=document.getElementById('save-protection621');
+  // Later blocked saves and pagehide must retain the original runtime error.
+  if(protection621?.code==='SAVE_RUNTIME_ERROR625'&&(existing||document.getElementById('runtime-recovery625')))return;
   if(existing&&protection621?.code===normalized.code)return;
   protection621=normalized;
   existing?.remove();
@@ -64,6 +106,13 @@ export function showSaveProtection621(reason={}){
   const title=document.createElement('h1');title.id='save-protection-title621';title.textContent=copy.title;
   const body=document.createElement('p');body.id='save-protection-body621';body.textContent=copy.body;
   const help=document.createElement('p');help.textContent=copy.help;
+  const savedAt=document.createElement('p');
+  if(normalized.code==='SAVE_RUNTIME_ERROR625'){
+    const at=Number(normalized.lastSavedAt),date=new Date(at);
+    savedAt.textContent=at>0&&Number.isFinite(date.getTime())
+      ?'この画面で最後に保存できた時刻：'+date.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+      :'最終保存時刻は確認できません。';
+  }
   const actions=document.createElement('div');actions.className='save-protection-actions621';
   const reload=document.createElement('button');reload.type='button';reload.textContent='読み直す';reload.addEventListener('click',()=>location.reload());actions.appendChild(reload);
   const status=document.createElement('p');status.className='save-protection-status621';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
@@ -83,7 +132,8 @@ export function showSaveProtection621(reason={}){
   }
   const details=document.createElement('details'),summary=document.createElement('summary'),diagnostic=document.createElement('p');
   summary.textContent='エラー情報';diagnostic.textContent=[normalized.code,normalized.name,normalized.message].filter(Boolean).join(' / ').slice(0,800);details.append(summary,diagnostic);
-  card.append(brand,title,body,help,actions,status,details);overlay.appendChild(card);
+  card.append(brand,title,body,help);if(normalized.code==='SAVE_RUNTIME_ERROR625')card.appendChild(savedAt);
+  card.append(actions,status,details);overlay.appendChild(card);
   const app=document.getElementById('app');if(app){app.setAttribute('inert','');app.setAttribute('aria-hidden','true');}
   document.body.appendChild(overlay);
   overlay.addEventListener('keydown',event=>{
@@ -109,14 +159,27 @@ export function prepareSaveStartup621(){
   if(startupPromise621)return startupPromise621;
   listenForProtection621();
   startupPromise621=(async()=>{
+    if(pendingRuntimeFailure625()){handleRuntimeFailure625(pendingRuntimeFailure625());return false;}
     const coordination=await initializeSaveCoordination621();
+    startupCoordination621=coordination;
+    // A fatal event can arrive while the asynchronous writer claim is pending.
+    // Release the newly acquired writer before importing/constructing a save.
+    if(pendingRuntimeFailure625()){stopRuntimeWrites625();return false;}
     if(!coordination.ok){showSaveProtection621(coordination.readState?.()??{code:coordination.reason,message:coordination.message});return false;}
     const {SaveService}=await import('../services/SaveService.js');
+    if(pendingRuntimeFailure625()){stopRuntimeWrites625();return false;}
     startupSave621=new SaveService();
+    if(pendingRuntimeFailure625()){stopRuntimeWrites625();return false;}
     const blocked=startupSave621.readOnlyReason621??(startupSave621.loadFailed?(startupSave621.lastLoadError??{code:'SAVE_LOAD_FAILED'}):null)
       ??(startupSave621.lastSaveError?{...startupSave621.lastSaveError,code:'SAVE_INITIAL_WRITE_FAILED'}:null);
     if(blocked){showSaveProtection621(blocked);return false;}
     return true;
-  })().catch(error=>{showSaveProtection621({code:'SAVE_STARTUP_FAILED',name:error?.name,message:String(error?.message??error)});return false;});
+  })().catch(error=>{
+    if(pendingRuntimeFailure625()){stopRuntimeWrites625();return false;}
+    startupCoordination621?.release?.('SAVE_STARTUP_FAILED');
+    showSaveProtection621({code:'SAVE_STARTUP_FAILED',name:error?.name,message:String(error?.message??error)});return false;
+  });
   return startupPromise621;
 }
+
+installRuntimeRecovery625();

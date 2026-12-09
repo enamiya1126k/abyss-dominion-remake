@@ -1,0 +1,46 @@
+{
+  "build": 625,
+  "version": "3.1.304",
+  "baseCommit": "ebd7e12305b6263ce17cc79bcd3bab61b0441625",
+  "phase": "pre-deployment",
+  "testedAtJst": "2026-12-09T12:29:54.530918+09:00",
+  "tests": {
+    "total": 267,
+    "passed": 267,
+    "failed": 0,
+    "skipped": 0,
+    "priorRegression": 204,
+    "equipmentScroll": 13,
+    "runtimeRecovery": 16,
+    "gameplayPause": 15,
+    "releaseIntegrity": 19,
+    "reportSha256": "de7c69e00a542be8381ec2d333f25050c10fc54e0e0af241974ade3203b858f9"
+  },
+  "sourceChecks": {
+    "runtimeFiles": 9,
+    "changedModules": 6,
+    "retainedStylesheets": 311,
+    "retainedUnrelatedImportAliases": 2274,
+    "offlineManifestBefore": 1160,
+    "offlineManifestAfter": 1161,
+    "onlyAddedOfflineAsset": "./src/ui/EquipmentScroll625.js",
+    "saveKeyUnchanged": true,
+    "saveSchemaUnchanged": true,
+    "normalGameplayLogicPreserved": true
+  },
+  "coverage": [
+    "Actual render and bindEquipment with a DOM/geometry model",
+    "Actual global error handlers and boot script in an isolated VM",
+    "Actual save writer coordination and SaveService save method",
+    "Fatal during writer claim, dependency loading, battle wait and recovery gauge animation",
+    "No pagehide checkpoint write after protection",
+    "Saved raw recovery download matches persisted bytes exactly",
+    "Disconnect failures still close the socket and block view teardown sends",
+    "Normal worker handover and protected startup preserve saved data"
+  ],
+  "limitations": [
+    "No real-player save fault injection",
+    "No physical iPhone Safari scroll or rendering verification",
+    "Live deployment is verified separately in the pull request after publication"
+  ]
+}
