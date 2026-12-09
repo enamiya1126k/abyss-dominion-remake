@@ -1,4 +1,7 @@
 import{RaceClient451}from'./race/RaceClient451.js';
+import {getStartupSave621,setSaveProtectionHandler621} from './ui/SaveRecovery621.js';
+import {getSaveCoordination621} from './services/SaveCoordination621.js';
+import {bindOfflineReadiness621} from './worldRaid/OfflineReadiness621.js';
 import {effectiveHitAffinity620,damageAffinityNotice620} from './ui/BattleAffinity620.js';
 import {prepareDuelCircles450,duelOffense450} from './practice/PracticeCombat450.js';
 import{installPowerTextFit446}from"./ui/PowerTextFit446.js";
@@ -207,7 +210,7 @@ import{normalizeDuel450,duelReady450,makeDuelEnemy450}from"./practice/PracticeSn
 import{registerDuelSkills450,commitDuelAction450}from"./practice/PracticeAI450.js";
 import{openPracticeFrame450}from"./practice/PracticeFrame450.js";
 
-const TILE=88,COLS=39,ROWS=39,app=document.getElementById("app"),save=new SaveService(),audio=new AudioSystem(()=>save.state.settings);
+const TILE=88,COLS=39,ROWS=39,app=document.getElementById("app"),save=getStartupSave621()??new SaveService(),audio=new AudioSystem(()=>save.state.settings);
 installPowerTextFit446(app);
 if(typeof MutationObserver!=="undefined")new MutationObserver(()=>app.classList.toggle("battle-active",Boolean(app.querySelector(".battle-screen")))).observe(app,{childList:true});
 const STANDARD_ENCOUNTER_SPECIES=Object.freeze(Object.values(SPECIES).filter(species=>species.id!=="baby_slime"));
@@ -230,6 +233,14 @@ function writePowerRankingCache(state){if(!state||state.loading||state.error||!A
 let exploreActionGeneration=0,secretRoomAutoRunning=false;
 let onlinePartyController=null,onlineSecretRoomContext=null,fullResetInFlight=false,worldRaidClient428=null,raceClient451=null;
 let homeServerStatus={state:"checking",label:"サーバー確認中",checkedAt:0};
+let saveProtectionPaused621=false;
+setSaveProtectionHandler621(()=>{
+ if(saveProtectionPaused621)return;saveProtectionPaused621=true;
+ if(game){game.paused=true;stopGame()}
+ if(battle){battle.auto=false;battle.busy=true}
+ onlinePartyController?.stopBackground({disconnect:false});
+ onlinePartyController?.disconnect({leave:false,quiet:true});
+});
 let powerRankingUi={state:readPowerRankingCache(),profile:null,selectedPlayerId:null,loadingList:false,loadingProfile:false,listTimedOut:false};
 let powerRankingPublishTimer=null,powerRankingScheduledSignature="",powerRankingLastSignature="",powerRankingLastPublishedAt=0,powerRankingLastConnectAttempt=0;
 document.addEventListener("pointerdown",()=>audio.unlock(),{once:true,passive:true});
@@ -462,7 +473,7 @@ function scheduleBattleContextGuide(){
   if(target)return showContextGuide({id:"battle_heal_item",title:"回復薬を選ぼう",text:"回復したい仲間を選ぶと、このターンに薬を使います。",target,placement:"top"});
  }
 }
-let lastSaveErrorNotice=0;window.addEventListener("abyss-save-error",event=>{const now=Date.now();if(now-lastSaveErrorNotice<5000)return;lastSaveErrorNotice=now;const quota=Boolean(event.detail?.quota),message=quota?"セーブ容量が上限に達しました。不要な装備やモンスターを整理してください。":"セーブに失敗しました。空き容量を確認して、画面を閉じずに再度操作してください。";showToast("⚠️ "+message);setTimeout(()=>{if(document.querySelector("[data-save-error-modal]"))return;app.insertAdjacentHTML("beforeend",Modal("⚠️ セーブ失敗",`<div data-save-error-modal><p><b>${message}</b></p><p class="muted">直前まで正常に保存されていたデータは維持されています。現在の変更は保存されていない可能性があります。</p></div>`,`確認`));topModalButton().onclick=closeTopModal},50)});
+let lastSaveErrorNotice=0;window.addEventListener("abyss-save-error",event=>{if(event.detail?.readonly)return;const now=Date.now();if(now-lastSaveErrorNotice<5000)return;lastSaveErrorNotice=now;const quota=Boolean(event.detail?.quota),message=quota?"セーブ容量が上限に達しました。不要な装備やモンスターを整理してください。":"セーブに失敗しました。空き容量を確認して、画面を閉じずに再度操作してください。";showToast("⚠️ "+message);setTimeout(()=>{if(document.querySelector("[data-save-error-modal]"))return;app.insertAdjacentHTML("beforeend",Modal("⚠️ セーブ失敗",`<div data-save-error-modal><p><b>${message}</b></p><p class="muted">直前まで正常に保存されていたデータは維持されています。現在の変更は保存されていない可能性があります。</p></div>`,`確認`));topModalButton().onclick=closeTopModal},50)});
 let lastCapacityNotice={save:0,equipment:0,keys:0};window.addEventListener("abyss-save-success",event=>{const now=Date.now(),bytes=Math.max(0,Number(event.detail?.bytes)||0),equipmentTotal=(save.state.equipment?.length??0)+(save.state.reserveEquipment?.length??0)+(save.state.bossEquipmentVault?.length??0),keys=Math.max(0,Number(save.state.inventory?.abyssKeys)||0);save.state.flags??={};save.state.flags.abyssKeyExchangePreviewUnlocked=keys>=250;if(bytes>=4500000&&now-lastCapacityNotice.save>60000){lastCapacityNotice.save=now;showToast("⚠️ セーブ容量が4.5MBを超えています。装備整理を強く推奨します")}else if(bytes>=4000000&&now-lastCapacityNotice.save>60000){lastCapacityNotice.save=now;showToast("⚠️ セーブ容量が4MBを超えました。装備を整理してください")}if(equipmentTotal>=900&&now-lastCapacityNotice.equipment>60000){lastCapacityNotice.equipment=now;showToast("⚠️ 装備が900個以上あります。セーブ保護のため整理してください")}else if(equipmentTotal>=700&&now-lastCapacityNotice.equipment>60000){lastCapacityNotice.equipment=now;showToast("⚠️ 装備が700個以上あります")}if(keys>=500&&now-lastCapacityNotice.keys>60000){lastCapacityNotice.keys=now;showToast("🔑 深淵の鍵がかなり余っています（500個以上）")}else if(keys>=250&&now-lastCapacityNotice.keys>60000){lastCapacityNotice.keys=now;showToast("🔑 深淵の鍵が250個以上あります")}});
 async function playSecondWorldIntro(){
  if(secondWorldIntroPlaying||!shouldPlaySecondWorldIntro(save.state))return false;
@@ -737,7 +748,7 @@ function triggerEmergencyEncounter(forcedId=null,{testPreview=false,returnScreen
   startSpecialBattle(event.enemies,{waves:event.waves,type:"emergency",title:event.boss.name,subtitle:`${manifestation.label} / ${manifestation.percent}%`,priorVitals:prior,bossId:event.boss.id,powerPercent:manifestation.percent,fragmentReward,returnScreen:returnScreen??"explore"});return;
  }
  const optionHtml=options.map((option,index)=>{const locked=manual&&(index+1)>tierStatus.highestUnlocked;return`<button data-endgame-prelude="${option.id}" class="endgame-tier ${locked?"locked":""}" ${locked?"disabled":""}><span>${locked?pixelIcon("lock"):monsterVisual(event.boss.id,event.boss.icon,{className:"endgame-tier-visual"})}</span><b>${option.title}</b><small>${manual?`敵 Lv.${option.level.toLocaleString("ja-JP")}`:`推奨 ${option.recommended}`}</small><em>討伐報酬　欠片 ×${option.fragmentReward}</em>${locked?`<i>前段階の討伐で解禁</i>`:""}</button>`}).join("");
- app.insertAdjacentHTML("beforeend",Modal(event.boss.faction==="tenGod"?"――神が降臨しました。":"――深淵反応を検知。",`<div class="emergency-warning ${event.boss.faction}"><div class="warning-icon">${monsterVisual(event.boss.id,event.boss.icon,{className:"endgame-warning-monster-visual"})}</div><small>${event.boss.faction==="tenGod"?"十神基礎能力：深淵の10倍":"深淵基礎能力：旧設定の10倍"}</small><h2>${event.boss.name}</h2><p>${event.boss.title}</p><p>味方は開始時に全回復。戦闘中はいつでも撤退できます。撤退した戦闘の報酬は獲得できません。</p>${manual?`<div class="manual-attempt-counter"><b>本日の共通挑戦回数 ${tierStatus.limit-tierStatus.remaining}/${tierStatus.limit}</b><small>深淵・十神の全挑戦で共有／日本時間0時更新</small></div>`:""}</div><div class="endgame-prelude-grid four-tier">${optionHtml}</div>`,`段階を選択してください`));
+ app.insertAdjacentHTML("beforeend",Modal(event.boss.faction==="tenGod"?"――神が降臨しました。":"――深淵反応を検知。",`<div class="emergency-warning ${event.boss.faction}"><div class="warning-icon">${monsterVisual(event.boss.id,event.boss.icon,{className:"endgame-warning-monster-visual"})}</div><h2>${event.boss.name}</h2><p>${event.boss.title}</p><p>味方は開始時に全回復。戦闘中はいつでも撤退できます。撤退した戦闘の報酬は獲得できません。</p>${manual?`<div class="manual-attempt-counter"><b>今日の残り ${tierStatus.remaining}/${tierStatus.limit}回</b><small>深淵・十神の全挑戦で共有／日本時間0時更新</small></div>`:""}</div><div class="endgame-prelude-grid four-tier">${optionHtml}</div>`,`段階を選択してください`));
  const modal=topModal(),primary=modal.querySelector("[data-modal-primary]");if(primary)primary.disabled=true;
  modal.querySelectorAll("[data-endgame-prelude]").forEach(button=>button.onclick=()=>{const prelude=resolveEndgamePrelude(save.state,event.boss.id,button.dataset.endgamePrelude);if(manual){const consumed=consumeManualEndgameChallenge(save.state,event.boss.id,prelude.id);if(!consumed.ok)return showToast(consumed.message)}applyPreludeToEncounter(event,prelude);if(emergencyState.pendingEncounter?.bossId===event.boss.id)emergencyState.pendingEncounter=null;fullyRecoverParty();save.save();modal.remove();if(wasExploring){snapshot=currentSnapshot();stopGame()}startSpecialBattle(event.enemies,{waves:event.waves,type:"emergency",title:event.boss.name,subtitle:prelude.title,priorVitals:prior,bossId:event.boss.id,powerPercent:prelude.percent,fragmentReward:prelude.fragmentReward,manualChallenge:manual,preludeChoiceId:prelude.id,preludeResultText:prelude.resultText,returnScreen:returnScreen??(wasExploring?"explore":"home")})});
 }
@@ -1087,7 +1098,7 @@ function powerRankingSupported(){
  return Boolean(onlinePartyController.capabilities?.has?.("powerRankingsV1"));
 }
 function publishPowerRankingSnapshot({force=false}={}){
- if(battle||globalThis.__practiceBoot450)return;
+ if(save.readOnlyReason621||battle||globalThis.__practiceBoot450)return;
  const controller=ensureOnlinePartyController(),snapshot=powerRankingPublicSnapshot(),signature=powerRankingSnapshotSignature(snapshot);
  if(!force&&signature===powerRankingLastSignature&&Date.now()-powerRankingLastPublishedAt<300000)return;
  if(typeof controller?.publishPowerRankingSnapshot!=="function"||controller.connectionReady&&!powerRankingSupported())return;
@@ -1095,6 +1106,7 @@ function publishPowerRankingSnapshot({force=false}={}){
  Promise.resolve(request).then(result=>{if(result===false||result?.ok===false)return;powerRankingLastSignature=signature;powerRankingLastPublishedAt=Date.now()}).catch(()=>{});
 }
 function schedulePowerRankingPublish({initial=false}={}){
+ if(save.readOnlyReason621)return;
  const signature=powerRankingSnapshotSignature();
  if(!initial&&signature===powerRankingLastSignature)return;
  if(powerRankingPublishTimer&&!initial)return; // Publish the latest state within 30s even while equipment keeps changing.
@@ -1103,6 +1115,7 @@ function schedulePowerRankingPublish({initial=false}={}){
  powerRankingPublishTimer=setTimeout(()=>{powerRankingPublishTimer=null;powerRankingScheduledSignature="";publishPowerRankingSnapshot({force:initial})},initial?1800:30000);
 }
 function ensurePowerRankingConnection({force=false}={}){
+ if(save.readOnlyReason621)return onlinePartyController;
  const controller=ensureOnlinePartyController();
  if(typeof WebSocket==="undefined"||controller.supersededConnection)return controller;
  if(!controller.ws||![WebSocket.OPEN,WebSocket.CONNECTING].includes(controller.ws.readyState)){const now=Date.now();if(force||now-powerRankingLastConnectAttempt>=30000){powerRankingLastConnectAttempt=now;if(typeof controller.startBackground==="function")controller.startBackground({connect:true});else controller.connect?.({reconnect:true})}}
@@ -1689,7 +1702,7 @@ function openEndgameTrialPicker(){
  normalizeFloorBossChallengeState(save.state);
  const daily=manualEndgameChallengeStatus(save.state),floorRows=FLOOR_BOSS_CATALOG.map(boss=>{const status=floorBossChallengeStatus(save.state,boss.id),tone=({UR:"ur",LR:"lr","神話":"mythic"})[boss.rarity]??"",displayFloor=floorBossDisplayFloor(boss),band=Math.floor(displayFloor/10)*10;return`<article class="floor-boss-gate-entry ${status.unlocked?"unlocked":"locked"} ${tone?`rank-${tone}`:""}" data-floor-boss-band="${band}"><button type="button" data-floor-boss-challenge="${boss.id}" ${status.unlocked?"":"disabled"}><span class="${status.unlocked?"":"undiscovered"}">${status.unlocked?monsterVisual({speciesId:boss.speciesId,visualSpeciesId:boss.visualSpeciesId},SPECIES[boss.speciesId]?.emoji??"BOSS",{className:"floor-boss-gate-visual"}):pixelIcon("lock")}</span><div><small>${displayFloor}階・${status.unlocked?boss.rarity:"未遭遇"}</small><b>${status.unlocked?boss.name:"？？？？？？"}</b><em>${status.unlocked?`欠片 ${status.fragments}・討伐 ${status.victories}`:"探索で遭遇すると解禁"}</em></div></button><button type="button" data-floor-boss-exchange-open="${boss.id}" ${status.unlocked?"":"disabled"}>欠片交換</button></article>`}).join(""),endgameRows=Object.values(ENDGAME_BOSSES).map(boss=>{const tier=manualEndgameTierStatus(save.state,boss.id);return`<article class="endgame-gate-entry ${daily.remaining?"":"exhausted"}"><button type="button" data-endgame-challenge="${boss.id}" ${daily.remaining?"":"disabled"}><span>${monsterVisual(boss.id,boss.icon,{className:"endgame-gate-monster-visual"})}</span><b>${boss.name}</b><small>${boss.faction==="tenGod"?"十神":"深淵"}・第${tier.highestUnlocked}段階まで解禁</small></button><button type="button" data-endgame-detail="${boss.id}">人物・権能・装備</button></article>`}).join(""),unlockedCount=FLOOR_BOSS_CATALOG.filter(boss=>floorBossChallengeStatus(save.state,boss.id)?.unlocked).length;
  const bands=[0,10,20,30,40,50,60,70,80,90];
- app.insertAdjacentHTML("beforeend",Modal("ボス・深淵・十神　挑戦門",`<div class="boss-gate-v2"><nav class="boss-gate-tabs"><button type="button" class="active" data-boss-gate-tab="floor">階層ボス <em>${unlockedCount}/90</em></button><button type="button" data-boss-gate-tab="endgame">深淵・十神 <em>残${daily.remaining}</em></button></nav><section data-boss-gate-panel="floor"><div class="floor-boss-gate-head"><b>一度出会った支配者と再戦</b><small>捕獲不可・再戦勝利で欠片2〜4個（初勝利10個）／本体50・各装備20</small></div><nav class="floor-boss-band-filter"><button type="button" class="active" data-floor-boss-band-filter="all">全て</button>${bands.map(value=>`<button type="button" data-floor-boss-band-filter="${value}">${value+1}–${value+9}階</button>`).join("")}</nav><div class="floor-boss-gate-list">${floorRows}</div></section><section data-boss-gate-panel="endgame" hidden><div class="manual-attempt-counter"><b>本日の挑戦　${daily.limit-daily.remaining}/${daily.limit}</b><small>深淵・十神の全段階で共通／日本時間0時更新</small></div><button type="button" class="fragment-altar-open" data-open-fragment-altar>${pixelIcon("summon")} 深淵・十神 欠片祭壇</button><p>各キャラクターは4段階。ひとつ前を討伐すると次段階が解禁されます。</p>${endgameRows}</section></div>`,"閉じる"));
+ app.insertAdjacentHTML("beforeend",Modal('<span class="modal-title621"><small class="modal-context621">ボス・深淵・十神</small><span class="modal-subject621">挑戦門</span></span>',`<div class="boss-gate-v2"><nav class="boss-gate-tabs"><button type="button" class="active" data-boss-gate-tab="floor">階層ボス <em>${unlockedCount}/90</em></button><button type="button" data-boss-gate-tab="endgame">深淵・十神 <em>残${daily.remaining}</em></button></nav><section data-boss-gate-panel="floor"><div class="floor-boss-gate-head"><b>一度出会った支配者と再戦</b><small>捕獲不可・再戦勝利で欠片2〜4個（初勝利10個）／本体50・各装備20</small></div><nav class="floor-boss-band-filter"><button type="button" class="active" data-floor-boss-band-filter="all">全て</button>${bands.map(value=>`<button type="button" data-floor-boss-band-filter="${value}">${value+1}–${value+9}階</button>`).join("")}</nav><div class="floor-boss-gate-list">${floorRows}</div></section><section data-boss-gate-panel="endgame" hidden><div class="manual-attempt-counter"><b>今日の残り ${daily.remaining}/${daily.limit}回</b><small>深淵・十神の全段階で共通／日本時間0時更新</small></div><button type="button" class="fragment-altar-open" data-open-fragment-altar>${pixelIcon("summon")} 深淵・十神 欠片祭壇</button><p>各キャラクターは4段階。ひとつ前を討伐すると次段階が解禁されます。</p>${endgameRows}</section></div>`,"閉じる"));
  const modal=topModal();modal.classList.add("test-endgame-modal","boss-gate-modal-v2");modal.querySelectorAll("[data-boss-gate-tab]").forEach(button=>button.onclick=()=>{modal.querySelectorAll("[data-boss-gate-tab]").forEach(entry=>entry.classList.toggle("active",entry===button));modal.querySelectorAll("[data-boss-gate-panel]").forEach(panel=>panel.hidden=panel.dataset.bossGatePanel!==button.dataset.bossGateTab)});modal.querySelectorAll("[data-floor-boss-band-filter]").forEach(button=>button.onclick=()=>{modal.querySelectorAll("[data-floor-boss-band-filter]").forEach(entry=>entry.classList.toggle("active",entry===button));modal.querySelectorAll("[data-floor-boss-band]").forEach(card=>card.hidden=button.dataset.floorBossBandFilter!=="all"&&card.dataset.floorBossBand!==button.dataset.floorBossBandFilter)});modal.querySelector("[data-open-fragment-altar]").onclick=()=>{modal.remove();openEndgameForge()};modal.querySelectorAll("[data-floor-boss-challenge]").forEach(button=>button.onclick=()=>{const id=button.dataset.floorBossChallenge;modal.remove();triggerFloorBossChallenge(id)});modal.querySelectorAll("[data-floor-boss-exchange-open]").forEach(button=>button.onclick=()=>{const id=button.dataset.floorBossExchangeOpen;modal.remove();openFloorBossExchange(id)});modal.querySelectorAll("[data-endgame-challenge]").forEach(button=>button.onclick=()=>{const id=button.dataset.endgameChallenge;modal.remove();triggerEmergencyEncounter(id,{returnScreen:"home",manual:true})});modal.querySelectorAll("[data-endgame-detail]").forEach(button=>button.onclick=()=>openEndgameDossier(button.dataset.endgameDetail));modal.querySelector("[data-modal-primary]").onclick=closeTopModal;
 }
 function openEndgameDossier(bossId){
@@ -2283,6 +2296,7 @@ function openPlayerNameEditor(ranking){
  modal.querySelector("[data-player-name-input]")?.focus();
 }
 function bindSettings(){
+ bindOfflineReadiness621(app);
  bindPlayerNameForm(app);
  bindHomeSkinSettings400(app,save);
  document.getElementById("backHome").onclick=()=>{const target=settingsNavigationOrigin;settingsNavigationOrigin="home";returnFromMenu(target)};
@@ -4092,7 +4106,7 @@ function hydrateExpeditionSnapshot(source){
 function clearExpeditionSnapshot({saveNow=false,settleHeroPursuit=true}={}){if(settleHeroPursuit)settleAbandonedCampaignHeroPursuit("snapshot-cleared");if(expeditionSaveTimer){clearTimeout(expeditionSaveTimer);expeditionSaveTimer=null}save.state.expeditionSnapshot=null;normalizeEndgameState(save.state).emergency.pendingEncounter=null;if(saveNow)save.save()}
 function queueExpeditionCheckpoint(){if(!save.state.player.inRun||!game?.running)return;if(expeditionSaveTimer)clearTimeout(expeditionSaveTimer);expeditionSaveTimer=setTimeout(()=>{expeditionSaveTimer=null;persistExpeditionSnapshot(expeditionSnapshotFromGame())},350)}
 function currentSnapshot(){if(game?.chapterTwo){game.saveChapterTwo?.();return null}const result=expeditionSnapshotFromGame({halt:true});persistExpeditionSnapshot(result);return result}
-window.addEventListener("pagehide",()=>{if(game?.chapterTwo&&!battle){game.saveChapterTwo?.();return}if(game?.royal&&!battle){royalState(save.state).position={x:game.player.x,y:game.player.y};save.save();return}if(battle)saveBattleCheckpoint();else if(game?.running)persistExpeditionSnapshot(expeditionSnapshotFromGame())});
+window.addEventListener("pagehide",()=>{try{if(game?.chapterTwo&&!battle){game.saveChapterTwo?.();return}if(game?.royal&&!battle){royalState(save.state).position={x:game.player.x,y:game.player.y};save.save();return}if(battle)saveBattleCheckpoint();else if(game?.running)persistExpeditionSnapshot(expeditionSnapshotFromGame())}finally{getSaveCoordination621()?.release("SAVE_SESSION_SUSPENDED")}});
 function animateExploreCombatPower(){
  const hud=document.getElementById("exploreCombatPower"),value=hud?.querySelector("[data-combat-power-value]"),deltaLabel=hud?.querySelector("[data-combat-power-delta]");
  if(!hud||!value)return;
@@ -6203,7 +6217,7 @@ function openBattleStatusDetail(id){
  const groups=kinds.map(kind=>{const detail=BATTLE_EFFECT_DETAIL[kind]??[kind,null,1],stack=effectStackBreakdown(battle,id,kind,targetType),total=stack.reduce((sum,effect)=>sum+effect.applied,0),base=detail[1]?Number(stats[detail[1]])||0:null,opposite=kind.endsWith("Up")?kind.replace(/Up$/,"Down"):kind.endsWith("Down")?kind.replace(/Down$/,"Up"):null,oppositeTotal=opposite?effectValue(battle,id,opposite,targetType):0,final=base==null?null:base*Math.max(.2,1+(kind.endsWith("Up")?total-oppositeTotal:oppositeTotal-total));return`<section class="battle-status-detail-group ${detail[2]<0?"negative":"positive"}"><header><span><small>${detail[2]<0?"DEBUFF":"BUFF"}</small><b>${detail[0]}</b></span><strong>${kind==="vulnerable"?"＋":detail[2]<0?"−":"＋"}${percent(total)}</strong></header>${base==null?"":`<p class="battle-status-final"><span><small>基礎値</small>${formatBattleInteger(base)}</span><b><small>効果反映後</small>${formatBattleInteger(final)}</b></p>`}<div class="battle-status-effect-entries">${stack.map(effect=>`<article><header><b>${effect.sourceSkillName??effect.name??kind}</b><em>残り${Math.max(0,Number(effect.turns)||0)}ターン</em></header><small class="battle-status-effect-source">発動元：${effect.sourceName??"効果元不明"}</small><dl><div><dt>元効果</dt><dd>${percent(effect.original)}</dd></div><div><dt>減衰率</dt><dd>${percent(effect.attenuation)}</dd></div><div class="applied"><dt>最終効果</dt><dd>${percent(effect.applied)}</dd></div></dl></article>`).join("")}</div><footer><span>この項目の合計</span><strong>${kind==="vulnerable"?"＋":detail[2]<0?"−":"＋"}${percent(total)}</strong></footer></section>`}).join("");
  const ailmentRows=ailments.map(effect=>`<article class="battle-status-ailment"><header><small>状態異常</small><b>${effect.name??effect.id??effect.kind}</b></header><strong>残り${Math.max(0,Number(effect.turns)||0)}ターン</strong><small>発動元：${effect.sourceName??effect.sourceSkillName??"継続状態"}</small></article>`).join("");
  const special=(ally?unitPreparationHelp419(battle,ally,stats):'')+ultimateLabels(battle,target).map(label=>`<p>${escapeAttribute(label)}</p>`).join("")+(hasHeroFortitude(target)?`<p><b>勇者のふんばり</b>：${heroFortitudeUsed(battle,target)?"使用済み":"残り1回・致死ダメージをHP1で耐える"}</p>`:"")+(Number(target.heroShield348)>0?`<p><b>盾</b>：残り ${formatBattleInteger(target.heroShield348)}</p>`:"");
- app.insertAdjacentHTML("beforeend",Modal(`${escapeAttribute(sourceName)}・状態効果`,`<div class="battle-status-detail-list detailed"><small>開いた時点の状態です</small>${special?`<section class="battle-status-special364">${special}</section>`:""}${groups}${ailmentRows||""}${groups||ailmentRows||special?"":"<p>状態効果はありません</p>"}${ally?'<button type="button" data-battle-unit-info>能力・装備・スキルを見る</button>':""}</div>`,"閉じる"));
+ app.insertAdjacentHTML("beforeend",Modal(`<span class="modal-title621"><small class="modal-context621">${escapeAttribute(sourceName)}</small><span class="modal-subject621">状態効果</span></span>`,`<div class="battle-status-detail-list detailed"><small>開いた時点の状態です</small>${special?`<section class="battle-status-special364">${special}</section>`:""}${groups}${ailmentRows||""}${groups||ailmentRows||special?"":"<p>状態効果はありません</p>"}${ally?'<button type="button" data-battle-unit-info>能力・装備・スキルを見る</button>':""}</div>`,"閉じる"));
  const modal=topModal(),close=()=>modal.remove();modal.classList.add("battle-status-detail-modal");modal._onDismiss=close;modal.querySelector("[data-modal-primary]").onclick=close;
  modal.querySelector("[data-battle-unit-info]")?.addEventListener("click",()=>{close();showBattleMonsterDetail(id)});
 
@@ -7218,7 +7232,7 @@ function lose(){
  const modal=topModal(),returnHome=()=>{modal?.remove();stopGame();battle=null;activeEnemy=null;screen="home";render()};modal._onDismiss=returnHome;modal.querySelector("[data-modal-primary]").onclick=returnHome
 }
 // The isolated frame starts combat only after the complete module has loaded.
-if(globalThis.__practiceBoot450){globalThis.__practiceStart483=startPracticeChild450}else{
+if(globalThis.__practiceBoot450){globalThis.__practiceStart483=startPracticeChild450}else if(!save.readOnlyReason621&&!saveProtectionPaused621){
 if(retireLegacyCampaignSairanBattle())save.save();
 normalizeEquipmentState();
 if(save.state.player.inRun&&!save.state.activeBattle)screen="explore";
@@ -7236,8 +7250,8 @@ if(screen==="campaignFinalFloor"){const finalLedger=campaignHeroLedger();if(fina
 if(retireLegacyCampaignBossRewardChoices())save.save();
 const resumedSavedBattle=resumeSavedBattle();
 if(!resumedSavedBattle)render();
-if(!resumedSavedBattle)setTimeout(()=>resumePendingEmergency(),180);
-if(!resumedSavedBattle)setTimeout(()=>{notifyInterruptedGuestProgressRecovery();showLegacyOnlineProgressRecovery()},720);
+if(!resumedSavedBattle)setTimeout(()=>{if(save.readOnlyReason621||saveProtectionPaused621)return;resumePendingEmergency()},180);
+if(!resumedSavedBattle)setTimeout(()=>{if(save.readOnlyReason621||saveProtectionPaused621)return;notifyInterruptedGuestProgressRecovery();showLegacyOnlineProgressRecovery()},720);
 const skillRebalance=save.state.abyssSkillRebalance;
 if(skillRebalance?.refund>0&&!skillRebalance.notifiedAt){
  skillRebalance.notifiedAt=new Date().toISOString();
@@ -7249,13 +7263,13 @@ if(skillRebalance?.refund>0&&!skillRebalance.notifiedAt){
 ensureOnlinePartyController();
 queueMicrotask(()=>{ensurePowerRankingConnection({force:true});schedulePowerRankingPublish({initial:true})});
 setInterval(()=>{
- if(document.visibilityState==="hidden")return;
+ if(document.visibilityState==="hidden"||save.readOnlyReason621)return;
  ensurePowerRankingConnection();
  schedulePowerRankingPublish();
  if(Date.now()-powerRankingLastPublishedAt>=300000)publishPowerRankingSnapshot({force:true});
 },5000);
 document.addEventListener("visibilitychange",()=>{
- if(document.visibilityState!=="visible")return;
+ if(document.visibilityState!=="visible"||save.readOnlyReason621)return;
  ensurePowerRankingConnection({force:true});
  setTimeout(()=>publishPowerRankingSnapshot({force:true}),900);
 });

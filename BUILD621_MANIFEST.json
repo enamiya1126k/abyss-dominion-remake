@@ -1,0 +1,100 @@
+{
+  "version": "3.1.300",
+  "build": 621,
+  "baseCommit": "c56e1a27a6fa53d9f5869f79dc060121e10aa2ca",
+  "saveKey": "abyss-dominion-remake-v001",
+  "saveSchemaVersion": 84,
+  "runtimeFileCount": 15,
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 312657,
+      "sha256": "c22346676bd1b8fcceb2f61ebf08c31c15805d7fbeed634da7d338c50b25038b",
+      "gitBlobSha": "325326d7b9199929760a01ce679e958deeaf962f"
+    },
+    {
+      "path": "src/main.js",
+      "bytes": 1165441,
+      "sha256": "76c615f6f751448f8282023c3ea8ec83eb7f1e3fbdb280c76fc08c901c629e83",
+      "gitBlobSha": "f6080e2932f8e414bfee8888e2f44702bcdb4f82"
+    },
+    {
+      "path": "src/core/config.js",
+      "bytes": 2257,
+      "sha256": "0d35be7e438db35b40180941aa6c457a047632ebcc9154a7942185ca290a020a",
+      "gitBlobSha": "93d0fba03fb4ecf1c88f1fdf1bfca94215cca440"
+    },
+    {
+      "path": "src/services/SaveService.js",
+      "bytes": 92704,
+      "sha256": "4ecfebe6276d32f590ea7fd1a83dab4911def9ed6db2e8c742751fe52544eebb",
+      "gitBlobSha": "17581fd9030ec3db1e5955055f4027807f6f70ee"
+    },
+    {
+      "path": "src/services/SaveCoordination621.js",
+      "bytes": 9945,
+      "sha256": "410563e0aae818694fd5556050714c004e1dde4cc1bc986d020e731fa1ee75c5",
+      "gitBlobSha": "23b9d88e63caff754a7474f4f163a386c8dcd713"
+    },
+    {
+      "path": "src/ui/SaveRecovery621.js",
+      "bytes": 8851,
+      "sha256": "3216f7d68a418209a207e2ad5efe1f50009dc200bca6e2188c249667f2d9fe3a",
+      "gitBlobSha": "8ff59417c2ba3a5efe5a22d42baa06f52f7f6945"
+    },
+    {
+      "path": "src/ui/screens/SettingsScreen.js",
+      "bytes": 5482,
+      "sha256": "1c2a997b741565b5ed1f71918acc45f5a034bea3570cdd26076f87085587c075",
+      "gitBlobSha": "cc9c05203228fc19f03409ae1848ec7c35dc35d5"
+    },
+    {
+      "path": "src/ui/components/PlayerNameForm.js",
+      "bytes": 1105,
+      "sha256": "c97a3edc16734f4b7b55ff37bd8b548441c6b3b9ab2949fe60ca708a41a6f4c3",
+      "gitBlobSha": "2e7a93956e3eb4b7d5cda441c6a6c12e49c19d91"
+    },
+    {
+      "path": "src/worldRaid/WorldRaidOfflineCache430.js",
+      "bytes": 4621,
+      "sha256": "7854effd2169a06dc688172e2895c73ddb59f36aa333dccf3a3556650b850825",
+      "gitBlobSha": "0d46a99f2c25d2b645086fd91d30acd48a70f142"
+    },
+    {
+      "path": "src/worldRaid/OfflineReadiness621.js",
+      "bytes": 8384,
+      "sha256": "9ec37cd55f40f5f068fdd3cd0ad8e997743029e94ad4d440edc3a00789276aee",
+      "gitBlobSha": "72b06c844e640cfbf6bea60a848a69b7ebabf208"
+    },
+    {
+      "path": "src/Styles/build621-save-protection.css",
+      "bytes": 1750,
+      "sha256": "017a5d9a19a188213df95b3e59795f2e1386707f6cf299628a4b540b4726b6ae",
+      "gitBlobSha": "cf1efc88bdda0cb5c6a4c2d67d426051d534c6f6"
+    },
+    {
+      "path": "src/Styles/build621-ui-polish.css",
+      "bytes": 2792,
+      "sha256": "c59e2d2e36b477a1e5271caeaa0231166fc32e6e1bde726e360552ab298aa300",
+      "gitBlobSha": "a280563b5d13e3ff66d418c4e5e18fc272d4e800"
+    },
+    {
+      "path": "src/Styles/build621-offline-status.css",
+      "bytes": 1613,
+      "sha256": "74edd327d1b1489cb5ef5a4ef14cb6a2f7df26845ca1f67b936441125c58cbdc",
+      "gitBlobSha": "8688febbfee5d190126d6c39733f71f4b9a3b68e"
+    },
+    {
+      "path": "world-raid-offline621-sw.js",
+      "bytes": 3490,
+      "sha256": "34b9f47cb8f720f75e3a9f7c7c42be08b1ea19b5cff9f5aed9e01d3675f61146",
+      "gitBlobSha": "82aa46e902449da023dbcfd4e6b5c113794af4d2"
+    },
+    {
+      "path": "world-raid-offline621-assets.json",
+      "bytes": 61028,
+      "sha256": "ea85d5b584a4945987adcba667db0e6668a3eeaddb987ebaffc33d541b31701b",
+      "gitBlobSha": "fdbe8df2e4966b21559c515ed135e97c3a712d88"
+    }
+  ]
+}

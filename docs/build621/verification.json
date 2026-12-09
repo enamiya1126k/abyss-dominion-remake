@@ -1,0 +1,51 @@
+{
+  "version": "3.1.300-build621",
+  "dateJapan": "2026-12-09",
+  "baseCommit": "c56e1a27a6fa53d9f5869f79dc060121e10aa2ca",
+  "tests": {
+    "command": "node --experimental-vm-modules --test tests/build619-*.test.mjs tests/build620-*.test.mjs tests/build621-*.test.mjs tools/build621/release.test.mjs",
+    "total": 126,
+    "passed": 126,
+    "failed": 0,
+    "skipped": 0,
+    "groups": {
+      "build619ManualTrialRegression": 32,
+      "build620PresentationAndDamageRegression": 35,
+      "build621SaveSafety": 16,
+      "build621RecoveryUI": 11,
+      "build621OfflineReadiness": 11,
+      "build621SettingsAndStyles": 6,
+      "build621ReleaseAndStartup": 15
+    }
+  },
+  "invariants": {
+    "saveKey": "abyss-dominion-remake-v001",
+    "saveSchemaVersion": 84,
+    "saveMigrationBodyUnchanged": true,
+    "saveMigrationBodySha256": "36881df8e5937c33b59608f96fad9e9c04a8972eccfec06ed6d8a578c7335ac6",
+    "configChangesOnlyApplicationVersion": true,
+    "retainedRuntimeModules": 6,
+    "oldOfflineAssets": 1490,
+    "addedOfflineAssets": 6,
+    "totalOfflineAssets": 1496,
+    "runtimeReplacementFiles": 15
+  },
+  "reviewFindingsAddressed": [
+    "Block startup on initial save failure as well as load failure",
+    "Show only one recovery dialog on synchronous re-entrant protection events",
+    "Recheck protection after main dependency loading",
+    "Reject already scheduled emergency recovery and ranking callbacks after protection",
+    "Fail closed if supported Web Locks API rejects instead of switching lock domains"
+  ],
+  "limits": [
+    "Old already-running Build620 tabs must be closed; old code does not participate in writer coordination",
+    "Unsupported Web Locks uses a storage lease and raw comparison, without a cross-process atomic-CAS guarantee",
+    "Save failures tested in controlled mock storage; existing live saves were not corrupted for testing",
+    "Mobile Safari hardware has not been tested in this environment"
+  ],
+  "historicalTests": {
+    "build415": "Not part of this release gate. A full historical sweep reported missing partial-checkout dependencies in build415-balance and build415-boundaries; current trial behavior is covered by Build619 regression tests.",
+    "olderReleaseGates": "Build619/620 release gate files are specific to their release identifiers; Build621 uses its own current gate."
+  },
+  "browserVerification": "Deployment and live smoke checks are recorded in the release PR; this file describes pre-deployment automated verification."
+}

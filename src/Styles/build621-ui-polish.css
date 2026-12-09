@@ -1,0 +1,90 @@
+/* Reuse the existing raid frames. The left fifth belongs to the medal;
+   the portrait, name and score each keep their own grid column. */
+#app .raid-ranking-row439:is(.podium-1, .podium-2, .podium-3) {
+  --raid-portrait621: clamp(36px, 12vw, 56px);
+  grid-template-columns: 20% var(--raid-portrait621) minmax(0, 1fr) clamp(76px, 25vw, 132px) !important;
+  gap: 6px !important;
+}
+
+#app .raid-ranking-row439:is(.podium-1, .podium-2, .podium-3) > .power-ranking-avatar {
+  grid-column: 2;
+  grid-row: 1;
+  width: var(--raid-portrait621) !important;
+  height: var(--raid-portrait621) !important;
+  min-width: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+#app .raid-ranking-row439:is(.podium-1, .podium-2, .podium-3) > .power-ranking-avatar > .monster-visual,
+#app .raid-ranking-row439:is(.podium-1, .podium-2, .podium-3) > .power-ranking-avatar > .raid-portrait-placeholder439 {
+  width: var(--raid-portrait621) !important;
+  height: var(--raid-portrait621) !important;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+#app .raid-ranking-row439:is(.podium-1, .podium-2, .podium-3) > .power-ranking-identity {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+}
+
+#app .raid-ranking-row439:is(.podium-1, .podium-2, .podium-3) > strong {
+  grid-column: 4;
+  grid-row: 1;
+  min-width: 0;
+}
+
+#app .raid-ranking-row439:is(.podium-1, .podium-2, .podium-3) > i {
+  display: none;
+}
+
+/* Only these two long dialog headings get a context/title split. */
+#app :is(.boss-gate-modal-v2, .battle-status-detail-modal) > .game-modal-card > h2 .modal-title621,
+#app :is(.boss-gate-modal-v2, .battle-status-detail-modal) > .game-modal-card > h2 .modal-context621,
+#app :is(.boss-gate-modal-v2, .battle-status-detail-modal) > .game-modal-card > h2 .modal-subject621 {
+  display: block;
+}
+
+#app :is(.boss-gate-modal-v2, .battle-status-detail-modal) > .game-modal-card > h2 .modal-context621 {
+  font-size: .55em;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#app :is(.boss-gate-modal-v2, .battle-status-detail-modal) > .game-modal-card > h2 .modal-subject621 {
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+#app :is(.boss-gate-modal-v2, .emergency-warning) .manual-attempt-counter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+#app :is(.boss-gate-modal-v2, .emergency-warning) .manual-attempt-counter > small {
+  display: block;
+  line-height: 1.6;
+}
+
+#app .settings-screen-v3 .gm-master-panel > .gm-summary621 {
+  min-height: 44px;
+  align-content: center;
+  color: inherit;
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+#app .settings-screen-v3 .gm-master-panel > .gm-summary621:focus-visible {
+  outline: 2px solid #ffe4a4;
+  outline-offset: 2px;
+}
+
+#app .settings-screen-v3 .gm-master-panel > .gm-details621 {
+  padding-top: 8px;
+}

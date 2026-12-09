@@ -1,4 +1,5 @@
 import {normalizeChapterTwoPairNicknames406} from '../data/chapterTwoPairNames406.js?v=3.1.86-build406';
+import {getSaveCoordination621,readStoredSave621,reportSaveProtection621,saveProtectionError621} from './SaveCoordination621.js';
 import{recoverChapterTwoPending402}from"../core/ChapterTwoRecovery402.js?v=3.1.82-build402";
 import{normalizeVajraRaidWeapon,RAID_VAJRA_SPRITE}from"../core/RaidPresentation.js?v=3.1.48-build368";
 import{SAVE_KEY,APP_VERSION,SAVE_SCHEMA_VERSION,MAX_PARTY_SIZE,TRUE_MAX_LEVEL,ENDGAME_MAX_LEVEL,MONSTER_STAR_MAX,normalizeBattleSpeed}from"../core/config.js?v=3.1.88-build408";
@@ -426,8 +427,19 @@ export function recoverEndedExpeditionBattle417(state){
 }
 
 export class SaveService{
- constructor(){if(globalThis.__practiceBoot450){this.loadFailed=false;this.state=structuredClone(globalThis.__practiceBoot450.state);this.save=()=>true;return}this.loadFailed=false;this.state=this.load();if(!this.loadFailed)this.save()}
- load(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return initialState();const parsed=JSON.parse(raw);if(!plainRecord(parsed))throw new TypeError("Saved data root must be an object");return this.migrate(parsed)}catch(e){console.error(e);this.loadFailed=true;this.lastLoadError={name:e?.name??"LoadError",message:String(e?.message??e),at:Date.now()};return initialState()}}
+ constructor(){if(globalThis.__practiceBoot450){this.loadFailed=false;this.state=structuredClone(globalThis.__practiceBoot450.state);this.save=()=>true;return}this.coordination621=getSaveCoordination621();this.loadFailed=false;this._lastPersistedRaw621=undefined;this._originalRead621=null;this.state=this.load();if(!this.loadFailed&&!this.readOnlyReason621)this.save()}
+ get readOnlyReason621(){if(globalThis.__practiceBoot450)return null;if(this.loadFailed)return this.lastLoadError;return this.coordination621?.ok?null:this.coordination621?.readState()??saveProtectionError621('SAVE_NOT_READY')}
+ getOriginalSaveRaw621(){return this._originalRead621?{...this._originalRead621}:{ok:false,raw:null,exists:null,error:saveProtectionError621('SAVE_NOT_READY')}}
+ load(){
+  const stored=readStoredSave621();this._originalRead621=stored;
+  if(stored.ok){this._lastPersistedRaw621=stored.raw;this.coordination621?.trackRaw(stored.raw);}
+  try{
+   if(!stored.ok)throw Object.assign(new Error(stored.error?.message??'Storage unavailable'),{name:stored.error?.causeName??'StorageError'});
+   if(this.readOnlyReason621){this.lastSaveError=this.readOnlyReason621;reportSaveProtection621(this.lastSaveError);return initialState();}
+   if(stored.raw===null)return initialState();
+   const parsed=JSON.parse(stored.raw);if(!plainRecord(parsed))throw new TypeError('Saved data root must be an object');return this.migrate(parsed);
+  }catch(e){console.error(e);this.loadFailed=true;this.lastLoadError={...saveProtectionError621('SAVE_LOAD_FAILED',e,this.coordination621?.mode),name:e?.name??'LoadError'};reportSaveProtection621(this.lastLoadError);return initialState();}
+ }
  migrate(s){
   if(!plainRecord(s))return initialState();
   const from=inferredSaveSchema(s,s.schemaVersion);
@@ -820,7 +832,7 @@ export class SaveService{
   // Never replace an unreadable original save merely because startup fell
   // back to a fresh in-memory state. An explicit full reset is the only path
   // that releases this protection.
-  if(this.loadFailed){this.lastSaveError={name:"RecoveryProtectedError",message:"Unreadable save is protected from overwrite",quota:false,bytes:0,at:Date.now()};return false}
+  const protectedReason=this.readOnlyReason621;if(protectedReason){this.lastSaveError={...protectedReason,quota:false,bytes:0};reportSaveProtection621(this.lastSaveError);return false}
   normalizeLionelAvatarState(this.state);
   this.state.appVersion=APP_VERSION;
   this.state.flags??={};
@@ -830,7 +842,9 @@ export class SaveService{
   let serialized;
   try{
    serialized=JSON.stringify(this.state);
-   localStorage.setItem(SAVE_KEY,serialized);
+   const written=this.coordination621.writeRaw(this._lastPersistedRaw621,serialized);
+   if(!written.ok){this.lastSaveError={...written.error,quota:false,bytes:serialized.length};return false;}
+   this._lastPersistedRaw621=serialized;
    const bytes=typeof TextEncoder!=="undefined"?new TextEncoder().encode(serialized).length:serialized.length*2;
    this.lastSaveSizeBytes=bytes;
    this.lastSaveError=null;
@@ -848,6 +862,7 @@ export class SaveService{
   }
  }
  reset(){
+  if(!globalThis.__practiceBoot450&&!this.coordination621?.ok){this.lastSaveError=this.readOnlyReason621;reportSaveProtection621(this.lastSaveError);return false}
   const ledgerReceipt=clearSerialRedemptionLedgerForFullReset();
   if(!ledgerReceipt.ok)return false;
   const previousState=this.state,previousLoadFailed=this.loadFailed;
@@ -859,3 +874,4 @@ export class SaveService{
   return false
  }
 }
+
