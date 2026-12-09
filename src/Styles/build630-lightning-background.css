@@ -1,0 +1,6 @@
+/* Lightning has three background layers. Keep the artwork fitted like the other arenas. */
+.side-battle-v2.battle-theme-lightning .side-battle-arena::before {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}

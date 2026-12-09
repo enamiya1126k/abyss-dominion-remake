@@ -1,5 +1,15 @@
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:"build630-lightning-background",
+  kind:"update",
+  icon:"🛠️",
+  label:"不具合修正",
+  publishedAt:"2026-12-09",
+  title:"雷属性区画の背景表示を修正",
+  body:"雷属性の戦闘背景だけが拡大されたように見える不具合を修正しました。背景の縮尺と表示位置を他の属性と揃え、床や奥行きが分かる表示にしました。",
+  details:["雷属性の戦闘背景の表示を修正しています","背景素材・戦闘バランス・セーブデータの仕様に変更はありません"]
+ },
+ {
   id:"build629-hero-battle-header",
   kind:"update",
   icon:"⚔️",
