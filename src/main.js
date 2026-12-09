@@ -427,7 +427,8 @@ function showContextGuide({id,title,text,target=null,confirmLabel=null,onConfirm
  const existing=document.querySelector(".context-guide");if(existing?.dataset.guideId===id)return true;clearContextGuide();
  const node=contextualGuideTarget(target);if(target&&!node)return false;
  node?.classList.add("context-guide-target");
- if(node&&!node.closest(".battle-screen,.explore-stage"))node.scrollIntoView?.({behavior:"smooth",block:"center",inline:"center"});
+ const equipmentPage=node?.closest(".equipment-screen-v2 .equipment-page");
+ if(node&&!(equipmentPage?.scrollTop>0)&&!node.closest(".battle-screen,.explore-stage"))node.scrollIntoView?.({behavior:"smooth",block:"center",inline:"center"});
  const rect=node?.getBoundingClientRect(),place=placement??(rect&&rect.top>innerHeight*.58?"top":rect&&rect.bottom<innerHeight*.42?"bottom":"bottom"),progress=contextualGuideProgress(guide);
  const card=document.createElement("aside");card.className=`context-guide place-${place}`;card.dataset.guideId=id;card.setAttribute("role","status");card.setAttribute("aria-live","polite");
  card.innerHTML=`<button type="button" class="context-guide-close" aria-label="あとで見る">×</button><small>FIRST ACTION GUIDE</small><b>${title}</b><p>${text}</p>${confirmLabel?`<button type="button" class="context-guide-confirm">${confirmLabel}</button>`:""}<span class="context-guide-progress">${progress.completed}/${progress.total}</span>`;

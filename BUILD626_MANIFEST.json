@@ -1,0 +1,70 @@
+{
+  "version": "3.1.305",
+  "build": 626,
+  "baseCommit": "ebd7e12305b6263ce17cc79bcd3bab61b0441625",
+  "publishedParentCommit": "7583d5e4a89ab4773cf3b4b61859503667ffd589",
+  "requiredBaseVersion": "3.1.303 / Build624 or 3.1.304 / Build625",
+  "includes": [
+    "Build625 equipment scroll and runtime recovery",
+    "Build626 tutorial scroll interference fix"
+  ],
+  "saveKey": "abyss-dominion-remake-v001",
+  "saveSchemaVersion": 84,
+  "runtimeFileCount": 9,
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 318035,
+      "sha256": "aa2e2220203759811bd6dbd25882939d5abffafa9861633272b09e603f8f503e",
+      "gitBlobSha": "14fd63585cb2b2a3ed9b94fd6f7b19e22510dac2"
+    },
+    {
+      "path": "src/main.js",
+      "bytes": 1179539,
+      "sha256": "c4324cd3020b47e5e25958240af11ea88d5a35cfe6537859b6a03d0778076396",
+      "gitBlobSha": "b9d45e5493c0da83ad242d0c0f5dd6fe1220dd7e"
+    },
+    {
+      "path": "src/core/config.js",
+      "bytes": 2257,
+      "sha256": "68421cdfadaa547bcbdcf9c4b4877a22b393c2306edfef03bf413a1c4afb06b2",
+      "gitBlobSha": "06f5e1a75860c1ac1c0d44f34751e5395ed0c508"
+    },
+    {
+      "path": "src/ui/SaveRecovery621.js",
+      "bytes": 12504,
+      "sha256": "3e093697f65d0a31bd08b00eba7076e8bcf88114289f46b8ab008104bda50fd3",
+      "gitBlobSha": "1430db748ff87f814e1a5a131dfca2c224e4f0af"
+    },
+    {
+      "path": "src/ui/EquipmentScroll625.js",
+      "bytes": 5430,
+      "sha256": "5f0a49224656454952eaf70959b75bed5a1eed3733ad501b149f0f14e921b1da",
+      "gitBlobSha": "02eb09287b6fda1c3170f4ebc65d1eeb8d6a9a1a"
+    },
+    {
+      "path": "src/worldRaid/WorldRaidOfflineCache430.js",
+      "bytes": 10063,
+      "sha256": "ba11ef1efb9ac5735ffdd3559dd16eac0ccc750d774a293e8fc51a8abfda42b4",
+      "gitBlobSha": "56bce06ba7a294062a30308c8f1d47e156591772"
+    },
+    {
+      "path": "src/worldRaid/OfflineReadiness621.js",
+      "bytes": 10833,
+      "sha256": "dacbf4e6cd4b278e64618935a19bead314770f9c6d5ced35efbb0973f2f99940",
+      "gitBlobSha": "2dd41d5c51867b1fc1264d009460feaf1454d497"
+    },
+    {
+      "path": "world-raid-offline626-sw.js",
+      "bytes": 7731,
+      "sha256": "2a1ff1ca314addda99d46c708467b6295b7571addd4c0cbdd88b7587e41989af",
+      "gitBlobSha": "03ad1a2e55a9de6f5461545658c3f2b5aee160dd"
+    },
+    {
+      "path": "world-raid-offline626-assets.json",
+      "bytes": 48001,
+      "sha256": "ee1721d725663e766a1719973fa4677e46fded33aba7e92d92f6338e5e485be6",
+      "gitBlobSha": "6353e850ade8cb45ec5cc183702b772213e3c25d"
+    }
+  ]
+}
