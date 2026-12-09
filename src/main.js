@@ -1750,13 +1750,14 @@ function bindHomePartyDrag(){
    if(event.button!=null&&event.button!==0)return;
    const memberId=unit.dataset.homePartyMember,slots=homePartySlots(save.state),sourceIndex=slots.indexOf(memberId);
    if(sourceIndex<0)return;
-   const start={x:event.clientX,y:event.clientY};
+   const pointerId=event.pointerId,start={x:event.clientX,y:event.clientY};
    let active=false,ghost=null,lastTarget=null,timer=setTimeout(()=>{
     active=true;unit.dataset.homeDragSuppress="1";unit.classList.add("home-party-dragging");document.body.classList.add("home-party-drag-active");
     ghost=unit.cloneNode(true);ghost.classList.add("home-party-drag-ghost");document.body.appendChild(ghost);
     ghost.style.left=`${start.x}px`;ghost.style.top=`${start.y}px`;navigator.vibrate?.(20);
    },350);
    const move=moveEvent=>{
+    if(moveEvent.pointerId!==pointerId)return;
     if(!active&&Math.hypot(moveEvent.clientX-start.x,moveEvent.clientY-start.y)>10){clearTimeout(timer);timer=null;return}
     if(!active||!ghost)return;
     moveEvent.preventDefault();ghost.style.left=`${moveEvent.clientX}px`;ghost.style.top=`${moveEvent.clientY}px`;
@@ -1765,10 +1766,12 @@ function bindHomePartyDrag(){
     lastTarget?.classList.add("drop-ready");
    };
    const finish=upEvent=>{
+    if(upEvent.pointerId!==pointerId)return;
     if(timer)clearTimeout(timer);
     document.removeEventListener("pointermove",move,true);document.removeEventListener("pointerup",finish,true);document.removeEventListener("pointercancel",finish,true);
     unit.classList.remove("home-party-dragging");document.body.classList.remove("home-party-drag-active");ghost?.remove();lastTarget?.classList.remove("drop-ready");
-    if(!active||upEvent.type==="pointercancel")return;
+    if(upEvent.type==="pointercancel")delete unit.dataset.homeDragSuppress;
+    if(!active||upEvent.type!=="pointerup")return;
     const target=dropTargetAt(upEvent.clientX,upEvent.clientY)??lastTarget;
     if(!target)return;
     const targetIndex=Number(target.dataset.homePartyDrop);
@@ -2141,7 +2144,8 @@ function refreshMonsterWorkshop(modal){
   };
   const finish=upEvent=>{
    if(upEvent.pointerId!==pointerId)return;
-   point={x:upEvent.clientX,y:upEvent.clientY};const dropped=active&&overTarget();cleanup();
+   point={x:upEvent.clientX,y:upEvent.clientY};const dropped=active&&upEvent.type==="pointerup"&&overTarget();cleanup();
+   if(upEvent.type==="pointercancel")delete card.dataset.workshopDragged;
    if(dropped){monsterWorkshop.targetId=monster.id;monsterWorkshop.selected.clear();refreshMonsterWorkshop(modal)}
   };
   document.addEventListener("pointermove",move,{capture:true,passive:false});document.addEventListener("pointerup",finish,true);document.addEventListener("pointercancel",finish,true);
@@ -2795,7 +2799,7 @@ function bindFormation(){
   if(event.button!=null&&event.button!==0)return;
   const memberId=handle.dataset.formationMemberDrag,sourceCard=handle.closest("[data-formation-index]");
   if(!memberId||!sourceCard)return;
-  const start={x:event.clientX,y:event.clientY};
+  const pointerId=event.pointerId,start={x:event.clientX,y:event.clientY};
   let active=false,ghost=null,lastTarget=null,timer=setTimeout(()=>{
    active=true;
    handle.dataset.formationDragged="1";
@@ -2810,6 +2814,7 @@ function bindFormation(){
   },360);
   const targetAt=(x,y)=>document.elementFromPoint(x,y)?.closest?.("[data-formation-index]");
   const move=moveEvent=>{
+   if(moveEvent.pointerId!==pointerId)return;
    if(!active&&Math.hypot(moveEvent.clientX-start.x,moveEvent.clientY-start.y)>11){clearTimeout(timer);timer=null;return}
    if(!active||!ghost)return;
    moveEvent.preventDefault();
@@ -2819,6 +2824,7 @@ function bindFormation(){
    if(lastTarget!==target){lastTarget?.classList.remove("formation-drop-ready");target?.classList.add("formation-drop-ready");lastTarget=target}
   };
   const finish=upEvent=>{
+   if(upEvent.pointerId!==pointerId)return;
    if(timer)clearTimeout(timer);
    document.removeEventListener("pointermove",move,true);
    document.removeEventListener("pointerup",finish,true);
@@ -2826,7 +2832,8 @@ function bindFormation(){
    sourceCard.classList.remove("formation-dragging");
    lastTarget?.classList.remove("formation-drop-ready");
    ghost?.remove();
-   if(!active)return;
+   if(upEvent.type==="pointercancel")delete handle.dataset.formationDragged;
+   if(!active||upEvent.type!=="pointerup")return;
    const target=targetAt(upEvent.clientX,upEvent.clientY),toIndex=Number(target?.dataset.formationIndex),fromIndex=save.state.party.indexOf(memberId);
    if(Number.isInteger(toIndex)&&fromIndex>=0&&toIndex!==fromIndex){
     const party=[...save.state.party],removed=party.splice(fromIndex,1)[0];
@@ -3365,14 +3372,38 @@ function openPermanentSignatureGacha(){
  app.insertAdjacentHTML("beforeend",Modal("常設・専用装備契約",`<div class="gacha-count-picker permanent-signature-picker" data-summon-art440="signature"><div class="gacha-count-copy"><small>PERMANENT SIGNATURE EQUIPMENT</small><h3>専用装備契約</h3><p>1枠ごとの専用装備当選率はカテゴリ全体で <strong>${rate}%</strong>。外れは通常装備です。</p><p>当選キャラは均等抽選。未所持部位がある場合は、その部位を72%で優先します。</p><p><b>確定枠・天井・10連保証はありません。</b></p></div><div class="gacha-count-grid">${counts.map(count=>`<button type="button" data-permanent-signature-count="${count}" class="summon-pull436"><img class="summon-button-art436" src="./assets/ui/build436/summon-button.webp" alt="" aria-hidden="true"><b><em>${count}</em>回召喚</b><small>${pixelIcon("crystal")} ${gachaCost(count,"standard").toLocaleString()}</small></button>`).join("")}</div><details class="signature-pool-list"><summary>対象キャラ ${pool.length}体を確認</summary><div>${poolRows}</div></details><small>深淵・十神・シリアル限定の「えなみ／より／りおん／ひで」は排出対象外です。</small></div>`,"戻る"));
  const modal=topModal();modal.classList.add("gacha-count-modal");modal.querySelectorAll("[data-permanent-signature-count]").forEach(button=>button.onclick=()=>performPermanentSignatureGacha(button.dataset.permanentSignatureCount));modal.querySelector("[data-modal-primary]").onclick=()=>modal.remove();
 }
+function commitSummon622(change,{campaign="standard"}={}){
+ if(save.readOnlyReason621||saveProtectionPaused621)return{ok:false,protected:true};
+ let starterGuideChanged=false;
+ // Commit currency, every reward and its guide state together. The result
+ // presentation must not save again or roll back an already committed draw.
+ const committed=chapterTwoCommit(()=>{
+  const result=change();if(result?.ok===false)return result;
+  if(!Array.isArray(result?.results)||!result.results.length||result.results.some(entry=>!entry||entry.ok===false))return{ok:false,message:"召喚対象を準備できませんでした"};
+  if(campaign==="beginner"){
+   const guide=contextualGuideState();setGuidePending(guide,"starterGacha",false);starterGuideChanged=completeGuideStep(guide,"starter_gacha_pull");
+  }
+  const newest=[...result.results].reverse().find(entry=>entry.type==="monster")?.item;
+  if(newest?.id&&!contextGuideDone("party_add")){
+   const guide=contextualGuideState();guide.newestMonsterId=newest.id;setGuidePending(guide,"partyAdd",true);
+  }
+  return result;
+ });
+ if(committed.ok&&campaign==="beginner"){
+  clearContextGuide();if(starterGuideChanged)setTimeout(()=>{if(!save.readOnlyReason621&&!saveProtectionPaused621)scheduleContextGuide()},180);
+ }
+ return committed;
+}
 function performPermanentSignatureGacha(count=1){
+ if(save.readOnlyReason621||saveProtectionPaused621)return;
  count=[1,10].includes(Number(count))?Number(count):1;const cost=gachaCost(count,"standard");
  if(save.state.equipment.length+count>500)return showToast(`装備所持枠が不足しています（${save.state.equipment.length}/500）`);
  if((save.state.player.crystals??0)<cost)return showToast(`魔晶石が足りません（必要 ${cost}個）`);
+ const committed=commitSummon622(()=>{
  save.state.player.crystals-=cost;
  const results=Array.from({length:count},()=>rollPermanentSignatureHit()?summonPermanentSignatureGear():summonOne({mode:"equipment",guaranteedEquipment:true}));
- if(results.some(result=>!result)){save.state.player.crystals+=cost;return showToast("召喚対象を準備できませんでした")}
- showSummonResults(results,false,{campaign:"permanent-signature"});
+ return{ok:true,results};});if(!committed.ok){if(committed.message)showToast(committed.message);return;}
+ showSummonResults(committed.results,false,{campaign:"permanent-signature"});
 }
 function weekdayGachaKindAllowed(kind,schedule=weekdayGachaSchedule()){if(kind==="tenGod")return false;return schedule.kind==="sunday"?schedule.factions.includes(kind):schedule.kind===kind}
 function openWeekdayGachaPicker(kind){
@@ -3383,14 +3414,18 @@ function openWeekdayGachaPicker(kind){
  const modal=topModal();modal.classList.add("gacha-count-modal");modal.querySelectorAll("[data-weekday-count]").forEach(button=>button.onclick=()=>performWeekdayGacha(kind,button.dataset.weekdayCount));modal.querySelector("[data-modal-primary]").onclick=()=>modal.remove();
 }
 function performWeekdayGacha(kind,count=1){
+ if(save.readOnlyReason621||saveProtectionPaused621)return;
  if(kind==="tenGod")return showToast("十神召喚は廃止されました。欠片契約から入手できます");
  const schedule=weekdayGachaSchedule();if(!weekdayGachaKindAllowed(kind,schedule))return showToast("日付が変わりました。召喚画面を開き直してください");count=Math.max(1,Math.min(10,Math.floor(Number(count)||1)));
  if(kind==="signature"&&!signatureEligibleOwners(save.state).length)return showToast("LR以上の仲間が必要です");
  if(kind==="abyss"&&save.state.monsters.length+count>MONSTER_STORAGE_CAP)return showToast(`モンスター所持枠が不足しています（${save.state.monsters.length}/${MONSTER_STORAGE_CAP}）`);
  if(kind==="signature"&&save.state.equipment.length+count>500)return showToast(`装備所持枠が不足しています（${save.state.equipment.length}/500）`);
- const cost=weekdayGachaCost(kind,count);if((save.state.player.crystals??0)<cost)return showToast(`魔晶石が足りません（必要 ${cost}個）`);save.state.player.crystals-=cost;
- const results=Array.from({length:count},()=>kind==="experience"?summonExperiencePack():kind==="signature"?summonSignatureGear():rollWeekdayEndgameHit()?summonEndgameGacha(kind):summonOne({mode:"monster",guaranteedMonster:true}));if(results.some(result=>!result)){save.state.player.crystals+=cost;return showToast("召喚対象を準備できませんでした")}
- showSummonResults(results,false,{campaign:`weekday-${kind}`});
+ const cost=weekdayGachaCost(kind,count);if((save.state.player.crystals??0)<cost)return showToast(`魔晶石が足りません（必要 ${cost}個）`);
+ const committed=commitSummon622(()=>{
+ save.state.player.crystals-=cost;
+ const results=Array.from({length:count},()=>kind==="experience"?summonExperiencePack():kind==="signature"?summonSignatureGear():rollWeekdayEndgameHit()?summonEndgameGacha(kind):summonOne({mode:"monster",guaranteedMonster:true}));
+ return{ok:true,results};});if(!committed.ok){if(committed.message)showToast(committed.message);return;}
+ showSummonResults(committed.results,false,{campaign:`weekday-${kind}`});
 }
 function summonGuerrillaOne({guaranteedRare=false}={}){const rarity=rollSummonRarity(guaranteedRare?"guaranteed":"normal");return summonOne({mode:"monster",guaranteedMonster:true,forcedRarity:rarity})}
 function summonGoldOne(){const roll=Math.random()*100,amount=roll<.02?99_999_999:roll<.5?10_000_000:roll<3?1_000_000:roll<8?100_000:roll<20?10_000:roll<45?1_000:100,rarity=amount===99_999_999?"神話":amount>=10_000_000?"LR":amount>=1_000_000?"UR":amount>=100_000?"SSR":amount>=10_000?"SR":amount>=1_000?"R":"N";save.state.player.gold=Math.min(Number.MAX_SAFE_INTEGER,(save.state.player.gold??0)+amount);return{type:"gold",rarity,displayRarity:rarity,name:`${amount.toLocaleString()}G`,amount,item:{slot:"gold",name:`${amount.toLocaleString()}G`},isNew:false}}
@@ -3436,9 +3471,9 @@ function openChapterTwoGacha397(){
  modal.querySelector('[data-gacha-rarity406]').onclick=openRarityGuide;
  let committed=false;
  modal.querySelectorAll('[data-chapter397-pull]').forEach(button=>button.onclick=()=>{
-  if(committed||!modal.isConnected)return;
+  if(committed||!modal.isConnected||save.readOnlyReason621||saveProtectionPaused621)return;
   if(battle)return showToast('戦闘を終えてから召喚してください。');
-  const result=chapterTwoCommit(()=>drawChapterTwoGacha397(save.state,Number(button.dataset.chapter397Pull)));
+  const result=commitSummon622(()=>drawChapterTwoGacha397(save.state,Number(button.dataset.chapter397Pull)),{campaign:'chapterTwo397'});
   if(!result.ok){if(result.message)showToast(result.message);return;}
   committed=true;modal.querySelectorAll('[data-chapter397-pull]').forEach(b=>b.disabled=true);
   showSummonResults(result.results,false,{campaign:'chapterTwo397'});
@@ -3504,6 +3539,7 @@ function openGachaCountPicker(mode,campaignId="standard"){
  modal.querySelector('[data-modal-primary]').onclick=()=>modal.remove();
 }
 function performGachaBatch(mode,count,{campaign="standard",cost=gachaCost(count,campaign)}={}){
+ if(save.readOnlyReason621||saveProtectionPaused621)return;
  const freeCount={beginner:10,daily:1,tutorial:1}[campaign],maximum=freeCount??maxSummons439(save.state,mode,n=>gachaCost(n,campaign),MONSTER_STORAGE_CAP);
  count=validSummonCount439(count,maximum);if(count===null||freeCount&&count!==freeCount)return showToast(maximum?`現在は${maximum}回まで召喚できます。`:'魔晶石または所持枠が不足しています。');
  cost=gachaCost(count,campaign);save.state.gacha??={};
@@ -3516,7 +3552,7 @@ function performGachaBatch(mode,count,{campaign="standard",cost=gachaCost(count,
  const monsterSpace=Math.max(0,MONSTER_STORAGE_CAP-save.state.monsters.length),equipmentSpace=Math.max(0,500-save.state.equipment.length);
  if(mode==="mixed"&&monsterSpace+equipmentSpace<count)return showToast(`所持枠が不足しています（空き ${monsterSpace+equipmentSpace}枠 / 必要 ${count}枠）`);
  if(save.state.player.crystals<cost)return showToast(`魔晶石が足りません（必要 ${cost}個）`);
- const committed=chapterTwoCommit(()=>{
+ const committed=commitSummon622(()=>{
  save.state.player.crystals-=cost;if(campaign==="beginner")save.state.gacha.firstTenUsed=true;if(campaign==="daily")save.state.gacha.lastDailyKey=localDayKey();if(campaign==="tutorial")save.state.gacha.tutorialFreeSummons=Math.max(0,(save.state.gacha.tutorialFreeSummons??0)-1);
  const pityEligible=cost>0&&!['gold','guerrilla'].includes(mode);let beginnerTopTierSeen=false;
  const results=Array.from({length:count},(_,index)=>{
@@ -3534,11 +3570,8 @@ function performGachaBatch(mode,count,{campaign="standard",cost=gachaCost(count,
   const forcedSlot=["weapon","armor","accessory"].includes(effectiveMode)?effectiveMode:null;
   return summonOne({mode:effectiveMode,guaranteedMonster:effectiveMode==="monster",guaranteedEquipment:effectiveMode==="equipment"||Boolean(forcedSlot),equipmentSlot:forcedSlot,guaranteedRare:guarantee,forcedRarity:pityRarity,monsterRate:campaign==="daily"?.3:.5});
  });
- return{ok:true,results};});if(!committed.ok)return;
+ return{ok:true,results};},{campaign});if(!committed.ok){if(committed.message)showToast(committed.message);return;}
  const results=committed.results;
- if(campaign==="beginner"){
-  const guide=contextualGuideState();setGuidePending(guide,"starterGacha",false);completeContextGuide("starter_gacha_pull",{quiet:true});
- }
  showSummonResults(results,false,{campaign});
 }
 function performGacha(type){
@@ -3548,16 +3581,20 @@ function performGacha(type){
 }
 function openDeepGacha(){if(!hasCleared1000(save.state))return alert("深淵召喚は70階・七深淵制覇後に解放されます");const single=premiumCrystalCost(25),ten=premiumCrystalCost(225),body=`<div class="gacha-head deep"><b>深淵の力を召喚する</b><div class="gacha-head-actions"><span>${pixelIcon("crystal")} ${save.state.player.crystals}</span><button type="button" id="openRarityGuide" class="rarity-help">？</button></div></div><div class="gacha-menu deep-gacha-menu"><button data-deep-gacha="monster-single"><b>${pixelIcon("summon")} 深淵モンスター召喚　${pixelIcon("crystal")} ${single}</b><small>深層モンスターの深淵個体を召喚</small></button><button data-deep-gacha="monster-ten"><b>${pixelIcon("summon")} 深淵モンスター10連　${pixelIcon("crystal")} ${ten}</b><small>10体すべて深淵個体</small></button><button data-deep-gacha="equipment-single"><b>${pixelIcon("equipment")} 深淵装備召喚　${pixelIcon("crystal")} ${single}</b><small>深淵の名を冠するLR装備</small></button><button data-deep-gacha="equipment-ten"><b>${pixelIcon("equipment")} 深淵装備10連　${pixelIcon("crystal")} ${ten}</b><small>10個すべて深淵装備</small></button></div><p class="gacha-footnote">十神は深淵召喚からも排出されません。</p>`;app.insertAdjacentHTML("beforeend",Modal("深淵召喚",body,"閉じる"));document.querySelectorAll("[data-deep-gacha]").forEach(b=>b.onclick=()=>performDeepGacha(b.dataset.deepGacha));document.getElementById("openRarityGuide")?.addEventListener("click",openRarityGuide);topModalButton().onclick=closeTopModal}
 function performDeepGacha(type){
+ if(save.readOnlyReason621||saveProtectionPaused621)return;
  const mode=type.startsWith("monster")?"monster":"equipment",count=type.endsWith("ten")?10:1,cost=premiumCrystalCost(count===10?225:25);
  if(mode==="monster"&&save.state.monsters.length+count>MONSTER_STORAGE_CAP)return showToast(`モンスター所持枠が不足しています（${save.state.monsters.length}/${MONSTER_STORAGE_CAP}）`);
  if(mode==="equipment"&&save.state.equipment.length+count>500)return showToast(`装備所持枠が不足しています（${save.state.equipment.length}/500）`);
  if(save.state.player.crystals<cost)return alert("魔晶石が足りない");
+ const committed=commitSummon622(()=>{
  save.state.player.crystals-=cost;
  const results=Array.from({length:count},()=>summonOne({mode,guaranteedMonster:mode==="monster",guaranteedEquipment:mode==="equipment",deep:true}));
- showSummonResults(results,true);
+ return{ok:true,results};});if(!committed.ok){if(committed.message)showToast(committed.message);return;}
+ showSummonResults(committed.results,true);
 }
 function showSummonResults(results,deep=false,{campaign="standard"}={}){
- const newest=[...results].reverse().find(result=>result.type==="monster")?.item;if(newest)markNewMonsterForGuide(newest);save.save();if(deep)closeTopModal();document.querySelectorAll(".gacha-modal-v2,.gacha-count-modal").forEach(modal=>modal.remove());
+ if(save.readOnlyReason621||saveProtectionPaused621)return;
+ if(deep)closeTopModal();document.querySelectorAll(".gacha-modal-v2,.gacha-count-modal").forEach(modal=>modal.remove());
  app.insertAdjacentHTML("beforeend",Modal(deep?"深淵召喚結果":"召喚結果",`<div class="gacha-reveal">
   <div class="gacha-reveal-stage"><i></i><span>${deep?"ABYSS":"SUMMON"}</span><b>運命の扉が開く――</b></div>
   <button type="button" class="gacha-reveal-skip" data-gacha-skip>通常演出をSKIP ›</button>
