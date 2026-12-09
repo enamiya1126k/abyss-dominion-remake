@@ -108,7 +108,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 const report={engine:'Chromium',productionStylesheets:stylesheetLinks.length,
  fixture:'Actual production gate, dossier, dismiss handlers, quota/day functions, character text, notice UI/data, and all CSS. Fixed in-memory normalized state, art placeholders and encounter boundary spy. No storage or external connections; battle/quota consumption is not simulated.',
- viewports:[],checks:[],scrollRestorations:[],failures:[],pageErrors:[],resourceErrors:[],externalRequests:[]};
+ viewports:[],checks:[],scrollports:[],scrollRestorations:[],failures:[],pageErrors:[],resourceErrors:[],externalRequests:[]};
 let browser;
 async function frames(page){await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));}
 async function check(name,fn){await fn();report.checks.push(name);}
@@ -153,18 +153,37 @@ async function checkRemaining(page,remaining){
 async function bottomReachable(page,selector,target){
  const data=await page.evaluate(({selector,target})=>{
   const scroller=document.querySelector(selector);scroller.scrollTop=scroller.scrollHeight;
-  const end=document.querySelector(target),r=scroller.getBoundingClientRect(),t=end.getBoundingClientRect();
-  return {max:scroller.scrollHeight-scroller.clientHeight,top:scroller.scrollTop,endBottom:t.bottom,viewportBottom:r.bottom,viewportTop:r.top};
+  const end=document.querySelector(target),r=scroller.getBoundingClientRect(),t=end.getBoundingClientRect(),ancestors=[];
+  let visibleTop=0,visibleBottom=innerHeight;
+  for(let el=end.parentElement;el;el=el.parentElement){
+   const style=getComputedStyle(el),rect=el.getBoundingClientRect();
+   ancestors.push({tag:el.tagName,className:el.className,panel:el.dataset.bossGatePanel||null,selected:el===scroller,
+    display:style.display,overflowX:style.overflowX,overflowY:style.overflowY,touchAction:style.touchAction,
+    clientHeight:el.clientHeight,scrollHeight:el.scrollHeight,scrollTop:el.scrollTop,top:rect.top,bottom:rect.bottom});
+   if(/^(?:auto|scroll|hidden|clip|overlay)$/.test(style.overflowY)){
+    visibleTop=Math.max(visibleTop,rect.top+el.clientTop);visibleBottom=Math.min(visibleBottom,rect.top+el.clientTop+el.clientHeight);
+   }
+  }
+  const hit=document.elementFromPoint((t.left+t.right)/2,(t.top+t.bottom)/2);
+  return {selector,max:scroller.scrollHeight-scroller.clientHeight,top:scroller.scrollTop,endTop:t.top,endBottom:t.bottom,
+   viewportBottom:r.bottom,viewportTop:r.top,visibleTop,visibleBottom,hitTarget:hit===end||end.contains(hit),ancestors};
  },{selector,target});
+ report.scrollports.push({viewport:page.viewportSize(),...data});
  assert.ok(Math.abs(data.max-data.top)<=2,JSON.stringify(data));
- assert.ok(data.endBottom<=data.viewportBottom+2&&data.endBottom>=data.viewportTop,JSON.stringify(data));
+ assert.ok(data.endBottom<=data.visibleBottom+2&&data.endTop>=data.visibleTop-2,JSON.stringify(data));
+ assert.ok(data.hitTarget,'The last detail button must be visible and hit-testable: '+JSON.stringify(data));
 }
 async function openDetail(page,index=5){
  const button=page.locator('.boss-gate-modal-v2 [data-endgame-detail]').nth(index);
  await button.scrollIntoViewIfNeeded();await button.focus();await frames(page);
  await page.evaluate(()=>{
-  const gate=document.querySelector('.boss-gate-modal-v2'),scroller=gate.querySelector('.game-modal-body');
-  window.__returnSnapshot={gate,scroller,scroll:scroller.scrollTop,opener:document.activeElement,attempts:window.__fixture.status().dailyAttempts};
+  // Build263 gives each tab panel its own vertical scrollport. The common
+  // modal body contains that panel and need not itself have a scroll range.
+  const gate=document.querySelector('.boss-gate-modal-v2'),scroller=gate.querySelector('[data-boss-gate-panel="endgame"]');
+  const style=getComputedStyle(scroller);
+  window.__returnSnapshot={gate,scroller,scroll:scroller.scrollTop,opener:document.activeElement,attempts:window.__fixture.status().dailyAttempts,
+   scrollport:{selector:'[data-boss-gate-panel="endgame"]',overflowX:style.overflowX,overflowY:style.overflowY,
+    clientHeight:scroller.clientHeight,scrollHeight:scroller.scrollHeight}};
  });
  await button.click();await page.waitForFunction(()=>document.querySelectorAll('.game-modal').length===2);await frames(page);
  assert.equal(await page.locator('.endgame-character-bible').count(),1);
@@ -174,8 +193,8 @@ async function closeDetail(page,method){
  else await page.locator('.game-modal').last().locator(method==='x'?'[data-modal-dismiss]':'[data-modal-primary]').click();
  await page.waitForFunction(()=>document.querySelectorAll('.game-modal').length===1);await frames(page);
  const data=await page.evaluate(()=>{
-  const before=window.__returnSnapshot,gate=document.querySelector('.boss-gate-modal-v2'),scroller=gate?.querySelector('.game-modal-body');
-  return {requested:before.scroll,scroll:scroller?.scrollTop,maxScroll:Math.max(0,scroller.scrollHeight-scroller.clientHeight),sameGate:gate===before.gate,sameScroller:scroller===before.scroller,
+  const before=window.__returnSnapshot,gate=document.querySelector('.boss-gate-modal-v2'),scroller=gate?.querySelector('[data-boss-gate-panel="endgame"]');
+  return {scrollport:before.scrollport,requested:before.scroll,scroll:scroller?.scrollTop,maxScroll:Math.max(0,scroller.scrollHeight-scroller.clientHeight),sameGate:gate===before.gate,sameScroller:scroller===before.scroller,
    sameFocus:document.activeElement===before.opener,tab:gate.querySelector('[data-boss-gate-tab].active')?.dataset.bossGateTab,
    remaining:window.__fixture.status().remaining,saves:window.__fixture.stats.saves,challenges:window.__fixture.stats.challenges.length};
  });
@@ -203,7 +222,7 @@ try{
    await check(label+' zero remaining, ended labels, details available',()=>checkRemaining(page,0));
    await check(label+' gate geometry',()=>modalGeometry(page));
    if(viewport.width===390)await page.screenshot({path:path.join(OUT,'gate-zero-390.png')});
-   await check(label+' end of gate scroll is reachable',()=>bottomReachable(page,'.boss-gate-modal-v2 .game-modal-body','.endgame-gate-entry:last-child [data-endgame-detail]'));
+   await check(label+' end of gate scroll is reachable',()=>bottomReachable(page,'.boss-gate-modal-v2 [data-boss-gate-panel="endgame"]','.endgame-gate-entry:last-child [data-endgame-detail]'));
    for(const [index,method] of ['primary','x','escape'].entries()){
     await openDetail(page,5+index);
     await check(label+' dossier geometry '+method,()=>modalGeometry(page));

@@ -1,0 +1,72 @@
+{
+  "version": "3.1.307",
+  "build": 628,
+  "baseCommit": "a6ef136608f946a0168b0f05746f09b5c9fba913",
+  "requiredBaseVersion": "3.1.306 / Build627",
+  "saveKey": "abyss-dominion-remake-v001",
+  "saveSchemaVersion": 84,
+  "runtimeFileCount": 9,
+  "includes": [
+    "Daily challenge availability display and dossier return refresh",
+    "Archive outdated notice articles while preserving rewards and current guidance"
+  ],
+  "doesNotInclude": [
+    "Name reminder preview: awaiting user design approval"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 319637,
+      "sha256": "db095a05edc0b188fcb01e2c8db731359d1ca30718b31af4823e306c0572eaa8",
+      "gitBlobSha": "8da87aad0296521a0f2fee65580b0bbd84294397"
+    },
+    {
+      "path": "src/main.js",
+      "bytes": 1181193,
+      "sha256": "754474f60412bd68bc2dedc41b4d0039df1577da4d9ed51d9cb595a901906673",
+      "gitBlobSha": "e2ab122ec56ff1653d0f2506c3e672c464dcdffc"
+    },
+    {
+      "path": "src/core/NoticeSystem.js",
+      "bytes": 15559,
+      "sha256": "53d8aff19cbffb3dac140f6fab50ca773340a5c84d99a1e1e4092a54ca22e0c0",
+      "gitBlobSha": "391b531be5b0c1841ea181ad84a899383bf6ad15"
+    },
+    {
+      "path": "src/core/config.js",
+      "bytes": 2257,
+      "sha256": "80f590971de08461cfcfe3c1f4c46df43761890f22d0b60776cc7b6643ebc40a",
+      "gitBlobSha": "81df7cecadbee957e731c89694ad4746db22b3f0"
+    },
+    {
+      "path": "src/worldRaid/WorldRaidOfflineCache430.js",
+      "bytes": 10063,
+      "sha256": "faa9fd196781b2f2719c302296e0f1d47c0182c1c0bb86e5ec0d3d5ce79e6894",
+      "gitBlobSha": "04212f07adec01d12cef68d73f4e8d0802242982"
+    },
+    {
+      "path": "src/worldRaid/OfflineReadiness621.js",
+      "bytes": 10833,
+      "sha256": "453e297731caddb235e2f736b3cf03f099f5a0b9e99dc39b1723b700e5d70025",
+      "gitBlobSha": "6c3900e02c232cae32f09b529d5ea89fb08d67b4"
+    },
+    {
+      "path": "src/Styles/build628-trial-status.css",
+      "bytes": 1349,
+      "sha256": "68139b7d9de47cbf356048bb839efe7075b5a760061d61f9a5b37700456938b7",
+      "gitBlobSha": "873e333f9cca85bf813ffbf2cc5c2a153aad2d03"
+    },
+    {
+      "path": "world-raid-offline628-sw.js",
+      "bytes": 7731,
+      "sha256": "b4d6c812d48bcffa2ff1f6891abc565bb002de70874171ec5ceed62c48bd55c2",
+      "gitBlobSha": "22aba8e833efe910027baab394127c3b7d95d808"
+    },
+    {
+      "path": "world-raid-offline628-assets.json",
+      "bytes": 48126,
+      "sha256": "98f6c9aff68f49c77234c9de57ed0ac820b322f306fca6145b6d3f088eb3dd2b",
+      "gitBlobSha": "be0d940d0bcf7a4754226fdf0647a4c213f375f4"
+    }
+  ]
+}
