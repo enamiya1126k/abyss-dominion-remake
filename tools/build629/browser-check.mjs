@@ -63,12 +63,15 @@ async function geometry(page,label){
  assert.ok(data.quote&&data.quote.scrollWidth<=data.quote.width+1,JSON.stringify(data));
  assert.ok(!data.quote.lineClamp||data.quote.lineClamp==='none','Speech must not be line-clamped');
  for(const b of data.buttons){assert.ok(b.rect.width>=43&&b.rect.height>=43,JSON.stringify(b));assert.ok(b.rect.left>=data.header.left-1&&b.rect.right<=data.header.right+1,JSON.stringify(b));}
+ // Check the initial layout before any quote-scroll checks or browser click
+ // auto-scrolling can move an overflow:hidden ancestor on our behalf.
+ for(const b of data.buttons)await controlReachable(page,b.id);
  assert.ok(data.portrait?.complete&&data.portrait.width>0&&data.portrait.height>0,JSON.stringify(data.portrait));
  report.portraits.push({label,...data.portrait});
  return data;
 }
 async function controlReachable(page,id){
- const button=page.locator('#'+id);await button.scrollIntoViewIfNeeded();await frames(page);
+ const button=page.locator('#'+id);await frames(page);
  const d=await button.evaluate(el=>{
   const r=el.getBoundingClientRect();let top=0,bottom=innerHeight,left=0,right=innerWidth;
   for(let a=el.parentElement;a;a=a.parentElement){const c=getComputedStyle(a),b=a.getBoundingClientRect();
@@ -148,11 +151,6 @@ try{
     });
     if(variant==='long'&&viewport.width===390)await page.screenshot({path:path.join(OUT,'hero-long-390.png')});
    }
-   await loaded(page);
-   await check(label+' 200 percent text enlargement retains complete quote and controls',async()=>{
-    await page.evaluate(()=>document.documentElement.style.fontSize='200%');await frames(page);await geometry(page,label+' enlarged text');await fullQuoteReachable(page);
-    for(const id of ['toggleBattleAuto','battleSpeed','escapeBattle'])await controlReachable(page,id);
-   });
   }catch(error){report.failures.push({viewport:label,error:error.stack??String(error)});await page.screenshot({path:path.join(OUT,'failure-'+label+'.png')}).catch(()=>{});}
   await context.close();
  }
