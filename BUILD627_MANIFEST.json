@@ -1,0 +1,63 @@
+{
+  "version": "3.1.306",
+  "build": 627,
+  "baseCommit": "d7597aadf82e70bec5a3f490feb4f4dce59f789f",
+  "requiredBaseVersion": "3.1.305 / Build626",
+  "includes": [
+    "Secret room and slot visual styling using existing Build437 artwork"
+  ],
+  "saveKey": "abyss-dominion-remake-v001",
+  "saveSchemaVersion": 84,
+  "runtimeFileCount": 8,
+  "gameplaySourceUnchanged": true,
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 318634,
+      "sha256": "b98a8d964e53ca3083acc8e06d214d1a97a3a0d8e5b0785e5d4f6dbf50226628",
+      "gitBlobSha": "a6e9787ac19ebc1c43339eeda8c61ac454a007f1"
+    },
+    {
+      "path": "src/core/config.js",
+      "bytes": 2257,
+      "sha256": "14851ffe6c07c1447b70137d1efc82a075008327645d3d0f3bafdfce3f4d522f",
+      "gitBlobSha": "b558755d9841d6e000a71656be76096f84984742"
+    },
+    {
+      "path": "src/worldRaid/WorldRaidOfflineCache430.js",
+      "bytes": 10063,
+      "sha256": "3a98b03d6dbb44712b1d9a976905938c772e3ec231abc4630fd0a92964ea42c4",
+      "gitBlobSha": "5d28c4d40626da983da4d6a92e34849589d65725"
+    },
+    {
+      "path": "src/worldRaid/OfflineReadiness621.js",
+      "bytes": 10833,
+      "sha256": "a8a0fa4497db762f19da960795e963a367da6546faa3abdcda2b5229f2245300",
+      "gitBlobSha": "de29c00d1286e126ff981b0f193605d9332ea4f2"
+    },
+    {
+      "path": "src/Styles/build627-secret-room.css",
+      "bytes": 6037,
+      "sha256": "28722a0ddbd4fc43c942ac519ef518cea57085c2195b9ffb1a606b4920359699",
+      "gitBlobSha": "687cd930d56e522e513b6aedaae3380a804c0e1f"
+    },
+    {
+      "path": "src/Styles/build627-casino.css",
+      "bytes": 11136,
+      "sha256": "8537a3c3f162623713a18fff7cb4e8755a965274eb313efcce2861093d13b4e8",
+      "gitBlobSha": "304fadd4539a91e9982664b839f0e2ec8cd04598"
+    },
+    {
+      "path": "world-raid-offline627-sw.js",
+      "bytes": 7731,
+      "sha256": "acb35cf49bb9c6048b468c5621af1da338ef883d98f1b9edfb93432006314128",
+      "gitBlobSha": "109e05192b2f45864b93f647d886bfb3c89e5264"
+    },
+    {
+      "path": "world-raid-offline627-assets.json",
+      "bytes": 48082,
+      "sha256": "80f0412733688c94580ce36d7d0e2cd010b96e31e98e43f58957c24060ab139e",
+      "gitBlobSha": "82f39b1f7d66a0c5a793e5f10f9b7bc601cd1055"
+    }
+  ]
+}
