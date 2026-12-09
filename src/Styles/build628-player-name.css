@@ -1,0 +1,213 @@
+/* Build628: the approved name invitation uses the finished game's gold/violet
+   furniture. Only this dialog is affected; existing forms and modal rules stay. */
+#app .game-modal.player-name-prompt628 {
+  box-sizing: border-box;
+  top: var(--name-prompt-top628,0px) !important;
+  bottom: auto !important;
+  height: var(--name-prompt-height628,100dvh);
+  padding: max(12px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  background: radial-gradient(ellipse at 50% 40%,#1c102578,transparent 68%),#040207e3 !important;
+}
+
+#app .player-name-prompt628 > .game-modal-card {
+  box-sizing: border-box;
+  width: min(100%,540px);
+  min-width: 0;
+  max-height: 100% !important;
+  padding: 20px 18px 12px !important;
+  border-image: var(--frame437,url('../../assets/ui/build437/frame.webp')) 128 fill / 16px stretch !important;
+  background: radial-gradient(ellipse at 50% 0,#28163460,transparent 55%),linear-gradient(160deg,#110b17,#08060d 70%) !important;
+  color: #f5e8c6;
+  box-shadow: 0 18px 52px #000d,inset 0 0 24px #0007 !important;
+  image-rendering: auto;
+}
+
+#app .player-name-prompt628 > .game-modal-card::before {
+  inset: 8px;
+  border-color: #a8894926;
+  box-shadow: none;
+}
+
+#app .player-name-prompt628 > .game-modal-card > .game-modal-body {
+  min-width: 0;
+  margin: 0;
+  padding: 2px 2px 4px;
+  scroll-padding-block: 12px;
+}
+
+#app .player-name-prompt628 .player-name-prompt-heading628 {
+  display: block;
+  margin: 0 0 23px;
+  padding: 0;
+  color: #f5e8c6;
+  text-align: center;
+  font-family: Georgia,'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP','Noto Serif JP',serif;
+}
+
+#app .player-name-prompt628 .player-name-prompt-heading628 > small {
+  display: block;
+  color: #e3c372;
+  font-size: clamp(13px,3.7vw,17px);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: .13em;
+}
+
+#app .player-name-prompt628 .player-name-prompt-divider628 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 68%;
+  margin: 8px auto 19px;
+  color: #d9b66b;
+  font-size: 10px;
+  line-height: 1;
+}
+
+#app .player-name-prompt628 .player-name-prompt-divider628::before,
+#app .player-name-prompt628 .player-name-prompt-divider628::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg,transparent,#b38e49);
+}
+
+#app .player-name-prompt628 .player-name-prompt-divider628::after {
+  transform: rotate(180deg);
+}
+
+#app .player-name-prompt628 .player-name-prompt-heading628 > h2 {
+  margin: 0 0 20px !important;
+  padding: 0 !important;
+  color: #fff0c7 !important;
+  font: 700 clamp(23px,6.5vw,35px)/1.45 Georgia,'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP','Noto Serif JP',serif !important;
+  letter-spacing: .025em;
+  text-shadow: 0 2px 3px #000;
+  overflow-wrap: anywhere;
+}
+
+#app .player-name-prompt628 .player-name-prompt-heading628 > p {
+  margin: 0;
+  color: #eee4cc;
+  font-size: clamp(14px,3.9vw,18px);
+  line-height: 1.9;
+  text-wrap: balance;
+}
+
+#app .player-name-prompt628 .player-name-prompt-form628 {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+#app .player-name-prompt628 .player-name-prompt-form628 > label {
+  display: block;
+  margin: 0;
+  color: #f7eac9;
+  font: 700 20px/1.5 Georgia,'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP','Noto Serif JP',serif;
+}
+
+#app .player-name-prompt628 .game-modal-card .game-modal-body [data-player-name-input] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #d7b45e !important;
+  border-radius: 2px !important;
+  background: linear-gradient(125deg,#100c16,#1a1023) !important;
+  color: #f4e8cc !important;
+  font: 18px/1.5 Arial,'Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;
+  box-shadow: inset 0 2px 9px #0007;
+}
+
+#app .player-name-prompt628 [data-player-name-input]::placeholder {
+  color: #a89caf;
+  opacity: 1;
+}
+
+#app .player-name-prompt628 .player-name-prompt-form628 > small {
+  display: block;
+  margin: 0;
+  color: #d6c9b8;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+  text-wrap: balance;
+}
+
+#app .player-name-prompt628 [data-player-name-status] {
+  min-height: 0;
+  margin: 0;
+  color: #e6d4a4;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+#app .player-name-prompt628 [data-player-name-status]:empty { display: none; }
+#app .player-name-prompt628 [data-player-name-status].is-error { color: #ffb9b8; }
+
+#app .player-name-prompt628 .game-modal-card .game-modal-body .player-name-prompt-submit628 {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  margin: 13px 0 0;
+  padding: 14px 10px;
+  border: 1px solid transparent !important;
+  border-image: var(--plate437,url('../../assets/ui/build437/button.webp')) 110 235 fill / 10px 15px stretch !important;
+  border-radius: 0 !important;
+  background: linear-gradient(150deg,#2c1739,#110a1b) !important;
+  color: #fff0c5 !important;
+  font: 700 clamp(19px,5.2vw,26px)/1.4 Georgia,'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP','Noto Serif JP',serif;
+  text-shadow: 0 2px 3px #000;
+  box-shadow: 0 3px 10px #000a !important;
+  touch-action: manipulation;
+}
+
+#app .player-name-prompt628 > .game-modal-card > .player-name-prompt-later628 {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 10px 0 0 !important;
+  padding: 8px 10px;
+  border: 0 !important;
+  border-image: none !important;
+  background: none !important;
+  color: #e9ddbf !important;
+  font: 400 19px/1.45 Georgia,'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP','Noto Serif JP',serif;
+  letter-spacing: .035em;
+  text-shadow: 0 1px 3px #000;
+  box-shadow: none !important;
+  touch-action: manipulation;
+}
+
+#app .player-name-prompt628 :is(button,input):focus-visible {
+  outline: 2px solid #ffe1a0 !important;
+  outline-offset: -4px;
+}
+
+@media (hover:hover) {
+  #app .player-name-prompt628 button:enabled:hover { filter: brightness(1.12); }
+}
+
+@media (max-width:360px) {
+  #app .player-name-prompt628 > .game-modal-card { padding: 16px 12px 10px !important; }
+  #app .player-name-prompt628 .player-name-prompt-heading628 { margin-bottom: 18px; }
+  #app .player-name-prompt628 .player-name-prompt-heading628 > h2 { margin-bottom: 15px !important; }
+  #app .player-name-prompt628 .player-name-prompt-form628 > label { font-size: 18px; }
+  #app .player-name-prompt628 .game-modal-card .game-modal-body .player-name-prompt-submit628 { padding-inline: 8px; }
+}
+
+@media (max-height:480px) {
+  #app .player-name-prompt628 > .game-modal-card { padding-block: 12px 8px !important; }
+  #app .player-name-prompt628 > .game-modal-card > .player-name-prompt-later628 { margin-top: 4px !important; }
+}

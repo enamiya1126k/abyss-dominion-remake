@@ -1,0 +1,60 @@
+/* Build628: clarify the existing daily quota without changing the modal scrollport. */
+#app .manual-attempt-counter628 {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 10px 12px;
+  color: #e7dcc7;
+  border: 1px solid #8c7048;
+  background: linear-gradient(125deg,#221829,#100c15);
+}
+
+#app .manual-attempt-counter628 > b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#app .manual-attempt-counter628 > b > span,
+#app .manual-attempt-counter628 > b > strong {
+  white-space: nowrap;
+}
+
+#app .manual-attempt-counter628 > b > strong {
+  color: #f4d89b;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+}
+
+#app .manual-attempt-counter628 > small {
+  display: block;
+  min-width: 0;
+  color: #c7bba9;
+  font-size: 11px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+#app .manual-attempt-counter628 > em {
+  color: #f0d39a;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+#app .manual-attempt-counter628 > [hidden] { display: none !important; }
+
+#app .boss-gate-modal-v2 .endgame-gate-entry.exhausted > [data-endgame-challenge] {
+  opacity: .8;
+}
+
+#app .boss-gate-modal-v2 .endgame-gate-entry.exhausted [data-endgame-availability628] {
+  color: #e6c88b !important;
+  font-size: 11px;
+  line-height: 1.5;
+}
