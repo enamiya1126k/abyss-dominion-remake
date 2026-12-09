@@ -97,7 +97,7 @@ const server=http.createServer((req,res)=>{
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
-const report={engine:'Chromium',productionStylesheets:stylesheetLinks.length,fixture:'Production shop/modal/casino/emoji functions; synthetic state and deterministic spin; no localStorage or external application connections',viewports:[],checks:[],failures:[],pageErrors:[],resourceErrors:[],externalRequests:[]};
+const report={engine:'Chromium',productionStylesheets:stylesheetLinks.length,fixture:'Production shop/modal/casino/emoji functions; synthetic state and deterministic spin; no localStorage or external application connections',viewports:[],checks:[],scrollRestorations:[],failures:[],pageErrors:[],resourceErrors:[],externalRequests:[]};
 let browser;
 async function frames(page){await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));}
 async function check(name,fn){await fn();report.checks.push(name);}
@@ -155,8 +155,19 @@ async function openCasino(page){
 }
 async function closed(page,before){
  await page.locator('.casino-modal-v2').waitFor({state:'detached'});await frames(page);
- const after=await page.evaluate(()=>({scroll:document.querySelector('.secret-room-screen>.page').scrollTop,focused:document.activeElement?.dataset.shopMenu}));
- assert.ok(Math.abs(before-after.scroll)<=2,JSON.stringify({before,after}));
+ const after=await page.evaluate(()=>{
+  const scroller=document.querySelector('.secret-room-screen>.page');
+  return {scroll:scroller.scrollTop,maxScroll:Math.max(0,scroller.scrollHeight-scroller.clientHeight),
+   scrollHeight:scroller.scrollHeight,clientHeight:scroller.clientHeight,
+   viewport:{width:innerWidth,height:innerHeight},spins:__fixture.stats.spins,
+   focused:document.activeElement?.dataset.shopMenu};
+ });
+ // A completed spin can replace a two-line entry description with a shorter
+ // summary. Restoration is then bounded by the new page's legal scroll range.
+ const expected=Math.min(Math.max(0,before),after.maxScroll);
+ const restoration={requested:before,expected,clamped:expected!==before,...after};
+ report.scrollRestorations.push(restoration);
+ assert.ok(Math.abs(expected-after.scroll)<=2,JSON.stringify(restoration));
  assert.equal(after.focused,'casino');
 }
 try{
