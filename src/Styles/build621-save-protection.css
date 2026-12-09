@@ -1,0 +1,33 @@
+.save-protection621 {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: rgba(5, 4, 9, .97);
+  color: #eee3c5;
+}
+.save-protection-card621 {
+  box-sizing: border-box;
+  width: min(100%, 500px);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: clamp(18px, 5vw, 28px);
+  border: 1px solid #a88b53;
+  outline: 1px solid #4d3a4e;
+  outline-offset: 4px;
+  background: linear-gradient(145deg, #1c1228, #0b090f 70%);
+  box-shadow: 0 12px 40px #000;
+}
+.save-protection-brand621 { display: block; color: #c5acd7; font-size: 10px; letter-spacing: .15em; }
+.save-protection-card621 h1 { margin: 16px 0; color: #f5dfa1; font: 700 clamp(20px, 5.3vw, 26px)/1.5 serif; overflow-wrap: anywhere; }
+.save-protection-card621 p { margin: 12px 0; font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; }
+.save-protection-actions621 { display: grid; gap: 10px; margin-top: 22px; }
+.save-protection-actions621 button { min-height: 46px; border: 1px solid #9a7c4c; padding: 10px; color: #f4e7c5; background: linear-gradient(#352419, #171016); font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.5; cursor: pointer; }
+.save-protection-card621 :is(button, summary):focus-visible { outline: 2px solid #f5dfa1; outline-offset: 3px; }
+.save-protection-card621 details { margin-top: 20px; color: #bdb3c3; font-size: 12px; }
+.save-protection-card621 summary { cursor: pointer; min-height: 28px; }
+.save-protection-card621 details p { font-size: 11px; }
+.save-protection-status621:empty { display: none; }

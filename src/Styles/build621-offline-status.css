@@ -1,0 +1,52 @@
+/* Status stays outside the game layout; only its explicit controls receive taps. */
+#offline-readiness621 {
+  position: fixed;
+  z-index: 100005;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 86px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(360px, calc(100vw - 24px));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid #80683f;
+  border-radius: 5px;
+  background: #17111fec;
+  box-shadow: 0 2px 10px #0009;
+  color: #e8ddc4;
+  font: 12px/1.5 sans-serif;
+  pointer-events: none;
+}
+#offline-readiness621[hidden],
+#offline-readiness621 [hidden] { display: none !important; }
+#offline-readiness621 .offline-readiness-actions621 { display: flex; gap: 5px; flex: none; }
+#offline-readiness621 button {
+  pointer-events: auto;
+  min-height: 32px;
+  min-width: 32px;
+  padding: 4px 8px;
+  border: 1px solid #80683f;
+  border-radius: 3px;
+  background: #302136;
+  color: #f2e3bd;
+  font: inherit;
+  white-space: nowrap;
+}
+#app .settings-offline621 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 12px 0;
+  padding: 14px;
+  border: 1px solid #80683f;
+  background: linear-gradient(110deg, #18121e, #0c0b10);
+  color: #e8ddc4;
+}
+#app .settings-offline621 > div { min-width: 0; display: grid; gap: 6px; }
+#app .settings-offline621 small { font-size: 12px; line-height: 1.5; color: #c4baa8; }
+#app .settings-offline621 button { flex: none; min-height: 38px; padding: 7px 12px; white-space: nowrap; }
+#app .settings-offline621 button:disabled { opacity: .65; }

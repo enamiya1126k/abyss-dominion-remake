@@ -1,0 +1,11 @@
+[
+  "src/main.js",
+  "src/core/config.js",
+  "src/services/SaveService.js",
+  "src/services/SaveCoordination621.js",
+  "src/ui/SaveRecovery621.js",
+  "src/worldRaid/WorldRaidOfflineCache430.js",
+  "src/worldRaid/OfflineReadiness621.js",
+  "src/ui/screens/SettingsScreen.js",
+  "src/ui/components/PlayerNameForm.js"
+]
