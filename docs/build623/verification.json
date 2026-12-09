@@ -1,0 +1,58 @@
+{
+  "build": 623,
+  "version": "3.1.302",
+  "baseCommit": "ef01bef43504d207757aa7619dde89975ceb2197",
+  "tests": {
+    "status": "passed",
+    "tests": 188,
+    "pass": 188,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "tapSha256": "3a32ee83d625c6ba1f385e5d50663f3259d2f52b951c2e643dff75cdbe04679d"
+  },
+  "command": "node --experimental-vm-modules --test tests/build619-*.test.mjs tests/build620-*.test.mjs tests/build621-*.test.mjs tests/build622-*.test.mjs tests/build623-*.test.mjs tools/build623/release.test.mjs",
+  "offlineCapacity": {
+    "newTests": 10,
+    "retainedDiagnosticsAndReadinessTests": 23,
+    "regression": "Same 160-byte quota: Build622 fails on the 256-byte canal image with HTTP 200 / asset-put / QuotaExceededError; Build623 skips it and successfully stores retained assets and its ready marker.",
+    "before": {
+      "urls": 1497,
+      "uniquePaths": 1455,
+      "gitSourceBytes": 344811205
+    },
+    "after": {
+      "urls": 1159,
+      "uniquePaths": 1117,
+      "gitSourceBytes": 58934332,
+      "reductionPercent": 82.908
+    },
+    "removedImages": 338,
+    "retainedSharedImages": 58,
+    "retainedMenuAndLobbyImages": 25
+  },
+  "preservation": {
+    "saveKey": "abyss-dominion-remake-v001",
+    "saveSchemaVersion": 84,
+    "mainSourceByteIdentical": true,
+    "battleSummonAndPointerBehavior": true,
+    "stylesheetsUnchanged": 310,
+    "unrelatedImportMapAliasesUnchanged": 2276,
+    "allPreviouslyListedCodeAndJSONRetained": true,
+    "ticketWarmupByteIdentical": true,
+    "fetchHandlerChangesOnlyOneEarlyImageBypass": true
+  },
+  "independentReview": "Passed: all 338 exclusions and all 1159 retained URLs verified against the real SW policy; excluded fetches do not access CacheStorage or intercept the response.",
+  "liveVerification": {
+    "status": "pending after deployment",
+    "planned": "Confirm v3.1.302 and basic readiness in the same cloud browser that reported Build622 QuotaExceededError. Record observed results in the pull request.",
+    "safety": "No currency spending, reward claiming, resetting, real-save fault injection, or site-data deletion."
+  },
+  "limitations": [
+    "Source-file sums are not compressed transfer sizes or measured browser cache usage.",
+    "All-device and Safari hardware behavior is not verified.",
+    "The existing ticket-specific image warmup is retained; this release does not claim to prefetch every RPG image.",
+    "Historical Build415 tests and old release-specific gates are not part of the current release gate."
+  ]
+}

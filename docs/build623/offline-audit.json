@@ -1,0 +1,1445 @@
+{
+  "build": 623,
+  "baseCommit": "ef01bef43504d207757aa7619dde89975ceb2197",
+  "before": {
+    "urls": 1497,
+    "uniquePaths": 1455,
+    "gitSourceBytes": 344811205
+  },
+  "projectedAfterUsingBaseFileSizes": {
+    "urls": 1159,
+    "uniquePaths": 1117,
+    "gitSourceBytes": 58933907
+  },
+  "removedFromPreparation": [
+    {
+      "path": "assets/bomb542/abyss.webp",
+      "bytes": 230506
+    },
+    {
+      "path": "assets/bomb542/atlas.webp",
+      "bytes": 344826
+    },
+    {
+      "path": "assets/bomb542/players.webp",
+      "bytes": 285804
+    },
+    {
+      "path": "assets/bomb545/readability.webp",
+      "bytes": 206718
+    },
+    {
+      "path": "assets/cabbage484/cabbage.png",
+      "bytes": 2300369
+    },
+    {
+      "path": "assets/cabbage486/board-stages.png",
+      "bytes": 1857777
+    },
+    {
+      "path": "assets/cabbage486/cabbage-stages.png",
+      "bytes": 1851833
+    },
+    {
+      "path": "assets/cabbage486/kitchen.png",
+      "bytes": 2443783
+    },
+    {
+      "path": "assets/cabbage487/champion-mountain.png",
+      "bytes": 2078968
+    },
+    {
+      "path": "assets/cabbage487/fine-stages.png",
+      "bytes": 1680613
+    },
+    {
+      "path": "assets/cabbage488/cleaver.png",
+      "bytes": 1138184
+    },
+    {
+      "path": "assets/cabbage488/kitchen-floor.png",
+      "bytes": 2781389
+    },
+    {
+      "path": "assets/cabbage488/table-stages.png",
+      "bytes": 1478202
+    },
+    {
+      "path": "assets/cabbage490/floor-stages.png",
+      "bytes": 1988629
+    },
+    {
+      "path": "assets/cabbage491/countdown-crest.png",
+      "bytes": 2141831
+    },
+    {
+      "path": "assets/cabbage491/signal-plaques.png",
+      "bytes": 1731034
+    },
+    {
+      "path": "assets/canal489/creatures.png",
+      "bytes": 1928353
+    },
+    {
+      "path": "assets/canal489/junction.png",
+      "bytes": 3432439
+    },
+    {
+      "path": "assets/canal492/creatures.png",
+      "bytes": 1827737
+    },
+    {
+      "path": "assets/canal492/junction.png",
+      "bytes": 2861561
+    },
+    {
+      "path": "assets/canal492/props.png",
+      "bytes": 2249394
+    },
+    {
+      "path": "assets/canal494/waterway.png",
+      "bytes": 2961183
+    },
+    {
+      "path": "assets/canal496/shared-pond.png",
+      "bytes": 2908514
+    },
+    {
+      "path": "assets/canal497/net-effects.png",
+      "bytes": 1910709
+    },
+    {
+      "path": "assets/canal501/countdown-medallion.png",
+      "bytes": 2298199
+    },
+    {
+      "path": "assets/canal541/watermill.webp",
+      "bytes": 507578
+    },
+    {
+      "path": "assets/canal545/watermill.webp",
+      "bytes": 507578
+    },
+    {
+      "path": "assets/cart543/cart.webp",
+      "bytes": 450140
+    },
+    {
+      "path": "assets/cart543/track.webp",
+      "bytes": 491488
+    },
+    {
+      "path": "assets/cart544/cart.webp",
+      "bytes": 73294
+    },
+    {
+      "path": "assets/cart544/track.webp",
+      "bytes": 408726
+    },
+    {
+      "path": "assets/cart545/obstacle.webp",
+      "bytes": 66766
+    },
+    {
+      "path": "assets/cart546/sale.webp",
+      "bytes": 323278
+    },
+    {
+      "path": "assets/cart546/wax.webp",
+      "bytes": 331280
+    },
+    {
+      "path": "assets/cart556/foundry-quay.png",
+      "bytes": 2924256
+    },
+    {
+      "path": "assets/cart556/frost-harbor.png",
+      "bytes": 3248942
+    },
+    {
+      "path": "assets/cart556/moonlit-bazaar.png",
+      "bytes": 3184437
+    },
+    {
+      "path": "assets/cart556/spring-barrel.png",
+      "bytes": 2196028
+    },
+    {
+      "path": "assets/cart557/woven-runner.png",
+      "bytes": 2298401
+    },
+    {
+      "path": "assets/chairs583/ballroom.webp",
+      "bytes": 237154
+    },
+    {
+      "path": "assets/chairs583/throne.webp",
+      "bytes": 41942
+    },
+    {
+      "path": "assets/crane566/arena.webp",
+      "bytes": 136302
+    },
+    {
+      "path": "assets/crane566/chest.webp",
+      "bytes": 18116
+    },
+    {
+      "path": "assets/crane566/mimic.webp",
+      "bytes": 19230
+    },
+    {
+      "path": "assets/elevator580/cage.webp",
+      "bytes": 127802
+    },
+    {
+      "path": "assets/elevator580/cover.webp",
+      "bytes": 107916
+    },
+    {
+      "path": "assets/elevator580/shaft.webp",
+      "bytes": 198050
+    },
+    {
+      "path": "assets/fishing524/cover.webp",
+      "bytes": 219788
+    },
+    {
+      "path": "assets/fishing524/fish-atlas.webp",
+      "bytes": 231926
+    },
+    {
+      "path": "assets/fishing524/pond.webp",
+      "bytes": 409472
+    },
+    {
+      "path": "assets/fishing525/lord.webp",
+      "bytes": 232072
+    },
+    {
+      "path": "assets/fishing525/oddities.webp",
+      "bytes": 377108
+    },
+    {
+      "path": "assets/fishing525/rare.webp",
+      "bytes": 343916
+    },
+    {
+      "path": "assets/fishing525/river.webp",
+      "bytes": 284952
+    },
+    {
+      "path": "assets/fishing526/fish-shadow.webp",
+      "bytes": 17252
+    },
+    {
+      "path": "assets/fishing531/collection.webp",
+      "bytes": 565038
+    },
+    {
+      "path": "assets/fishing532/danger.webp",
+      "bytes": 413596
+    },
+    {
+      "path": "assets/fishing532/river.webp",
+      "bytes": 427388
+    },
+    {
+      "path": "assets/fishing532/sea.webp",
+      "bytes": 475356
+    },
+    {
+      "path": "assets/fishing533/coast.webp",
+      "bytes": 443332
+    },
+    {
+      "path": "assets/fishing533/market.webp",
+      "bytes": 371540
+    },
+    {
+      "path": "assets/fishing534/finds.webp",
+      "bytes": 617876
+    },
+    {
+      "path": "assets/fishing534/shore.webp",
+      "bytes": 463978
+    },
+    {
+      "path": "assets/gorilla502/court.png",
+      "bytes": 3270362
+    },
+    {
+      "path": "assets/gorilla502/king-atlas.png",
+      "bytes": 2247302
+    },
+    {
+      "path": "assets/gorilla503/countdown.png",
+      "bytes": 2263161
+    },
+    {
+      "path": "assets/gorilla503/king-closeup.png",
+      "bytes": 2172812
+    },
+    {
+      "path": "assets/gorilla503/reactions.png",
+      "bytes": 2352790
+    },
+    {
+      "path": "assets/gorilla504/patience.png",
+      "bytes": 2344558
+    },
+    {
+      "path": "assets/gorilla504/rage.png",
+      "bytes": 1520227
+    },
+    {
+      "path": "assets/gorilla504/tension.png",
+      "bytes": 1633781
+    },
+    {
+      "path": "assets/hide536/cover.webp",
+      "bytes": 266078
+    },
+    {
+      "path": "assets/hide536/hunter.webp",
+      "bytes": 369010
+    },
+    {
+      "path": "assets/hide536/props.webp",
+      "bytes": 339606
+    },
+    {
+      "path": "assets/hide536/room.webp",
+      "bytes": 534920
+    },
+    {
+      "path": "assets/hide537/cover.webp",
+      "bytes": 442300
+    },
+    {
+      "path": "assets/hide537/decor.webp",
+      "bytes": 427420
+    },
+    {
+      "path": "assets/hide537/floors.webp",
+      "bytes": 759518
+    },
+    {
+      "path": "assets/hide537/props.webp",
+      "bytes": 565170
+    },
+    {
+      "path": "assets/hide538/decor.webp",
+      "bytes": 721094
+    },
+    {
+      "path": "assets/hide538/floors.webp",
+      "bytes": 814702
+    },
+    {
+      "path": "assets/hide541/relics.webp",
+      "bytes": 457994
+    },
+    {
+      "path": "assets/hockey565/goal.webp",
+      "bytes": 19932
+    },
+    {
+      "path": "assets/hockey565/puck.webp",
+      "bytes": 11162
+    },
+    {
+      "path": "assets/hockey565/striker.webp",
+      "bytes": 43518
+    },
+    {
+      "path": "assets/lava580/caldera.webp",
+      "bytes": 206102
+    },
+    {
+      "path": "assets/lava590/rock-danger.webp",
+      "bytes": 84968
+    },
+    {
+      "path": "assets/lava590/rock-safe.webp",
+      "bytes": 68584
+    },
+    {
+      "path": "assets/luck507/items.png",
+      "bytes": 1557447
+    },
+    {
+      "path": "assets/luck508/course.png",
+      "bytes": 2989299
+    },
+    {
+      "path": "assets/luck508/items.png",
+      "bytes": 1777941
+    },
+    {
+      "path": "assets/luck509/items.png",
+      "bytes": 1902619
+    },
+    {
+      "path": "assets/luck511/items.png",
+      "bytes": 2151759
+    },
+    {
+      "path": "assets/luck512/desert.png",
+      "bytes": 2305879
+    },
+    {
+      "path": "assets/luck512/forest.png",
+      "bytes": 3207506
+    },
+    {
+      "path": "assets/luck512/galaxy.png",
+      "bytes": 2616139
+    },
+    {
+      "path": "assets/luck512/sky.png",
+      "bytes": 2494291
+    },
+    {
+      "path": "assets/luck512/space.png",
+      "bytes": 2537575
+    },
+    {
+      "path": "assets/luck512/stratosphere.png",
+      "bytes": 2252043
+    },
+    {
+      "path": "assets/luck571/barrier.webp",
+      "bytes": 69024
+    },
+    {
+      "path": "assets/luck572/beyond.webp",
+      "bytes": 375850
+    },
+    {
+      "path": "assets/luck572/blackhole.webp",
+      "bytes": 457016
+    },
+    {
+      "path": "assets/luck572/chaos.webp",
+      "bytes": 545522
+    },
+    {
+      "path": "assets/luck573/graveyard.webp",
+      "bytes": 207784
+    },
+    {
+      "path": "assets/luck573/moon.webp",
+      "bytes": 373102
+    },
+    {
+      "path": "assets/luck573/rebirth.webp",
+      "bytes": 301066
+    },
+    {
+      "path": "assets/luck573/sun.webp",
+      "bytes": 274556
+    },
+    {
+      "path": "assets/luck573/venus.webp",
+      "bytes": 242806
+    },
+    {
+      "path": "assets/luck579/items-571.webp",
+      "bytes": 553784
+    },
+    {
+      "path": "assets/luck579/items-575.webp",
+      "bytes": 449454
+    },
+    {
+      "path": "assets/quiz513/arena.png",
+      "bytes": 2379924
+    },
+    {
+      "path": "assets/quiz513/platforms.png",
+      "bytes": 1764450
+    },
+    {
+      "path": "assets/quiz513/wall.png",
+      "bytes": 2993557
+    },
+    {
+      "path": "assets/quiz514/divider.png",
+      "bytes": 2084486
+    },
+    {
+      "path": "assets/quiz514/question-frame.png",
+      "bytes": 573346
+    },
+    {
+      "path": "assets/race452/stadium.png",
+      "bytes": 2520274
+    },
+    {
+      "path": "assets/race461/arena.webp",
+      "bytes": 253084
+    },
+    {
+      "path": "assets/race461/sand.webp",
+      "bytes": 338670
+    },
+    {
+      "path": "assets/race461/turf.webp",
+      "bytes": 425452
+    },
+    {
+      "path": "assets/ricochet550/junkgp-cart.png",
+      "bytes": 2018336
+    },
+    {
+      "path": "assets/ricochet550/junkgp-cover.png",
+      "bytes": 2726436
+    },
+    {
+      "path": "assets/ricochet550/pinball-cover.png",
+      "bytes": 2729415
+    },
+    {
+      "path": "assets/ricochet551/equipment-frame.png",
+      "bytes": 1036127
+    },
+    {
+      "path": "assets/ricochet551/junkgp-items.png",
+      "bytes": 2579576
+    },
+    {
+      "path": "assets/ricochet551/pinball-board.png",
+      "bytes": 3034185
+    },
+    {
+      "path": "assets/ricochet551/pinball-items.png",
+      "bytes": 2313133
+    },
+    {
+      "path": "assets/ricochet551/scrap-kart.png",
+      "bytes": 1873785
+    },
+    {
+      "path": "assets/ricochet551/track-props.png",
+      "bytes": 1883058
+    },
+    {
+      "path": "assets/ricochet551/workshop-road.png",
+      "bytes": 3243603
+    },
+    {
+      "path": "assets/ricochet552/carnival-poster.png",
+      "bytes": 2777208
+    },
+    {
+      "path": "assets/ricochet552/carnival-props.png",
+      "bytes": 2096629
+    },
+    {
+      "path": "assets/ricochet552/carnival-table.png",
+      "bytes": 3186447
+    },
+    {
+      "path": "assets/ricochet553/rush-emblems.png",
+      "bytes": 2378732
+    },
+    {
+      "path": "assets/ricochet554/foundry-poster.png",
+      "bytes": 3085551
+    },
+    {
+      "path": "assets/ricochet554/foundry-road.png",
+      "bytes": 3363191
+    },
+    {
+      "path": "assets/ricochet554/kart-modules.png",
+      "bytes": 2418834
+    },
+    {
+      "path": "assets/ricochet554/race-props.png",
+      "bytes": 1908875
+    },
+    {
+      "path": "assets/ricochet555/arena-floor.png",
+      "bytes": 2725723
+    },
+    {
+      "path": "assets/ricochet555/impact-rotor.png",
+      "bytes": 1254256
+    },
+    {
+      "path": "assets/runners587/background.webp",
+      "bytes": 424472
+    },
+    {
+      "path": "assets/runners593/clock-card.webp",
+      "bytes": 26828
+    },
+    {
+      "path": "assets/runners593/clock.webp",
+      "bytes": 129238
+    },
+    {
+      "path": "assets/runners593/coast-card.webp",
+      "bytes": 31968
+    },
+    {
+      "path": "assets/runners593/coast.webp",
+      "bytes": 156834
+    },
+    {
+      "path": "assets/runners593/crystal-card.webp",
+      "bytes": 26894
+    },
+    {
+      "path": "assets/runners593/crystal.webp",
+      "bytes": 123408
+    },
+    {
+      "path": "assets/runners593/ember-card.webp",
+      "bytes": 20814
+    },
+    {
+      "path": "assets/runners593/ember.webp",
+      "bytes": 86574
+    },
+    {
+      "path": "assets/runners593/forest-card.webp",
+      "bytes": 28368
+    },
+    {
+      "path": "assets/runners593/forest.webp",
+      "bytes": 136816
+    },
+    {
+      "path": "assets/runners593/frost-card.webp",
+      "bytes": 27554
+    },
+    {
+      "path": "assets/runners593/frost.webp",
+      "bytes": 122208
+    },
+    {
+      "path": "assets/runners593/relay-card.webp",
+      "bytes": 32658
+    },
+    {
+      "path": "assets/runners593/relay.webp",
+      "bytes": 163110
+    },
+    {
+      "path": "assets/runners593/sky-card.webp",
+      "bytes": 23782
+    },
+    {
+      "path": "assets/runners593/sky.webp",
+      "bytes": 106526
+    },
+    {
+      "path": "assets/runners595/bat.webp",
+      "bytes": 10530
+    },
+    {
+      "path": "assets/runners595/beetle.webp",
+      "bytes": 10354
+    },
+    {
+      "path": "assets/runners595/crate.webp",
+      "bytes": 8628
+    },
+    {
+      "path": "assets/runners595/fire.webp",
+      "bytes": 16072
+    },
+    {
+      "path": "assets/runners595/gate.webp",
+      "bytes": 42078
+    },
+    {
+      "path": "assets/runners595/grass.webp",
+      "bytes": 117810
+    },
+    {
+      "path": "assets/runners595/ice.webp",
+      "bytes": 93246
+    },
+    {
+      "path": "assets/runners595/lava.webp",
+      "bytes": 82426
+    },
+    {
+      "path": "assets/runners595/ruin.webp",
+      "bytes": 82666
+    },
+    {
+      "path": "assets/runners595/spikes.webp",
+      "bytes": 17812
+    },
+    {
+      "path": "assets/runners595/wind.webp",
+      "bytes": 16404
+    },
+    {
+      "path": "assets/runners596/ice.webp",
+      "bytes": 121858
+    },
+    {
+      "path": "assets/runners596/steam.webp",
+      "bytes": 27234
+    },
+    {
+      "path": "assets/runners602/arrow.webp",
+      "bytes": 3968
+    },
+    {
+      "path": "assets/runners602/boost.webp",
+      "bytes": 15214
+    },
+    {
+      "path": "assets/runners602/bridge.webp",
+      "bytes": 57652
+    },
+    {
+      "path": "assets/runners602/cave.webp",
+      "bytes": 188654
+    },
+    {
+      "path": "assets/runners602/chain.webp",
+      "bytes": 13450
+    },
+    {
+      "path": "assets/runners602/flag.webp",
+      "bytes": 16268
+    },
+    {
+      "path": "assets/runners602/ice-shell.webp",
+      "bytes": 38438
+    },
+    {
+      "path": "assets/runners602/spark.webp",
+      "bytes": 7982
+    },
+    {
+      "path": "assets/runners602/spring.webp",
+      "bytes": 27204
+    },
+    {
+      "path": "assets/runners602/star.webp",
+      "bytes": 7360
+    },
+    {
+      "path": "assets/runners602/switch-active.webp",
+      "bytes": 11016
+    },
+    {
+      "path": "assets/runners602/switch.webp",
+      "bytes": 12430
+    },
+    {
+      "path": "assets/runners602/ui-button.webp",
+      "bytes": 27982
+    },
+    {
+      "path": "assets/runners602/ui-panel.webp",
+      "bytes": 38374
+    },
+    {
+      "path": "assets/runners602/wall.webp",
+      "bytes": 47788
+    },
+    {
+      "path": "assets/runners602/water.webp",
+      "bytes": 70192
+    },
+    {
+      "path": "assets/runners602/wind-streak.webp",
+      "bytes": 11142
+    },
+    {
+      "path": "assets/runners603/abyssice-card.webp",
+      "bytes": 43958
+    },
+    {
+      "path": "assets/runners603/abyssice.webp",
+      "bytes": 156402
+    },
+    {
+      "path": "assets/runners603/boss-demon_lord.webp",
+      "bytes": 27904
+    },
+    {
+      "path": "assets/runners603/boss-goblin_guard.webp",
+      "bytes": 36086
+    },
+    {
+      "path": "assets/runners603/boss-stone_golem.webp",
+      "bytes": 38232
+    },
+    {
+      "path": "assets/runners603/cannon.webp",
+      "bytes": 21402
+    },
+    {
+      "path": "assets/runners603/eclipse-card.webp",
+      "bytes": 43738
+    },
+    {
+      "path": "assets/runners603/eclipse.webp",
+      "bytes": 137248
+    },
+    {
+      "path": "assets/runners603/icicle.webp",
+      "bytes": 7428
+    },
+    {
+      "path": "assets/runners603/pendulum.webp",
+      "bytes": 22070
+    },
+    {
+      "path": "assets/runners603/phase.webp",
+      "bytes": 29658
+    },
+    {
+      "path": "assets/runners603/saw.webp",
+      "bytes": 36564
+    },
+    {
+      "path": "assets/runners603/stormforge-card.webp",
+      "bytes": 34016
+    },
+    {
+      "path": "assets/runners603/stormforge.webp",
+      "bytes": 112148
+    },
+    {
+      "path": "assets/runners603/tesla.webp",
+      "bytes": 25352
+    },
+    {
+      "path": "assets/runners604/axe.webp",
+      "bytes": 7938
+    },
+    {
+      "path": "assets/runners604/cannonball.webp",
+      "bytes": 9870
+    },
+    {
+      "path": "assets/runners604/electric-wall.webp",
+      "bytes": 17044
+    },
+    {
+      "path": "assets/runners607/star-ring.webp",
+      "bytes": 15862
+    },
+    {
+      "path": "assets/sugoroku463/atlas.png",
+      "bytes": 3873104
+    },
+    {
+      "path": "assets/sugoroku463/board.png",
+      "bytes": 2826610
+    },
+    {
+      "path": "assets/sugoroku465/adventure.png",
+      "bytes": 3652563
+    },
+    {
+      "path": "assets/sugoroku467/card-back.png",
+      "bytes": 3864817
+    },
+    {
+      "path": "assets/sugoroku467/card-frame.png",
+      "bytes": 1745410
+    },
+    {
+      "path": "assets/sugoroku467/curse.png",
+      "bytes": 2265649
+    },
+    {
+      "path": "assets/sugoroku467/dice.png",
+      "bytes": 1665716
+    },
+    {
+      "path": "assets/sugoroku467/world.png",
+      "bytes": 3381355
+    },
+    {
+      "path": "assets/sugoroku468/photos/enami-01.jpeg",
+      "bytes": 302821
+    },
+    {
+      "path": "assets/sugoroku468/photos/enami-02.jpeg",
+      "bytes": 661146
+    },
+    {
+      "path": "assets/sugoroku468/photos/enami-03.jpeg",
+      "bytes": 87043
+    },
+    {
+      "path": "assets/sugoroku468/photos/enami-04.jpeg",
+      "bytes": 803923
+    },
+    {
+      "path": "assets/sugoroku468/photos/enami-05.jpeg",
+      "bytes": 224346
+    },
+    {
+      "path": "assets/sugoroku468/photos/enami-06.jpeg",
+      "bytes": 312639
+    },
+    {
+      "path": "assets/sugoroku468/photos/enami-07.jpeg",
+      "bytes": 670340
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-01.jpeg",
+      "bytes": 398773
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-02.jpeg",
+      "bytes": 309081
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-03.jpeg",
+      "bytes": 1048135
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-04.jpeg",
+      "bytes": 489091
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-05.jpeg",
+      "bytes": 951479
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-06.jpeg",
+      "bytes": 865213
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-07.jpeg",
+      "bytes": 449435
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-08.jpeg",
+      "bytes": 721424
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-09.jpeg",
+      "bytes": 936639
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-10.jpeg",
+      "bytes": 439961
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-11.jpeg",
+      "bytes": 942846
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-12.jpeg",
+      "bytes": 434638
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-13.jpeg",
+      "bytes": 591698
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-14.jpeg",
+      "bytes": 347642
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-15.jpeg",
+      "bytes": 1016733
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-16.jpeg",
+      "bytes": 326145
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-17.jpeg",
+      "bytes": 1019485
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-18.png",
+      "bytes": 758751
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-19.jpeg",
+      "bytes": 469154
+    },
+    {
+      "path": "assets/sugoroku468/photos/hide-20.jpeg",
+      "bytes": 305923
+    },
+    {
+      "path": "assets/sugoroku468/photos/rion-01.jpeg",
+      "bytes": 243611
+    },
+    {
+      "path": "assets/sugoroku468/photos/rion-02.jpeg",
+      "bytes": 820630
+    },
+    {
+      "path": "assets/sugoroku468/photos/rion-03.jpeg",
+      "bytes": 647566
+    },
+    {
+      "path": "assets/sugoroku468/photos/rion-04.jpeg",
+      "bytes": 474139
+    },
+    {
+      "path": "assets/sugoroku468/photos/rion-05.jpeg",
+      "bytes": 933889
+    },
+    {
+      "path": "assets/sugoroku468/photos/rion-06.jpeg",
+      "bytes": 563092
+    },
+    {
+      "path": "assets/sugoroku468/photos/rion-07.jpeg",
+      "bytes": 808710
+    },
+    {
+      "path": "assets/sugoroku468/photos/rion-08.jpeg",
+      "bytes": 607603
+    },
+    {
+      "path": "assets/sugoroku468/photos/rion-09.jpeg",
+      "bytes": 421873
+    },
+    {
+      "path": "assets/sugoroku468/photos/yori-01.jpeg",
+      "bytes": 177548
+    },
+    {
+      "path": "assets/sugoroku468/photos/yori-02.jpeg",
+      "bytes": 448892
+    },
+    {
+      "path": "assets/sugoroku468/photos/yori-03.jpeg",
+      "bytes": 479486
+    },
+    {
+      "path": "assets/sugoroku468/photos/yori-04.jpeg",
+      "bytes": 527371
+    },
+    {
+      "path": "assets/sugoroku468/photos/yori-05.jpeg",
+      "bytes": 396545
+    },
+    {
+      "path": "assets/sugoroku468/photos/yori-06.jpeg",
+      "bytes": 628576
+    },
+    {
+      "path": "assets/sugoroku468/photos/yori-07.jpeg",
+      "bytes": 343170
+    },
+    {
+      "path": "assets/sugoroku469/dice-face.png",
+      "bytes": 2141354
+    },
+    {
+      "path": "assets/sugoroku470/special-back.png",
+      "bytes": 3609962
+    },
+    {
+      "path": "assets/sugoroku480/enami-river.jpeg",
+      "bytes": 465091
+    },
+    {
+      "path": "assets/sugoroku483/photo-01.jpeg",
+      "bytes": 979305
+    },
+    {
+      "path": "assets/sugoroku483/photo-02.jpeg",
+      "bytes": 555394
+    },
+    {
+      "path": "assets/sugoroku483/photo-03.jpeg",
+      "bytes": 225797
+    },
+    {
+      "path": "assets/sugoroku483/photo-04.jpeg",
+      "bytes": 389568
+    },
+    {
+      "path": "assets/sugoroku483/photo-05.jpeg",
+      "bytes": 499894
+    },
+    {
+      "path": "assets/sugoroku483/photo-06.jpeg",
+      "bytes": 317932
+    },
+    {
+      "path": "assets/sugoroku483/photo-07.jpeg",
+      "bytes": 159562
+    },
+    {
+      "path": "assets/sugoroku483/photo-08.jpeg",
+      "bytes": 277869
+    },
+    {
+      "path": "assets/sugoroku483/photo-09.jpeg",
+      "bytes": 614354
+    },
+    {
+      "path": "assets/sugoroku483/photo-10.jpeg",
+      "bytes": 353805
+    },
+    {
+      "path": "assets/sugoroku483/photo-11.jpeg",
+      "bytes": 279995
+    },
+    {
+      "path": "assets/sugoroku483/photo-12.jpeg",
+      "bytes": 612740
+    },
+    {
+      "path": "assets/sugoroku483/photo-13.jpeg",
+      "bytes": 874637
+    },
+    {
+      "path": "assets/sugoroku483/photo-14.jpeg",
+      "bytes": 870754
+    },
+    {
+      "path": "assets/sugoroku483/photo-15.jpeg",
+      "bytes": 603682
+    },
+    {
+      "path": "assets/sugoroku483/photo-16.jpeg",
+      "bytes": 242518
+    },
+    {
+      "path": "assets/sugoroku483/photo-17.jpeg",
+      "bytes": 392920
+    },
+    {
+      "path": "assets/sugoroku483/photo-18.jpeg",
+      "bytes": 633794
+    },
+    {
+      "path": "assets/sugoroku483/photo-19.jpeg",
+      "bytes": 358561
+    },
+    {
+      "path": "assets/sugoroku483/photo-20.jpeg",
+      "bytes": 546373
+    },
+    {
+      "path": "assets/sugoroku483/photo-21.jpeg",
+      "bytes": 677624
+    },
+    {
+      "path": "assets/sugoroku483/photo-22.jpeg",
+      "bytes": 431343
+    },
+    {
+      "path": "assets/sugoroku483/photo-23.jpeg",
+      "bytes": 986220
+    },
+    {
+      "path": "assets/sugoroku483/photo-24.jpeg",
+      "bytes": 162689
+    },
+    {
+      "path": "assets/sugoroku483/photo-25.jpeg",
+      "bytes": 20419
+    },
+    {
+      "path": "assets/sugoroku483/photo-26.jpeg",
+      "bytes": 271125
+    },
+    {
+      "path": "assets/sugoroku483/photo-27.jpeg",
+      "bytes": 792444
+    },
+    {
+      "path": "assets/sugoroku483/photo-28.jpeg",
+      "bytes": 835785
+    },
+    {
+      "path": "assets/sugoroku483/photo-29.jpeg",
+      "bytes": 586168
+    },
+    {
+      "path": "assets/sugoroku483/photo-30.jpeg",
+      "bytes": 672760
+    },
+    {
+      "path": "assets/sugoroku483/photo-31.jpeg",
+      "bytes": 713533
+    },
+    {
+      "path": "assets/sugoroku483/photo-32.jpeg",
+      "bytes": 866545
+    },
+    {
+      "path": "assets/sugoroku483/photo-33.jpeg",
+      "bytes": 627073
+    },
+    {
+      "path": "assets/sugoroku483/photo-34.jpeg",
+      "bytes": 963064
+    },
+    {
+      "path": "assets/sugoroku483/photo-35.jpeg",
+      "bytes": 983739
+    },
+    {
+      "path": "assets/sugoroku483/photo-36.jpeg",
+      "bytes": 689889
+    },
+    {
+      "path": "assets/sugoroku483/photo-37.jpeg",
+      "bytes": 621950
+    },
+    {
+      "path": "assets/sugoroku483/photo-38.jpeg",
+      "bytes": 403123
+    },
+    {
+      "path": "assets/sugoroku483/photo-39.jpeg",
+      "bytes": 540878
+    },
+    {
+      "path": "assets/sugoroku483/photo-40.jpeg",
+      "bytes": 278342
+    },
+    {
+      "path": "assets/sugoroku483/photo-41.jpeg",
+      "bytes": 277878
+    },
+    {
+      "path": "assets/sugoroku483/photo-42.jpeg",
+      "bytes": 320547
+    },
+    {
+      "path": "assets/sugoroku483/photo-43.jpeg",
+      "bytes": 524461
+    },
+    {
+      "path": "assets/sugoroku483/photo-44.jpeg",
+      "bytes": 532354
+    },
+    {
+      "path": "assets/sugoroku483/photo-45.jpeg",
+      "bytes": 820630
+    },
+    {
+      "path": "assets/sugoroku483/photo-46.jpeg",
+      "bytes": 420558
+    },
+    {
+      "path": "assets/sugoroku483/photo-47.jpeg",
+      "bytes": 496735
+    },
+    {
+      "path": "assets/sugoroku483/photo-48.jpeg",
+      "bytes": 625121
+    },
+    {
+      "path": "assets/sugoroku483/photo-49.jpeg",
+      "bytes": 786525
+    },
+    {
+      "path": "assets/sugoroku483/photo-50.jpeg",
+      "bytes": 563760
+    },
+    {
+      "path": "assets/sugoroku483/photo-51.jpeg",
+      "bytes": 983314
+    },
+    {
+      "path": "assets/sugoroku483/photo-52.jpeg",
+      "bytes": 1039148
+    },
+    {
+      "path": "assets/sugoroku483/photo-53.jpeg",
+      "bytes": 1010908
+    },
+    {
+      "path": "assets/sugoroku483/photo-54.jpeg",
+      "bytes": 574686
+    },
+    {
+      "path": "assets/sugoroku483/photo-55.jpeg",
+      "bytes": 703680
+    },
+    {
+      "path": "assets/sugoroku483/photo-56.jpeg",
+      "bytes": 549088
+    },
+    {
+      "path": "assets/sugoroku483/photo-57.jpeg",
+      "bytes": 946386
+    },
+    {
+      "path": "assets/sugoroku483/photo-58.jpeg",
+      "bytes": 583945
+    },
+    {
+      "path": "assets/sugoroku483/photo-59.jpeg",
+      "bytes": 385766
+    },
+    {
+      "path": "assets/sugoroku483/photo-60.jpeg",
+      "bytes": 748908
+    },
+    {
+      "path": "assets/sugoroku483/photo-61.jpeg",
+      "bytes": 447577
+    },
+    {
+      "path": "assets/sugoroku483/photo-62.jpeg",
+      "bytes": 758343
+    },
+    {
+      "path": "assets/sugoroku483/photo-63.jpeg",
+      "bytes": 679171
+    },
+    {
+      "path": "assets/sugoroku483/photo-64.jpeg",
+      "bytes": 573815
+    },
+    {
+      "path": "assets/sumo527/abyss.webp",
+      "bytes": 212092
+    },
+    {
+      "path": "assets/sumo527/arena.webp",
+      "bytes": 266982
+    },
+    {
+      "path": "assets/sumo535/items.webp",
+      "bytes": 329042
+    },
+    {
+      "path": "assets/sumo535/victory.webp",
+      "bytes": 397106
+    },
+    {
+      "path": "assets/sushi581/menu.webp",
+      "bytes": 211338
+    },
+    {
+      "path": "assets/sushi581/table.webp",
+      "bytes": 190356
+    },
+    {
+      "path": "assets/tetra539/ocean.webp",
+      "bytes": 503766
+    },
+    {
+      "path": "assets/tetra539/pads.webp",
+      "bytes": 509862
+    },
+    {
+      "path": "assets/tetra540/pads.webp",
+      "bytes": 496070
+    },
+    {
+      "path": "assets/tetra541/ocean.webp",
+      "bytes": 471080
+    },
+    {
+      "path": "assets/tetra541/pads.webp",
+      "bytes": 486190
+    },
+    {
+      "path": "assets/tower517/cover.svg",
+      "bytes": 13790
+    },
+    {
+      "path": "assets/tower518/arena.webp",
+      "bytes": 109606
+    },
+    {
+      "path": "assets/tower520/shaft.webp",
+      "bytes": 148888
+    },
+    {
+      "path": "assets/walls585/arena.webp",
+      "bytes": 373894
+    }
+  ],
+  "retainedOnlineMenuImages": [
+    "./assets/runners587/cover.webp",
+    "./assets/walls585/cover.webp",
+    "./assets/chairs583/cover.webp",
+    "./assets/sushi581/cover.webp",
+    "./assets/lava580/cover.webp",
+    "./assets/crane566/cover.webp",
+    "./assets/hockey565/court.webp",
+    "./assets/cart543/cover.webp",
+    "./assets/bomb542/cover.webp",
+    "./assets/tetra539/cover.webp",
+    "./assets/hide538/cover.webp",
+    "./assets/fishing525/cover.webp",
+    "./assets/sumo523/cover.webp",
+    "./assets/tower518/cover.webp",
+    "./assets/quiz518/cover.webp",
+    "./assets/luck507/stadium.png",
+    "./assets/gorilla502/cover.png",
+    "./assets/canal489/cover.png",
+    "./assets/cabbage484/kitchen.png",
+    "./assets/party462/monster-race.webp",
+    "./assets/sugoroku463/cover.png",
+    "./assets/lounge472/summoning-hall.png",
+    "./assets/race453/gate.png",
+    "./assets/race453/sand.png",
+    "./assets/race456/turf.webp"
+  ],
+  "retainedSharedImageCount": 58,
+  "evidence": [
+    {
+      "path": "src/party/PartyGames462.js",
+      "role": "21 game catalogue images"
+    },
+    {
+      "path": "src/party/PartyView462.js",
+      "role": "Catalogue images render while connection is pending; starting games requires readiness"
+    },
+    {
+      "path": "src/Styles/build472-sugoroku.css",
+      "role": "Shared summoning hall background"
+    },
+    {
+      "path": "src/race/RaceExperience458.js",
+      "role": "Connection-pending race lobby and course cards"
+    },
+    {
+      "path": "src/Styles/build453-race-finish.css",
+      "role": "Race entrance gate image"
+    },
+    {
+      "path": "src/Styles/build458-race-grand-prix.css",
+      "role": "Race lobby gate, sand and turf images"
+    },
+    {
+      "path": "src/race/RaceClient451.js",
+      "role": "Games require WebSocket connection and server capability"
+    },
+    {
+      "path": "src/sugoroku/View463.js",
+      "role": "Free practice also sends server messages and requires connection"
+    },
+    {
+      "path": "src/worldRaid/WorldRaidOfflineClient430.js",
+      "role": "Offline raid reservation awaits shared preparation"
+    },
+    {
+      "path": "src/worldRaid/WorldRaidReplay430.js",
+      "role": "Local offline replay imports runtime server code"
+    }
+  ],
+  "scope": "Only automatic persistent saving changes. No game asset is removed from the repository. All previously listed non-image resources are retained.",
+  "after": {
+    "urls": 1159,
+    "uniquePaths": 1117,
+    "gitSourceBytes": 58934332,
+    "reductionPercent": 82.908
+  }
+}
