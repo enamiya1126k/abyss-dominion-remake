@@ -17,7 +17,7 @@ export function createOfflineReadiness621({version,prepare=prepareOfflineCache43
  const publish=(phase,extra={})=>{state={...state,phase,...extra};if(!disposed)for(const listener of listeners)listener(snapshot());return snapshot();};
  const clear=()=>{try{storage?.removeItem(OFFLINE_READY_KEY621);}catch{}};
  const rememberFailure=value=>{const failure=normalizeOfflineFailure622(value,{now:now()});if(failure){state={...state,lastFailure:failure};try{storage?.setItem(OFFLINE_FAILURE_KEY622,JSON.stringify(failure));}catch{}}return failure;};
- const complete=timestamp=>{const completedAt=Number(timestamp)||(previous?.version===version?Number(previous.completedAt):0)||now();try{storage?.setItem(OFFLINE_READY_KEY621,JSON.stringify({version,completedAt}));}catch{}try{storage?.removeItem(OFFLINE_FAILURE_KEY622);}catch{}return publish('ready',{completedAt,lastFailure:null,message:'ゲームデータの準備ができています。'});};
+ const complete=timestamp=>{const completedAt=Number(timestamp)||(previous?.version===version?Number(previous.completedAt):0)||now();try{storage?.setItem(OFFLINE_READY_KEY621,JSON.stringify({version,completedAt}));}catch{}try{storage?.removeItem(OFFLINE_FAILURE_KEY622);}catch{}return publish('ready',{completedAt,lastFailure:null,message:'基本データの準備ができています。'});};
  function check(force=false){
   if(disposed)return Promise.resolve({...state});
   if(pending)return pending;
@@ -39,7 +39,7 @@ export function createOfflineReadiness621({version,prepare=prepareOfflineCache43
     return complete(now());
    }catch(error){
     if(disposed)return {...state};clear();
-    const failure=rememberFailure(error?.offlineFailure622??{build:622,at:now(),stage:'preparation',name:error?.name??'Error',message:error?.message??'Preparation failed'});
+    const failure=rememberFailure(error?.offlineFailure622??{build:623,at:now(),stage:'preparation',name:error?.name??'Error',message:error?.message??'Preparation failed'});
     return publish(online()?'error':'waiting',{message:online()?errorText621(error,failure):'接続後にオフライン用データの準備を再開します。'});
    }
   }).finally(()=>{

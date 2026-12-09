@@ -37,7 +37,7 @@ async function loadClient(options={}){
  const store=options.storage??makeStorage(),timers=new Map(),events={fetches:0,posts:0,closed:0,aborted:0},ui=makeCard();let id=0;
  const config={result:{ok:true},status:{ready:false},...options};
  class Channel{constructor(){this.port1={onmessage:null,close:()=>{events.closed++;}};this.port2={reply:value=>this.port1.onmessage?.({data:value})};}}
- const active={scriptURL:BASE+'world-raid-offline622-sw.js',postMessage(message,ports){events.posts++;if(config.postError)throw config.postError;if(config.postPending)return;Promise.resolve().then(()=>ports[0].reply(message.type==='worldRaidCacheStatus621'?config.status:config.result));}};
+ const active={scriptURL:BASE+'world-raid-offline623-sw.js',postMessage(message,ports){events.posts++;if(config.postError)throw config.postError;if(config.postPending)return;Promise.resolve().then(()=>ports[0].reply(message.type==='worldRaidCacheStatus621'?config.status:config.result));}};
  const context=vm.createContext({console,URL,Response,Date,MessageChannel:Channel,localStorage:store,navigator:{onLine:true,serviceWorker:{ready:Promise.resolve({active})}},document:{baseURI:BASE+'index.html',querySelectorAll:()=>[ui.card]},window:{addEventListener(){}},AbortController:class{constructor(){this.signal={};}abort(){events.aborted++;}},fetch:async()=>{events.fetches++;if(config.fetchError)throw config.fetchError;if(config.fetchPending)return new Promise(()=>{});return new Response(config.manifest??JSON.stringify(['./index.html','./asset.png']),{status:config.manifestStatus??200});},setTimeout(callback,ms){const next=++id;timers.set(next,{callback,ms});return next;},clearTimeout:key=>timers.delete(key)});
  const transport=new vm.SourceTextModule(transportSource,{context});
  const art=new vm.SyntheticModule(['onlineAvatarVisual','onlineMagicCircleArt','monsterVisual','raidSpriteBase'],function(){for(const name of ['onlineAvatarVisual','onlineMagicCircleArt','monsterVisual','raidSpriteBase'])this.setExport(name,()=>null);},{context});
@@ -109,7 +109,7 @@ test('transport propagates worker diagnostics, preserves shared attempts, and do
 
 test('manifest HTTP, fetch and JSON failures report the correct stage and keep fetch targets separate from private data',async()=>{
  for(const [options,stage,status] of [[{manifestStatus:404},'manifest-http',404],[{fetchError:error('TypeError','Failed to fetch')},'manifest-fetch',null],[{manifest:'bad json'},'manifest-json',200],[{manifest:'{}'},'manifest-validate',200]]){
-  const client=await loadClient(options);await assert.rejects(client.transport.prepareOfflineCache430(),cause=>{assert.equal(cause.offlineFailure622.stage,stage);assert.equal(cause.offlineFailure622.status,status);assert.equal(cause.offlineFailure622.path,'./world-raid-offline622-assets.json');return true;});assert.equal(client.events.posts,0);
+  const client=await loadClient(options);await assert.rejects(client.transport.prepareOfflineCache430(),cause=>{assert.equal(cause.offlineFailure622.stage,stage);assert.equal(cause.offlineFailure622.status,status);assert.equal(cause.offlineFailure622.path,'./world-raid-offline623-assets.json');return true;});assert.equal(client.events.posts,0);
  }
 });
 
