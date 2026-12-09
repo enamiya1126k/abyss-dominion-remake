@@ -1,0 +1,58 @@
+{
+  "version": "3.1.303",
+  "build": 624,
+  "baseCommit": "772f3a9738fc04aada600c117089316dcca1b4f1",
+  "saveKey": "abyss-dominion-remake-v001",
+  "saveSchemaVersion": 84,
+  "runtimeFileCount": 8,
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 314247,
+      "sha256": "5cb8a5c5318209498358488c78fc699b4dca962cff8c1e3c2089f4d743a81609",
+      "gitBlobSha": "f8a543c7844ba09c52968e6451c2e7e8d9555285"
+    },
+    {
+      "path": "src/main.js",
+      "bytes": 1175744,
+      "sha256": "c8711ceb48b3963a21f63ee084036459babb85ba6f97cca6a819d9d98d471c71",
+      "gitBlobSha": "f3e1bd6a100c50be4726272663db7b89d3b20ec5"
+    },
+    {
+      "path": "src/core/config.js",
+      "bytes": 2257,
+      "sha256": "680b19ef73c869b2375c1432fcc41140ff5bc06a7384b98c24fa844738b98cb0",
+      "gitBlobSha": "24dc281f39458b778535531869006bc70c89df8e"
+    },
+    {
+      "path": "src/Styles/build624-monster-confirm.css",
+      "bytes": 4881,
+      "sha256": "c1b9042499e7ffc3604255cae6b52820c9c943561c9c83695a57b634825b1dd4",
+      "gitBlobSha": "621bfe37e6b42f531c661875a5c1e697d57a667d"
+    },
+    {
+      "path": "src/worldRaid/WorldRaidOfflineCache430.js",
+      "bytes": 10063,
+      "sha256": "8d8d9a7a8be4ce2142cc27f7868b6da7e07894e2919be80fe215e3e125b5b0f9",
+      "gitBlobSha": "8e97ffa5f5cef171b078743c556373115cb17906"
+    },
+    {
+      "path": "src/worldRaid/OfflineReadiness621.js",
+      "bytes": 10833,
+      "sha256": "50aed0a11e4ea4bc173c3251a055ec5b3c63b38d2e233a8f9465e7b08b6adcbb",
+      "gitBlobSha": "489b48148d5c807b72198b7c47c1f8abbecdb175"
+    },
+    {
+      "path": "world-raid-offline624-sw.js",
+      "bytes": 7731,
+      "sha256": "8bb14bb95645ce83e345d7a66be6ee54d92fdc56bb6f8ea66f8c5823d0482c51",
+      "gitBlobSha": "d007617e1f891e14a17190aba85f4f8858e5ba23"
+    },
+    {
+      "path": "world-raid-offline624-assets.json",
+      "bytes": 47965,
+      "sha256": "3353ca0830f93633d6b3a5704a4bb74d2bc1b2ff0f5d362b8e62a3c656aefea2",
+      "gitBlobSha": "052ff51e14bb33797deaaf7731d6fbd170f67bcb"
+    }
+  ]
+}

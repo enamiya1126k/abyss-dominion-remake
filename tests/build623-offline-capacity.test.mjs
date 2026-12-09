@@ -114,6 +114,6 @@ test('retained asset capacity failures remain visible and never produce a false 
 test('ticket artwork warmup is unchanged and completion wording describes basic data',()=>{
  const helper=read('src/worldRaid/WorldRaidOfflineCache430.js'),body=helper.slice(helper.indexOf('export function warmTicketImages430'));
  assert.equal(crypto.createHash('sha256').update(body).digest('hex'),'fa1d55ded3127ec6bf1adad01df3cb49085bb459aa2f87fca97eab775360082f');
- assert.match(helper,/world-raid-offline623-sw\.js/);assert.match(helper,/world-raid-offline623-assets\.json/);assert.match(helper,/OFFLINE_BUILD622=623/);
- const controller=read('src/worldRaid/OfflineReadiness621.js');assert.match(controller,/基本データの準備ができています。/);assert.doesNotMatch(controller,/message:'ゲームデータの準備ができています。'/);assert.match(controller,/offlineFailure622\?\?\{build:623/);
+ assert.match(helper,/world-raid-offline624-sw\.js/);assert.match(helper,/world-raid-offline624-assets\.json/);assert.match(helper,/OFFLINE_BUILD622=624/);
+ const controller=read('src/worldRaid/OfflineReadiness621.js');assert.match(controller,/基本データの準備ができています。/);assert.doesNotMatch(controller,/message:'ゲームデータの準備ができています。'/);assert.match(controller,/offlineFailure622\?\?\{build:624/);
 });

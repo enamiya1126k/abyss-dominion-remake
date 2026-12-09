@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Build624 確認画面・独立表示チェック</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 18px; color: #eadfc7; background: #101013; font: 15px/1.6 system-ui, sans-serif; }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    p { margin: 6px 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    button { min-height: 44px; padding: 8px 12px; border: 1px solid #977d4a; color: #f5e6bf; background: #28221a; cursor: pointer; }
+    button[aria-pressed="true"] { outline: 2px solid #efd591; outline-offset: 1px; }
+    button:disabled { opacity: .5; cursor: wait; }
+    #status { padding: 10px; border: 1px solid #655333; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #checks { display: grid; gap: 8px; margin: 12px 0; }
+    .check { padding: 10px; border: 1px solid #655333; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .check[data-pass="true"] { border-color: #699973; }
+    .check[data-pass="false"] { border-color: #d88673; }
+    #frames { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; }
+    figure { margin: 0; max-width: 100%; }
+    figcaption { margin-bottom: 6px; font-weight: 700; }
+    .frame-scroll { max-width: 100%; overflow: auto; border: 1px solid #655333; }
+    iframe { display: block; border: 0; background: #07070a; }
+    .note { color: #bfb6a5; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Build624 確認画面・独立表示チェック</h1>
+  <p>公開版の確認画面コードとCSSを、架空の個体だけで表示する開発用ページです。</p>
+  <p class="note">本物のセーブ、ブラウザ保存、ゲーム起動処理、オンラインAPIは使用しません。確定操作もメモリ上の確認回数だけを記録します。</p>
+  <div class="controls" aria-label="確認画面のケース">
+    <button type="button" data-case="limit" aria-pressed="true" disabled>限界突破・素材2体</button>
+    <button type="button" data-case="combine" aria-pressed="false" disabled>合成・素材4体</button>
+    <button type="button" data-case="release" aria-pressed="false" disabled>逃す・長い名前100体</button>
+    <button type="button" id="reopen" disabled>再表示</button>
+    <button type="button" id="cancel-all" disabled>全画面でキャンセル</button>
+    <button type="button" id="scroll-end" disabled>全一覧の末尾へ</button>
+  </div>
+  <div id="status" role="status">Build624の公開ファイルを読み込んでいます。</div>
+  <div id="checks" aria-live="polite"></div>
+  <div id="frames"></div>
+  <script>
+  'use strict';
+  const BUILD = '3.1.303-build624';
+  const base = new URL('../../', location.href).href;
+  const sizes = [[320,568],[390,844],[844,320]];
+  const frames = [];
+  let mode = 'limit', styles = '', snippets = '', modalSource = '', generation = 0, expectedSheets = 0;
+  const status = document.getElementById('status');
+  const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  async function read(path) {
+    const response = await fetch(new URL(path, base), {cache:'no-cache'});
+    if (!response.ok) throw new Error(path+' : HTTP '+response.status);
+    return response.text();
+  }
+  function functionSource(source,name) {
+    const start = source.search(new RegExp('^function '+name+'\\(','m'));
+    if (start < 0) throw new Error('Build624の関数がありません: '+name);
+    const rest = source.slice(start), offset = rest.indexOf('(')+1;
+    const next = rest.slice(offset).search(/^(?:function |const |let )/m);
+    return (next < 0 ? rest : rest.slice(0,offset+next)).trimEnd();
+  }
+  function frameScript(index,token) {
+    return `
+      'use strict';
+      const fixtureIndex624=${index}, fixtureToken624=${token}, fixtureMode624=${JSON.stringify(mode)}, fixtureExpectedSheets624=${expectedSheets};
+      const app=document.getElementById('app');
+      const fixtureParent624=document.getElementById('fixture-parent624');
+      const fixtureName624='終刻狼ラグナロク・とても長い確認用の名前';
+      const fixtureCount624=fixtureMode624==='release'?100:fixtureMode624==='combine'?4:2;
+      const fixtureTarget624={id:'kept-only-in-memory',name:'虚無鯨アストラリス',speciesId:'fixture',level:327,plus:9,affection:280,equipment:{}};
+      const fixtureMaterials624=Array.from({length:fixtureCount624},(_,i)=>({id:'fake-'+i,name:fixtureMode624==='release'?fixtureName624+'・'+(i+1):'月蝕狼ルナファング '+(i+1),speciesId:'fixture',level:300+i,plus:i%6,affection:40+i,equipment:{}}));
+      let fixtureWrites624=0,fixtureOutcome624='確認中';
+      const save={state:{monsters:[fixtureTarget624,...fixtureMaterials624],equipment:[],player:{gold:1000,crystals:20}},save(){fixtureWrites624++;return true;}};
+      const saveProtectionPaused621=false,game=null,screen='fixture';
+      const displayName=monster=>monster.name;
+      const escapeGuide436=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const topModal=()=>{const modals=document.querySelectorAll('.game-modal');return modals[modals.length-1]??null;};
+      const showToast=message=>{document.getElementById('fixture-message624').textContent=message;};
+      const render=()=>{};
+      ${modalSource}
+      ${snippets}
+      const fixtureInside624=element=>{const r=element.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;};
+      function fixtureReport624(){
+        const modal=document.querySelector('.monster-consumption-modal624');
+        const body=modal?.querySelector('.game-modal-body'),primary=modal?.querySelector('[data-modal-primary]'),cancel=modal?.querySelector('[data-consumption-cancel624]');
+        const actualRows=modal?[...modal.querySelectorAll('.consumption-list624')].at(-1).children.length:fixtureCount624;
+        const noHorizontal=modal?document.documentElement.scrollWidth<=innerWidth+1&&body.scrollWidth<=body.clientWidth+1:true;
+        const actionsVisible=modal?fixtureInside624(primary)&&fixtureInside624(cancel):true;
+        const needsScroll=fixtureMode624==='release',hasScroll=body?body.scrollHeight>body.clientHeight+1:null;
+        const parentPreserved=fixtureParent624.scrollTop===143;
+        const cssLoaded=document.styleSheets.length===fixtureExpectedSheets624;
+        const passed=cssLoaded&&noHorizontal&&actionsVisible&&actualRows===fixtureCount624&&parentPreserved&&(!modal||!needsScroll||hasScroll);
+        parent.postMessage({type:'build624-ui-check',token:fixtureToken624,index:fixtureIndex624,mode:fixtureMode624,viewport:[innerWidth,innerHeight],passed,noHorizontal,actionsVisible,rows:actualRows,expectedRows:fixtureCount624,bodyScroll:hasScroll,parentScroll:fixtureParent624.scrollTop,parentPreserved,writes:fixtureWrites624,outcome:fixtureOutcome624,open:Boolean(modal),cssLoaded,sheets:document.styleSheets.length,expectedSheets:fixtureExpectedSheets624},'*');
+      }
+      function fixtureOpen624(){
+        fixtureParent624.scrollTop=143;
+        document.getElementById('fixture-focus624').focus({preventScroll:true});
+        const isRelease=fixtureMode624==='release';
+        const modal=openMonsterConsumptionConfirm624({
+          title:isRelease?'逃す個体の確認':fixtureMode624==='combine'?'合成する個体の確認':'限界突破の確認',
+          target:isRelease?null:fixtureTarget624,materials:fixtureMaterials624,
+          summary:isRelease?['受取報酬：125,000 GOLD ／ 魔晶石 ×100','装備は所持品に戻ります。']:['限界突破 ＋9 → ＋'+(fixtureMode624==='combine'?11:10),'Lv・EXPは維持 ／ なつき 280 → 280','素材の装備は所持品に戻ります。'],
+          actionLabel:isRelease?'この100体を逃す':fixtureMode624==='combine'?'この4体を素材に合成':'この2体で限界突破',
+          validate:()=>true,commit:()=>({ok:true}),
+          onSuccess:()=>{fixtureOutcome624='メモリ上の確認完了';fixtureReport624();}
+        });
+        const originalDismiss=modal._onDismiss;
+        const dismiss=()=>{originalDismiss();fixtureOutcome624='キャンセル';fixtureReport624();};
+        modal._onDismiss=dismiss;
+        modal.querySelector('[data-consumption-cancel624]').onclick=dismiss;
+        modal.querySelector('[data-modal-dismiss]').onclick=dismiss;
+        requestAnimationFrame(()=>requestAnimationFrame(fixtureReport624));
+      }
+      addEventListener('keydown',event=>{if(event.key==='Escape'){const modal=topModal();if(modal){event.preventDefault();modal._onDismiss();}}});
+      addEventListener('message',event=>{
+        if(event.source!==parent||event.data?.type!=='build624-ui-command'||event.data.token!==fixtureToken624)return;
+        const modal=topModal();
+        if(event.data.command==='cancel')modal?.querySelector('[data-consumption-cancel624]')?.click();
+        if(event.data.command==='scroll-end'){const body=modal?.querySelector('.game-modal-body');if(body)body.scrollTop=body.scrollHeight;requestAnimationFrame(fixtureReport624);}
+      });
+      addEventListener('resize',fixtureReport624);
+      addEventListener('error',event=>{parent.postMessage({type:'build624-ui-check',token:fixtureToken624,index:fixtureIndex624,error:event.message},'*');});
+      addEventListener('load',async()=>{if(document.fonts)await document.fonts.ready;fixtureOpen624();});
+    `;
+  }
+  function draw() {
+    generation++;
+    const token=generation;
+    document.getElementById('frames').replaceChildren();
+    document.getElementById('checks').replaceChildren();
+    frames.length=0;
+    for (const [index,[width,height]] of sizes.entries()) {
+      const output=document.createElement('div');output.id='check-'+index;output.className='check';output.textContent=width+'×'+height+' : CSSの読み込み待ち';document.getElementById('checks').append(output);
+      const figure=document.createElement('figure'),caption=document.createElement('figcaption'),holder=document.createElement('div'),frame=document.createElement('iframe');
+      caption.textContent=width+'×'+height;holder.className='frame-scroll';frame.width=String(width);frame.height=String(height);frame.title='Build624 確認 '+width+'×'+height;
+      const script=frameScript(index,token).replace(/<\/script/gi,'<\\/script');
+      frame.srcdoc='<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+escapeHTML(base)+'">'+styles+'<style>#fixture-parent624{height:100%;overflow:auto;position:relative;padding:12px}#fixture-parent624>p{min-height:60px;margin:0;border-bottom:1px solid #655333}#fixture-focus624{position:absolute;top:190px;right:12px}#fixture-message624{position:fixed;bottom:4px;left:6px;font-size:12px;color:#eadfc7}</style></head><body><div id="app"><div id="fixture-parent624"><button id="fixture-focus624" type="button">架空の工房</button>'+Array.from({length:30},(_,i)=>'<p>スクロール位置確認用 '+(i+1)+'</p>').join('')+'</div><div id="fixture-message624"></div></div><script>'+script+'<\/script></body></html>';
+      frames.push(frame);holder.append(frame);figure.append(caption,holder);document.getElementById('frames').append(figure);
+    }
+    document.querySelectorAll('[data-case]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.case===mode)));
+    status.textContent='Build624 / '+mode+' / 全 '+sizes.length+' 画面。実際のCSSと確認関数を使用。データは各iframeのメモリだけ。';
+  }
+  addEventListener('message',event=>{
+    const d=event.data;
+    if(d?.type!=='build624-ui-check'||d.token!==generation||event.source!==frames[d.index]?.contentWindow)return;
+    const output=document.getElementById('check-'+d.index);output.dataset.pass=String(Boolean(d.passed));
+    if(d.error){output.textContent='ERROR: '+d.error;return;}
+    output.textContent=(d.passed?'PASS':'FAIL')+' '+d.viewport.join('×')+' / '+d.mode+' / '+d.outcome+'\n横はみ出しなし: '+d.noHorizontal+' / 確定・キャンセル可視: '+d.actionsVisible+' / 対象行: '+d.rows+'/'+d.expectedRows+' / 本文スクロール: '+d.bodyScroll+'\n親のスクロール: '+d.parentScroll+' (期待143) / メモリ上の保存回数: '+d.writes+' / 確認画面: '+(d.open?'表示中':'閉じた')+' / CSS: '+d.sheets+'/'+d.expectedSheets;
+  });
+  document.querySelectorAll('[data-case]').forEach(button=>button.onclick=()=>{mode=button.dataset.case;draw();});
+  document.getElementById('reopen').onclick=draw;
+  document.getElementById('cancel-all').onclick=()=>frames.forEach(frame=>frame.contentWindow.postMessage({type:'build624-ui-command',token:generation,command:'cancel'},'*'));
+  document.getElementById('scroll-end').onclick=()=>frames.forEach(frame=>frame.contentWindow.postMessage({type:'build624-ui-command',token:generation,command:'scroll-end'},'*'));
+  (async()=>{
+    try {
+      const [html,source,modal]=await Promise.all([read('index.html'),read('src/main.js?v='+BUILD),read('src/ui/components/Modal.js?v=3.1.1-build311')]);
+      if(!html.includes('build624')||!html.includes('build624-monster-confirm.css'))throw new Error('Build624のindex.html/CSSはまだ配信されていません。');
+      const parsed=new DOMParser().parseFromString(html,'text/html');
+      const styleNodes=[...parsed.querySelectorAll('link[rel="stylesheet"],style')];
+      styles=styleNodes.map(node=>node.tagName==='STYLE'?node.outerHTML:'<link rel="stylesheet" href="'+escapeHTML(new URL(node.getAttribute('href'),base).href)+'">').join('');
+      expectedSheets=styleNodes.length+1;
+      snippets=['monsterConsumptionRows624','monsterConsumptionSnapshot624','commitMonsterConsumption624','openMonsterConsumptionConfirm624','chapterTwoCommit'].map(name=>functionSource(source,name)).join('\n');
+      modalSource=modal.replace(/^export\s+/m,'');
+      document.querySelectorAll('.controls button').forEach(button=>button.disabled=false);
+      draw();
+    } catch(error) { status.textContent='読み込みエラー: '+error.message; }
+  })();
+  </script>
+</body>
+</html>

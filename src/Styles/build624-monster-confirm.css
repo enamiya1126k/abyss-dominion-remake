@@ -1,0 +1,184 @@
+/* Keep the existing engraved frame; only this confirmation owns these rules. */
+#app .game-modal.monster-consumption-modal624 {
+  box-sizing: border-box;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+#app .monster-consumption-modal624 > .game-modal-card {
+  box-sizing: border-box;
+  display: flex !important;
+  flex-direction: column;
+  width: min(100%, 560px) !important;
+  min-width: 0;
+  height: auto !important;
+  max-height: calc(100vh - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom))) !important;
+  max-height: calc(100dvh - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom))) !important;
+  padding: 12px !important;
+  overflow: hidden !important;
+}
+
+#app .monster-consumption-modal624 > .game-modal-card > h2 {
+  flex: 0 0 auto;
+  min-height: 42px;
+  margin: 0 48px 8px 0 !important;
+  display: flex;
+  align-items: center;
+  font-size: clamp(18px, 5vw, 24px) !important;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The list is the single scrolling area. Both actions stay outside it. */
+#app .monster-consumption-modal624 > .game-modal-card > .game-modal-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 3px 0 0 !important;
+  overflow: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+#app .monster-consumption-modal624 .monster-consumption624 {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  color: #ece6d8;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+#app .monster-consumption-modal624 .consumption-section624 {
+  min-width: 0;
+}
+
+#app .monster-consumption-modal624 .consumption-section624 > h3 {
+  margin: 0 0 6px;
+  color: #e6cd94;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+#app .monster-consumption-modal624 .consumption-list624 {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#app .monster-consumption-modal624 .consumption-list624 > li {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid #655333;
+  background: #08090bcc;
+}
+
+#app .monster-consumption-modal624 .consumption-list624 > li > b {
+  min-width: 0;
+  color: #f2e3bd;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#app .monster-consumption-modal624 .consumption-list624 > li > span {
+  min-width: 0;
+  color: #c5bca9;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+#app .monster-consumption-modal624 .consumption-summary624 {
+  padding: 8px 10px;
+  border-top: 1px solid #655333;
+  border-bottom: 1px solid #655333;
+  color: #ead5a6;
+  background: #b78e3510;
+}
+
+#app .monster-consumption-modal624 .consumption-summary624 > p {
+  margin: 0;
+}
+
+#app .monster-consumption-modal624 .consumption-note624 {
+  margin: 0;
+  color: #c5bca9;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#app .monster-consumption-modal624 .consumption-error624 {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #9a6556;
+  color: #f3c5b8;
+  background: #24110ecc;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+#app .monster-consumption-modal624 .consumption-error624[hidden] {
+  display: none !important;
+}
+
+#app .monster-consumption-modal624 > .game-modal-card > .modal-primary,
+#app .monster-consumption-modal624 > .game-modal-card > [data-consumption-cancel624] {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 8px 0 0 !important;
+  padding: 8px 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#app .monster-consumption-modal624 > .game-modal-card > [data-consumption-cancel624] {
+  position: relative;
+  z-index: 2;
+  border: 1px solid #806a40;
+  border-radius: 0;
+  color: #e3d7bc;
+  background: linear-gradient(180deg, #1b1b18, #0b0c0c);
+}
+
+#app .monster-consumption-modal624 > .game-modal-card > [data-consumption-cancel624]:focus-visible,
+#app .monster-consumption-modal624 > .game-modal-card > .modal-primary:focus-visible {
+  outline: 2px solid #ffe4a4;
+  outline-offset: -3px;
+}
+
+@media (max-height: 440px) {
+  #app .monster-consumption-modal624 > .game-modal-card {
+    padding: 8px !important;
+  }
+
+  #app .monster-consumption-modal624 > .game-modal-card > h2 {
+    margin-bottom: 4px !important;
+    font-size: 18px !important;
+  }
+
+  #app .monster-consumption-modal624 > .game-modal-card > .modal-primary,
+  #app .monster-consumption-modal624 > .game-modal-card > [data-consumption-cancel624] {
+    min-height: 44px !important;
+    margin-top: 4px !important;
+    padding: 5px 8px;
+  }
+}
