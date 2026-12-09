@@ -8,9 +8,9 @@ import {
  enqueueNoticeReward,pendingNoticeRewards,claimNoticeReward,
 } from '../src/core/NoticeSystem.js';
 
-const CURRENT='build629-hero-battle-header';
-const PREVIOUS='build628-endgame-attempt-display';
-const PUBLISHED=[CURRENT,PREVIOUS];
+const CURRENT='build630-lightning-background';
+const PREVIOUS=['build629-hero-battle-header','build628-endgame-attempt-display'];
+const PUBLISHED=[CURRENT,...PREVIOUS];
 const GUIDES=['tutorial-guide','codex-guide'];
 const ARCHIVED=[
  'v210-battle-presentation','v210-battle-balance','v250-magic-circles',
@@ -42,7 +42,7 @@ test('publication keeps historical read flags and does not mark archived unread 
  markNoticeRead(save,'v250-magic-circles');
  assert.ok(!save.notices.readIds.includes('v250-magic-circles'));
  markNoticeRead(save,CURRENT);
- assert.deepEqual(unreadNoticeIds(save),[PREVIOUS,'codex-guide']);
+ assert.deepEqual(unreadNoticeIds(save),[...PREVIOUS,'codex-guide']);
  markAllNoticesRead(save);
  assert.deepEqual(unreadNoticeIds(save),[]);
  assert.deepEqual(new Set(save.notices.readIds),new Set(['v210-battle-presentation','historic-unknown',...GUIDES,...PUBLISHED]));
@@ -51,11 +51,11 @@ test('publication keeps historical read flags and does not mark archived unread 
 test('attention count combines only current unread articles, daily gift and pending rewards',()=>{
  const save=state();
  for(const id of ['ranking-pending','codex-pending'])enqueueNoticeReward(save,{id,title:id,reward:{gold:2}});
- assert.equal(noticeAttentionCount(save),7,'4 current articles + daily gift + 2 pending rewards');
+ assert.equal(noticeAttentionCount(save),8,'5 current articles + daily gift + 2 pending rewards');
  assert.equal(claimDailyNoticeGift(save).ok,true);
- assert.equal(noticeAttentionCount(save),6);
+ assert.equal(noticeAttentionCount(save),7);
  markNoticeRead(save,CURRENT);
- assert.equal(noticeAttentionCount(save),5);
+ assert.equal(noticeAttentionCount(save),6);
  markAllNoticesRead(save);
  assert.equal(noticeAttentionCount(save),2);
  assert.equal(pendingNoticeRewards(save).length,2);

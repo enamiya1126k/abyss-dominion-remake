@@ -1,0 +1,64 @@
+{
+  "build": 630,
+  "version": "3.1.309",
+  "baseCommit": "51aecc3d67fc88b70197b7765fefa193679485a5",
+  "requiredBaseVersion": "3.1.308 / Build629",
+  "saveKey": "abyss-dominion-remake-v001",
+  "saveSchemaVersion": 84,
+  "runtimeFileCount": 8,
+  "includes": [
+    "Correct lightning arena background sizing and centering",
+    "Existing artwork, battle UI, gameplay and saves preserved",
+    "Player-facing notice and offline stylesheet registration"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 321621,
+      "sha256": "b43ef10afbe865e92657d7c62e4bbc74eb6cd5444dd8f9413d7aad3d20ca980b",
+      "gitBlobSha": "b175e8f1517cea5349e5ee6e33e527f5dbdc71e3"
+    },
+    {
+      "path": "src/Styles/build630-lightning-background.css",
+      "bytes": 251,
+      "sha256": "60adbf37b7a2dfcbc04d37af47058693dd73f8966f05b90b0df12243996b3338",
+      "gitBlobSha": "7bd688310e54a4e2cd062ec3af8914c486967724"
+    },
+    {
+      "path": "src/core/NoticeSystem.js",
+      "bytes": 17162,
+      "sha256": "0a1b25f6b25ac06eb8b2b3b68b752c21edb615f0ae8e5c2bfc6d6e3c7b6269a0",
+      "gitBlobSha": "45c5a312860cf0ec9a02c303c5584c48eb4c0598"
+    },
+    {
+      "path": "src/core/config.js",
+      "bytes": 2257,
+      "sha256": "ede02e9f92f920b50a79815401e9b55ce9fb97313a7c208b22fff658f76ed0e9",
+      "gitBlobSha": "d1626030c14ce6023be8f752fde9f38fc4b968ff"
+    },
+    {
+      "path": "src/worldRaid/WorldRaidOfflineCache430.js",
+      "bytes": 10063,
+      "sha256": "1081e1e32beda4f28342ebc4292cd9e96cc4421a83438777aa2c1e78ca885972",
+      "gitBlobSha": "e35e2c41193f17c9c7d04bd6cb88c409b751ab67"
+    },
+    {
+      "path": "src/worldRaid/OfflineReadiness621.js",
+      "bytes": 10833,
+      "sha256": "ee5cadd3d096136a2b94874d0bb24912214bfa9b0cfe455b4b27a0f940f3de89",
+      "gitBlobSha": "c6a274fd9838a9bb7e9c7b8f084bba59ad44254e"
+    },
+    {
+      "path": "world-raid-offline630-sw.js",
+      "bytes": 7731,
+      "sha256": "3902747455efef0150060cc51ea19de0ab3c07411f3ca764914aa9efdea11927",
+      "gitBlobSha": "b647c53156179b0bf0e822192d52e77867a0c4a8"
+    },
+    {
+      "path": "world-raid-offline630-assets.json",
+      "bytes": 48631,
+      "sha256": "a1c656e8491bc17d51f786683eb1498c65af05ef5226157b828d37742dda5b84",
+      "gitBlobSha": "0b99ce84f1223449a42ec024d3a2bbe8b02d2d75"
+    }
+  ]
+}
