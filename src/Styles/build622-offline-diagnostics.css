@@ -1,0 +1,23 @@
+#app .settings-offline621 { flex-wrap: wrap; }
+#app .settings-offline621 > div { flex: 1; }
+#app .settings-offline621 .offline-diagnostics622 {
+  flex: 1 0 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding-top: 10px;
+  border-top: 1px solid #80683f80;
+  color: #d9cdb7;
+  font-size: 12px;
+  line-height: 1.5;
+}
+#app .settings-offline621 .offline-diagnostics622[hidden] { display: none !important; }
+#app .settings-offline621 .offline-diagnostics622 summary { cursor: pointer; color: #e8d7af; }
+#app .settings-offline621 .offline-diagnostics622 dl { margin: 10px 0 0; }
+#app .settings-offline621 .offline-diagnostics622 dl > div {
+  display: grid;
+  grid-template-columns: 5.3em minmax(0, 1fr);
+  gap: 8px;
+  margin: 6px 0 0;
+}
+#app .settings-offline621 .offline-diagnostics622 dt { color: #b9ab98; }
+#app .settings-offline621 .offline-diagnostics622 dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }

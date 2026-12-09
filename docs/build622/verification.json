@@ -1,0 +1,108 @@
+{
+  "build": 622,
+  "version": "3.1.301",
+  "baseCommit": "65604bfb719322e68bada029bdd9072718821d77",
+  "scope": [
+    "Transactional summon saving across five result entry paths",
+    "Pointer cancellation and pointer identity on home, formation and workshop",
+    "Offline preparation failure diagnostics and live cause investigation"
+  ],
+  "preserved": {
+    "saveKey": "abyss-dominion-remake-v001",
+    "saveSchema": 84,
+    "summonRatesCostsGuarantees": true,
+    "battleBalance": true,
+    "priorBuild619620621Behavior": true,
+    "previousOfflineAssetUrls": 1496,
+    "unrelatedImportMapAliases": 2270
+  },
+  "testCommand": "node --experimental-vm-modules --test tests/build619-*.test.mjs tests/build620-*.test.mjs tests/build621-*.test.mjs tests/build622-*.test.mjs tools/build622/release.test.mjs",
+  "tests": {
+    "status": "passed",
+    "tests": 178,
+    "pass": 178,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "tapSha256": "6818fa2de78bb0796fdbf6877ac39f32f2e6862c2939741d43ad1f3c75c736db"
+  },
+  "summon": {
+    "successfulBaselineComparisonCases": 27,
+    "unchangedDrawKernelFunctions": 7,
+    "entryPathCount": 5,
+    "coverage": [
+      "save false and thrown save",
+      "partial null, rejected or thrown draw",
+      "complete state rollback",
+      "single committed save before presentation",
+      "writer conflict retains newer disk state",
+      "protected sessions perform no draws or writes",
+      "guide, free counters and pity saved atomically",
+      "presentation failure cannot undo committed rewards"
+    ]
+  },
+  "pointer": {
+    "before": {
+      "passed": 17,
+      "failed": 7,
+      "total": 24
+    },
+    "after": {
+      "passed": 24,
+      "failed": 0,
+      "total": 24
+    },
+    "coverage": [
+      "active cancellation",
+      "inactive cancellation",
+      "other pointer before activation",
+      "other pointer during active drag",
+      "normal release",
+      "short tap",
+      "scroll cancellation",
+      "release outside target"
+    ],
+    "longPressMs": {
+      "home": 350,
+      "formation": 360,
+      "workshop": 330
+    }
+  },
+  "offline": {
+    "diagnosticFields": [
+      "build",
+      "at",
+      "stage",
+      "path",
+      "status",
+      "name",
+      "message"
+    ],
+    "retainedRecords": 1,
+    "messageMaxCharacters": 320,
+    "retainedFileCount": 1496,
+    "addedAssets": [
+      "./src/Styles/build622-offline-diagnostics.css"
+    ],
+    "liveCause": "Pending post-deployment observation. Record observed evidence in the pull request; do not infer quota from the previous generic error.",
+    "automatedTests": 12,
+    "retainedRegressionTests": 11
+  },
+  "independentReview": {
+    "pointer": "passed",
+    "summon": "passed",
+    "offlineStorageIsolation": "passed",
+    "offlineMessageRedaction": "Corrected and covered by regression tests"
+  },
+  "liveVerification": {
+    "status": "pending after deployment",
+    "safety": "Use Settings diagnostics and existing guest save. Do not spend currency, claim rewards, reset progress or inject faults into a real save."
+  },
+  "limitations": [
+    "Automated fault injection uses isolated VM storage and DOM fixtures, not production save data.",
+    "Safari hardware and all mobile viewport sizes are not covered.",
+    "Historical Build415 tests and previous release-specific gates are outside this current release gate.",
+    "Offline diagnostic messages identify observed browser errors; a storage quota cause is asserted only when the browser reports it."
+  ]
+}

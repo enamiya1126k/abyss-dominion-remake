@@ -50,7 +50,17 @@ export function SettingsScreen(state,{playerName}={}){
             </form>
           </div>
         </details>
-        <section class="settings-offline621" data-offline-readiness621><div><b>オフラインデータ</b><small data-offline-readiness-label621>準備状況を確認しています</small></div><button type="button" data-offline-readiness-retry621 disabled>確認中…</button></section>
+        <section class="settings-offline621" data-offline-readiness621><div><b>オフラインデータ</b><small data-offline-readiness-label621>準備状況を確認しています</small></div><button type="button" data-offline-readiness-retry621 disabled>確認中…</button>
+          <details class="offline-diagnostics622" data-offline-failure622 hidden><summary>失敗の詳細</summary><dl>
+            <div><dt>バージョン</dt><dd data-offline-failure-build622></dd></div>
+            <div><dt>発生日時</dt><dd data-offline-failure-at622></dd></div>
+            <div><dt>処理</dt><dd data-offline-failure-stage622></dd></div>
+            <div><dt>ファイル</dt><dd data-offline-failure-path622></dd></div>
+            <div><dt>HTTP状態</dt><dd data-offline-failure-status622></dd></div>
+            <div><dt>エラー名</dt><dd data-offline-failure-name622></dd></div>
+            <div><dt>詳細</dt><dd data-offline-failure-message622></dd></div>
+          </dl></details>
+        </section>
         <div class="settings-version-plaque-v3"><small>ABYSS DOMINION</small><h3>REMAKE v${APP_VERSION}</h3></div>
         <div class="settings-version-plaque-v3" id="fullResetDescription">
           <small>RESET</small><h3>最初からやり直す</h3>

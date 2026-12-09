@@ -14,7 +14,7 @@ const storage=initial=>{const map=new Map(Object.entries(initial??{}));return {m
 async function loadController(){
  const context=vm.createContext({console,setTimeout,clearTimeout});
  const module=new vm.SourceTextModule(controllerSource,{context});
- await module.link(()=>new vm.SyntheticModule(['prepareOfflineCache430','offlineCacheState621'],function(){this.setExport('prepareOfflineCache430',()=>{throw Error('Unexpected default preparation');});this.setExport('offlineCacheState621',()=>{throw Error('Unexpected default inspection');});},{context}));
+ await module.link(()=>new vm.SyntheticModule(['prepareOfflineCache430','offlineCacheState621','normalizeOfflineFailure622','offlineFailureMessage622'],function(){this.setExport('prepareOfflineCache430',()=>{throw Error('Unexpected default preparation');});this.setExport('offlineCacheState621',()=>{throw Error('Unexpected default inspection');});this.setExport('normalizeOfflineFailure622',value=>value??null);this.setExport('offlineFailureMessage622',()=> 'オフライン用データを保存できません。');},{context}));
  await module.evaluate();return module.namespace;
 }
 
@@ -79,7 +79,7 @@ test('disposing an older controller prevents its later failure from clearing new
  assert.equal(JSON.parse(store.getItem(ns.OFFLINE_READY_KEY621)).version,version);
 });
 
-async function loadTransport({response={ok:true},workerResult={ok:true},script='world-raid-offline621-sw.js',unsupported=false,fetchPending=false,postPending=false}={}){
+async function loadTransport({response={ok:true},workerResult={ok:true},script='world-raid-offline622-sw.js',unsupported=false,fetchPending=false,postPending=false}={}){
  const timers=new Map(),events={fetches:0,posts:[],closed:0,aborted:0};let timerId=0;
  const channels=[];
  class Channel {constructor(){this.port1={onmessage:null,close:()=>events.closed++};this.port2={reply:data=>this.port1.onmessage?.({data})};channels.push(this);}}
