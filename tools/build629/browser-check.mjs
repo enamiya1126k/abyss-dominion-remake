@@ -13,6 +13,9 @@ catch{playwright=await import(pathToFileURL(path.join(process.env.CODEX_PRIMARY_
 const api=await loadProduction(),links=await productionStylesheets();
 const report={engine:'Chromium',productionStylesheets:links.length,fixture:'Actual production BattleScreen, campaign hero header, sprite/catalog resolver, icons and all CSS in index order. Fixed in-memory battle model. No game boot, persistent save, gameplay action or external connection.',viewports:[],checks:[],geometry:[],portraits:[],failures:[],pageErrors:[],resourceErrors:[],externalRequests:[]};
 const mime={'.css':'text/css','.js':'text/javascript','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2'};
+// Preserve a literal Unicode escape in the HTML source, so a hostile test
+// string cannot terminate this fixture's own inline script with </script>.
+const inlineJson=value=>JSON.stringify(value).replaceAll('<',String.raw`\u003c`);
 function fixturePage(url){
  const hero=url.searchParams.get('hero')??'myth_rion',variant=url.searchParams.get('variant')??'normal';
  const quote=variant==='authored'?'「ディフィカルト。でも、難しい方がおもしろいやろ。」':variant==='long'?'「'+('情報も勝ち筋も、ここでまとめて回収するよ。').repeat(12)+' / 勝利への計画ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789」':variant==='injection'?'「<img src=x onerror="window.headerInjection=1"> & <script>window.headerInjection=2</script>」':'「'+HERO_QUOTES[hero]+'」';
@@ -23,7 +26,7 @@ function fixturePage(url){
  Object.defineProperty(window,'sessionStorage',{get(){throw Error('Persistent storage forbidden in UI fixture');}});
  window.fetch=()=>{throw Error('Application fetch forbidden in UI fixture');};
  window.WebSocket=class{constructor(){throw Error('WebSocket forbidden in UI fixture');}};
- window.__fixture={clicks:{},meta:`+JSON.stringify(meta).replaceAll('<','\u003c')+String.raw`};
+ window.__fixture={clicks:{},meta:`+inlineJson(meta)+String.raw`};
  for(const id of ['toggleBattleAuto','battleSpeed','escapeBattle'])document.getElementById(id)?.addEventListener('click',()=>{window.__fixture.clicks[id]=(window.__fixture.clicks[id]??0)+1;});
  window.__fixture.ready=true;
  `+'</script></body></html>';
