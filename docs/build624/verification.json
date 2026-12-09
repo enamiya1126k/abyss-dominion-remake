@@ -1,0 +1,59 @@
+{
+  "phase": "pre-deployment verification",
+  "build": 624,
+  "version": "3.1.303",
+  "baseCommit": "772f3a9738fc04aada600c117089316dcca1b4f1",
+  "scope": [
+    "③ 限界突破の実際の素材2体を表示",
+    "④ 魔物工房の合成・逃す対象確認"
+  ],
+  "command": "node --experimental-vm-modules --test tests/build619-*.test.mjs tests/build620-*.test.mjs tests/build621-*.test.mjs tests/build622-*.test.mjs tests/build623-*.test.mjs tests/build624-*.test.mjs tools/build624/release.test.mjs",
+  "tests": {
+    "passed": 223,
+    "failed": 0,
+    "skipped": 0,
+    "confirmationTests": 32,
+    "releaseTests": 19,
+    "baselineSuccessfulScenarios": 8
+  },
+  "verified": [
+    "消費前の対象一覧、キャンセル、二重確定防止",
+    "対象・装備・保護・選択変更時の実行中止",
+    "保存false・例外の全状態復元と再試行",
+    "保存競合時の新しいセーブ保護",
+    "失敗後も既存の詳細画面の個体参照・能力キャッシュを維持",
+    "成功時の個体・成長値・装備・通貨・保存結果はBuild623と一致",
+    "main.jsの承認された8関数以外は同一",
+    "無関係なimport-map別名2276件と既存CSS310件の順番を維持",
+    "オフライン対象は専用CSS1件追加のみ、既存の容量削減方針を維持",
+    "更新時のworker交代と保存保護ゲートの順序を維持"
+  ],
+  "saveKey": "abyss-dominion-remake-v001",
+  "saveSchemaVersion": 84,
+  "runtimeFiles": 8,
+  "offlineManifestUrls": 1160,
+  "browserFixture": "tools/build624/browser-check.html",
+  "browserVerification": {
+    "status": "pending deployment",
+    "plannedViewports": [
+      [
+        320,
+        568
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        844,
+        320
+      ]
+    ],
+    "usesRealSave": false,
+    "resultLocation": "Pull request deployment verification"
+  },
+  "limitations": [
+    "実機iOS Safariでの操作は未実施。",
+    "この資料は公開前の検証記録。公開後の画面確認結果はPRに記録する。"
+  ]
+}

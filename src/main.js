@@ -2100,6 +2100,91 @@ function monsterWorkshopBody(){
   <div class="workshop-sticky-action"><div><small>素材 ${transfer.length}体・2体ごとに限界突破+1</small><b>＋${plusGain} / EXP維持 / なつき ${target.affection??0}→${inheritedAffection}</b></div><button type="button" data-workshop-combine ${transfer.length>=2&&transfer.length%2===0?"":"disabled"}>合成する</button></div>
  </div>`;
 }
+function monsterConsumptionRows624(monsters){
+ return `<ol class="consumption-list624">${monsters.map(monster=>`<li><b>${escapeGuide436(displayName(monster))}</b><span>Lv.${escapeGuide436(String(monster.level??1))} ／ ＋${escapeGuide436(String(monster.plus??0))} ／ なつき ${escapeGuide436(String(monster.affection??monster.bond??0))}</span></li>`).join("")}</ol>`;
+}
+function monsterConsumptionSnapshot624(target,materials){
+ const equipmentIds=new Set([target,...materials].filter(Boolean).flatMap(monster=>Object.values(monster.equipment??{})).filter(Boolean));
+ return JSON.stringify({target:target??null,materials,equipment:(save.state.equipment??[]).filter(item=>equipmentIds.has(item.id))});
+}
+function commitMonsterConsumption624(change){
+ if(save.readOnlyReason621||saveProtectionPaused621)return{ok:false,protected:true};
+ // The detail screen's buttons retain the monster object. Restore that same
+ // object on failure, together with its non-persisted ability caches.
+ const original=new Map(save.state.monsters.map(monster=>[monster.id,{monster,derived:Object.fromEntries(Object.entries(Object.getOwnPropertyDescriptors(monster)).filter(([,descriptor])=>!descriptor.enumerable))}]));
+ const result=chapterTwoCommit(change);
+ if(result?.ok===false)save.state.monsters=save.state.monsters.map(restored=>{
+  const saved=original.get(restored.id);if(!saved)return restored;
+  for(const key of Object.keys(saved.monster))if(!Object.hasOwn(restored,key))delete saved.monster[key];
+  Object.assign(saved.monster,restored);Object.defineProperties(saved.monster,saved.derived);return saved.monster;
+ });
+ return result;
+}
+function openMonsterConsumptionConfirm624({title,target=null,materials,summary=[],actionLabel,validate,commit,onSuccess}){
+ if(save.readOnlyReason621||saveProtectionPaused621){showToast("保存が保護されているため、この操作はできません。");return null;}
+ if(document.querySelector(".monster-consumption-modal624"))return null;
+ const previousFocus=document.activeElement;
+ const body=`<div class="monster-consumption624">${target?`<section class="consumption-section624"><h3>強化して残す個体</h3>${monsterConsumptionRows624([target])}</section>`:""}<section class="consumption-section624"><h3>${target?"素材として消費する":"逃す"}個体：${materials.length}体</h3>${monsterConsumptionRows624(materials)}</section><section class="consumption-summary624">${summary.map(line=>`<p>${escapeGuide436(line)}</p>`).join("")}</section><p class="consumption-note624">${target?"素材にした":"逃した"}個体は元に戻せません。対象を確認してください。</p><p class="consumption-error624" data-consumption-error624 role="status" aria-live="polite" hidden></p></div>`;
+ app.insertAdjacentHTML("beforeend",Modal(title,body,actionLabel));
+ const modal=topModal(),primary=modal.querySelector("[data-modal-primary]");
+ modal.classList.add("monster-consumption-modal624");modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");
+ modal.querySelector("h2").id="monster-consumption-title624";modal.setAttribute("aria-labelledby","monster-consumption-title624");
+ primary.insertAdjacentHTML("afterend",'<button type="button" data-consumption-cancel624>キャンセル</button>');
+ const cancel=modal.querySelector("[data-consumption-cancel624]"),error=modal.querySelector("[data-consumption-error624]");
+ let busy=false,settled=false;
+ const dismiss=()=>{if(busy||settled)return;settled=true;modal.remove();if(previousFocus?.isConnected)previousFocus.focus?.({preventScroll:true});};
+ modal._onDismiss=dismiss;cancel.onclick=dismiss;
+ primary.onclick=()=>{
+  if(busy||settled||primary.disabled||!modal.isConnected)return;
+  if(save.readOnlyReason621||saveProtectionPaused621){error.textContent="保存が保護されているため、この操作はできません。";error.hidden=false;primary.disabled=true;return;}
+  let valid=false;try{valid=validate();}catch{}
+  if(!valid){error.textContent="対象の状態が変わりました。キャンセルして、もう一度選び直してください。";error.hidden=false;primary.disabled=true;return;}
+  busy=true;primary.disabled=true;error.hidden=true;
+  const result=commitMonsterConsumption624(commit);
+  if(result?.ok===false){busy=false;primary.disabled=false;error.textContent=result.protected?"保存が保護されているため、この操作はできません。":"保存できなかったため、個体と所持品は操作前の状態に戻しました。もう一度お試しください。";error.hidden=false;return;}
+  settled=true;modal.remove();onSuccess(result);
+ };
+ cancel.focus?.({preventScroll:true});
+ return modal;
+}
+function requestWorkshopCombine624(modal){
+ const workshop=monsterWorkshop,target=save.state.monsters.find(monster=>monster.id===workshop.targetId),materials=save.state.monsters.filter(monster=>workshop.selected.has(monster.id)&&monsterIdentityKey(monster)===workshop.speciesId&&monster.id!==target?.id&&!workshopProtected(monster));
+ if(!target||materials.length<2||materials.length%2)return showToast("素材は2体単位で選択してください");
+ const targetId=target.id,speciesId=workshop.speciesId,materialIds=materials.map(monster=>monster.id),selectedIds=[...workshop.selected],snapshot=monsterConsumptionSnapshot624(target,materials),plusGain=Math.floor(materials.length/2),inheritedAffection=Math.max(target.affection??target.bond??0,...materials.map(monster=>monster.affection??monster.bond??0));
+ return openMonsterConsumptionConfirm624({title:"合成する個体の確認",target,materials,actionLabel:`この${materials.length}体を素材に合成`,summary:[`限界突破 ＋${target.plus??0} → ＋${Math.max(0,target.plus??0)+plusGain}`,`Lv・EXPは維持 ／ なつき ${target.affection??0} → ${Math.min(1000,inheritedAffection)}`,"素材の装備は所持品に戻ります。"],
+  validate:()=>{
+   if(!modal.isConnected||monsterWorkshop!==workshop||workshop.tab!=="combine"||workshop.targetId!==targetId||workshop.speciesId!==speciesId||workshop.selected.size!==selectedIds.length||selectedIds.some(id=>!workshop.selected.has(id)))return false;
+   const current=save.state.monsters.find(monster=>monster.id===targetId),checked=materialIds.map(id=>save.state.monsters.find(monster=>monster.id===id));
+   return Boolean(current&&monsterIdentityKey(current)===speciesId&&checked.every(monster=>monster&&monster.id!==targetId&&monsterIdentityKey(monster)===speciesId&&!workshopProtected(monster))&&monsterConsumptionSnapshot624(current,checked)===snapshot);
+  },
+  commit:()=>{
+   const current=save.state.monsters.find(monster=>monster.id===targetId),ids=new Set(materialIds),consumed=save.state.monsters.filter(monster=>ids.has(monster.id));
+   consumed.forEach(monster=>Object.values(monster.equipment??{}).filter(Boolean).forEach(id=>{const item=save.state.equipment.find(entry=>entry.id===id);if(item)item.equippedBy=null}));
+   save.state.monsters=save.state.monsters.filter(monster=>!ids.has(monster.id));current.plus=Math.max(0,current.plus??0)+plusGain;current.affection=Math.min(1000,inheritedAffection);current.bond=current.affection;current.currentHp=Math.min(calculatedStats(current).hp,current.currentHp??calculatedStats(current).hp);current.currentMp=Math.min(maxMp(current),current.currentMp??maxMp(current));
+   return{ok:true};
+  },
+  onSuccess:()=>{workshop.selected.clear();showToast(`合成成功！ ＋${plusGain}・レベルとEXPは維持`);refreshMonsterWorkshop(modal);}
+ });
+}
+function requestWorkshopRelease624(modal){
+ const workshop=monsterWorkshop,targets=save.state.monsters.filter(monster=>workshop.selected.has(monster.id)&&monsterIdentityKey(monster)===workshop.speciesId&&!workshopProtected(monster));
+ if(!targets.length)return;if(save.state.monsters.length-targets.length<1)return showToast("最後の1体は逃せません");
+ const speciesId=workshop.speciesId,targetIds=targets.map(monster=>monster.id),selectedIds=[...workshop.selected],snapshot=monsterConsumptionSnapshot624(null,targets),reward=targets.reduce((sum,monster)=>{const value=workshopReleaseReward(monster);sum.gold+=value.gold;sum.crystals+=value.crystals;return sum},{gold:0,crystals:0});
+ return openMonsterConsumptionConfirm624({title:"逃す個体の確認",materials:targets,actionLabel:`この${targets.length}体を逃す`,summary:[`受取報酬：${reward.gold.toLocaleString()} GOLD ／ 魔晶石 ×${reward.crystals.toLocaleString()}`,"装備は所持品に戻ります。"],
+  validate:()=>{
+   if(!modal.isConnected||monsterWorkshop!==workshop||workshop.tab!=="release"||workshop.speciesId!==speciesId||workshop.selected.size!==selectedIds.length||selectedIds.some(id=>!workshop.selected.has(id))||save.state.monsters.length-targetIds.length<1)return false;
+   const checked=targetIds.map(id=>save.state.monsters.find(monster=>monster.id===id));
+   return checked.every(monster=>monster&&monsterIdentityKey(monster)===speciesId&&!workshopProtected(monster))&&monsterConsumptionSnapshot624(null,checked)===snapshot;
+  },
+  commit:()=>{
+   const ids=new Set(targetIds),consumed=save.state.monsters.filter(monster=>ids.has(monster.id));
+   consumed.forEach(monster=>Object.values(monster.equipment??{}).filter(Boolean).forEach(id=>{const item=save.state.equipment.find(entry=>entry.id===id);if(item)item.equippedBy=null}));
+   save.state.monsters=save.state.monsters.filter(monster=>!ids.has(monster.id));save.state.player.gold+=reward.gold;save.state.player.crystals+=reward.crystals;
+   return{ok:true};
+  },
+  onSuccess:()=>{workshop.selected.clear();showToast(`${targets.length}体を逃し、${reward.gold.toLocaleString()}G・魔晶石${reward.crystals}個を獲得`);if(!save.state.monsters.some(monster=>monsterIdentityKey(monster)===speciesId)){modal.remove();render()}else refreshMonsterWorkshop(modal);}
+ });
+}
 function refreshMonsterWorkshop(modal){
  if(!modal?.isConnected)return;
  modal.querySelector(".game-modal-body").innerHTML=monsterWorkshopBody();
@@ -2150,22 +2235,8 @@ function refreshMonsterWorkshop(modal){
   };
   document.addEventListener("pointermove",move,{capture:true,passive:false});document.addEventListener("pointerup",finish,true);document.addEventListener("pointercancel",finish,true);
  }));
- modal.querySelector("[data-workshop-combine]")?.addEventListener("click",()=>{
-  const target=save.state.monsters.find(monster=>monster.id===monsterWorkshop.targetId),materials=save.state.monsters.filter(monster=>monsterWorkshop.selected.has(monster.id)&&monsterIdentityKey(monster)===monsterWorkshop.speciesId&&monster.id!==target?.id&&!workshopProtected(monster));
-  if(!target||materials.length<2||materials.length%2)return showToast("素材は2体単位で選択してください");
-  const ids=new Set(materials.map(monster=>monster.id)),plusGain=Math.floor(materials.length/2),inheritedAffection=Math.max(target.affection??target.bond??0,...materials.map(monster=>monster.affection??monster.bond??0));
-  materials.forEach(monster=>Object.values(monster.equipment??{}).filter(Boolean).forEach(id=>{const item=save.state.equipment.find(entry=>entry.id===id);if(item)item.equippedBy=null}));
-  save.state.monsters=save.state.monsters.filter(monster=>!ids.has(monster.id));target.plus=Math.max(0,target.plus??0)+plusGain;target.affection=Math.min(1000,inheritedAffection);target.bond=target.affection;target.currentHp=Math.min(calculatedStats(target).hp,target.currentHp??calculatedStats(target).hp);target.currentMp=Math.min(maxMp(target),target.currentMp??maxMp(target));
-  monsterWorkshop.selected.clear();save.save();showToast(`合成成功！ ＋${plusGain}・レベルとEXPは維持`);refreshMonsterWorkshop(modal);
- });
- modal.querySelector("[data-workshop-release]")?.addEventListener("click",()=>{
-  const targets=save.state.monsters.filter(monster=>monsterWorkshop.selected.has(monster.id)&&monsterIdentityKey(monster)===monsterWorkshop.speciesId&&!workshopProtected(monster));
-  if(!targets.length)return;if(save.state.monsters.length-targets.length<1)return showToast("最後の1体は逃せません");
-  const reward=targets.reduce((sum,monster)=>{const value=workshopReleaseReward(monster);sum.gold+=value.gold;sum.crystals+=value.crystals;return sum},{gold:0,crystals:0}),ids=new Set(targets.map(monster=>monster.id));
-  targets.forEach(monster=>Object.values(monster.equipment??{}).filter(Boolean).forEach(id=>{const item=save.state.equipment.find(entry=>entry.id===id);if(item)item.equippedBy=null}));
-  save.state.monsters=save.state.monsters.filter(monster=>!ids.has(monster.id));save.state.player.gold+=reward.gold;save.state.player.crystals+=reward.crystals;monsterWorkshop.selected.clear();save.save();showToast(`${targets.length}体を逃し、${reward.gold.toLocaleString()}G・魔晶石${reward.crystals}個を獲得`);
-  if(!save.state.monsters.some(monster=>monsterIdentityKey(monster)===monsterWorkshop.speciesId)){modal.remove();render()}else refreshMonsterWorkshop(modal);
- });
+ modal.querySelector("[data-workshop-combine]")?.addEventListener("click",()=>requestWorkshopCombine624(modal));
+ modal.querySelector("[data-workshop-release]")?.addEventListener("click",()=>requestWorkshopRelease624(modal));
 }
 function openMonsterWorkshop(speciesId){
  const meta=workshopIdentityMeta(speciesId);if(!meta.species||!save.state.monsters.some(monster=>monsterIdentityKey(monster)===speciesId))return;
@@ -3210,7 +3281,27 @@ function bindPartyEditor(modal){
 function refreshPartyEditor(modal){const body=modal.querySelector(".game-modal-body");if(!body)return;body.innerHTML=partyEditorBody(modal.dataset.partyEditorMode??"home");bindPartyEditor(modal)}
 function formatObtainedDate(value){try{return new Date(value).toLocaleDateString("ja-JP")}catch{return"不明"}}
 function limitBreakCandidates(m){const key=monsterIdentityKey(m);return save.state.monsters.filter(x=>x.id!==m.id&&monsterIdentityKey(x)===key&&!save.state.party.includes(x.id)&&!x.favorite&&!x.locked&&!isLionelAvatar(x))}
-function performLimitBreak(id,options={}){const m=save.state.monsters.find(x=>x.id===id);if(!m)return;const materials=limitBreakCandidates(m);if(materials.length<2)return alert("限界突破には、控えにいる同名モンスターが2体必要です。\nお気に入り・ロック・出撃中の個体は素材にできません。");const growth=limitBreakGrowth(m.speciesId),before=m.plus??0,consumed=materials.slice(0,2),inheritedAffection=Math.min(1000,Math.max(m.affection??m.bond??0,...consumed.map(monster=>monster.affection??monster.bond??0)));if(!confirm(`${displayName(m)}を +${before+1}へ限界突破する？\n\n素材：同名モンスター2体\nなつき度：${m.affection??0} → ${inheritedAffection}\nLv1基礎補正：HP+${growth.hp} / ATK+${growth.atk} / DEF+${growth.def} / SPD+${growth.spd}`))return;const ids=new Set(consumed.map(x=>x.id));save.state.monsters=save.state.monsters.filter(x=>!ids.has(x.id));m.plus=before+1;m.affection=inheritedAffection;m.bond=inheritedAffection;save.save();document.querySelectorAll(".game-modal").forEach(x=>x.remove());app.insertAdjacentHTML("beforeend",Modal("✨ 限界突破 ✨",`<div class="limit-break-result"><span>${monsterVisual(m,SPECIES[m.speciesId]?.emoji??"👹",{className:"limit-break-monster-visual"})}</span><h2>${displayName(m)}</h2><div><b>+${before}</b><i>→</i><strong>+${m.plus}</strong></div><p>なつき度 ${m.affection}/1000<br>Lv.1基礎値：HP +${growth.hp} / ATK +${growth.atk} / DEF +${growth.def} / SPD +${growth.spd}</p></div>`,"育成画面へ"));topModalButton().onclick=()=>{closeTopModal();if(options.returnToDetail){selected=id;screen="detail";render()}else openPartyMonsterDetail(id)}}
+function performLimitBreak(id,options={}){
+ const m=save.state.monsters.find(x=>x.id===id);if(!m)return;
+ const materials=limitBreakCandidates(m);if(materials.length<2)return alert("限界突破には、控えにいる同名モンスターが2体必要です。\nお気に入り・ロック・出撃中の個体は素材にできません。");
+ const growth=limitBreakGrowth(m.speciesId),before=m.plus??0,consumed=materials.slice(0,2),materialIds=consumed.map(monster=>monster.id),snapshot=monsterConsumptionSnapshot624(m,consumed),inheritedAffection=Math.min(1000,Math.max(m.affection??m.bond??0,...consumed.map(monster=>monster.affection??monster.bond??0)));
+ return openMonsterConsumptionConfirm624({title:"限界突破の素材確認",target:m,materials:consumed,actionLabel:"この2体で限界突破",summary:[`限界突破 ＋${before} → ＋${before+1}`,`なつき度：${m.affection??0} → ${inheritedAffection}`,`Lv.1基礎補正：HP＋${growth.hp} / ATK＋${growth.atk} / DEF＋${growth.def} / SPD＋${growth.spd}`],
+  validate:()=>{
+   const current=save.state.monsters.find(monster=>monster.id===id);if(!current)return false;
+   const candidates=limitBreakCandidates(current),checked=materialIds.map(materialId=>candidates.find(monster=>monster.id===materialId));
+   return checked.every(Boolean)&&monsterConsumptionSnapshot624(current,checked)===snapshot;
+  },
+  commit:()=>{
+   const current=save.state.monsters.find(monster=>monster.id===id),ids=new Set(materialIds);
+   save.state.monsters=save.state.monsters.filter(monster=>!ids.has(monster.id));current.plus=before+1;current.affection=inheritedAffection;current.bond=inheritedAffection;
+   return{ok:true};
+  },
+  onSuccess:()=>{
+   const current=save.state.monsters.find(monster=>monster.id===id);
+   document.querySelectorAll(".game-modal").forEach(modal=>modal.remove());app.insertAdjacentHTML("beforeend",Modal("✨ 限界突破 ✨",`<div class="limit-break-result"><span>${monsterVisual(current,SPECIES[current.speciesId]?.emoji??"👹",{className:"limit-break-monster-visual"})}</span><h2>${displayName(current)}</h2><div><b>+${before}</b><i>→</i><strong>+${current.plus}</strong></div><p>なつき度 ${current.affection}/1000<br>Lv.1基礎値：HP +${growth.hp} / ATK +${growth.atk} / DEF +${growth.def} / SPD +${growth.spd}</p></div>`,"育成画面へ"));topModalButton().onclick=()=>{closeTopModal();if(options.returnToDetail){selected=id;screen="detail";render()}else openPartyMonsterDetail(id)};
+  }
+ });
+}
 function openPartyMonsterDetail(id){const m=save.state.monsters.find(x=>x.id===id);if(!m)return;const sp=SPECIES[m.speciesId],st=calculatedStats(m),growth=limitBreakGrowth(m.speciesId),aff=m.affection??0,h=m.history??{},materials=limitBreakCandidates(m).length,friend=aff>=1000?" ❤️ 親友":"";app.insertAdjacentHTML("beforeend",Modal(displayName(m),`<div class="codex-detail monster-growth-detail"><div class="modal-monster-hero">${monsterVisual(m,sp.emoji??"👹",{className:"modal-monster-visual"})}<p><b>${monsterVisibleRarity(m)} / ${elementLabel(sp.element)} / ${sp.role??"不明"}</b></p></div><div class="detail-stat-grid"><span>Lv.${m.level}</span><span>限界突破 +${m.plus??0}</span><span>なつき ${aff}/1000${friend}</span><span>HP ${st.hp}</span><span>ATK ${st.atk}</span><span>DEF ${st.def}</span><span>SPD ${st.spd}</span></div><section class="growth-panel"><b>＋限界突破</b><p>同名2体で＋1・上限なし。Lv1基礎値へ毎回 HP+${growth.hp} / ATK+${growth.atk} / DEF+${growth.def} / SPD+${growth.spd}</p><button id="limitBreakButton" ${materials<2?"disabled":""}>＋${(m.plus??0)+1}へ限界突破（素材 ${materials}/2）</button></section><section class="growth-panel"><b>❤️ なつき度ボーナス</b><p>${aff>=1000?"全段階解放・親友":`現在 ${aff}/1000　次のボーナスまで ${Math.ceil((aff+1)/100)*100-aff}`}</p></section><div class="party-detail-quick-actions"><button id="openGrowthFromPartyDetail">💪 育成画面へ</button><button id="openEquipmentFromPartyDetail">⚔️ 装備を変更</button></div><section class="growth-panel history-panel"><b>📖 このモンスターの歴史</b><p>初獲得：${formatObtainedDate(m.obtainedAt??m.capturedAt)} / ${m.obtainedFloor??1}階 / ${m.obtainedMethod==="summon"?"召喚":"捕獲"}<br>冒険 ${h.adventures??0}回 / 戦闘 ${h.battles??0}回 / 勝利 ${h.victories??0}回<br>撃破 ${h.kills??0}体 / ボス撃破 ${h.bossDefeats??0}体 / 最高到達 ${h.highestFloor??m.obtainedFloor??1}階</p></section><p class="muted">種族 ${sp.race??"不明"}<br>特性 ${TRAITS[m.traitId]?.name??"なし"}</p></div>`,"戻る"));const modal=topModal();modal.querySelector("#limitBreakButton")?.addEventListener("click",()=>performLimitBreak(id));modal.querySelector("#openGrowthFromPartyDetail")?.addEventListener("click",()=>{document.querySelectorAll(".game-modal").forEach(x=>x.remove());selected=id;screen="detail";render()});modal.querySelector("#openEquipmentFromPartyDetail")?.addEventListener("click",()=>{document.querySelectorAll(".game-modal").forEach(x=>x.remove());equipmentTarget=id;navigationOrigin="monsters";screen="equipment";render()});topModalButton().onclick=closeTopModal}
 function openHomePartyEditor(){app.insertAdjacentHTML("beforeend",Modal("パーティー編成",partyEditorBody("home"),"確定"));const modal=topModal();modal.dataset.partyEditorMode="home";bindPartyEditor(modal);modal.querySelector("[data-modal-primary]").onclick=()=>{modal.remove();render()}}
 
