@@ -24,8 +24,10 @@ jobs:
             /fonts/**
             /src/main.js
             /src/ui/components/Modal.js
+            /src/ui/components/PlayerNamePrompt628.js
             /src/core/EndgameSystem.js
             /src/core/NoticeSystem.js
+            /src/core/PlayerNameSystem.js
             /src/data/endgameCharacters.js
             /src/data/endgameUltimates.js
             /tools/build628/**

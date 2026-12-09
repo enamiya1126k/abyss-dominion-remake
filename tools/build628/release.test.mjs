@@ -14,7 +14,8 @@ const imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/scrip
 const entryScript=[...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map(match=>match[1]).find(source=>source.includes('const ASSET_VERSION'));
 const VERSION='3.1.307-build628',PREVIOUS='3.1.306-build627';
 const WORKER='world-raid-offline628-sw.js';
-const sheets=['src/Styles/build628-trial-status.css'];
+const sheets=['src/Styles/build628-trial-status.css','src/Styles/build628-player-name.css'];
+const addedModules=['src/ui/components/PlayerNamePrompt628.js'];
 assert.ok(entryScript,'The actual production boot script is required');
 
 test('Build628 updates release identities and retains every unrelated module mapping',()=>{
@@ -23,10 +24,10 @@ test('Build628 updates release identities and retains every unrelated module map
   const base='./'+path,target=base+'?v='+VERSION;
   assert.equal(imports[base],target);
   assert.equal(imports[target],target);
-  for(const suffix of baseline.aliasSuffixes[path])assert.equal(imports[base+suffix],target,base+suffix);
+  for(const suffix of baseline.aliasSuffixes[path]??[])assert.equal(imports[base+suffix],target,base+suffix);
   for(const suffix of baseline.additionalSourceAliases?.[path]??[])assert.equal(imports[base+suffix],target,base+suffix);
   for(const key of Object.keys(normalized))if(key.split('?')[0]===base){
-   if(Object.hasOwn(baseline.aliasValues[path],key))normalized[key]=baseline.aliasValues[path][key];
+   if(Object.hasOwn(baseline.aliasValues[path]??{},key))normalized[key]=baseline.aliasValues[path][key];
    else delete normalized[key];
   }
  }
@@ -43,7 +44,7 @@ test('Gameplay modules, save safeguards and existing CSS remain byte-identical t
  assert.equal(sha256(config.replace('APP_VERSION="3.1.307"','APP_VERSION="3.1.306"')),baseline.sourceHashes['src/core/config.js']);
 });
 
-test('All 313 original stylesheet URLs keep their order; only the scoped trial-status sheet is appended',()=>{
+test('All 313 original stylesheet URLs keep their order; only the two scoped sheets are appended',()=>{
  const links=[...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map(match=>match[1]);
  assert.equal(baseline.stylesheetUrls.length,313);
  assert.deepEqual(links,[...baseline.stylesheetUrls,...sheets.map(path=>'./'+path+'?v='+VERSION)]);
@@ -54,7 +55,7 @@ test('Offline assets retain the previous 1163 entries and reuse existing frame a
  assert.equal(sha256(before),baseline.manifestSha256);
  const previous=JSON.parse(before),assets=JSON.parse(read('world-raid-offline628-assets.json'));
  assert.equal(previous.length,1163);
- assert.deepEqual(assets,[...previous,...sheets.map(path=>'./'+path)]);
+ assert.deepEqual(assets,[...previous,...sheets.map(path=>'./'+path),...addedModules.map(path=>'./'+path)]);
  assert.equal(new Set(assets).size,assets.length);
  for(const path of ['./assets/ui/build437/frame.webp','./assets/ui/build437/button.webp'])assert.ok(assets.includes(path),path);
 });
@@ -67,12 +68,18 @@ test('Offline worker and preparation retain the previous behavior, with release 
  assert.equal(sha256(read('src/worldRaid/OfflineReadiness621.js').replaceAll('build:628','build:627')),baseline.sourceHashes['src/worldRaid/OfflineReadiness621.js']);
 });
 
-test('Main changes stay within the quota presentation and dossier return flow',()=>{
+test('Main changes stay within quota presentation, dossier return, and the approved name reminder',()=>{
  let source=read('src/main.js');
  const start=source.indexOf('function manualAttemptCounter628('),end=source.indexOf('function openEventHub()',start);
  assert.ok(start>=0&&end>start);
  source=source.slice(0,start)+'ENDGAME_GATE_AND_DOSSIER'+source.slice(end);
  source=source.replace('${manual?manualAttemptCounter628(tierStatus):""}', '${manual?`<div class="manual-attempt-counter"><b>今日の残り ${tierStatus.remaining}/${tierStatus.limit}回</b><small>深淵・十神の全挑戦で共有／日本時間0時更新</small></div>`:""}');
+ source=source.replace(/^import\{PlayerNamePrompt628[^\n]*\n/m,'')
+  .replace(' scheduleHomePlayerNamePrompt628();\n','')
+  .replace(/\/\/ This reminder is scoped to the current page lifetime;[^]*?(?=function bindPlayerNameForm\()/,'')
+  .replace('function bindPlayerNameForm(root,{validateName=null,onSaved=null}={})','function bindPlayerNameForm(root)')
+  .replace(/^  const validation=validateName\?\.\(input\.value\);[^\n]*\n/m,'')
+  .replace('  onSaved?.(result);\n','');
  assert.equal(sha256(source),baseline.mainOutsideGateSha256);
  const main=read('src/main.js'),gate=main.indexOf('function openEndgameTrialPicker()');
  assert.equal(sha256(main.slice(main.indexOf('floorRows=FLOOR_BOSS_CATALOG.map(boss=>',gate),main.indexOf(',endgameRows=',gate))),baseline.floorRowsSha256);

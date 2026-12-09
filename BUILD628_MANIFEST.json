@@ -5,32 +5,30 @@
   "requiredBaseVersion": "3.1.306 / Build627",
   "saveKey": "abyss-dominion-remake-v001",
   "saveSchemaVersion": 84,
-  "runtimeFileCount": 9,
+  "runtimeFileCount": 11,
   "includes": [
-    "Daily challenge availability display and dossier return refresh",
+    "Approved home-screen name reminder for the default name, with same-session dismissal",
+    "Daily challenge availability display and dossier return refresh with scroll preservation",
     "Archive outdated notice articles while preserving rewards and current guidance"
-  ],
-  "doesNotInclude": [
-    "Name reminder preview: awaiting user design approval"
   ],
   "files": [
     {
       "path": "index.html",
-      "bytes": 319637,
-      "sha256": "db095a05edc0b188fcb01e2c8db731359d1ca30718b31af4823e306c0572eaa8",
-      "gitBlobSha": "8da87aad0296521a0f2fee65580b0bbd84294397"
+      "bytes": 319974,
+      "sha256": "86be220027e331b746d268c4c9c8dea458ef43dd7c68afa4c780af4a36194d8a",
+      "gitBlobSha": "e24dc8c49042771b55738addd87449e1cc17259f"
     },
     {
       "path": "src/main.js",
-      "bytes": 1181193,
-      "sha256": "754474f60412bd68bc2dedc41b4d0039df1577da4d9ed51d9cb595a901906673",
-      "gitBlobSha": "e2ab122ec56ff1653d0f2506c3e672c464dcdffc"
+      "bytes": 1183774,
+      "sha256": "fd183ec5420ca50986de37e859c9dfc65a779fa27cb11f819423682503892da6",
+      "gitBlobSha": "dea1cdffe92997a8fb6240e2053bccf1994e39d1"
     },
     {
       "path": "src/core/NoticeSystem.js",
-      "bytes": 15559,
-      "sha256": "53d8aff19cbffb3dac140f6fab50ca773340a5c84d99a1e1e4092a54ca22e0c0",
-      "gitBlobSha": "391b531be5b0c1841ea181ad84a899383bf6ad15"
+      "bytes": 15781,
+      "sha256": "1aeb91edfe0d730c57209a70aa1d5fc6c31a0db994deb92cb991d7a48cd80e83",
+      "gitBlobSha": "4652be5a113ad76d36b60d2e44ef5bd5dfb5156d"
     },
     {
       "path": "src/core/config.js",
@@ -57,6 +55,18 @@
       "gitBlobSha": "873e333f9cca85bf813ffbf2cc5c2a153aad2d03"
     },
     {
+      "path": "src/Styles/build628-player-name.css",
+      "bytes": 6832,
+      "sha256": "9a8d2a39b8c995b8017403b38d706645c028d3861fcd73e27081b5cc237071fb",
+      "gitBlobSha": "49bc0d00e21759f766aba4aedb0bc4ed9c442952"
+    },
+    {
+      "path": "src/ui/components/PlayerNamePrompt628.js",
+      "bytes": 5634,
+      "sha256": "af58677ab7477d5c7022fa56bb7e53d6ca543c580b6e397344c2849d2943f0bf",
+      "gitBlobSha": "b194f99400addc2ba97676129831e7b11e552a2c"
+    },
+    {
       "path": "world-raid-offline628-sw.js",
       "bytes": 7731,
       "sha256": "b4d6c812d48bcffa2ff1f6891abc565bb002de70874171ec5ceed62c48bd55c2",
@@ -64,9 +74,9 @@
     },
     {
       "path": "world-raid-offline628-assets.json",
-      "bytes": 48126,
-      "sha256": "98f6c9aff68f49c77234c9de57ed0ac820b322f306fca6145b6d3f088eb3dd2b",
-      "gitBlobSha": "be0d940d0bcf7a4754226fdf0647a4c213f375f4"
+      "bytes": 48217,
+      "sha256": "0959b3bc945d64ab1f9a3dd941bdcfdc490d8ed4526a3117d5c80f252a8f9b26",
+      "gitBlobSha": "08b9c0e10a65524928757cd3308b4019a4827b96"
     }
   ]
 }

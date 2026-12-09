@@ -1162,5 +1162,7 @@
   "./src/ui/EquipmentScroll625.js",
   "./src/Styles/build627-secret-room.css",
   "./src/Styles/build627-casino.css",
-  "./src/Styles/build628-trial-status.css"
+  "./src/Styles/build628-trial-status.css",
+  "./src/Styles/build628-player-name.css",
+  "./src/ui/components/PlayerNamePrompt628.js"
 ]

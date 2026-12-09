@@ -33,8 +33,13 @@ const quota=scriptModule([
 assert.ok(quota.includes('MANUAL_ENDGAME_DAILY_LIMIT=3'));
 const characters=scriptModule(read('src/data/endgameUltimates.js'))+'\n'+scriptModule(read('src/data/endgameCharacters.js'));
 const notices=scriptModule(read('src/core/NoticeSystem.js'));
+const nameSystem=scriptModule(read('src/core/PlayerNameSystem.js'));
+const namePrompt=scriptModule(read('src/ui/components/PlayerNamePrompt628.js'));
+const nameIntegration=between(main,'const playerNamePromptSession628=','function openPlayerNameEditor(');
+const displayName=between(main,'function powerRankingDisplayName()','function powerRankingPublicSnapshot(');
 const stylesheetLinks=[...read('index.html').matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g)].map(m=>m[0]);
 assert.ok(stylesheetLinks.some(link=>link.includes('build628-trial-status.css')));
+assert.ok(stylesheetLinks.some(link=>link.includes('build628-player-name.css')));
 
 const prelude=String.raw`
 const app=document.getElementById('app');
@@ -89,16 +94,64 @@ window.__fixture.ready=true;
 `;
 const fixtureScript=[prelude,characters,'const ENDGAME_BOSSES=ENDGAME_CHARACTERS;',quota,notices,modal,icons,closeHelpers,...dismissHandlers,gate,noticeUi,epilogue].join('\n');
 new vm.Script(fixtureScript,{filename:'Build628 isolated production UI fixture'});
+const namePrelude=String.raw`
+let screen='home',battle=null,saveProtectionPaused621=false,campaignStoryPresenting=false;
+const nameRecords=new Map();
+let nameWriteFailure=false;
+Object.assign(fakeStats,{nameCalls:[],nameWrites:0,rankingPublishes:[],guideCleared:0,guideResumed:0});
+function clearContextGuide(){fakeStats.guideCleared++;}
+function scheduleContextGuide(){fakeStats.guideResumed++;}
+function publishPowerRankingSnapshot(options){fakeStats.rankingPublishes.push(options);}
+function renderCombatPowerRecordModal(){throw new Error('Ranking rendering is outside the name fixture');}
+`;
+// The real persistence helper is evaluated with a lexical Map adapter. The
+// page's real localStorage/sessionStorage getters remain forbidden above.
+const namePersistence='const {PLAYER_NAME_STORAGE_KEY,PLAYER_NAME_MAX_LENGTH,normalizePlayerName,readPlayerName,savePlayerName}=(()=>{\n'+String.raw`
+const localStorage={getItem:key=>nameRecords.get(key)??null,setItem(key,value){if(nameWriteFailure)throw new Error('Fixture write failure');nameRecords.set(key,String(value));fakeStats.nameWrites++;}};
+`+nameSystem+'\nreturn {PLAYER_NAME_STORAGE_KEY,PLAYER_NAME_MAX_LENGTH,normalizePlayerName,readPlayerName,savePlayerName};})();';
+const nameController=String.raw`
+const initialName=new URL(location.href).searchParams.get('stored')??'冒険者';
+nameRecords.set(PLAYER_NAME_STORAGE_KEY,initialName);
+const onlinePartyController={profile:{displayName:initialName||'冒険者'},connectionReady:false,setDisplayName(value){
+ fakeStats.nameCalls.push(value);const result=savePlayerName(value);if(result.ok)this.profile.displayName=result.name;return result;
+}};
+function ensureOnlinePartyController(){return onlinePartyController;}
+`;
+const nameEpilogue=String.raw`
+window.__fixture={stats:fakeStats,ready:true,
+ configure(options={}){
+  if('name' in options){nameRecords.set(PLAYER_NAME_STORAGE_KEY,options.name);onlinePartyController.profile.displayName=options.name||'冒険者';}
+  if('screen' in options)screen=options.screen;
+  if('battle' in options)battle=options.battle?{}:null;
+  if('activeBattle' in options)save.state.activeBattle=options.activeBattle?{}:null;
+  if('inRun' in options)save.state.player.inRun=options.inRun;
+  if('protected' in options)saveProtectionPaused621=options.protected;
+  if('readOnly' in options)save.readOnlyReason621=options.readOnly?'fixture protected':null;
+  if('practice' in options)globalThis.__practiceBoot450=options.practice?{}:null;
+  if('story' in options)campaignStoryPresenting=options.story;
+  if('writeFailure' in options)nameWriteFailure=options.writeFailure;
+ },
+ schedule:scheduleHomePlayerNamePrompt628,
+ flush(){if(playerNamePromptTimer628!==null){clearTimeout(playerNamePromptTimer628);showHomePlayerNamePrompt628();}},
+ pending(){return playerNamePromptTimer628!==null;},
+ observing(){return Boolean(playerNamePromptObserver628);},
+ name(){return readPlayerName();},
+ block(kind='game-modal'){const node=document.createElement('div');node.className=kind;node.dataset.fixtureBlocker='1';app.append(node);},
+ unblock(){app.querySelectorAll('[data-fixture-blocker]').forEach(node=>node.remove());}
+};
+`;
+const nameFixtureScript=[prelude,namePrelude,namePersistence,nameController,displayName,namePrompt,modal,icons,closeHelpers,...dismissHandlers,nameIntegration,nameEpilogue].join('\n');
+new vm.Script(nameFixtureScript,{filename:'Build628 isolated production name scheduler/form fixture'});
 if(process.argv.includes('--check-fixture')){
- console.log('Build628 fixture assembled and parsed; '+stylesheetLinks.length+' production stylesheets.');
+ console.log('Build628 gate/notice and name fixtures assembled and parsed; '+stylesheetLinks.length+' production stylesheets.');
  process.exit(0);
 }
 const {chromium}=await import('playwright');
-const fixtureHtml='<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/"><title>Build628 isolated UI fixture</title>'+stylesheetLinks.join('\n')+'</head><body><div id="app"></div><script>'+fixtureScript.replace(/<\/script/gi,'<\\/script')+'</script></body></html>';
+const fixtureHtml=script=>'<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/"><title>Build628 isolated UI fixture</title>'+stylesheetLinks.join('\n')+'</head><body><div id="app"></div><script>'+script.replace(/<\/script/gi,'<\\/script')+'</script></body></html>';
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.otf':'font/otf'};
 const server=http.createServer((req,res)=>{
- const pathname=new URL(req.url,'http://localhost').pathname;
- if(pathname==='/'){res.writeHead(200,{'Content-Type':mime['.html'],'Cache-Control':'no-store'});res.end(fixtureHtml);return;}
+ const requestUrl=new URL(req.url,'http://localhost'),pathname=requestUrl.pathname;
+ if(pathname==='/'){res.writeHead(200,{'Content-Type':mime['.html'],'Cache-Control':'no-store'});res.end(fixtureHtml(requestUrl.searchParams.get('case')==='name'?nameFixtureScript:fixtureScript));return;}
  const file=path.resolve(ROOT,'.'+decodeURIComponent(pathname));
  if(!file.startsWith(ROOT+path.sep)){res.writeHead(403);res.end();return;}
  try{const stat=fs.statSync(file);if(!stat.isFile())throw new Error('not a file');res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'public, max-age=3600'});fs.createReadStream(file).pipe(res);}
@@ -107,8 +160,8 @@ const server=http.createServer((req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 const report={engine:'Chromium',productionStylesheets:stylesheetLinks.length,
- fixture:'Actual production gate, dossier, dismiss handlers, quota/day functions, character text, notice UI/data, and all CSS. Fixed in-memory normalized state, art placeholders and encounter boundary spy. No storage or external connections; battle/quota consumption is not simulated.',
- viewports:[],checks:[],scrollports:[],scrollRestorations:[],failures:[],pageErrors:[],resourceErrors:[],externalRequests:[]};
+ fixture:'Actual production gate, dossier, dismiss handlers, quota/day functions, character text, notice UI/data, name prompt/scheduler/form/storage helpers and all CSS. Fixed in-memory state and Map-only name storage, art placeholders, encounter/controller/sync spies. No real storage or external connections; battle/quota consumption is not simulated.',
+ viewports:[],checks:[],scrollports:[],scrollRestorations:[],nameGeometry:[],failures:[],pageErrors:[],resourceErrors:[],externalRequests:[]};
 let browser;
 async function frames(page){await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));}
 async function check(name,fn){await fn();report.checks.push(name);}
@@ -204,6 +257,132 @@ async function closeDetail(page,method){
  assert.equal(data.tab,'endgame');assert.ok(Math.abs(data.scroll-expected)<=2,JSON.stringify(data));
  assert.equal(data.saves,0);assert.equal(data.challenges,0);
 }
+async function nameGeometry(page,phase){
+ const data=await page.locator('.player-name-prompt628').evaluate(modal=>{
+  const card=modal.querySelector('.game-modal-card'),body=modal.querySelector('.game-modal-body'),input=modal.querySelector('[data-player-name-input]');
+  const rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
+  return {viewport:{width:innerWidth,height:innerHeight,visualHeight:visualViewport?.height},card:rect(card),later:rect(modal.querySelector('[data-name-prompt-later628]')),
+   body:{width:body.clientWidth,scrollWidth:body.scrollWidth,height:body.clientHeight,scrollHeight:body.scrollHeight,overflowY:getComputedStyle(body).overflowY},
+   inputFont:parseFloat(getComputedStyle(input).fontSize),documentWidth:document.documentElement.scrollWidth,
+   role:modal.getAttribute('role'),ariaModal:modal.getAttribute('aria-modal'),title:document.getElementById(modal.getAttribute('aria-labelledby'))?.textContent};
+ });
+ report.nameGeometry.push({phase,...data});
+ assert.equal(data.role,'dialog');assert.equal(data.ariaModal,'true');assert.ok(data.title);
+ assert.ok(data.body.scrollWidth<=data.body.width+1,JSON.stringify(data));
+ assert.ok(data.documentWidth<=data.viewport.width+1,JSON.stringify(data));assert.ok(data.inputFont>=16,JSON.stringify(data));
+ for(const rect of [data.card,data.later]){
+  assert.ok(rect.left>=-1&&rect.right<=data.viewport.width+1,JSON.stringify(data));
+  assert.ok(rect.top>=-1&&rect.bottom<=data.viewport.height+1,JSON.stringify(data));
+ }
+ assert.ok(data.later.height>=43,JSON.stringify(data));
+}
+async function nameControlReachable(page,selector){
+ const control=page.locator('.player-name-prompt628 '+selector);await control.scrollIntoViewIfNeeded();await frames(page);
+ const data=await control.evaluate(el=>{
+  const r=el.getBoundingClientRect();let top=0,bottom=innerHeight;
+  for(let ancestor=el.parentElement;ancestor;ancestor=ancestor.parentElement){
+   if(/^(?:auto|scroll|hidden|clip|overlay)$/.test(getComputedStyle(ancestor).overflowY)){
+    const a=ancestor.getBoundingClientRect();top=Math.max(top,a.top+ancestor.clientTop);bottom=Math.min(bottom,a.top+ancestor.clientTop+ancestor.clientHeight);
+   }
+  }
+  const hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
+  return {top:r.top,bottom:r.bottom,visibleTop:top,visibleBottom:bottom,hit:hit===el||el.contains(hit)};
+ });
+ assert.ok(data.top>=data.visibleTop-2&&data.bottom<=data.visibleBottom+2&&data.hit,selector+': '+JSON.stringify(data));
+}
+async function openNameNow(page){
+ await page.evaluate(()=>{window.__fixture.schedule();window.__fixture.flush();});
+ await page.locator('.player-name-prompt628').waitFor();await frames(page);
+}
+async function nameChecks(page,label,viewport){
+ await loaded(page,'name');
+ await check(label+' name scheduler skips existing names and guarded screens',async()=>{
+  const results=await page.evaluate(()=>{
+   const f=window.__fixture,rows=[];
+   for(const name of ['えなみ','冒険者えなみ']){f.configure({name});f.schedule();rows.push({case:name,pending:f.pending()});}
+   f.configure({name:'冒険者'});
+   for(const flag of ['battle','activeBattle','inRun','protected','readOnly','practice']){
+    f.configure({[flag]:true});f.schedule();rows.push({case:flag,pending:f.pending()});f.configure({[flag]:false});
+   }
+   f.configure({screen:'equipment'});f.schedule();rows.push({case:'other screen',pending:f.pending()});f.configure({screen:'home'});
+   return rows;
+  });
+  assert.ok(results.every(row=>!row.pending),JSON.stringify(results));assert.equal(await page.locator('.player-name-prompt628').count(),0);
+ });
+ await check(label+' pending name prompt cancels on navigation',async()=>{
+  const data=await page.evaluate(()=>{const f=window.__fixture;f.schedule();const pending=f.pending();f.configure({screen:'equipment'});f.flush();return {pending,count:document.querySelectorAll('.player-name-prompt628').length,cleared:f.stats.guideCleared};});
+  assert.equal(data.pending,true);assert.equal(data.count,0);assert.equal(data.cleared,0);
+  await page.evaluate(()=>window.__fixture.configure({screen:'home'}));
+ });
+ await check(label+' prior modal closes before delayed name prompt appears once',async()=>{
+  await page.evaluate(()=>{const f=window.__fixture;f.block();f.schedule();f.flush();});
+  assert.equal(await page.locator('.player-name-prompt628').count(),0);
+  assert.equal(await page.evaluate(()=>window.__fixture.observing()),true);
+  await page.evaluate(()=>window.__fixture.unblock());
+  await page.locator('.player-name-prompt628').waitFor();await frames(page);
+  await page.evaluate(()=>{window.__fixture.schedule();window.__fixture.flush();});
+  assert.equal(await page.locator('.player-name-prompt628').count(),1);
+  assert.equal(await page.evaluate(()=>window.__fixture.stats.guideCleared),1);
+ });
+ await check(label+' name prompt geometry and keyboard focus cycle',async()=>{
+  await nameGeometry(page,'normal');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'playerNamePromptTitle628');
+  if(viewport.width===390)await page.screenshot({path:path.join(OUT,'name-prompt-390.png')});
+  await page.keyboard.press('Tab');assert.equal(await page.locator('[data-player-name-input]').evaluate(el=>el===document.activeElement),true);
+  await page.keyboard.press('Shift+Tab');assert.equal(await page.locator('[data-name-prompt-later628]').evaluate(el=>el===document.activeElement),true);
+  await page.keyboard.press('Tab');assert.equal(await page.locator('[data-player-name-input]').evaluate(el=>el===document.activeElement),true);
+  for(const selector of ['[data-player-name-input]','[data-name-prompt-submit628]','[data-name-prompt-later628]'])await nameControlReachable(page,selector);
+ });
+ await check(label+' later suppresses this page session and preserves the default name',async()=>{
+  await page.locator('[data-name-prompt-later628]').click();await frames(page);
+  await page.evaluate(()=>{window.__fixture.schedule();window.__fixture.flush();});
+  const data=await page.evaluate(()=>({count:document.querySelectorAll('.player-name-prompt628').length,name:window.__fixture.name(),stats:window.__fixture.stats}));
+  assert.equal(data.count,0);assert.equal(data.name,'冒険者');assert.equal(data.stats.nameCalls.length,0);assert.equal(data.stats.guideResumed,1);
+ });
+ await loaded(page,'name');await openNameNow(page);
+ await check(label+' default name prompt reappears in a new page session',async()=>assert.equal(await page.locator('.player-name-prompt628').count(),1));
+ await check(label+' invalid names retain input and do not reach persistence',async()=>{
+  for(const value of ['', ' 冒険者 ', 'あ'.repeat(17)]){
+   await page.locator('[data-player-name-input]').evaluate((input,value)=>{input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));},value);
+   await page.locator('[data-name-prompt-submit628]').click();
+   assert.equal(await page.locator('[data-player-name-input]').inputValue(),value);
+   assert.equal(await page.locator('[data-player-name-input]').getAttribute('aria-invalid'),'true');
+   assert.ok((await page.locator('[data-player-name-status]').textContent()).length>0);
+   assert.equal(await page.locator('.player-name-prompt628').count(),1);
+  }
+  assert.equal(await page.evaluate(()=>window.__fixture.stats.nameCalls.length),0);
+ });
+ await check(label+' failed name save keeps the dialog and input without ranking sync',async()=>{
+  await page.evaluate(()=>window.__fixture.configure({writeFailure:true}));
+  await page.locator('[data-player-name-input]').fill('えなみ');await page.locator('[data-name-prompt-submit628]').click();
+  assert.equal(await page.locator('.player-name-prompt628').count(),1);assert.equal(await page.locator('[data-player-name-input]').inputValue(),'えなみ');
+  assert.equal(await page.locator('[data-player-name-input]').getAttribute('aria-invalid'),'true');
+  const stats=await page.evaluate(()=>window.__fixture.stats);assert.equal(stats.nameCalls.length,1);assert.equal(stats.nameWrites,0);assert.equal(stats.rankingPublishes.length,0);
+ });
+ await check(label+' IME Enter and Escape do not save or dismiss; completed name saves once',async()=>{
+  await page.evaluate(()=>window.__fixture.configure({writeFailure:false}));
+  const input=page.locator('[data-player-name-input]');await input.fill('えなみ');await input.focus();
+  await input.evaluate(el=>el.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true,data:'えなみ'})));
+  await page.keyboard.press('Enter');await page.keyboard.press('Escape');await page.locator('[data-name-prompt-submit628]').click();
+  assert.equal(await page.locator('.player-name-prompt628').count(),1);assert.equal(await page.evaluate(()=>window.__fixture.stats.nameCalls.length),1);
+  await input.evaluate(el=>el.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true,data:'えなみ'})));await input.focus();await page.keyboard.press('Enter');
+  await page.locator('.player-name-prompt628').waitFor({state:'detached'});await frames(page);
+  await page.keyboard.press('Enter');await page.evaluate(()=>{window.__fixture.schedule();window.__fixture.flush();});
+  const data=await page.evaluate(()=>({name:window.__fixture.name(),stats:window.__fixture.stats}));
+  assert.equal(data.name,'えなみ');assert.equal(data.stats.nameCalls.length,2);assert.equal(data.stats.nameWrites,1);
+  assert.deepEqual(data.stats.rankingPublishes,[{force:true}]);assert.equal(data.stats.guideResumed,1);assert.equal(await page.locator('.player-name-prompt628').count(),0);
+ });
+ await loaded(page,'name');await openNameNow(page);
+ await check(label+' keyboard-sized viewport keeps input, submit and later reachable',async()=>{
+  await page.locator('[data-player-name-input]').focus();await page.setViewportSize({width:viewport.width,height:320});await frames(page);
+  await nameGeometry(page,'keyboard-sized');
+  for(const selector of ['[data-player-name-input]','[data-name-prompt-submit628]','[data-name-prompt-later628]'])await nameControlReachable(page,selector);
+  if(viewport.width===390)await page.screenshot({path:path.join(OUT,'name-keyboard-390.png')});
+  await page.keyboard.press('Escape');await frames(page);
+  assert.equal(await page.locator('.player-name-prompt628').count(),0);assert.equal(await page.evaluate(()=>window.__fixture.stats.guideResumed),1);
+ });
+ await page.setViewportSize(viewport);
+}
 try{
  browser=await chromium.launch({headless:true});
  for(const viewport of [{width:320,height:568},{width:390,height:844},{width:430,height:932},{width:844,height:390}]){
@@ -268,6 +447,8 @@ try{
     await page.locator('[data-modal-primary]').click();assert.equal(await page.locator('.game-modal').count(),0);
    });
   }catch(error){report.failures.push({viewport:label,error:error.stack||String(error)});await page.screenshot({path:path.join(OUT,'failure-'+label+'.png')}).catch(()=>{});}
+  try{await nameChecks(page,label,viewport);}
+  catch(error){report.failures.push({viewport:label,scope:'name',error:error.stack||String(error)});await page.screenshot({path:path.join(OUT,'failure-name-'+label+'.png')}).catch(()=>{});}
   await context.close();
  }
  assert.equal(report.pageErrors.length,0,'Browser page errors: '+JSON.stringify(report.pageErrors));

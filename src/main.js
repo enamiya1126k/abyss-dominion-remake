@@ -117,6 +117,7 @@ import{MonsterDetailScreen}from"./ui/screens/MonsterDetailScreen.js?v=3.1.86-bui
 import{SettingsScreen}from"./ui/screens/SettingsScreen.js?v=3.1.87-build407";
 import{readPlayerName}from"./core/PlayerNameSystem.js?v=3.1.43-build363";
 import{PlayerNameForm}from"./ui/components/PlayerNameForm.js?v=3.1.43-build363";
+import{PlayerNamePrompt628,createPlayerNamePromptSession628,validatePromptPlayerName628,bindPlayerNamePrompt628}from"./ui/components/PlayerNamePrompt628.js?v=3.1.307-build628";
 import{ExploreScreen}from"./ui/screens/ExploreScreen.js?v=3.1.82-build402";
 import{CampaignFinalFloorScreen,finalAudienceDialogue}from"./ui/screens/CampaignFinalFloorScreen.js?v=3.1.82-build402";
 import{GauntletScreen}from"./ui/screens/GauntletScreen.js?v=3.1.82-build402";
@@ -705,6 +706,7 @@ function render(){
  pixelizeUiEmoji(app);
  if(equipmentView625)restoreEquipmentScroll625(app,equipmentScroll625,equipmentView625);
  if(!maybeShowHeroAlliance396()){requestAnimationFrame(scheduleContextGuide);queueCampaignStoryScenes({delay:220});maybeStartChapterTwoIntro()}
+ scheduleHomePlayerNamePrompt628();
 }
 function expeditionActive(){return Boolean(save.state.player.inRun)}
 function expeditionMenuOrigin(){return expeditionActive()?"explore":"home"}
@@ -1744,6 +1746,7 @@ function manualAttemptCounter628(status){
 }
 function refreshEndgameTrialAvailability628(modal){
  if(!modal?.isConnected||!modal.classList.contains("boss-gate-modal-v2"))return;
+ const panel=modal.querySelector('[data-boss-gate-panel="endgame"]'),scroll=panel?.scrollTop??0;
  const status=manualEndgameChallengeStatus(save.state),exhausted=status.remaining<=0;
  const counter=modal.querySelector("[data-endgame-attempts-value628]");if(counter)counter.textContent=`${status.remaining}／${status.limit}回`;
  const ended=modal.querySelector("[data-endgame-ended628]");if(ended)ended.hidden=!exhausted;
@@ -1752,6 +1755,7 @@ function refreshEndgameTrialAvailability628(modal){
   button.disabled=exhausted;button.closest(".endgame-gate-entry")?.classList.toggle("exhausted",exhausted);
   const label=button.querySelector("[data-endgame-availability628]");if(label)label.textContent=exhausted?"本日の挑戦は終了":label.dataset.availableLabel;
  });
+ if(panel&&!panel.hidden)panel.scrollTop=Math.min(scroll,Math.max(0,panel.scrollHeight-panel.clientHeight));
 }
 function openEndgameTrialPicker(){
  normalizeFloorBossChallengeState(save.state);
@@ -2404,7 +2408,30 @@ async function redeemSettingsGameMasterCode(event){
  app.insertAdjacentHTML("beforeend",Modal(result.kind==="floor99Unlock362"?"GM出発先の解放完了":"GM支援パック認証完了",`<div class="serial-reward-result"><div>🛠️</div><p><b>${result.message}</b></p><small>${["progressPack356","finalePack359"].includes(result.kind)?"配布のみです。階層・討伐記録・現在の編成は変更していません。":"出発階層の解放は最高到達階・実績・クリア状態を変更しません。"}</small></div>`,`確認`));
  topModalButton().onclick=()=>{closeTopModal();render()};
 }
-function bindPlayerNameForm(root){
+// This reminder is scoped to the current page lifetime; the existing name/profile
+// store remains the only identity source. Story and recovery dialogs take priority.
+const playerNamePromptSession628=createPlayerNamePromptSession628();
+let playerNamePromptTimer628=null,playerNamePromptObserver628=null;
+function scheduleHomePlayerNamePrompt628(){
+ clearTimeout(playerNamePromptTimer628);playerNamePromptTimer628=null;
+ playerNamePromptObserver628?.disconnect();playerNamePromptObserver628=null;
+ if(screen!=="home"||battle||save.state.activeBattle||save.state.player.inRun||saveProtectionPaused621||save.readOnlyReason621||globalThis.__practiceBoot450||!playerNamePromptSession628.shouldShow(powerRankingDisplayName()))return;
+ playerNamePromptTimer628=setTimeout(showHomePlayerNamePrompt628,900);
+}
+function showHomePlayerNamePrompt628(){
+ playerNamePromptTimer628=null;
+ if(screen!=="home"||battle||save.state.activeBattle||save.state.player.inRun||saveProtectionPaused621||save.readOnlyReason621||globalThis.__practiceBoot450||!playerNamePromptSession628.shouldShow(powerRankingDisplayName()))return;
+ if(campaignStoryPresenting||document.querySelector(".game-modal,.campaign-story-modal,.battle-screen")){
+  playerNamePromptObserver628?.disconnect();
+  playerNamePromptObserver628=new MutationObserver(()=>{if(!document.querySelector(".game-modal,.campaign-story-modal,.battle-screen"))scheduleHomePlayerNamePrompt628()});
+  playerNamePromptObserver628.observe(app,{childList:true});return;
+ }
+ playerNamePromptObserver628?.disconnect();playerNamePromptObserver628=null;
+ clearContextGuide();app.insertAdjacentHTML("beforeend",PlayerNamePrompt628());
+ const modal=topModal(),close=bindPlayerNamePrompt628(modal,()=>{playerNamePromptSession628.finish();requestAnimationFrame(scheduleContextGuide)});
+ bindPlayerNameForm(modal,{validateName:validatePromptPlayerName628,onSaved:close});
+}
+function bindPlayerNameForm(root,{validateName=null,onSaved=null}={}){
  const form=root.querySelector("[data-player-name-form]");if(!form)return;
  const input=form.querySelector("[data-player-name-input]"),status=form.querySelector("[data-player-name-status]");let composing=false;
  form.addEventListener("compositionstart",()=>{composing=true});form.addEventListener("compositionend",()=>{composing=false});
@@ -2412,6 +2439,7 @@ function bindPlayerNameForm(root){
  input.addEventListener("input",()=>{input.removeAttribute("aria-invalid");status.textContent="";status.classList.remove("is-error")});
  form.addEventListener("submit",event=>{
   event.preventDefault();if(composing)return;
+  const validation=validateName?.(input.value);if(validation&&!validation.ok){status.classList.add("is-error");input.setAttribute("aria-invalid","true");status.textContent=validation.message;input.focus();return}
   const controller=ensureOnlinePartyController(),result=controller.setDisplayName(input.value);
   status.classList.toggle("is-error",!result.ok);input.setAttribute("aria-invalid",String(!result.ok));
   if(!result.ok){status.textContent=result.message;input.focus();return}
@@ -2419,6 +2447,7 @@ function bindPlayerNameForm(root){
   publishPowerRankingSnapshot({force:true});
   status.textContent=controller.connectionReady?"名前を保存しました。ランキングの更新を送信しています。":"名前を保存しました。オンラインに接続するとランキングにも反映されます。";
   const ranking=document.querySelector("[data-power-record-modal]");if(ranking?.dataset.powerRecordTab==="ranking")renderCombatPowerRecordModal(ranking,"ranking");
+  onSaved?.(result);
  });
 }
 function openPlayerNameEditor(ranking){
