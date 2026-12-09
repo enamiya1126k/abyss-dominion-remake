@@ -1,0 +1,53 @@
+{
+  "build": 626,
+  "version": "3.1.305",
+  "baseCommit": "7583d5e4a89ab4773cf3b4b61859503667ffd589",
+  "phase": "pre-deployment",
+  "testedAtJst": "2026-12-09T12:40:13.216566+09:00",
+  "tests": {
+    "total": 272,
+    "passed": 272,
+    "failed": 0,
+    "skipped": 0,
+    "priorRegression": 204,
+    "equipmentScroll": 17,
+    "runtimeRecovery": 16,
+    "gameplayPause": 15,
+    "releaseIntegrity": 20,
+    "reportSha256": "e142f7f6d8a098d85ff7aaa35108dc7c7648089992303ad2659006b3b444d188"
+  },
+  "live625Finding": {
+    "screen": "equipment, empty inventory, tutorial enabled",
+    "beforeScrollTop": 465,
+    "afterEditToggleScrollTop": 5,
+    "cause": "showContextGuide smooth scrollIntoView after render restored the page position",
+    "regressionEvidence": "Restoring the old guide condition in an isolated copy fails three new cases, including 5 != 465"
+  },
+  "sourceChecks": {
+    "deliveryRuntimeFiles": 9,
+    "changedModulesSince625": 4,
+    "retainedStylesheets": 311,
+    "retainedUnrelatedImportAliases": 2279,
+    "retainedSourceHashes": 27,
+    "offlineManifestBefore": 1161,
+    "offlineManifestAfter": 1161,
+    "offlineManifestByteIdenticalTo625": true,
+    "saveKeyUnchanged": true,
+    "saveSchemaUnchanged": true,
+    "mainOutsideShowContextGuideByteIdenticalTo625": true,
+    "guideExceptScrollConditionByteIdentical": true
+  },
+  "coverage": [
+    "Actual render, bindEquipment, RAF scheduleContextGuide and showContextGuide with DOM/geometry model",
+    "Scrolled empty inventory retains 465px after tutorial rerender",
+    "Initial unscrolled guidance and guidance on other screens retain auto-scroll",
+    "Guide display, emphasis, progress and actions retained",
+    "Build625 runtime recovery and gameplay pause regressions retained",
+    "Production boot, worker handover and save protection regressions retained"
+  ],
+  "limitations": [
+    "No real-player save fault injection",
+    "No physical iPhone Safari scroll or rendering verification",
+    "Live Build626 verification is recorded in the pull request after publication"
+  ]
+}

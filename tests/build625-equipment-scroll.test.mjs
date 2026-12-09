@@ -23,14 +23,18 @@ function environment(options={}){
  let app,context;
  const document={activeElement:null,body:{classList:{toggle(){}}},defaultView:{scrollX:0,scrollY:0,
   scrollTo(first,second){const value=typeof first==='object'?first:{left:first,top:second};this.scrollX=value.left;this.scrollY=value.top;windowCalls.push(value);}},
-  querySelector:selector=>app.querySelector(selector),querySelectorAll:selector=>app.querySelectorAll(selector),
-  getElementById:id=>app.querySelectorAll('[id]').find(node=>node.id===id)??null,
+  querySelector:selector=>document.body.querySelector(selector),querySelectorAll:selector=>document.body.querySelectorAll(selector),
+  getElementById:id=>document.body.querySelectorAll('[id]').find(node=>node.id===id)??null,
+  createElement:tag=>new Node(tag),
  };
  class Node {
-  constructor(tag='div',attrs={}){this.tagName=tag.toUpperCase();this.attrs=new Map(Object.entries(attrs).map(([key,value])=>[key,String(value)]));this.children=[];this.parent=null;this.ownerDocument=document;this.scrollTop=0;this.scrollLeft=0;this.clientHeight=0;this.clientWidth=320;this.scrollWidth=320;this.disabled=false;this.hidden=false;this.listeners=new Map();this.classList={toggle(){}};this.textContent='';}
+  constructor(tag='div',attrs={}){this.tagName=tag.toUpperCase();this.attrs=new Map(Object.entries(attrs).map(([key,value])=>[key,String(value)]));this.children=[];this.parent=null;this.ownerDocument=document;this.scrollTop=0;this.scrollLeft=0;this.clientHeight=0;this.clientWidth=320;this.scrollWidth=320;this.disabled=false;this.hidden=false;this.listeners=new Map();this.classList={add:(...names)=>this.className=[...new Set([...this.className.split(/\s+/).filter(Boolean),...names])].join(' '),remove:(...names)=>this.className=this.className.split(/\s+/).filter(name=>!names.includes(name)).join(' '),contains:name=>this.className.split(/\s+/).includes(name),toggle:(name,force)=>{const add=force??!this.classList.contains(name);add?this.classList.add(name):this.classList.remove(name);return add;}};this.textContent='';}
   get attributes(){return[...this.attrs].map(([name,value])=>({name,value}));}
   get id(){return this.getAttribute('id')??'';}
-  get dataset(){return Object.fromEntries([...this.attrs].filter(([name])=>name.startsWith('data-')).map(([name,value])=>[name.slice(5).replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase()),value]));}
+  get dataset(){return new Proxy(Object.fromEntries([...this.attrs].filter(([name])=>name.startsWith('data-')).map(([name,value])=>[name.slice(5).replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase()),value])),{set:(target,key,value)=>{target[key]=String(value);this.setAttribute('data-'+key.replace(/[A-Z]/g,letter=>'-'+letter.toLowerCase()),value);return true;}});}
+  get className(){return this.getAttribute('class')??'';}
+  set className(value){this.setAttribute('class',value);}
+  set innerHTML(value){this.html=String(value);this.children=[];if(this.html.includes('class="context-guide-close"')){this.append(new Node('button',{class:'context-guide-close'}));if(this.html.includes('class="context-guide-confirm"'))this.append(new Node('button',{class:'context-guide-confirm'}));const progress=this.append(new Node('span',{class:'context-guide-progress'}));progress.textContent=this.html.match(/class="context-guide-progress">([^<]*)/)?.[1]??'';}}
   get open(){return this.hasAttribute('open');}
   set open(value){value?this.setAttribute('open',''):this.removeAttribute('open');}
   setAttribute(name,value){this.attrs.set(name,String(value));}
@@ -38,11 +42,14 @@ function environment(options={}){
   hasAttribute(name){return this.attrs.has(name);}
   removeAttribute(name){this.attrs.delete(name);}
   append(node){node.parent=this;this.children.push(node);return node;}
+  appendChild(node){return this.append(node);}
+  remove(){if(this.parent)this.parent.children=this.parent.children.filter(node=>node!==this);this.parent=null;}
   contains(node){for(let current=node;current;current=current.parent)if(current===this)return true;return false;}
   matches(selector){return selector.split(',').some(part=>{
    const pieces=part.trim().split(/\s+/),simple=pieces.pop();
    if(!simple)return false;
    const tag=simple.match(/^[a-z]+/i)?.[0];if(tag&&this.tagName!==tag.toUpperCase())return false;
+   const id=simple.match(/#([\w-]+)/)?.[1];if(id&&this.id!==id)return false;
    for(const [,name]of simple.matchAll(/\.([\w-]+)/g))if(!(this.getAttribute('class')??'').split(/\s+/).includes(name))return false;
    for(const [,name,value]of simple.matchAll(/\[([^\]=]+)(?:="([^"]*)")?\]/g))if(!this.hasAttribute(name)||(value!==undefined&&this.getAttribute(name)!==value))return false;
    if(pieces.length){let ancestor=this.parent;while(ancestor&&!ancestor.matches(pieces.join(' ')))ancestor=ancestor.parent;if(!ancestor)return false;}
@@ -55,7 +62,7 @@ function environment(options={}){
   addEventListener(type,fn){const listeners=this.listeners.get(type)??[];listeners.push(fn);this.listeners.set(type,listeners);}
   focus(settings){document.activeElement=this;focusCalls.push({node:this,settings});if(!settings?.preventScroll){const page=this.closest('.equipment-page');if(page)page.scrollTop=0;}}
   dispatch(type){const event={target:this,currentTarget:this,preventDefault(){},stopPropagation(){}};this['on'+type]?.(event);for(const fn of this.listeners.get(type)??[])fn(event);}
-  scrollIntoView(settings){intoViewCalls.push({node:this,settings});this.closest('.equipment-page').scrollTop=777;}
+  scrollIntoView(settings){intoViewCalls.push({node:this,settings});const page=this.closest('.equipment-page');if(page)page.scrollTop=this.hasAttribute('data-open-equipment-slot')?5:777;else document.defaultView.scrollY=777;}
  }
  const button=(parent,attrs)=>parent.append(new Node('button',attrs));
  const state={party:['member-a','member-b'],monsters:[{id:'member-a'},{id:'member-b'}],
@@ -63,7 +70,7 @@ function environment(options={}){
   settings:{equipmentSlot:'weapon',equipmentStorage:'inventory',equipmentSort:'rarity'},player:{gold:12345,inRun:false},inventory:{unchanged:17},
  };
  const save={state,save(){saves++;return true;}};
- app=new Node();
+ document.body=new Node('body');app=document.body.append(new Node());
  Object.defineProperty(app,'innerHTML',{set(payload){
   renders++;if(app.contains(document.activeElement))document.activeElement=null;app.children=[];
   if(geometry.resetWindow){document.defaultView.scrollX=0;document.defaultView.scrollY=0;}
@@ -78,6 +85,7 @@ function environment(options={}){
   const seriesDetail=series.append(new Node('details',{class:'series-detail'})),seriesSummary=seriesDetail.append(new Node('summary'));
   seriesSummary.append(new Node('b')).textContent='夜の装備';
   button(page,{id:'toggleEquipmentEdit'});
+  button(page,{'data-open-equipment-slot':'weaponRight'});
   for(const id of state.party)button(page,{'data-equipment-target':id});
   for(const slot of ['weapon','armor','accessory'])button(page,{'data-equipment-slot':slot});
   for(const storage of ['inventory','reserve','bossVault'])button(page,{'data-equipment-storage':storage});
@@ -106,8 +114,15 @@ function environment(options={}){
   ...scroll,
  });
  vm.runInContext(['render','bindEquipment','refreshEquipmentPage404'].map(functionSource).join('\n'),context);
+ if(options.guides){
+  const guide={disabled:false},completed=new Set(['equipment_open']);
+  Object.assign(context,{contextualGuideState:()=>guide,contextGuideDone:id=>completed.has(id),guideStepSnoozed:()=>false,contextualGuideProgress:()=>({completed:1,total:10}),campaignStoryPresenting:false,nextCampaignStoryScene:()=>null,
+   maybeShowHeroAlliance396:()=>false,queueCampaignStoryScenes:noop,maybeStartChapterTwoIntro:noop,innerHeight:800});
+  vm.runInContext(['clearContextGuide','contextualGuideTarget','showContextGuide','scheduleContextGuide'].map(functionSource).join('\n'),context);
+ }
  const env={context,state,save,app,document,geometry,frames,focusCalls,windowCalls,intoViewCalls,
   render(){context.render();},get page(){return app.querySelector('.equipment-page');},get root(){return app.querySelector('.equipment-screen-v2');},
+  flushFrames(){while(frames.length)frames.shift()();},
   card(id){return app.querySelectorAll('[data-equipment-card-id]').find(node=>node.dataset.equipmentCardId===id);},
   get renders(){return renders;},get saves(){return saves;},
  };
@@ -225,6 +240,45 @@ test('leaving equipment discards view state; protected render does no work',()=>
  env.context.screen='equipment';env.render();assert.equal(env.page.scrollTop,0);
  env.page.scrollTop=950;const oldRoot=env.root,renders=env.renders;env.context.saveProtectionPaused621=true;env.render();
  assert.equal(env.root,oldRoot);assert.equal(env.page.scrollTop,950);assert.equal(env.renders,renders);assert.equal(env.saves,0);
+});
+
+test('the real deferred first-action guide cannot override retained scroll after an empty-inventory edit click',()=>{
+ const env=environment({guides:true,prefix:900});env.state.equipment=[];env.render();env.flushFrames();
+ assert.equal(env.intoViewCalls.length,1);assert.equal(env.page.scrollTop,5);
+ env.page.scrollTop=465;env.document.getElementById('toggleEquipmentEdit').dispatch('click');
+ assert.equal(env.page.scrollTop,465,'same-turn retention');assert.equal(env.frames.length,1,'production render schedules its guide');
+ env.flushFrames();
+ assert.equal(env.page.scrollTop,465,'real scheduleContextGuide/showContextGuide must respect the retained position');
+ assert.equal(env.intoViewCalls.length,1,'the redisplayed guide does not scroll again');
+ const card=env.document.querySelector('.context-guide');assert.ok(card);assert.equal(card.dataset.guideId,'equipment_equip');
+ assert.equal(card.querySelector('.context-guide-progress').textContent,'1/10');
+ assert.ok(env.app.querySelector('[data-open-equipment-slot]').classList.contains('context-guide-target'));
+ assert.equal(env.saves,0);assert.equal(env.context.equipmentManage.editing,true);
+});
+
+test('the real guide still scrolls an untouched equipment page but respects a manual scroll before its RAF',()=>{
+ const initial=environment({guides:true});initial.flushFrames();
+ assert.equal(initial.intoViewCalls.length,1);assert.equal(initial.intoViewCalls[0].settings.behavior,'smooth');assert.equal(initial.intoViewCalls[0].settings.block,'center');
+ assert.ok(initial.document.querySelector('.context-guide'));
+ const moved=environment({guides:true});moved.page.scrollTop=465;moved.flushFrames();
+ assert.equal(moved.page.scrollTop,465);assert.equal(moved.intoViewCalls.length,0);assert.ok(moved.document.querySelector('.context-guide'));
+});
+
+test('explicit equipment navigation runs before the real guide and keeps its chosen item visible',()=>{
+ const env=environment({guides:true});env.frames.length=0;env.context.equipmentFocusItemId='gear-6';env.render();
+ assert.equal(env.frames.length,2);env.flushFrames();
+ assert.equal(env.intoViewCalls.length,1);assert.equal(env.intoViewCalls[0].node.dataset.equipmentCardId,'gear-6');
+ assert.equal(env.page.scrollTop,777);assert.ok(env.document.querySelector('.context-guide'));
+});
+
+test('a scrolled page outside the equipment screen retains the existing guide auto-scroll',()=>{
+ const env=environment({guides:true});env.frames.length=0;
+ const other=env.document.createElement('section');other.className='other-screen';env.document.body.appendChild(other);
+ const page=env.document.createElement('div');page.className='equipment-page';page.scrollTop=465;other.appendChild(page);
+ const target=env.document.createElement('button');page.appendChild(target);
+ assert.equal(env.context.showContextGuide({id:'other-guide',title:'案内',text:'表示を維持',target}),true);
+ assert.equal(env.intoViewCalls.length,1);assert.equal(env.intoViewCalls[0].node,target);assert.equal(page.scrollTop,777);
+ assert.ok(target.classList.contains('context-guide-target'));assert.equal(env.document.querySelector('.context-guide').querySelector('.context-guide-progress').textContent,'1/10');
 });
 
 test('source integration loads the tested helper and has no asynchronous restoration',()=>{
