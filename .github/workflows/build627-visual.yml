@@ -1,0 +1,49 @@
+name: Build627 isolated visual checks
+
+on:
+  push:
+    branches: [build627-secret-room-visuals]
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/Styles/**
+            /assets/ui/**
+            /assets/icons/**
+            /assets/fonts/**
+            /fonts/**
+            /src/main.js
+            /src/ui/screens/ShopScreen.js
+            /src/ui/components/Modal.js
+            /src/core/SecretRoomSystem.js
+            /tools/build627/**
+            /index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser test dependencies
+        run: npm install --no-save --package-lock=false playwright@1.58.2
+      - name: Install Chromium and platform dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Install Japanese serif and sans-serif fonts
+        run: sudo apt-get install -y fonts-noto-cjk
+      - name: Check production UI functions and stylesheet geometry
+        run: node --experimental-vm-modules tools/build627/browser-check.mjs
+      - name: Preserve screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build627-browser
+          path: artifacts/build627-browser/
+          if-no-files-found: warn
+          retention-days: 7

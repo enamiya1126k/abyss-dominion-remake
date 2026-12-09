@@ -1,0 +1,363 @@
+/* Build627: Abyss Slot uses the same black / gold / violet furniture as
+   formation and the secret-room entrance. This sheet changes presentation only.
+   The shared Build403 header/body/footer scroll contract stays in charge. */
+#app .casino-modal-v2 {
+  --casino-frame627: var(--frame437,url('../../assets/ui/build437/frame.webp'));
+  --casino-plate627: var(--plate437,url('../../assets/ui/build437/button.webp'));
+  --casino-ink627: #f1e5c9;
+  --casino-muted627: #beb2c2;
+  --casino-gold627: #eed18e;
+}
+
+#app .casino-modal-v2 > .game-modal-card {
+  min-width: 0;
+  border-image: var(--casino-frame627) 128 fill / 16px stretch !important;
+  background: radial-gradient(ellipse at 50% 0,#28163477,transparent 48%),
+    linear-gradient(160deg,#100b17,#08070c 65%) !important;
+  color: var(--casino-ink627);
+  box-shadow: 0 18px 52px #000c,inset 0 0 24px #0007 !important;
+  image-rendering: auto;
+}
+
+#app .casino-modal-v2 > .game-modal-card::before {
+  border-color: #8b704638;
+  box-shadow: inset 0 0 16px #0006;
+}
+
+#app .casino-modal-v2 > .game-modal-card > h2 {
+  color: #f6e5bd !important;
+  font-family: Georgia,'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP','Noto Serif JP',serif !important;
+  font-size: clamp(22px,5.6vw,30px) !important;
+  line-height: 1.35 !important;
+  letter-spacing: .035em;
+  text-shadow: 0 2px 3px #000;
+}
+
+#app .casino-modal-v2 > .game-modal-card > .modal-x {
+  border: 1px solid #b5965d !important;
+  background: linear-gradient(145deg,#2c1e34,#0e0a14) !important;
+  color: #f4dfaf !important;
+  box-shadow: inset 0 0 0 2px #0a070d,0 3px 8px #0009 !important;
+}
+
+#app .casino-modal-v2 > .game-modal-card > .game-modal-body {
+  min-width: 0;
+  scroll-padding-block: 8px;
+}
+
+#app .casino-modal-v2 .casino-panel {
+  min-width: 0;
+  gap: 10px;
+  padding: 2px 1px 8px;
+  color: var(--casino-ink627);
+  font-variant-numeric: tabular-nums;
+}
+
+#app .casino-modal-v2 .casino-panel > * { min-width: 0; }
+
+#app .casino-modal-v2 :is(.casino-entry,.casino-session-stats) {
+  gap: 6px;
+}
+
+#app .casino-modal-v2 :is(.casino-entry,.casino-session-stats) > span {
+  min-width: 0;
+  gap: 4px;
+  padding: 8px 6px;
+  border: 1px solid #745c39;
+  border-radius: 0;
+  background: linear-gradient(145deg,#1b1321,#0b0910);
+  box-shadow: inset 0 1px #bd9a4b1f;
+  color: var(--casino-muted627);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+#app .casino-modal-v2 :is(.casino-entry,.casino-session-stats) b {
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+  color: var(--casino-gold627);
+  font-size: 14px;
+  line-height: 1.35;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#app .casino-modal-v2 .casino-jackpot-meter {
+  height: 6px;
+  border-color: #745b36;
+  border-radius: 0;
+  background: #060508;
+  box-shadow: inset 0 1px 4px #000;
+}
+
+#app .casino-modal-v2 .casino-jackpot-meter > i {
+  background: linear-gradient(90deg,#553268,#967094 60%,#d8b86f);
+  box-shadow: 0 0 7px #ae815d44;
+}
+
+#app .casino-modal-v2 .casino-rate-table { gap: 4px; }
+
+#app .casino-modal-v2 .casino-rate-table > span {
+  min-width: 0;
+  padding: 6px 3px;
+  gap: 3px;
+  border: 1px solid #5c4932;
+  border-radius: 0;
+  background: #0c0911;
+  line-height: 1.25;
+}
+
+#app .casino-modal-v2 .casino-rate-table b {
+  color: #e5d1a8;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+#app .casino-modal-v2 .casino-rate-table small {
+  color: var(--casino-muted627);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+#app .casino-modal-v2 .casino-reels {
+  min-width: 0;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 8px;
+  padding: 12px 9px;
+  border: 8px solid transparent;
+  border-image: var(--casino-frame627) 128 / 12px stretch;
+  border-radius: 0;
+  background: radial-gradient(ellipse at 50% 0,#3b234b55,transparent 75%),#08060c;
+  box-shadow: inset 0 0 22px #000c,0 3px 10px #0008;
+}
+
+#app .casino-modal-v2 .casino-reels > i {
+  min-width: 0;
+  height: clamp(68px,19vw,96px);
+  border: 1px solid #9c7c49;
+  border-radius: 1px;
+  background: linear-gradient(180deg,#0b080f,#291c33 48%,#0b080f);
+  box-shadow: inset 0 1px #e5c88138,inset 0 -1px #c6a56522,inset 0 0 17px #0008;
+  color: #fae7ba;
+  font: 700 clamp(38px,10vw,58px)/1 Georgia,'Times New Roman',serif;
+  text-shadow: 0 2px 3px #000,0 0 10px #b58c3e24;
+}
+
+#app .casino-modal-v2 .casino-reels > i.rolling { color: #c6a3d5; }
+#app .casino-modal-v2 .casino-reels > i.landed { border-color: #d7b777; }
+
+#app .casino-modal-v2 .casino-reels.finished {
+  box-shadow: inset 0 0 22px #000b,0 0 12px #c89c3b20;
+}
+
+#app .casino-modal-v2 .casino-reels.big-win {
+  box-shadow: inset 0 0 24px #c6973433,0 0 18px #d8b45b45;
+}
+
+#app .casino-modal-v2 .casino-reels.jackpot {
+  box-shadow: inset 0 0 26px #9a54bb40,0 0 22px #efd58b66;
+}
+
+#app .casino-modal-v2 .casino-bet {
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 5px 8px;
+}
+
+#app .casino-modal-v2 .casino-bet > small {
+  color: #c7b7c8;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+#app .casino-modal-v2 .casino-bet > b {
+  padding-right: 3px;
+  color: var(--casino-gold627);
+  font: 700 20px/1 Georgia,serif;
+}
+
+#app .casino-modal-v2 #casinoBet {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #ab8a52 !important;
+  border-radius: 1px !important;
+  background: linear-gradient(#0c0811,#17101f) !important;
+  box-shadow: inset 0 2px 8px #0008;
+  color: #f7e5b9 !important;
+  font-size: 16px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+/* These scoped selectors outrank the shared Build403 button material. */
+#app .casino-modal-v2 .game-modal-card :is(.casino-presets button,#casinoSpeed,#spinCasino),
+#app .casino-modal-v2 > .game-modal-card > .modal-primary {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 9px;
+  border: 6px solid transparent !important;
+  border-image: var(--casino-plate627) 110 235 fill / 7px 10px stretch !important;
+  border-radius: 0 !important;
+  background: #120c1b !important;
+  color: #f5e5c5 !important;
+  box-shadow: 0 3px 7px #0009 !important;
+  font-size: 13px;
+  line-height: 1.35;
+  text-shadow: 0 1px 2px #000;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+  image-rendering: auto;
+}
+
+#app .casino-modal-v2 .casino-presets { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; }
+
+#app .casino-modal-v2 .game-modal-card #casinoSpeed {
+  font-size: 12px;
+  color: #d8c6de !important;
+}
+
+#app .casino-modal-v2 .game-modal-card #spinCasino {
+  min-height: 52px;
+  border-image-width: 9px 13px !important;
+  color: #ffe6a7 !important;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: inset 0 0 16px #a6752b18,0 3px 10px #000a !important;
+}
+
+#app .casino-modal-v2 > .game-modal-card > .modal-primary {
+  min-height: 48px !important;
+  font-family: Georgia,'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP','Noto Serif JP',serif;
+  font-size: 17px;
+  letter-spacing: .04em;
+}
+
+#app .casino-modal-v2 .game-modal-card :is(.casino-presets button,#casinoSpeed,#spinCasino):enabled:active {
+  filter: brightness(1.15);
+}
+
+#app .casino-modal-v2 :is(button,input):focus-visible {
+  outline: 2px solid #ffe3a0 !important;
+  outline-offset: -3px;
+}
+
+#app .casino-modal-v2 .game-modal-card :is(.casino-presets button,#casinoSpeed,#spinCasino):disabled,
+#app .casino-modal-v2 #casinoBet:disabled {
+  opacity: .55;
+  filter: saturate(.35);
+}
+
+#app .casino-modal-v2 .casino-result {
+  box-sizing: border-box;
+  min-height: 70px;
+  gap: 5px;
+  padding: 11px 9px;
+  border: 1px solid #705b3d;
+  border-radius: 0;
+  background: linear-gradient(145deg,#19111f,#0b080f);
+  color: #e9dcc3;
+  text-align: center;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#app .casino-modal-v2 .casino-result > strong {
+  color: #eed9a6;
+  font: 700 clamp(19px,5vw,26px)/1.3 Georgia,'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP','Noto Serif JP',serif;
+}
+
+#app .casino-modal-v2 .casino-result > b { font-size: 14px; }
+#app .casino-modal-v2 .casino-result > small { color: #c8bdcd; font-size: 12px; }
+
+#app .casino-modal-v2 .casino-result.win {
+  border-color: #c6a15b;
+  background: linear-gradient(145deg,#2c2112,#100c14);
+  box-shadow: inset 0 0 16px #c3973220;
+}
+
+#app .casino-modal-v2 .casino-result.win > strong { color: #ffe29b; }
+#app .casino-modal-v2 .casino-result.draw { border-color: #86718e; background: #17101f; }
+#app .casino-modal-v2 .casino-result.draw > strong { color: #e4d8ed; }
+#app .casino-modal-v2 .casino-result.lose { border-color: #82535e; background: #1b0d16; }
+#app .casino-modal-v2 .casino-result.lose > strong { color: #f3afbb; }
+
+#app .casino-modal-v2 .casino-repeat-note {
+  margin: 0;
+  padding: 9px 10px;
+  border: 1px solid #65503b;
+  border-radius: 0;
+  background: #100b15;
+  color: var(--casino-muted627);
+  font-size: 12px;
+  line-height: 1.65;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+#app .casino-modal-v2 .casino-history { gap: 7px; }
+
+#app .casino-modal-v2 .casino-history > h4 {
+  margin: 0;
+  padding: 4px 0 5px;
+  border-bottom: 1px solid #78613b;
+  color: #e3c88f;
+  font: 700 12px/1.4 Georgia,serif;
+  letter-spacing: .12em;
+}
+
+#app .casino-modal-v2 .casino-history-list { gap: 5px; }
+
+#app .casino-modal-v2 .casino-history-row {
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 5px 8px;
+  padding: 8px;
+  border: 1px solid #574535;
+  border-radius: 0;
+  background: #0e0a13;
+  color: #beb0c3;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+#app .casino-modal-v2 .casino-history-row > * { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+#app .casino-modal-v2 .casino-history-row b { color: #e5d6bd; font-size: 12px; }
+#app .casino-modal-v2 .casino-history-row small { font-size: 11px; }
+#app .casino-modal-v2 .casino-history-row.win { border-color: #95743e; background: #20180e; }
+#app .casino-modal-v2 .casino-history-row.win strong { color: #f2d58c; }
+#app .casino-modal-v2 .casino-history-row.draw strong { color: #dccbe6; }
+#app .casino-modal-v2 .casino-history-row.lose strong { color: #e9a4b0; }
+
+#app .casino-modal-v2 .casino-history-empty {
+  padding: 12px 8px;
+  border: 1px solid #574536;
+  border-radius: 0;
+  background: #0d0a11;
+  color: #b5a8bc;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width:560px) {
+  #app .casino-modal-v2 .casino-presets { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #app .casino-modal-v2 .game-modal-card .casino-presets button { padding-inline: 3px !important; }
+}
+
+@media (max-width:430px) {
+  #app .casino-modal-v2 .casino-panel { gap: 8px; }
+  #app .casino-modal-v2 .casino-entry > span:last-child { grid-column: 1/-1; grid-template-columns: auto auto; justify-content: center; gap: 8px; align-items: baseline; }
+  #app .casino-modal-v2 .casino-reels { gap: 6px; padding: 10px 7px; }
+  #app .casino-modal-v2 .casino-history-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+}
+
+@media (max-width:360px) {
+  #app .casino-modal-v2 .casino-reels > i { font-size: 36px; }
+  #app .casino-modal-v2 .casino-history-row { grid-template-columns: minmax(0,1fr); }
+  #app .casino-modal-v2 .casino-history-row small { grid-column: 1; }
+}

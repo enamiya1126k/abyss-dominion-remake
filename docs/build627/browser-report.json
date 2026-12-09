@@ -1,0 +1,248 @@
+{
+  "engine": "Chromium",
+  "productionStylesheets": 313,
+  "fixture": "Production shop/modal/casino/emoji functions; synthetic state and deterministic spin; no localStorage or external application connections",
+  "viewports": [
+    {
+      "width": 320,
+      "height": 568
+    },
+    {
+      "width": 375,
+      "height": 667
+    },
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 430,
+      "height": 932
+    },
+    {
+      "width": 844,
+      "height": 390
+    }
+  ],
+  "checks": [
+    "320x568 shop horizontal fit",
+    "320x568 shop note reachable",
+    "320x568 casino fit and close controls",
+    "320x568 casino history reachable",
+    "320x568 real BET presets and speed handler",
+    "320x568 real return restores shop focus and scroll",
+    "320x568 busy spin permits X without duplicate settlement",
+    "320x568 leave route handler",
+    "320x568 long shop amounts fit",
+    "320x568 long shop note reachable",
+    "320x568 long casino amounts fit",
+    "320x568 full history and last row reachable",
+    "320x568 missing-room fallback fit",
+    "375x667 shop horizontal fit",
+    "375x667 shop note reachable",
+    "375x667 casino fit and close controls",
+    "375x667 casino history reachable",
+    "375x667 real BET presets and speed handler",
+    "375x667 real return restores shop focus and scroll",
+    "375x667 busy spin permits X without duplicate settlement",
+    "375x667 leave route handler",
+    "375x667 long shop amounts fit",
+    "375x667 long shop note reachable",
+    "375x667 long casino amounts fit",
+    "375x667 full history and last row reachable",
+    "390x844 shop horizontal fit",
+    "390x844 shop note reachable",
+    "390x844 casino fit and close controls",
+    "390x844 casino history reachable",
+    "390x844 real BET presets and speed handler",
+    "390x844 real return restores shop focus and scroll",
+    "390x844 busy spin permits X without duplicate settlement",
+    "390x844 leave route handler",
+    "390x844 long shop amounts fit",
+    "390x844 long shop note reachable",
+    "390x844 long casino amounts fit",
+    "390x844 full history and last row reachable",
+    "390x844 insufficient funds keeps exits available",
+    "430x932 shop horizontal fit",
+    "430x932 shop note reachable",
+    "430x932 casino fit and close controls",
+    "430x932 casino history reachable",
+    "430x932 real BET presets and speed handler",
+    "430x932 real return restores shop focus and scroll",
+    "430x932 busy spin permits X without duplicate settlement",
+    "430x932 leave route handler",
+    "430x932 long shop amounts fit",
+    "430x932 long shop note reachable",
+    "430x932 long casino amounts fit",
+    "430x932 full history and last row reachable",
+    "844x390 shop horizontal fit",
+    "844x390 shop note reachable",
+    "844x390 casino fit and close controls",
+    "844x390 casino history reachable",
+    "844x390 real BET presets and speed handler",
+    "844x390 real return restores shop focus and scroll",
+    "844x390 busy spin permits X without duplicate settlement",
+    "844x390 leave route handler",
+    "844x390 long shop amounts fit",
+    "844x390 long shop note reachable",
+    "844x390 long casino amounts fit",
+    "844x390 full history and last row reachable"
+  ],
+  "scrollRestorations": [
+    {
+      "requested": 33,
+      "expected": 33,
+      "clamped": false,
+      "scroll": 33,
+      "maxScroll": 33,
+      "scrollHeight": 601,
+      "clientHeight": 568,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "spins": 0,
+      "focused": "casino"
+    },
+    {
+      "requested": 33,
+      "expected": 17,
+      "clamped": true,
+      "scroll": 17,
+      "maxScroll": 17,
+      "scrollHeight": 585,
+      "clientHeight": 568,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "spins": 1,
+      "focused": "casino"
+    },
+    {
+      "requested": 0,
+      "expected": 0,
+      "clamped": false,
+      "scroll": 0,
+      "maxScroll": 0,
+      "scrollHeight": 667,
+      "clientHeight": 667,
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "spins": 0,
+      "focused": "casino"
+    },
+    {
+      "requested": 0,
+      "expected": 0,
+      "clamped": false,
+      "scroll": 0,
+      "maxScroll": 0,
+      "scrollHeight": 667,
+      "clientHeight": 667,
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "spins": 1,
+      "focused": "casino"
+    },
+    {
+      "requested": 0,
+      "expected": 0,
+      "clamped": false,
+      "scroll": 0,
+      "maxScroll": 0,
+      "scrollHeight": 844,
+      "clientHeight": 844,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "spins": 0,
+      "focused": "casino"
+    },
+    {
+      "requested": 0,
+      "expected": 0,
+      "clamped": false,
+      "scroll": 0,
+      "maxScroll": 0,
+      "scrollHeight": 844,
+      "clientHeight": 844,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "spins": 1,
+      "focused": "casino"
+    },
+    {
+      "requested": 0,
+      "expected": 0,
+      "clamped": false,
+      "scroll": 0,
+      "maxScroll": 0,
+      "scrollHeight": 932,
+      "clientHeight": 932,
+      "viewport": {
+        "width": 430,
+        "height": 932
+      },
+      "spins": 0,
+      "focused": "casino"
+    },
+    {
+      "requested": 0,
+      "expected": 0,
+      "clamped": false,
+      "scroll": 0,
+      "maxScroll": 0,
+      "scrollHeight": 932,
+      "clientHeight": 932,
+      "viewport": {
+        "width": 430,
+        "height": 932
+      },
+      "spins": 1,
+      "focused": "casino"
+    },
+    {
+      "requested": 211,
+      "expected": 211,
+      "clamped": false,
+      "scroll": 211,
+      "maxScroll": 221,
+      "scrollHeight": 611,
+      "clientHeight": 390,
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "spins": 0,
+      "focused": "casino"
+    },
+    {
+      "requested": 211,
+      "expected": 211,
+      "clamped": false,
+      "scroll": 211,
+      "maxScroll": 221,
+      "scrollHeight": 611,
+      "clientHeight": 390,
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "spins": 1,
+      "focused": "casino"
+    }
+  ],
+  "failures": [],
+  "pageErrors": [],
+  "resourceErrors": [],
+  "externalRequests": [],
+  "passed": true
+}
