@@ -1,0 +1,79 @@
+name: Build631 ordinary battle balance checks
+
+on:
+  push:
+    branches: [build631-enemy-tactics]
+
+permissions:
+  contents: read
+
+jobs:
+  balance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/**
+            /assets/ui/**
+            /assets/icons/**
+            /assets/fonts/**
+            /fonts/**
+            /assets/magic-circles/**
+            /assets/monsters/001_slime/**
+            /assets/monsters/020_fairy/**
+            /tests/build369-first-capture.test.mjs
+            /tests/build375-equipment.test.mjs
+            /tests/build620-affinity.test.mjs
+            /tests/build621-save-safety.test.mjs
+            /tests/build621-save-recovery.test.mjs
+            /tests/build628-notices.test.mjs
+            /tests/build631-*.test.mjs
+            /tools/build631/**
+            /docs/build631/**
+            /index.html
+            /README_BUILD631.md
+            /BUILD631_MANIFEST.json
+            /world-raid-offline630-assets.json
+            /world-raid-offline630-sw.js
+            /world-raid-offline631-assets.json
+            /world-raid-offline631-sw.js
+      - name: Fetch fixed Build630 release baseline
+        run: git fetch --no-tags --depth=1 origin 5b2a51483b44d457ff3fcc19b5c0511fc37dd9a0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify native balance, tactics, gear, release, capture, equipment, affinity and save compatibility
+        run: >-
+          node --experimental-vm-modules --test
+          tests/build631-*.test.mjs
+          tests/build369-first-capture.test.mjs
+          tests/build375-equipment.test.mjs
+          tests/build620-affinity.test.mjs
+          tests/build621-save-safety.test.mjs
+          tests/build621-save-recovery.test.mjs
+          tests/build628-notices.test.mjs
+          tools/build631/release.test.mjs
+      - name: Record native fixture results from this exact source
+        run: |
+          mkdir -p artifacts/build631-browser
+          node --experimental-vm-modules tools/build631/compare.mjs > artifacts/build631-browser/native-balance-report.json
+      - name: Install isolated browser dependencies
+        run: npm install --no-save --package-lock=false playwright@1.58.2
+      - name: Install Chromium and platform dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Install Japanese fonts
+        run: sudo apt-get install -y fonts-noto-cjk
+      - name: Verify actual mobile boot and enemy equipment and skill details
+        run: node --experimental-vm-modules tools/build631/browser-smoke.mjs
+      - name: Preserve measured reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build631-balance-and-browser
+          path: artifacts/build631-browser/
+          if-no-files-found: warn
+          retention-days: 14

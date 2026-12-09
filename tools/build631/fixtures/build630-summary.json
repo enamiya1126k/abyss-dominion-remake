@@ -1,0 +1,798 @@
+{
+  "revision": "5b2a514",
+  "fixture": "Constructed fixture, not a user save. Re-measured from unmodified Build630 source using the final fixed-clock/UUID Build631 native harness.",
+  "main": "fd183ec5420ca50986de37e859c9dfc65a779fa27cb11f819423682503892da6",
+  "deterministicInputs": {
+    "clock": "2026-12-09T00:00:00.000Z",
+    "uuid": "Per-context UUID stream keyed by seed and monotonic counter, identical to current-runtime comparison."
+  },
+  "harness": "f8873537be1b56e5e2789f8e6a350230e2ab5e24024838cbd056124d2029f8f1",
+  "results": [
+    {
+      "name": "early-5",
+      "configuration": {
+        "partyIds": [
+          "goblin_guard",
+          "goblin_shaman",
+          "wolf",
+          "fairy"
+        ],
+        "monsterLevel": 50,
+        "monsterPlus": 0,
+        "affection": 0,
+        "equipment": {
+          "rarity": "SR",
+          "level": 50,
+          "plus": 2,
+          "count": 24,
+          "affixes": "empty to isolate progression"
+        },
+        "skills": "native recommendedSkillLoadout",
+        "circles": false
+      },
+      "fixture": "constructed species/equipment/circle state; not a user save",
+      "source": "fd183ec5420ca50986de37e859c9dfc65a779fa27cb11f819423682503892da6",
+      "seed": 631,
+      "encounterSeed": 631,
+      "actionSeed": 631,
+      "floor": 5,
+      "outcome": "win",
+      "rounds": 3,
+      "initial": {
+        "party": [
+          {
+            "index": 0,
+            "id": "fixture-ally-0",
+            "speciesId": "goblin_guard",
+            "level": 50,
+            "hp": 511,
+            "currentHp": 511,
+            "atk": 101,
+            "matk": 30,
+            "def": 83,
+            "mdef": 56,
+            "spd": 33,
+            "crit": 6,
+            "element": "earth",
+            "circle": "none"
+          },
+          {
+            "index": 1,
+            "id": "fixture-ally-1",
+            "speciesId": "goblin_shaman",
+            "level": 50,
+            "hp": 445,
+            "currentHp": 445,
+            "atk": 57,
+            "matk": 123,
+            "def": 43,
+            "mdef": 60,
+            "spd": 40,
+            "crit": 7,
+            "element": "dark",
+            "circle": "none"
+          },
+          {
+            "index": 2,
+            "id": "fixture-ally-2",
+            "speciesId": "wolf",
+            "level": 50,
+            "hp": 488,
+            "currentHp": 488,
+            "atk": 117,
+            "matk": 41,
+            "def": 63,
+            "mdef": 38,
+            "spd": 70,
+            "crit": 12,
+            "element": "wind",
+            "circle": "none"
+          },
+          {
+            "index": 3,
+            "id": "fixture-ally-3",
+            "speciesId": "fairy",
+            "level": 50,
+            "hp": 391,
+            "currentHp": 391,
+            "atk": 19,
+            "matk": 83,
+            "def": 38,
+            "mdef": 54,
+            "spd": 64,
+            "crit": 4,
+            "element": "light",
+            "circle": "none"
+          }
+        ],
+        "enemies": [
+          {
+            "index": 0,
+            "id": "enemy-1796774400000-0-f4rqm",
+            "speciesId": "slime",
+            "level": 50,
+            "hp": 275,
+            "currentHp": 275,
+            "atk": 45,
+            "matk": 32,
+            "def": 23,
+            "mdef": 23,
+            "spd": 30,
+            "crit": 0.0690488011482917,
+            "element": "water",
+            "gearLevel": 41,
+            "gearEffects": {}
+          },
+          {
+            "index": 1,
+            "id": "enemy-1796774400000-1-vdekc",
+            "speciesId": "stone_golem",
+            "level": 50,
+            "hp": 796,
+            "currentHp": 796,
+            "atk": 113,
+            "matk": 43,
+            "def": 144,
+            "mdef": 105,
+            "spd": 5,
+            "crit": 0.0690488011482917,
+            "element": "earth",
+            "gearLevel": 41,
+            "gearEffects": {}
+          }
+        ],
+        "combatRules631": null,
+        "equipmentBudgetFingerprint": "fecf84c85af9b9af5d12e0a2b529a0ae6942c1438e614f1105f564c040ca0c78"
+      },
+      "enemyFingerprint": "027c8d3a632e82270340bcbac1d23085d95148efb115860876963cce8a3cc205",
+      "remainingHpRate": 0.9525885558583106,
+      "hpConsumedRate": 0.04741144414168937,
+      "metrics": {
+        "enemyActions": 2,
+        "enemyEffectiveActions": 2,
+        "allyActions": 11,
+        "firstRoundDeaths": 0,
+        "damageTaken": 87,
+        "healing": 0,
+        "enemyMpSpent": 0
+      },
+      "resumed": null,
+      "actions": [
+        {
+          "turn": 1,
+          "enemy": 1,
+          "intent": "防御態勢",
+          "mpSpent": 0
+        },
+        {
+          "turn": 2,
+          "enemy": 1,
+          "intent": "通常攻撃",
+          "mpSpent": 0
+        }
+      ]
+    },
+    {
+      "name": "middle-40",
+      "configuration": {
+        "partyIds": [
+          "goblin_guard",
+          "goblin_shaman",
+          "wolf",
+          "fairy"
+        ],
+        "monsterLevel": 400,
+        "monsterPlus": 0,
+        "affection": 0,
+        "equipment": {
+          "rarity": "SR",
+          "level": 400,
+          "plus": 2,
+          "count": 24,
+          "affixes": "empty to isolate progression"
+        },
+        "skills": "native recommendedSkillLoadout",
+        "circles": {
+          "ids": [
+            "aegis",
+            "mana_reversal",
+            "opening_rite",
+            "last_life"
+          ],
+          "level": 1
+        }
+      },
+      "fixture": "constructed species/equipment/circle state; not a user save",
+      "source": "fd183ec5420ca50986de37e859c9dfc65a779fa27cb11f819423682503892da6",
+      "seed": 631,
+      "encounterSeed": 631,
+      "actionSeed": 631,
+      "floor": 40,
+      "outcome": "win",
+      "rounds": 5,
+      "initial": {
+        "party": [
+          {
+            "index": 0,
+            "id": "fixture-ally-0",
+            "speciesId": "goblin_guard",
+            "level": 400,
+            "hp": 4669,
+            "currentHp": 4669,
+            "atk": 705,
+            "matk": 276,
+            "def": 539,
+            "mdef": 384,
+            "spd": 260,
+            "crit": 6,
+            "element": "earth",
+            "circle": "aegis"
+          },
+          {
+            "index": 1,
+            "id": "fixture-ally-1",
+            "speciesId": "goblin_shaman",
+            "level": 400,
+            "hp": 3838,
+            "currentHp": 3838,
+            "atk": 511,
+            "matk": 887,
+            "def": 262,
+            "mdef": 348,
+            "spd": 328,
+            "crit": 7,
+            "element": "dark",
+            "circle": "mana_reversal"
+          },
+          {
+            "index": 2,
+            "id": "fixture-ally-2",
+            "speciesId": "wolf",
+            "level": 400,
+            "hp": 4405,
+            "currentHp": 4405,
+            "atk": 844,
+            "matk": 376,
+            "def": 379,
+            "mdef": 252,
+            "spd": 575,
+            "crit": 12,
+            "element": "wind",
+            "circle": "opening_rite"
+          },
+          {
+            "index": 3,
+            "id": "fixture-ally-3",
+            "speciesId": "fairy",
+            "level": 400,
+            "hp": 3214,
+            "currentHp": 3214,
+            "atk": 179,
+            "matk": 529,
+            "def": 219,
+            "mdef": 301,
+            "spd": 532,
+            "crit": 4,
+            "element": "light",
+            "circle": "last_life"
+          }
+        ],
+        "enemies": [
+          {
+            "index": 0,
+            "id": "enemy-1796774400000-0-cflh8",
+            "speciesId": "clockwork",
+            "level": 400,
+            "hp": 4270,
+            "currentHp": 4270,
+            "atk": 777,
+            "matk": 570,
+            "def": 743,
+            "mdef": 523,
+            "spd": 150,
+            "crit": 0.09642802712372675,
+            "element": "lightning",
+            "circle": "inheritance",
+            "gearLevel": 328,
+            "gearEffects": {}
+          },
+          {
+            "index": 1,
+            "id": "enemy-1796774400000-1-9fpza",
+            "speciesId": "shade_cat",
+            "level": 400,
+            "hp": 5173,
+            "currentHp": 5173,
+            "atk": 908,
+            "matk": 856,
+            "def": 812,
+            "mdef": 622,
+            "spd": 426,
+            "crit": 0.09642802712372675,
+            "element": "dark",
+            "circle": "last_life",
+            "gearLevel": 340,
+            "gearEffects": {}
+          },
+          {
+            "index": 2,
+            "id": "enemy-1796774400000-2-nstsr",
+            "speciesId": "cyclone_garuda",
+            "level": 400,
+            "hp": 5871,
+            "currentHp": 5871,
+            "atk": 1588,
+            "matk": 1039,
+            "def": 871,
+            "mdef": 702,
+            "spd": 739,
+            "crit": 0.09642802712372675,
+            "element": "wind",
+            "circle": "deep_silence",
+            "gearLevel": 364,
+            "gearEffects": {}
+          }
+        ],
+        "combatRules631": null,
+        "equipmentBudgetFingerprint": "5162f4ef91e09ac8da690e52e03aee1d5ed6895344874cbd9f79d013dd30344d"
+      },
+      "enemyFingerprint": "1c02dfc405f37285e31e0b65fcd7436039d46609b2c5c91d2e83f3718275cb4f",
+      "remainingHpRate": 0.5843978667989582,
+      "hpConsumedRate": 0.4156021332010418,
+      "metrics": {
+        "enemyActions": 8,
+        "enemyEffectiveActions": 7,
+        "allyActions": 17,
+        "firstRoundDeaths": 0,
+        "damageTaken": 6702,
+        "healing": 0,
+        "enemyMpSpent": 69
+      },
+      "resumed": null,
+      "actions": [
+        {
+          "turn": 1,
+          "enemy": 2,
+          "intent": "通常攻撃",
+          "mpSpent": 0
+        },
+        {
+          "turn": 1,
+          "enemy": 1,
+          "intent": "通常攻撃",
+          "mpSpent": 0
+        },
+        {
+          "turn": 1,
+          "enemy": 0,
+          "intent": "自己回復",
+          "mpSpent": 10
+        },
+        {
+          "turn": 2,
+          "enemy": 2,
+          "intent": "裂風連牙を放つ",
+          "mpSpent": 31
+        },
+        {
+          "turn": 2,
+          "enemy": 1,
+          "intent": "黒呪侵食を放つ",
+          "mpSpent": 28
+        },
+        {
+          "turn": 3,
+          "enemy": 2,
+          "intent": "通常攻撃",
+          "mpSpent": 0
+        },
+        {
+          "turn": 4,
+          "enemy": 2,
+          "intent": "力を溜めている",
+          "mpSpent": 0
+        },
+        {
+          "turn": 5,
+          "enemy": 2,
+          "intent": "通常攻撃",
+          "mpSpent": 0
+        }
+      ]
+    },
+    {
+      "name": "screenshot-species-60",
+      "configuration": {
+        "partyIds": [
+          "king_behemoth",
+          "dream_archon",
+          "ragnarok_wolf",
+          "light_sovereign"
+        ],
+        "monsterLevel": 600,
+        "monsterPlus": 0,
+        "affection": 0,
+        "equipment": {
+          "rarity": "SR",
+          "level": 600,
+          "plus": 2,
+          "count": 24,
+          "affixes": "empty to isolate progression"
+        },
+        "skills": "native recommendedSkillLoadout",
+        "circles": {
+          "ids": [
+            "aegis",
+            "mana_reversal",
+            "opening_rite",
+            "last_life"
+          ],
+          "level": 1
+        }
+      },
+      "fixture": "constructed species/equipment/circle state; not a user save",
+      "source": "fd183ec5420ca50986de37e859c9dfc65a779fa27cb11f819423682503892da6",
+      "seed": 631,
+      "encounterSeed": 631,
+      "actionSeed": 631,
+      "floor": 60,
+      "outcome": "win",
+      "rounds": 1,
+      "initial": {
+        "party": [
+          {
+            "index": 0,
+            "id": "fixture-ally-0",
+            "speciesId": "king_behemoth",
+            "level": 600,
+            "hp": 49945,
+            "currentHp": 49945,
+            "atk": 4146,
+            "matk": 2649,
+            "def": 3870,
+            "mdef": 3093,
+            "spd": 955,
+            "crit": 10,
+            "element": "earth",
+            "circle": "aegis"
+          },
+          {
+            "index": 1,
+            "id": "fixture-ally-1",
+            "speciesId": "dream_archon",
+            "level": 600,
+            "hp": 39669,
+            "currentHp": 39669,
+            "atk": 8741,
+            "matk": 9926,
+            "def": 3106,
+            "mdef": 3450,
+            "spd": 1801,
+            "crit": 12,
+            "element": "light",
+            "circle": "mana_reversal"
+          },
+          {
+            "index": 2,
+            "id": "fixture-ally-2",
+            "speciesId": "ragnarok_wolf",
+            "level": 600,
+            "hp": 18949,
+            "currentHp": 18949,
+            "atk": 4522,
+            "matk": 2920,
+            "def": 1394,
+            "mdef": 1061,
+            "spd": 1160,
+            "crit": 16,
+            "element": "dark",
+            "circle": "opening_rite"
+          },
+          {
+            "index": 3,
+            "id": "fixture-ally-3",
+            "speciesId": "light_sovereign",
+            "level": 600,
+            "hp": 32442,
+            "currentHp": 32442,
+            "atk": 4052,
+            "matk": 4862,
+            "def": 3108,
+            "mdef": 3452,
+            "spd": 1262,
+            "crit": 10,
+            "element": "light",
+            "circle": "last_life"
+          }
+        ],
+        "enemies": [
+          {
+            "index": 0,
+            "id": "enemy-1796774400000-0-spi7i",
+            "speciesId": "clockwork",
+            "level": 600,
+            "hp": 6928,
+            "currentHp": 6928,
+            "atk": 1199,
+            "matk": 582,
+            "def": 1202,
+            "mdef": 910,
+            "spd": 468,
+            "crit": 0.10922908115644608,
+            "element": "lightning",
+            "circle": "judgment20",
+            "gearLevel": 492,
+            "gearEffects": {}
+          },
+          {
+            "index": 1,
+            "id": "enemy-1796774400000-1-uos2v",
+            "speciesId": "shade_cat",
+            "level": 600,
+            "hp": 4419,
+            "currentHp": 4419,
+            "atk": 1117,
+            "matk": 714,
+            "def": 464,
+            "mdef": 367,
+            "spd": 592,
+            "crit": 0.10922908115644608,
+            "element": "dark",
+            "circle": "mana_reversal",
+            "gearLevel": 510,
+            "gearEffects": {}
+          },
+          {
+            "index": 2,
+            "id": "enemy-1796774400000-2-6hvz3",
+            "speciesId": "tempest_serpent",
+            "level": 600,
+            "hp": 17609,
+            "currentHp": 17609,
+            "atk": 2088,
+            "matk": 2071,
+            "def": 2063,
+            "mdef": 2119,
+            "spd": 431,
+            "crit": 0.10922908115644608,
+            "element": "wind",
+            "circle": "aegis",
+            "gearLevel": 546,
+            "gearEffects": {}
+          },
+          {
+            "index": 3,
+            "id": "enemy-1796774400000-3-y4h0l",
+            "speciesId": "royal_mimic",
+            "level": 600,
+            "hp": 14504,
+            "currentHp": 14504,
+            "atk": 3016,
+            "matk": 2047,
+            "def": 2234,
+            "mdef": 1925,
+            "spd": 577,
+            "crit": 0.10922908115644608,
+            "element": "earth",
+            "circle": "death_mirror",
+            "gearLevel": 546,
+            "gearEffects": {}
+          }
+        ],
+        "combatRules631": null,
+        "equipmentBudgetFingerprint": "0f1ebd629c704413606f8c4ab0a103a0b6bc3fbe8b9d8a5fc10afb687b5e9c82"
+      },
+      "enemyFingerprint": "0f4f2868266c0154e09a9a4fcde873a3af32fbb72dc9b62bc6c3103e0e4201de",
+      "remainingHpRate": 1,
+      "hpConsumedRate": 0,
+      "metrics": {
+        "enemyActions": 0,
+        "enemyEffectiveActions": 0,
+        "allyActions": 1,
+        "firstRoundDeaths": 0,
+        "damageTaken": 0,
+        "healing": 0,
+        "enemyMpSpent": 0
+      },
+      "resumed": null,
+      "actions": []
+    },
+    {
+      "name": "screenshot-species-80",
+      "configuration": {
+        "partyIds": [
+          "king_behemoth",
+          "dream_archon",
+          "ragnarok_wolf",
+          "light_sovereign"
+        ],
+        "monsterLevel": 800,
+        "monsterPlus": 0,
+        "affection": 0,
+        "equipment": {
+          "rarity": "SR",
+          "level": 800,
+          "plus": 2,
+          "count": 24,
+          "affixes": "empty to isolate progression"
+        },
+        "skills": "native recommendedSkillLoadout",
+        "circles": {
+          "ids": [
+            "aegis",
+            "mana_reversal",
+            "opening_rite",
+            "last_life"
+          ],
+          "level": 1
+        }
+      },
+      "fixture": "constructed species/equipment/circle state; not a user save",
+      "source": "fd183ec5420ca50986de37e859c9dfc65a779fa27cb11f819423682503892da6",
+      "seed": 631,
+      "encounterSeed": 631,
+      "actionSeed": 631,
+      "floor": 80,
+      "outcome": "win",
+      "rounds": 1,
+      "initial": {
+        "party": [
+          {
+            "index": 0,
+            "id": "fixture-ally-0",
+            "speciesId": "king_behemoth",
+            "level": 800,
+            "hp": 71243,
+            "currentHp": 71243,
+            "atk": 5631,
+            "matk": 3595,
+            "def": 5022,
+            "mdef": 4012,
+            "spd": 1290,
+            "crit": 10,
+            "element": "earth",
+            "circle": "aegis"
+          },
+          {
+            "index": 1,
+            "id": "fixture-ally-1",
+            "speciesId": "dream_archon",
+            "level": 800,
+            "hp": 56571,
+            "currentHp": 56571,
+            "atk": 11864,
+            "matk": 13477,
+            "def": 4030,
+            "mdef": 4475,
+            "spd": 2429,
+            "crit": 12,
+            "element": "light",
+            "circle": "mana_reversal"
+          },
+          {
+            "index": 2,
+            "id": "fixture-ally-2",
+            "speciesId": "ragnarok_wolf",
+            "level": 800,
+            "hp": 27039,
+            "currentHp": 27039,
+            "atk": 6141,
+            "matk": 3962,
+            "def": 1807,
+            "mdef": 1376,
+            "spd": 1566,
+            "crit": 16,
+            "element": "dark",
+            "circle": "opening_rite"
+          },
+          {
+            "index": 3,
+            "id": "fixture-ally-3",
+            "speciesId": "light_sovereign",
+            "level": 800,
+            "hp": 46278,
+            "currentHp": 46278,
+            "atk": 5501,
+            "matk": 6605,
+            "def": 4034,
+            "mdef": 4479,
+            "spd": 1700,
+            "crit": 10,
+            "element": "light",
+            "circle": "last_life"
+          }
+        ],
+        "enemies": [
+          {
+            "index": 0,
+            "id": "enemy-1796774400000-0-iw7l7",
+            "speciesId": "celestial_whale",
+            "level": 800,
+            "hp": 18203,
+            "currentHp": 18203,
+            "atk": 2524,
+            "matk": 1816,
+            "def": 2642,
+            "mdef": 2165,
+            "spd": 463,
+            "crit": 0.12,
+            "element": "light",
+            "circle": "weak_critical",
+            "gearLevel": 0,
+            "gearEffects": {}
+          },
+          {
+            "index": 1,
+            "id": "enemy-1796774400000-1-n3nx0",
+            "speciesId": "clockwork",
+            "level": 800,
+            "hp": 7952,
+            "currentHp": 7952,
+            "atk": 1307,
+            "matk": 1279,
+            "def": 1196,
+            "mdef": 861,
+            "spd": 308,
+            "crit": 0.12,
+            "element": "lightning",
+            "circle": "blood_acceleration",
+            "gearLevel": 656,
+            "gearEffects": {}
+          },
+          {
+            "index": 2,
+            "id": "enemy-1796774400000-2-rmmai",
+            "speciesId": "shade_cat",
+            "level": 800,
+            "hp": 5570,
+            "currentHp": 5570,
+            "atk": 1134,
+            "matk": 816,
+            "def": 517,
+            "mdef": 425,
+            "spd": 631,
+            "crit": 0.07480525453195072,
+            "element": "dark",
+            "circle": "aegis",
+            "gearLevel": 0,
+            "gearEffects": {}
+          },
+          {
+            "index": 3,
+            "id": "enemy-1796774400000-3-ipem0",
+            "speciesId": "crystal_gryphon",
+            "level": 800,
+            "hp": 9179,
+            "currentHp": 9179,
+            "atk": 1543,
+            "matk": 1109,
+            "def": 1009,
+            "mdef": 826,
+            "spd": 714,
+            "crit": 0.07480525453195072,
+            "element": "earth",
+            "circle": "judgment20",
+            "gearLevel": 0,
+            "gearEffects": {}
+          }
+        ],
+        "combatRules631": null,
+        "equipmentBudgetFingerprint": "70710a58c8843211bbff2737aacbf1543d334a79d871111e9e253b958abc9ffb"
+      },
+      "enemyFingerprint": "ffbf10f42be86f904a76d6bc9f92e13907e4df81c6673631effb91e5dfe13fc3",
+      "remainingHpRate": 1,
+      "hpConsumedRate": 0,
+      "metrics": {
+        "enemyActions": 0,
+        "enemyEffectiveActions": 0,
+        "allyActions": 1,
+        "firstRoundDeaths": 0,
+        "damageTaken": 0,
+        "healing": 0,
+        "enemyMpSpent": 0
+      },
+      "resumed": null,
+      "actions": []
+    }
+  ]
+}

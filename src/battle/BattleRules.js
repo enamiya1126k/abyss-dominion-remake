@@ -1,3 +1,4 @@
+import {equipmentResistance631,readEffect631} from './CombatRules631.js';
 import {duelIncoming450,duelAfterHit450} from '../practice/PracticeCombat450.js';
 import {rememberMotherShield425} from '../primordial/Shield425.js';
 import {singleEffectOrigin410,inversionCandidate410,invertSingleDebuff410,noteSingleDamage410,absorbPaperShield410,withSingleCause410,enforcePaperBody410} from './SingleTraits410.js?v=3.1.90-build410';
@@ -42,17 +43,23 @@ export function applyEnemyStatus(battle,status,enemyId=battle.targetEnemyId){
  status=singleEffectOrigin410(battle,status);if(!status||!enemyId)return false;const enemy=(battle.enemies??[battle.enemy]).filter(Boolean).find(entry=>entry.id===enemyId);
  if(!ultimateIsolated(battle,enemy)&&invertSingleDebuff410(battle,enemy,status,"enemy"))return true;
  if(!ultimateIsolated(battle,enemy)&&hardImmune415(enemy,status.id)){recordImmunePreparation415(battle,enemy,status,"enemy");addBattleLog(battle,`${enemy.name}：${enemy.floorBossPassive?.name??"耐性"}が${status.name??status.id}を無効化`);return false}
- if(ultimateIsolated(battle,enemy))return false;const resistance=statusResistance(enemy,status.id,enemy?.bossStatusResist);if(resistance>=1||resistance&&Math.random()<resistance)return false;const statuses=enemyStatusesFor(battle,enemyId),existing=statuses.find(s=>s.id===status.id);if(existing){if((Number(status.power)||0)>=(Number(existing.power)||0)){existing.sourceMonsterId=status.sourceMonsterId??existing.sourceMonsterId;existing.fromSide=status.fromSide??existing.fromSide;}existing.turns=Math.max(existing.turns,status.turns);existing.power=Math.max(existing.power,status.power)}else statuses.push({...status});upsertControlSkip(battle,enemyId,status.id,status.turns,"enemy");if(enemy?.floorBossPassive?.ailmentMirror)enemy._floorBossAilmentMirrorReady=true;reflectFloorBossNegative(battle,enemy,status);return true
+ if(ultimateIsolated(battle,enemy))return false;const resistance=statusResistance(enemy,status.id,(enemy?.bossStatusResist??0)+(enemy?.build631?.version===631?Math.min(.75,(Number(enemy?._equipmentAffixes?.statusResistance)||0)/100)+(enemy.hiddenStatusResist??0):0));if(resistance>=1||resistance&&Math.random()<resistance)return false;const statuses=enemyStatusesFor(battle,enemyId),existing=statuses.find(s=>s.id===status.id);if(existing){if((Number(status.power)||0)>=(Number(existing.power)||0)){existing.sourceMonsterId=status.sourceMonsterId??existing.sourceMonsterId;existing.fromSide=status.fromSide??existing.fromSide;}existing.turns=Math.max(existing.turns,status.turns);existing.power=Math.max(existing.power,status.power)}else statuses.push({...status});upsertControlSkip(battle,enemyId,status.id,status.turns,"enemy");if(enemy?.floorBossPassive?.ailmentMirror)enemy._floorBossAilmentMirrorReady=true;reflectFloorBossNegative(battle,enemy,status);return true
 }
-export function applyEnemyDamage(battle,enemy,amount,{sourceId=null,bypassMimicArmor=false,element=null,damageClass=null,heroRulesApplied=false,relicKind394='direct',traitCause410=null,maximumDamage415=Infinity}={}){
+export function applyEnemyDamage(battle,enemy,amount,{sourceId=null,bypassMimicArmor=false,element=null,damageClass=null,heroRulesApplied=false,ordinaryDefenseApplied631=false,relicKind394='direct',traitCause410=null,maximumDamage415=Infinity}={}){
  if(!enemy||enemy.hp<=0||ultimateIsolated(battle,enemy))return{beforeHp:Math.max(0,Number(enemy?.hp)||0),damage:0,requested:0};
  enforcePaperBody410(battle);
  const pairShieldBefore409=Number(enemy._floorBossHpShield)||0;
  const previous358=battle._ultimateAction358;const source358=(battle.party??[]).find(u=>u.id===sourceId)??(battle.enemies??[]).find(u=>u.id===sourceId);beginUltimateAction(battle,source358,{element,damageClass},{direct:Boolean(sourceId&&!String(sourceId).startsWith('status:'))});
  const kind394=["physical","magic","hybrid","split"].includes(damageClass)?relicKind394:"excluded";
  const requested=Math.max(0,Math.floor((Number(amount)||0)*relicDamageMultiplier394(battle,source358,enemy,kind394)*battleCircleMultiplier398(battle,source358,enemy,kind394))),beforeHp=enemy.hp;
- const heroEquipmentReduction=heroRulesApplied?0:Math.min(.75,Math.max(0,Number(enemy._affixes?.damageReduction)||0)/100+(enemy.heroSignature348?.damageReduction??0));
- let damage=mitigateHeroDamage(battle,"enemy",enemy,duelIncoming450(battle,enemy,Math.floor(requested*(1-heroEquipmentReduction)),{source:source358})),convertedFortressShield=0,armorLayersAtHit=0;
+ const ordinarySettled631=enemy.build631?.version===631&&ordinaryDefenseApplied631;
+ const heroEquipmentReduction=heroRulesApplied||ordinarySettled631?0:Math.min(.75,Math.max(0,Number((enemy.build631?.version===631?enemy._equipmentAffixes:enemy._affixes)?.damageReduction)||0)/100+(enemy.heroSignature348?.damageReduction??0));
+ const ordinaryDirect631=enemy.build631?.version===631&&!ordinarySettled631&&["physical","magic","hybrid","split"].includes(damageClass);
+ // Hero skills already resolve timed guard/vulnerability. Percentage follow-ups
+ // start from settled damage, so they must not pay these defenses a second time.
+ const ordinaryTimed631=heroRulesApplied?1:(1-Math.min(.85,readEffect631(battle,enemy.id,"guard","enemy")*(1+Math.max(0,Math.min(100,Number(enemy._equipmentAffixes?.guardPower)||0))/100)))*(1+readEffect631(battle,enemy.id,"vulnerable","enemy"));
+ const ordinaryFactor631=ordinaryDirect631?(1-equipmentResistance631(enemy,element))*ordinaryTimed631:1;
+ let damage=mitigateHeroDamage(battle,"enemy",enemy,duelIncoming450(battle,enemy,Math.floor(requested*(1-heroEquipmentReduction)*ordinaryFactor631),{source:source358})),convertedFortressShield=0,armorLayersAtHit=0;
  const passive=enemy.floorBossPassive??{},domain=enemy.floorBossDomain??{},round=Math.max(0,Number(battle?.turn??battle?.round)||0),damageSource=String(sourceId??""),directDamageSource=Boolean(damageSource&&!damageSource.startsWith("status:")),prismClass=["physical","magic"].includes(damageClass)?damageClass:null;
  if(damage>0&&Number(passive.firstHitReduction)>0&&enemy._floorBossGuardRound!==round){enemy._floorBossGuardRound=round;damage=Math.max(1,Math.floor(damage*(1-Math.min(.85,passive.firstHitReduction))));addBattleLog(battle,`${enemy.name}：${passive.name}で初撃を軽減`)}
 	 const reduction=passive.incomingReduction,hpRate=beforeHp/Math.max(1,enemy.maxHp);
@@ -160,7 +167,7 @@ export function applyBattleEffect(battle,targetId,effect,targetType="ally"){
  const target=targetType==="enemy"?(battle.enemies??[battle.enemy]).filter(Boolean).find(entry=>entry.id===targetId):(battle.party??[]).find(entry=>entry.id===targetId);
  if(inversionCandidate410(battle,target,effect,targetType)){if(Math.random()>=(effect.chance??1))return false;return invertSingleDebuff410(battle,target,effect,targetType);}
  if(!effect.selfCost&&hardImmune415(target,effect.statusId??effect.id??effect.kind)){if(Math.random()<(effect.chance??1))recordImmunePreparation415(battle,target,effect,targetType);addBattleLog(battle,`${target.name}：${target.floorBossPassive?.name??"耐性"}が${effect.name??effect.kind}を無効化`);return false}
- const statusId=effect.statusId??effect.id??effect.kind,resistance=targetType==="enemy"?statusResistance(target,statusId,target?.bossStatusResist):statusResistance(target,statusId,(Number(target?._equipmentAffixes?.statusResistance)||0)/100);
+ const statusId=effect.statusId??effect.id??effect.kind,resistance=targetType==="enemy"?statusResistance(target,statusId,(target?.bossStatusResist??0)+(target?.build631?.version===631?Math.min(.75,(Number(target?._equipmentAffixes?.statusResistance)||0)/100)+(target.hiddenStatusResist??0):0)):statusResistance(target,statusId,(Number(target?._equipmentAffixes?.statusResistance)||0)/100);
  const chance=effect.chance==null?1:Math.max(0,Math.min(1,Number(effect.chance)||0));
  // A voluntary trade-off (for example SPD down in exchange for evasion) is a
  // cost, not a hostile status. It must not be cancelled by status resistance.
