@@ -8,7 +8,9 @@ import {
  enqueueNoticeReward,pendingNoticeRewards,claimNoticeReward,
 } from '../src/core/NoticeSystem.js';
 
-const CURRENT='build628-endgame-attempt-display';
+const CURRENT='build629-hero-battle-header';
+const PREVIOUS='build628-endgame-attempt-display';
+const PUBLISHED=[CURRENT,PREVIOUS];
 const GUIDES=['tutorial-guide','codex-guide'];
 const ARCHIVED=[
  'v210-battle-presentation','v210-battle-balance','v250-magic-circles',
@@ -24,8 +26,8 @@ test('old articles are retained in the catalog but absent from visible entries a
   assert.equal(catalog.get(id).archived,true);
  }
  assert.equal(NOTICE_DEFINITIONS.filter(entry=>entry.archived===true).length,10);
- assert.deepEqual(activeNoticeDefinitions(save).map(entry=>entry.id),[CURRENT,...GUIDES]);
- assert.deepEqual(unreadNoticeIds(save),[CURRENT,...GUIDES]);
+ assert.deepEqual(activeNoticeDefinitions(save).map(entry=>entry.id),[...PUBLISHED,...GUIDES]);
+ assert.deepEqual(unreadNoticeIds(save),[...PUBLISHED,...GUIDES]);
  assert.equal(NOTICE_DEFINITIONS[0].id,CURRENT,'Newest public update stays first');
  for(const [id,action] of [['tutorial-guide','tutorial'],['codex-guide','codex']]){
   assert.equal(activeNoticeDefinitions(save).find(entry=>entry.id===id).action,action);
@@ -36,24 +38,24 @@ test('publication keeps historical read flags and does not mark archived unread 
  const save=state();save.notices.readIds=['v210-battle-presentation','historic-unknown','tutorial-guide'];
  activeNoticeDefinitions(save);
  assert.deepEqual(save.notices.readIds,['v210-battle-presentation','historic-unknown','tutorial-guide']);
- assert.deepEqual(unreadNoticeIds(save),[CURRENT,'codex-guide']);
+ assert.deepEqual(unreadNoticeIds(save),[...PUBLISHED,'codex-guide']);
  markNoticeRead(save,'v250-magic-circles');
  assert.ok(!save.notices.readIds.includes('v250-magic-circles'));
  markNoticeRead(save,CURRENT);
- assert.deepEqual(unreadNoticeIds(save),['codex-guide']);
+ assert.deepEqual(unreadNoticeIds(save),[PREVIOUS,'codex-guide']);
  markAllNoticesRead(save);
  assert.deepEqual(unreadNoticeIds(save),[]);
- assert.deepEqual(new Set(save.notices.readIds),new Set(['v210-battle-presentation','historic-unknown',...GUIDES,CURRENT]));
+ assert.deepEqual(new Set(save.notices.readIds),new Set(['v210-battle-presentation','historic-unknown',...GUIDES,...PUBLISHED]));
 });
 
 test('attention count combines only current unread articles, daily gift and pending rewards',()=>{
  const save=state();
  for(const id of ['ranking-pending','codex-pending'])enqueueNoticeReward(save,{id,title:id,reward:{gold:2}});
- assert.equal(noticeAttentionCount(save),6,'3 current articles + daily gift + 2 pending rewards');
+ assert.equal(noticeAttentionCount(save),7,'4 current articles + daily gift + 2 pending rewards');
  assert.equal(claimDailyNoticeGift(save).ok,true);
- assert.equal(noticeAttentionCount(save),5);
+ assert.equal(noticeAttentionCount(save),6);
  markNoticeRead(save,CURRENT);
- assert.equal(noticeAttentionCount(save),4);
+ assert.equal(noticeAttentionCount(save),5);
  markAllNoticesRead(save);
  assert.equal(noticeAttentionCount(save),2);
  assert.equal(pendingNoticeRewards(save).length,2);
@@ -72,7 +74,7 @@ test('current maintenance notice appears first only while active and becomes unr
  setServerMaintenanceState(save,true,{now:1_700_000_001_000});
  assert.deepEqual(unreadNoticeIds(save),[],'An ongoing outage does not repeatedly mark the notice unread');
  setServerMaintenanceState(save,false,{now:1_700_000_002_000});
- assert.deepEqual(activeNoticeDefinitions(save).map(entry=>entry.id),[CURRENT,...GUIDES]);
+ assert.deepEqual(activeNoticeDefinitions(save).map(entry=>entry.id),[...PUBLISHED,...GUIDES]);
  setServerMaintenanceState(save,true,{now:1_700_000_003_000});
  assert.deepEqual(unreadNoticeIds(save),[SERVER_MAINTENANCE_NOTICE.id]);
  assert.ok(activeNoticeDefinitions(save).every(entry=>!ARCHIVED.includes(entry.id)));

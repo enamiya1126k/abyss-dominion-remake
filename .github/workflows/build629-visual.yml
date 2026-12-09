@@ -1,0 +1,61 @@
+name: Build629 hero battle header checks
+
+on:
+  push:
+    branches: [build629-hero-battle-header]
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/**
+            /assets/ui/**
+            /assets/icons/**
+            /assets/fonts/**
+            /fonts/**
+            /assets/monsters/myth_enami/**
+            /assets/monsters/myth_yori/**
+            /assets/monsters/myth_rion/**
+            /assets/monsters/myth_hide/**
+            /assets/monsters/001_slime/**
+            /assets/monsters/007_goblin/**
+            /assets/monsters/006_skeleton/**
+            /assets/monsters/020_fairy/**
+            /tests/build629-hero-header.test.mjs
+            /tests/build628-notices.test.mjs
+            /tools/build629/**
+            /index.html
+            /world-raid-offline628-assets.json
+            /world-raid-offline628-sw.js
+            /world-raid-offline629-assets.json
+            /world-raid-offline629-sw.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify hero rendering, release identities and saved-data safeguards
+        run: node --experimental-vm-modules --test tests/build629-hero-header.test.mjs tests/build628-notices.test.mjs tools/build629/release.test.mjs
+      - name: Install isolated browser dependencies
+        run: npm install --no-save --package-lock=false playwright@1.58.2
+      - name: Install Chromium and platform dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Install Japanese fonts
+        run: sudo apt-get install -y fonts-noto-cjk
+      - name: Verify production UI at mobile and landscape sizes
+        run: node --experimental-vm-modules tools/build629/browser-check.mjs
+      - name: Preserve screenshots and measured report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build629-browser
+          path: artifacts/build629-browser/
+          if-no-files-found: warn
+          retention-days: 7

@@ -1,0 +1,88 @@
+{
+  "build": 629,
+  "version": "3.1.308",
+  "baseCommit": "23cf87823c2ce92b1bfc7098c2140db1d0ebb203",
+  "requiredBaseVersion": "3.1.307 / Build628",
+  "saveKey": "abyss-dominion-remake-v001",
+  "saveSchemaVersion": 84,
+  "runtimeFileCount": 12,
+  "includes": [
+    "Approved campaign hero battle header with original character images",
+    "Existing battle controls and gameplay behavior preserved",
+    "Player-facing notice and offline-ready header assets"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 320994,
+      "sha256": "fd03daae55836821b144ed52d8ac3707e2adb3352865c6e6cff949fed0817f08",
+      "gitBlobSha": "f39ecb1bcc235515f2089e0900a569304fefe7e9"
+    },
+    {
+      "path": "src/ui/screens/BattleScreen.js",
+      "bytes": 37576,
+      "sha256": "4c3c27aba4d25996c04d5ba4dbf5e2bcdde3247ac1d875f52c635b49e5faca3e",
+      "gitBlobSha": "1814e7a2ac50b1196027b0642784a03d16b0d1b8"
+    },
+    {
+      "path": "src/ui/components/CampaignHeroBattleHeader629.js",
+      "bytes": 2792,
+      "sha256": "a9dfccf1b876eb1c2420f186432c2f41725e174db55f4db4849135d7baba5faa",
+      "gitBlobSha": "287da8fdbba7e58d497a9db516953c75bcd6998e"
+    },
+    {
+      "path": "src/Styles/build629-hero-battle-header.css",
+      "bytes": 9845,
+      "sha256": "7af17586d73b54baf54380bf3deee643ea47ee91f8ce46c982f4119b27ffe1e9",
+      "gitBlobSha": "74eaca2a0a125f0e533c7263fc7768241b72b6fb"
+    },
+    {
+      "path": "src/core/NoticeSystem.js",
+      "bytes": 16593,
+      "sha256": "5670aceefcf657f01debaa48afe15377bfa6bd75e3593084dde0c07402beb746",
+      "gitBlobSha": "d7733c8f80b3a95c4646dd83ec7ec875525b7cdb"
+    },
+    {
+      "path": "src/core/config.js",
+      "bytes": 2257,
+      "sha256": "a4bac09e5b3d53b7b1e657141aba4ec921cecc794c571c2126c03581d7d69ae0",
+      "gitBlobSha": "8504ce0d7e179bba0bf4accb97722f73dc53cb22"
+    },
+    {
+      "path": "src/worldRaid/WorldRaidOfflineCache430.js",
+      "bytes": 10063,
+      "sha256": "edcf3d2c927bc83600f157ed4917b369365d13e8b0218b92cff0c284fbb447de",
+      "gitBlobSha": "f0f152abb01ed18c36714e72d4f0e59f98e18373"
+    },
+    {
+      "path": "src/worldRaid/OfflineReadiness621.js",
+      "bytes": 10833,
+      "sha256": "16460c367568a38fa3b772d7be4a0f87bb2f04f8ccb3f2c24a9a0241cbe62834",
+      "gitBlobSha": "cbe8a59efa26f7964bdfc9d1d12b5ce121cb40b3"
+    },
+    {
+      "path": "world-raid-offline629-sw.js",
+      "bytes": 7731,
+      "sha256": "02082d4f79ca75b8ef655cd028c7b7a36c9b6e27b2a3bfeaed36a3340ce6de45",
+      "gitBlobSha": "3b6718cd337cfb005df8400d2990b0433fe4a45e"
+    },
+    {
+      "path": "world-raid-offline629-assets.json",
+      "bytes": 48579,
+      "sha256": "aa4a1bfa4a3390e96a73f8f204e802c1b260581a010931be07ace60b70112ea7",
+      "gitBlobSha": "06057a6a0de53eeaba3e97c07bf986cf6865f069"
+    },
+    {
+      "path": "assets/ui/build629/hero-castle.png",
+      "bytes": 1555975,
+      "sha256": "dd44846ade74b23eea9835a98a1628e285bcc0c3cef0a1c691c04c6761fd2fb5",
+      "gitBlobSha": "03d7b119d7caff907f396902934e58b0f52a2127"
+    },
+    {
+      "path": "assets/ui/build629/hero-frame.png",
+      "bytes": 328820,
+      "sha256": "d023639f6f9ef091ee6a80ca273ea92d51fda9bbd3b72e89fff18cfabcbf768b",
+      "gitBlobSha": "b84ecfe95b39f48b8874e24a598dc272e3b74804"
+    }
+  ]
+}

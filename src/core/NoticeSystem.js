@@ -1,5 +1,15 @@
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:"build629-hero-battle-header",
+  kind:"update",
+  icon:"⚔️",
+  label:"アップデート",
+  publishedAt:"2026-12-09",
+  title:"勇者戦の画面上部を刷新",
+  body:"勇者との戦闘画面に、対戦相手のキャラクター画像を使用した専用ヘッダーを追加しました。名前・セリフ・ラウンドと操作ボタンをひとつにまとめ、スマートフォンでも読みやすくしました。",
+  details:["えなみ・より・りおん・ひで、それぞれの姿と名前を表示します","セリフと「与えた傷は永久保存」の案内を分けて表示します","自動戦闘・戦闘速度・撤退の操作は、画面上部にまとめています","戦闘の強さ・報酬・与えた傷の保存仕様に変更はありません"]
+ },
+ {
   id:"build628-endgame-attempt-display",
   kind:"update",
   icon:"⚔️",
