@@ -139,6 +139,7 @@ import{RARITY_ORDER,EQUIPMENT_BASES,equipmentDisplayRarity,equipmentRarityColor,
 import{EQUIPMENT_SERIES,aggregateSeriesEffects}from"./data/equipmentSeries.js?v=3.1.38-build358";
 import{AFFIX_QUALITY,aggregateAffixes,affixQuality,formatAffix,affixDefinition}from"./data/equipmentAffixes.js?v=3.1.55-build375";
 import{EquipmentScreen}from"./ui/screens/EquipmentScreen.js?v=3.1.84-build404";
+import{captureEquipmentScroll625,restoreEquipmentScroll625}from"./ui/EquipmentScroll625.js?v=3.1.304-build625";
 import{initialAffixCount,lockedAffixCount,maxLockableAffixes,normalizeEquipmentAffixLocks,rerollGoldCost,rerollUnlockedAffixes,toggleAffixLock}from"./services/EquipmentAffixCrafting.js?v=3.1.55-build375";
 import{assignEquipmentToSubslot,canEquipInSubslot,emptyEquipmentLoadout,normalizeEquipmentLoadouts}from"./services/EquipmentLoadoutSystem.js?v=3.1.72-build392";
 import{ShopScreen}from"./ui/screens/ShopScreen.js?v=3.1.82-build402";
@@ -234,13 +235,42 @@ let exploreActionGeneration=0,secretRoomAutoRunning=false;
 let onlinePartyController=null,onlineSecretRoomContext=null,fullResetInFlight=false,worldRaidClient428=null,raceClient451=null;
 let homeServerStatus={state:"checking",label:"サーバー確認中",checkedAt:0};
 let saveProtectionPaused621=false;
-setSaveProtectionHandler621(()=>{
+function pauseProtectedGameplay625(){
  if(saveProtectionPaused621)return;saveProtectionPaused621=true;
- if(game){game.paused=true;stopGame()}
- if(battle){battle.auto=false;battle.busy=true}
- onlinePartyController?.stopBackground({disconnect:false});
- onlinePartyController?.disconnect({leave:false,quiet:true});
-});
+ // The writer has already been released. Stop entry points before cleanup:
+ // one failed disposer must never leave another loop or connection running.
+ exploreActionGeneration++;secretRoomAutoRunning=false;
+ const stoppedGame=game,controller=onlinePartyController,socket=controller?.ws;
+ if(stoppedGame){stoppedGame.paused=true;stoppedGame.running=false;stoppedGame.discardChapterTwoSave=true;}
+ if(battle){battle.auto=false;battle.busy=true;battle.resultSettled=true;}
+ const attempt=operation=>{
+  try{const pending=operation();if(pending?.catch)pending.catch(error=>console.warn('Protected game cleanup failed',error));}
+  catch(error){console.warn('Protected game cleanup failed',error);}
+ };
+ // Inert blocks user input; capture also blocks already queued programmatic
+ // button clicks from automatic exploration dialogs.
+ const blockInput=event=>{event.preventDefault();event.stopImmediatePropagation();};
+ for(const type of ['click','change','input','submit','pointerdown','pointerup','keydown','keyup'])app.addEventListener(type,blockInput,true);
+ attempt(()=>controller?.stopBackground({disconnect:false}));
+ attempt(()=>controller?.disconnect({leave:false,quiet:true}));
+ // A failing disconnect notification can precede the client's socket cleanup.
+ // Detach that socket before unmounting views, which can normally send events.
+ attempt(()=>{if(controller){controller.manualClose=true;controller.connectionReady=false;controller.ws=null;clearTimeout(controller.reconnectTimer);controller.reconnectTimer=null;}});
+ attempt(()=>{if(socket&&socket.readyState<2)socket.close();});
+ attempt(()=>controller?.unmount({disconnect:false,backgroundTransition:false}));
+ attempt(()=>worldRaidClient428?.unmount());
+ attempt(()=>raceClient451?.dispose());
+ attempt(()=>clearTimeout(battleBiomePanelTimer));
+ if(stoppedGame){
+  attempt(()=>clearInterval(stoppedGame.elapsedTimer));
+  attempt(()=>stoppedGame.disposeChapterTwo?.());
+  attempt(()=>stoppedGame.disposeRoyal?.());
+  attempt(()=>stoppedGame.miniMapResizeObserver?.disconnect?.());
+  attempt(()=>stoppedGame.movableControlsResizeObserver?.disconnect?.());
+  attempt(()=>{const canvas=stoppedGame.canvas;if(canvas)canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=null;});
+ }
+}
+setSaveProtectionHandler621(pauseProtectedGameplay625);
 let powerRankingUi={state:readPowerRankingCache(),profile:null,selectedPlayerId:null,loadingList:false,loadingProfile:false,listTimedOut:false};
 let powerRankingPublishTimer=null,powerRankingScheduledSignature="",powerRankingLastSignature="",powerRankingLastPublishedAt=0,powerRankingLastConnectAttempt=0;
 document.addEventListener("pointerdown",()=>audio.unlock(),{once:true,passive:true});
@@ -625,6 +655,8 @@ function campaignHeroIntelPresentation(model){
  }))
 }
 function render(){
+ if(saveProtectionPaused621)return;
+ let equipmentView625=null,equipmentScroll625=null;
  if(screen!=="worldRaid428")worldRaidClient428?.unmount();
  if(screen!=="race451")raceClient451?.unmount();
  if(screen==="explore"&&!save.state.player.inRun&&!battle){stopGame();snapshot=null;activeEnemy=null;screen="home";}
@@ -657,7 +689,12 @@ function render(){
  else if(screen==="campaignFinalFloor"){renderCampaignFinalFloor()}
  else if(screen==="primordial422"){renderPrimordial422()}
  else if(screen==="gauntlet"){app.innerHTML=GauntletScreen(save.state);bindGauntlet()}
- else if(screen==="equipment"){if(!save.state.party.includes(equipmentTarget))equipmentTarget=save.state.party[0]??save.state.monsters[0]?.id;app.innerHTML=EquipmentScreen(save.state,equipmentTarget,{home:navigationOrigin==="home",focusItemId:equipmentFocusItemId,...equipmentManage});bindEquipment()}
+ else if(screen==="equipment"){
+  if(!save.state.party.includes(equipmentTarget))equipmentTarget=save.state.party[0]??save.state.monsters[0]?.id;
+  equipmentView625={targetId:equipmentTarget,slot:save.state.settings.equipmentSlot??"weapon",storage:navigationOrigin==="home"?(save.state.settings.equipmentStorage??"inventory"):"inventory",sort:save.state.settings.equipmentSort??"rarity",home:navigationOrigin==="home"};
+  equipmentScroll625=captureEquipmentScroll625(app,equipmentView625,{focusItemId:equipmentFocusItemId});
+  app.innerHTML=EquipmentScreen(save.state,equipmentTarget,{home:navigationOrigin==="home",focusItemId:equipmentFocusItemId,...equipmentManage});bindEquipment();
+ }
  else if(screen==="shop"){app.innerHTML=ShopScreen(save.state);bindShop()}
  else if(screen==="skills"){skillTarget=save.state.monsters.some(m=>m.id===skillTarget)?skillTarget:(save.state.party[0]??save.state.monsters[0]?.id);app.innerHTML=SkillScreen(save.state,skillTarget);bindSkills()}
  else if(screen==="abyssSkills"){app.innerHTML=AbyssSkillTreeScreen(save.state,abyssSkillCategory);bindAbyssSkills()}
@@ -665,6 +702,7 @@ function render(){
  else if(screen==="armory"){app.innerHTML=ArmoryScreen(save.state,inventoryCategory,inventorySort);bindInventory()}
  bindSharedUi();
  pixelizeUiEmoji(app);
+ if(equipmentView625)restoreEquipmentScroll625(app,equipmentScroll625,equipmentView625);
  if(!maybeShowHeroAlliance396()){requestAnimationFrame(scheduleContextGuide);queueCampaignStoryScenes({delay:220});maybeStartChapterTwoIntro()}
 }
 function expeditionActive(){return Boolean(save.state.player.inRun)}
@@ -688,6 +726,7 @@ function finishOnlinePartyNavigation(target="home"){
  screen=target;render();setTimeout(()=>ensurePowerRankingConnection(),250)
 }
 function go(s){
+ if(saveProtectionPaused621)return;
  if(game?.royal&&s!==screen)stopGame();
  if(s==="home"&&expeditionActive()){
   if(screen!=="explore")showToast("探索中は「帰還」から拠点へ戻れます");
@@ -1296,6 +1335,7 @@ function openCoopRaid427(){go("worldRaid428")}
 function openFormationFromHome(){if(contextGuidePending("partyAdd"))completeContextGuide("party_open",{quiet:true});formationOrigin="home";go("formation")}
 function openCampaignReincarnationDialog(){openChapterTwo()}
 function chapterTwoCommit(change){
+ if(saveProtectionPaused621||save.readOnlyReason621)return{ok:false,protected:true};
  const backup=JSON.parse(JSON.stringify(save.state));let result;
  try{result=change();if(result?.ok!==false&&save.save())return result??{ok:true};}catch{}
  // A rejected operation can already have normalized state. Restore it too,
@@ -2637,6 +2677,7 @@ function lockSelectedEquipment(locked=true){
  equipmentManage.selected.clear();render();showToast(`${result.count}個のロックを${result.locked?"設定":"解除"}しました`);
 }
 function refreshEquipmentPage404(){
+ if(screen==="equipment")return render();
  const y=window.scrollY,old=document.querySelector(".v2-screen-content,.equipment-page"),scroll=old?.scrollTop??0;
  render();const next=document.querySelector(".v2-screen-content,.equipment-page");if(next)next.scrollTop=scroll;window.scrollTo(0,y);
 }
@@ -3857,6 +3898,7 @@ function applyEnemyMultiplier(enemy,multiplier){
  enemy.hp=carriedHp==null?enemy.maxHp:Math.min(enemy.maxHp,carriedHp);return enemy;
 }
 async function runSecretRoomAuto(){
+ if(saveProtectionPaused621)return;
  if(onlineSecretRoomContext||secretRoomAutoRunning||!exploreAutoActive()||screen!=="shop")return;
  secretRoomAutoRunning=true;
  const mode=exploreAutoMode(),room=activeSecretRoom(save.state),notes=[];
@@ -4207,6 +4249,7 @@ function expeditionSnapshotFromGame({halt=false}={}){
  return{floor:save.state.player.currentFloor,world:game.world,player:game.player,partyTrail:game.partyTrail,cameraData:{x:game.camera.x,y:game.camera.y,z:game.camera.z,ox:game.camera.ox,oy:game.camera.oy,manual:game.camera.manual},savedAt:new Date().toISOString()}
 }
 function persistExpeditionSnapshot(source,{saveNow=true}={}){
+ if(saveProtectionPaused621)return null;
  if(!save.state.player.inRun||!source)return null;
  persistCampaignHeroField(source);
  const serialized=cloneSerializable({...source,floor:save.state.player.currentFloor,savedAt:new Date().toISOString()});
@@ -4232,9 +4275,9 @@ function hydrateExpeditionSnapshot(source){
  world.currentSectionId=sectionIdAt(world,player.x,player.y);world.encountering=false;return{world,player,partyTrail:cloneSerializable(source.partyTrail)??[],cameraData:cloneSerializable(source.cameraData)??null,paused:false,running:true,input:createInputState()}
 }
 function clearExpeditionSnapshot({saveNow=false,settleHeroPursuit=true}={}){if(settleHeroPursuit)settleAbandonedCampaignHeroPursuit("snapshot-cleared");if(expeditionSaveTimer){clearTimeout(expeditionSaveTimer);expeditionSaveTimer=null}save.state.expeditionSnapshot=null;normalizeEndgameState(save.state).emergency.pendingEncounter=null;if(saveNow)save.save()}
-function queueExpeditionCheckpoint(){if(!save.state.player.inRun||!game?.running)return;if(expeditionSaveTimer)clearTimeout(expeditionSaveTimer);expeditionSaveTimer=setTimeout(()=>{expeditionSaveTimer=null;persistExpeditionSnapshot(expeditionSnapshotFromGame())},350)}
+function queueExpeditionCheckpoint(){if(saveProtectionPaused621||!save.state.player.inRun||!game?.running)return;if(expeditionSaveTimer)clearTimeout(expeditionSaveTimer);expeditionSaveTimer=setTimeout(()=>{expeditionSaveTimer=null;if(!saveProtectionPaused621)persistExpeditionSnapshot(expeditionSnapshotFromGame())},350)}
 function currentSnapshot(){if(game?.chapterTwo){game.saveChapterTwo?.();return null}const result=expeditionSnapshotFromGame({halt:true});persistExpeditionSnapshot(result);return result}
-window.addEventListener("pagehide",()=>{try{if(game?.chapterTwo&&!battle){game.saveChapterTwo?.();return}if(game?.royal&&!battle){royalState(save.state).position={x:game.player.x,y:game.player.y};save.save();return}if(battle)saveBattleCheckpoint();else if(game?.running)persistExpeditionSnapshot(expeditionSnapshotFromGame())}finally{getSaveCoordination621()?.release("SAVE_SESSION_SUSPENDED")}});
+window.addEventListener("pagehide",()=>{try{if(saveProtectionPaused621)return;if(game?.chapterTwo&&!battle){game.saveChapterTwo?.();return}if(game?.royal&&!battle){royalState(save.state).position={x:game.player.x,y:game.player.y};save.save();return}if(battle)saveBattleCheckpoint();else if(game?.running)persistExpeditionSnapshot(expeditionSnapshotFromGame())}finally{getSaveCoordination621()?.release("SAVE_SESSION_SUSPENDED")}});
 function animateExploreCombatPower(){
  const hud=document.getElementById("exploreCombatPower"),value=hud?.querySelector("[data-combat-power-value]"),deltaLabel=hud?.querySelector("[data-combat-power-delta]");
  if(!hud||!value)return;
@@ -5655,7 +5698,7 @@ function pauseModal(title,body){game.paused=true;app.insertAdjacentHTML("beforee
 
 function battleSpeed(){return normalizeBattleSpeed(save.state.settings.battleSpeed)}
 function scaledBattleDelay(ms){return Math.max(20,Math.round(Math.max(0,Number(ms)||0)/battleSpeed()))}
-function wait(ms){return new Promise(r=>setTimeout(r,scaledBattleDelay(ms)))}
+function wait(ms){return new Promise(resolve=>{if(saveProtectionPaused621)return;setTimeout(()=>{if(!saveProtectionPaused621)resolve()},scaledBattleDelay(ms))})}
 function battleTarget(target){
  if(target==="enemy")return document.querySelector(".enemy-combatant.targeted")??document.querySelector(".enemy-combatant");if(String(target).startsWith("enemy-"))return document.getElementById(`enemy-${target}`);
  if(target==="party")return document.querySelector(".battle-party");
@@ -5689,6 +5732,7 @@ function queueBattleRecovery(target,resource,before,after){
  battle._pendingRecoveries??={};const key=`${resource}:${id}`,current=battle._pendingRecoveries[key];battle._pendingRecoveries[key]={target:String(id),resource,from:current?Math.min(current.from,from):from,to:Math.max(current?.to??0,to)};
 }
 async function animateBattleRecoveryGauge(entry){
+ if(saveProtectionPaused621)return wait(0);
  const {target,resource,from}=entry,state=battleResourceState(target,resource),element=battleTarget(target),bar=resource==="hp"?element?.querySelector(".battle-bar.enemy-hp,.battle-bar.ally"):element?.querySelector(".battle-bar.mp"),fill=resource==="hp"?bar?.querySelector(".hp-fill"):bar?.querySelector(".resource-fill, i"),label=bar?.querySelector(".bar-label");
  if(!state||!state.max||!element||!bar||!fill||!label||state.current<=from)return;
  const fromValue=Math.max(0,Math.min(state.max,from)),fromRate=fromValue/state.max*100,toRate=state.rate,gain=state.current-fromValue,duration=scaledBattleDelay(Math.min(1050,Math.max(520,430+(toRate-fromRate)*7))),kind=resource==="hp"?"hp":"mp",reduceMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -5698,6 +5742,9 @@ async function animateBattleRecoveryGauge(entry){
  if(reduceMotion){fill.style.width=`${toRate}%`;label.textContent=`${resource.toUpperCase()} ${state.current}/${state.max}`;bar.classList.remove(`is-${kind}-recovering`);setTimeout(()=>{element.classList.remove(`fx-${kind}-recover`);flash.remove()},20);return}
  fill.style.transition=`width ${duration}ms cubic-bezier(.2,.76,.18,1)`;fill.style.width=`${toRate}%`;
  await runBattleGaugeAnimation({duration,isConnected:()=>bar.isConnected,update:progress=>{const eased=1-Math.pow(1-progress,3),shown=Math.min(state.current,Math.round(fromValue+gain*eased));label.textContent=`${resource.toUpperCase()} ${shown}/${state.max}`},complete:()=>{fill.style.transition="none";fill.style.width=`${toRate}%`;label.textContent=`${resource.toUpperCase()} ${state.current}/${state.max}`;bar.classList.remove(`is-${kind}-recovering`);element.classList.remove(`fx-${kind}-recover`);flash.remove()}});
+ // This animation uses its own RAF promise instead of the shared delay.
+ // Keep its caller suspended too if recovery stopped the game meanwhile.
+ if(saveProtectionPaused621)await wait(0);
 
 }
 async function playBattleResurrectionFx(revives,recoveries){
@@ -6255,6 +6302,7 @@ async function prepareEnemyMagicCircleTurn(enemy){
  if(enemy._circleActivationShown)return false;enemy._circleActivationShown=true;const cue=enemyMagicCircleTurnCue(enemy,profile);battle.busy=true;renderBattle();await magicCircleActivationFx(enemy,profile,cue.headline,cue.detail,{danger:true,duration:560});addBattleLog(battle,`${enemy.name}：${profile.name}（${cue.headline}）`);battle.busy=false;renderBattle();return false;
 }
 function startBattle(encounter,options={}){
+ if(saveProtectionPaused621)return;
  if(options.specialBattleType==='chapterTwo'&&(!chapterTwoUnlocked(save.state)||chapterTwoState(save.state)?.run?.pending?.token!==options.chapterTwoToken))return;
  const rawEntries=Array.isArray(encounter)?encounter:[encounter],normalGuideBattle=!options.memoryBattle&&!options.specialBattle&&!rawEntries.some(entry=>entry?.boss||entry?.floorBossCatalogId||entry?.uncapturable||entry?.endgameBossId),guide=contextualGuideState();
  let tutorialCaptureEligible=false,tutorialAttributeBattle=false;if(normalGuideBattle&&!guide.disabled){bumpGuideCounter(guide,"normalBattles");tutorialCaptureEligible=["battle_attack","battle_skill_open","battle_skill_use","battle_capture"].some(id=>!guideStepDone(guide,id));tutorialAttributeBattle=!tutorialCaptureEligible&&!guideStepDone(guide,"attribute_skill");save.save()}
@@ -6397,6 +6445,7 @@ function renderBattle(){
  requestAnimationFrame(scheduleBattleContextGuide);
 }
 async function requestEscape(){
+ if(saveProtectionPaused621)return;
  if(!battle||battle.escapePending)return;
  const special=Boolean(battle.specialBattle);
  if(special&&!confirm(battle.specialBattleType==='practice450'?"模擬戦から撤退しますか？\n本編のHP・MP・アイテムは変わりません。":"この戦闘から撤退しますか？\n撤退した戦闘の報酬は獲得できず、消費済みの挑戦回数は戻りません。"))return;
@@ -6405,6 +6454,7 @@ async function requestEscape(){
  if(!battle.busy)await resolveEscape();
 }
 async function resolveEscape(){
+ if(saveProtectionPaused621)return false;
  if(!battle?.escapePending||battle.busy)return false;
  battle.busy=true;battle.escapePending=false;
  if(battle.specialBattleType==='practice450'){finishPractice450('撤退');return true}
@@ -6422,6 +6472,7 @@ function openBattleItemTarget(type){
  battle.itemTargetType=type;battle.itemTargetActorId=actor().id;renderBattle();
 }
 async function useBattleItem(type,targetId,{automatic=false}={}){
+ if(saveProtectionPaused621)return;
  if(!battle||battle.busy||(!automatic&&(battle.auto||!battle.itemMenu))||(automatic&&!battle.auto))return;const a=actor();if(!a)return;const reject=message=>automatic?command("attack",null,{skipRandomCircle:true}):alert(message);
  if(!["potions","highPotions","partyPotions","manaPotions","highManaPotions","partyManaPotions","fullManaPotions","partyFullManaPotions","reviveLeaves","statusCures","partyStatusCures","fullHeals","partyFullHeals"].includes(type)||(save.state.inventory[type]??0)<=0)return automatic?command("attack",null,{skipRandomCircle:true}):undefined;
  const party=battle.party,target=party.find(m=>m.id===targetId),single=["potions","highPotions","manaPotions","highManaPotions","fullManaPotions","reviveLeaves","statusCures","fullHeals"].includes(type),list=single?[target]:party;
@@ -6439,6 +6490,7 @@ async function useBattleItem(type,targetId,{automatic=false}={}){
  if(ultimateBasicOnly(battle,a))return reject('領域中は通常攻撃のみ使用できます');
  battle.busy=true;
  if(await runSingleNatural410(a,"ally"))return;
+ if(saveProtectionPaused621||!battle||battle.resultSettled)return;
  if(isHeroResonanceSpecies(a.speciesId)&&!reserveHeroAction(battle,"ally",a)){battle.busy=false;return finishCurrentAction();}
  beginUltimateAction(battle,a,null);
  battle.busy=true;battle.itemMenu=false;battle.itemTargetType=null;battle.itemTargetActorId=null;battle.actionCommitted=true;save.state.inventory[type]--;

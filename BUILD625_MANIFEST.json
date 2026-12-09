@@ -1,0 +1,65 @@
+{
+  "version": "3.1.304",
+  "build": 625,
+  "baseCommit": "ebd7e12305b6263ce17cc79bcd3bab61b0441625",
+  "requiredBaseVersion": "3.1.303 / Build624",
+  "saveKey": "abyss-dominion-remake-v001",
+  "saveSchemaVersion": 84,
+  "runtimeFileCount": 9,
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 317607,
+      "sha256": "c0ab1090d4bcdaad297a2884b0655c9cf68d006edce7de4aa07b471321296737",
+      "gitBlobSha": "dc5fe13d916ed920ed8241ea17ccee86289c7f41"
+    },
+    {
+      "path": "src/main.js",
+      "bytes": 1179432,
+      "sha256": "43fafa67d194bc2d02881293f292d658baed8fba2bc99b83178064ef522eb4b8",
+      "gitBlobSha": "7295e20f0a0bd242d9ad5dcfc99b9951408d46c3"
+    },
+    {
+      "path": "src/core/config.js",
+      "bytes": 2257,
+      "sha256": "b3b3dcd74ed7e2629640e3c873c4876d46ee3feea0443f1c026f5bbfe7812ee6",
+      "gitBlobSha": "4255e20bc773f9129d969e7037616f91d29298fa"
+    },
+    {
+      "path": "src/ui/SaveRecovery621.js",
+      "bytes": 12504,
+      "sha256": "3e093697f65d0a31bd08b00eba7076e8bcf88114289f46b8ab008104bda50fd3",
+      "gitBlobSha": "1430db748ff87f814e1a5a131dfca2c224e4f0af"
+    },
+    {
+      "path": "src/ui/EquipmentScroll625.js",
+      "bytes": 5430,
+      "sha256": "5f0a49224656454952eaf70959b75bed5a1eed3733ad501b149f0f14e921b1da",
+      "gitBlobSha": "02eb09287b6fda1c3170f4ebc65d1eeb8d6a9a1a"
+    },
+    {
+      "path": "src/worldRaid/WorldRaidOfflineCache430.js",
+      "bytes": 10063,
+      "sha256": "6843fe15f5445194ba5e91f100bc6e8c3ccf7d34bd6bb985fae7c4abe0e7badc",
+      "gitBlobSha": "901a47553d71e3f26b2635858ebb4f4544eecc8b"
+    },
+    {
+      "path": "src/worldRaid/OfflineReadiness621.js",
+      "bytes": 10833,
+      "sha256": "90966c8a1962490fa6e3f2b64e4d6a94a9d8776b95ea071510a24314a4cb27ea",
+      "gitBlobSha": "c3fb2cd73b31780e3375306cc6e80b7b98e9c1be"
+    },
+    {
+      "path": "world-raid-offline625-sw.js",
+      "bytes": 7731,
+      "sha256": "bc418f6548b0cb56bfb31d100eef57818d0f6696bc6f8b1c9275f87eeebf2c02",
+      "gitBlobSha": "7581c25842fc5dfef6717bd9172dbc8e04672d54"
+    },
+    {
+      "path": "world-raid-offline625-assets.json",
+      "bytes": 48001,
+      "sha256": "ee1721d725663e766a1719973fa4677e46fded33aba7e92d92f6338e5e485be6",
+      "gitBlobSha": "6353e850ade8cb45ec5cc183702b772213e3c25d"
+    }
+  ]
+}
