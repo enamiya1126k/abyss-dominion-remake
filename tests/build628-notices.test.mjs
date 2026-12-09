@@ -8,8 +8,8 @@ import {
  enqueueNoticeReward,pendingNoticeRewards,claimNoticeReward,
 } from '../src/core/NoticeSystem.js';
 
-const CURRENT='build630-lightning-background';
-const PREVIOUS=['build629-hero-battle-header','build628-endgame-attempt-display'];
+const CURRENT='build631-ordinary-enemy-tactics';
+const PREVIOUS=['build630-lightning-background','build629-hero-battle-header','build628-endgame-attempt-display'];
 const PUBLISHED=[CURRENT,...PREVIOUS];
 const GUIDES=['tutorial-guide','codex-guide'];
 const ARCHIVED=[
@@ -51,11 +51,11 @@ test('publication keeps historical read flags and does not mark archived unread 
 test('attention count combines only current unread articles, daily gift and pending rewards',()=>{
  const save=state();
  for(const id of ['ranking-pending','codex-pending'])enqueueNoticeReward(save,{id,title:id,reward:{gold:2}});
- assert.equal(noticeAttentionCount(save),8,'5 current articles + daily gift + 2 pending rewards');
+ assert.equal(noticeAttentionCount(save),9,'6 current articles + daily gift + 2 pending rewards');
  assert.equal(claimDailyNoticeGift(save).ok,true);
- assert.equal(noticeAttentionCount(save),7);
+ assert.equal(noticeAttentionCount(save),8);
  markNoticeRead(save,CURRENT);
- assert.equal(noticeAttentionCount(save),6);
+ assert.equal(noticeAttentionCount(save),7);
  markAllNoticesRead(save);
  assert.equal(noticeAttentionCount(save),2);
  assert.equal(pendingNoticeRewards(save).length,2);

@@ -1,0 +1,96 @@
+{
+  "build": 631,
+  "version": "3.1.310",
+  "baseCommit": "5b2a51483b44d457ff3fcc19b5c0511fc37dd9a0",
+  "requiredBaseVersion": "3.1.309 / Build630",
+  "saveKey": "abyss-dominion-remake-v001",
+  "saveSchemaVersion": 84,
+  "runtimeFileCount": 13,
+  "includes": [
+    "Real role-based ordinary enemy combat equipment, bounded affixes/sets/mastery",
+    "Resource-limited enemy tactics based on observed battle state",
+    "Shared ordinary critical/resistance rules and timed effects",
+    "Enemy role and elemental synergy, existing detail-dialog information",
+    "Versioned checkpoint compatibility and same-release player notice"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 323018,
+      "sha256": "b9b3ef90b7c26d295edfdb699077b1aaf2f6d193985c3c4f1bcb43d10a539945",
+      "gitBlobSha": "6ed6be1d07a43c1693d9db69fb6c6795cd539f88"
+    },
+    {
+      "path": "src/main.js",
+      "bytes": 1193999,
+      "sha256": "fb30ea6bc7ac55b4ccca2af315d8cef87f1ea555cb768056fdea96df778b8206",
+      "gitBlobSha": "424f8614e84ea4e2ad86f384d297dc62c43ea691"
+    },
+    {
+      "path": "src/battle/BattleRules.js",
+      "bytes": 40297,
+      "sha256": "c2ffd6e6fad88f7ad5008a440a40de65f07b22b3f4fc94a9aa6a99b316e1c198",
+      "gitBlobSha": "a7850881c3716fb77e1cac556434be843e4ecf66"
+    },
+    {
+      "path": "src/battle/EnemyAI.js",
+      "bytes": 26316,
+      "sha256": "7255a87b005874023bfcdaedf802eda573ad48e74f8304d2d56cc7a3f6f86d59",
+      "gitBlobSha": "1222db1aafce77af10c65e5971e6fb7a7f92a090"
+    },
+    {
+      "path": "src/battle/CombatRules631.js",
+      "bytes": 3713,
+      "sha256": "d5965e9f844554b22e8aaf68f432b16f23d92bbcd0d3c9881d3195a54bad50a0",
+      "gitBlobSha": "fb8912f916c54d9d8a23a4cc2677e0089b3f5293"
+    },
+    {
+      "path": "src/battle/OrdinaryEnemyTactics631.js",
+      "bytes": 17178,
+      "sha256": "380cbb91767c40d218832abeccef3eee4767ab6275e8bde71545defcd42f8c6c",
+      "gitBlobSha": "68c5785777a2925d98e6e1c0b480f2c8058721c0"
+    },
+    {
+      "path": "src/core/OrdinaryEnemyLoadout631.js",
+      "bytes": 11834,
+      "sha256": "13a7ec5f1d3ada14f8aeb279b9eb8fecf0413ae602f44e43cfc931db1d212247",
+      "gitBlobSha": "8d7fbfbe9c83758d49b0590873a5f97c0edebe1c"
+    },
+    {
+      "path": "src/core/NoticeSystem.js",
+      "bytes": 18771,
+      "sha256": "c879b4c81a9225c269aa2cdc7b924267106f086b320bd2f38c74f11e479e34ce",
+      "gitBlobSha": "c902e99b744e66f905b567767f5a70a7cc5f219e"
+    },
+    {
+      "path": "src/core/config.js",
+      "bytes": 2257,
+      "sha256": "9ee9e84e9b3dafb4fac778fbe5c71af55da46ed92d6690d8e0a483641dce7f93",
+      "gitBlobSha": "76c07e3fe40da52f964fe964e800d47f7f6c6b0e"
+    },
+    {
+      "path": "src/worldRaid/WorldRaidOfflineCache430.js",
+      "bytes": 10063,
+      "sha256": "40de83b490b7ff4436a6000c004f9f97c3b557838dc995105daf16ee948fdbf2",
+      "gitBlobSha": "15fbb9b89b6404f136f695848da3214ef155ff6e"
+    },
+    {
+      "path": "src/worldRaid/OfflineReadiness621.js",
+      "bytes": 10833,
+      "sha256": "34f5628f98ad71babefc9a4deca4b9fd353095c39a63eac1a6b3b37f1aade955",
+      "gitBlobSha": "af3c62809b5a27586a42cd17c5d4088ab122109a"
+    },
+    {
+      "path": "world-raid-offline631-sw.js",
+      "bytes": 7731,
+      "sha256": "acb873032012b24fdb938df25bbd23858caf4d63b3b2a1642f2e1ad139fc0b0a",
+      "gitBlobSha": "ed6b1037a9b68313c78c0004f447966d41d7d350"
+    },
+    {
+      "path": "world-raid-offline631-assets.json",
+      "bytes": 48755,
+      "sha256": "1f5ad99d02c4c568d0fab897d272921dd58b021a734a712d8d2e4ba3853d2172",
+      "gitBlobSha": "9ed7fb7b50a13063d04a4cce0e951bbbf389c1ba"
+    }
+  ]
+}

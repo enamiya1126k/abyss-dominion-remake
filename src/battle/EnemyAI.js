@@ -1,3 +1,5 @@
+import {usesOrdinaryEnemyTactics631,chooseOrdinaryEnemyDecision631,ordinaryEnemyActionCost631} from './OrdinaryEnemyTactics631.js';
+export {commitOrdinaryEnemyAction631} from './OrdinaryEnemyTactics631.js';
 import {motherLawAction424} from '../primordial/Dial424.js';
 import {chooseMotherAction423} from '../primordial/Mother422.js';
 import {chooseChapterTwoCommander397} from '../chapterTwo/ChapterTwoCommander397.js?v=3.1.77-build397';
@@ -129,6 +131,7 @@ function specialAction(enemy,hpRate){
  return null;
 }
 export function enemyActionMpCost(enemy,action){
+ if(usesOrdinaryEnemyTactics631(enemy))return ordinaryEnemyActionCost631(enemy,action);
  if(enemy.duel450)return Math.max(0,Number(duelActionInfo450(action)?.mp)||0);
  if(enemy?.chapterTwoTactics382?.commander397&&String(action).startsWith('authority:'))return Math.max(0,Number(endgameSkillById(action.slice(10))?.mp)||0);
  if(CHAPTER_TWO_ACTIONS392[action])return CHAPTER_TWO_ACTIONS392[action].mp;
@@ -185,6 +188,11 @@ export function chooseEnemyAction(enemy,context={}){
  const chapterAction=chooseChapterTwoAction382(enemy,context);if(chapterAction)return chapterAction;
  if(enemy.firstCaptureProfileVersion===369){enemy.intent="傷をかばいながら噛みつく";return ENEMY_ACTIONS.attack}
  if(enemy.speciesId==="ochuki"){enemy.guard=true;enemy.intent="巨大な盾の陰で逃げ道を探す";return ENEMY_ACTIONS.guard}
+ if(usesOrdinaryEnemyTactics631(enemy,context.battle)){
+  const decision=chooseOrdinaryEnemyDecision631(enemy,{...context,actionInfo631:action=>SPECIAL_ACTION_INFO[action]});
+  enemy.tacticalTarget631=decision?.targetId??null;enemy.tacticalReason631=decision?.reason??"行動できない";enemy.tacticalSkip631=!decision;
+  enemy.intent=decision?.reason??"行動不能";return decision?.action??ENEMY_ACTIONS.guard;
+ }
  const allies=(context.allies??[enemy]).filter(Boolean),opponents=(context.opponents??[]).filter(monster=>(monster.currentHp??0)>0),hpRate=enemy.hp/enemy.maxHp,role=String(enemy.role??""),support=["healer","support","controller","debuffer","magic"].some(value=>role.includes(value)),rarity=String(enemy.combatRarity??enemy.rarity??"N"),rarityPower=({N:0,R:1,SR:2,SSR:3,UR:4,LR:5,"神話":6,"深淵":7,"十神":8})[rarity]??0,reviveRole=["healer","support"].some(value=>role.includes(value)),reviveEligible=enemy.speciesId!=="acid_slime"&&reviveRole&&(Boolean(enemy.boss)||Number(enemy.level)>=100||rarityPower>=4);
  const fallen=allies.find(ally=>ally.hp<=0),fallenSlime=allies.find(ally=>ally.hp<=0&&(ally.race==="slime"||String(ally.speciesId).includes("slime"))),wounded=[...allies].filter(ally=>ally.hp>0).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
  if(enemy.campaignHeroId){const heroAction=chooseCampaignHeroSkill(enemy,context);if(heroAction)return heroAction;enemy.intent="魔力・再使用待ちのため通常攻撃";return ENEMY_ACTIONS.attack;}
@@ -208,7 +216,7 @@ export function chooseEnemyAction(enemy,context={}){
  if(roll<guardChance+chargeChance){enemy.charging=true;enemy.intent="力を溜めている";return ENEMY_ACTIONS.charge}
  enemy.intent=enemy.enraged?"狂乱攻撃":"通常攻撃";return ENEMY_ACTIONS.attack;
 }
-export function enemyDamageMultiplier(enemy){let mult=1;if(enemy.guard){enemy.guard=false;mult*=.48}if((enemy.divineBarrier??0)>0)mult*=.35;return mult}
+export function enemyDamageMultiplier(enemy){let mult=1;if(enemy.guard){enemy.guard=false;mult*=usesOrdinaryEnemyTactics631(enemy)?Math.max(.15,.45-Math.max(0,Math.min(100,Number(enemy._equipmentAffixes?.guardPower)||0))/200):.48}if((enemy.divineBarrier??0)>0)mult*=.35;return mult}
 // Subtractive DEF used to collapse ordinary encounters to a hard 1 damage.
 // This curve keeps DEF meaningful while making the reduction continuous.
 export function enemyDamageAfterDefense(attack,defense){const offense=Math.max(1,Number(attack)||1),armor=Math.max(0,Number(defense)||0);return Math.max(1,offense*(offense+40)/(offense+armor+40))}

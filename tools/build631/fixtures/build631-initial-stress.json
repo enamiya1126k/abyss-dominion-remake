@@ -1,0 +1,2627 @@
+{
+  "source": "beb9a916438bc1a3f4e7b74e539c0e97eeb65408c4b79b9d20fe91557a3e886a",
+  "scope": "Initial N/R party vs N/R/SSR enemies, party540/enemy600. All three seeds lost before and after preparation. Retained because this harder rarity-mismatched test must not be hidden.",
+  "results": [
+    {
+      "seed": 631,
+      "enemyLevel": 600,
+      "partyLevel": 540,
+      "note": "Same species, levels, rarity, gear levels/plus, circles and enemy seed. Change weapon/armour stat allocation and equipped native skills.",
+      "unprepared": {
+        "fixture": "constructed species/equipment/circle state; not a user save",
+        "source": "beb9a916438bc1a3f4e7b74e539c0e97eeb65408c4b79b9d20fe91557a3e886a",
+        "seed": 631,
+        "encounterSeed": 631,
+        "actionSeed": 631,
+        "floor": 60,
+        "outcome": "loss",
+        "rounds": 3,
+        "initial": {
+          "party": [
+            {
+              "index": 0,
+              "speciesId": "goblin_guard",
+              "level": 540,
+              "hp": 7406,
+              "currentHp": 7406,
+              "atk": 1038,
+              "matk": 411,
+              "def": 758,
+              "mdef": 541,
+              "spd": 387,
+              "crit": 6,
+              "element": "earth",
+              "circle": "aegis"
+            },
+            {
+              "index": 1,
+              "speciesId": "willowisp",
+              "level": 540,
+              "hp": 4953,
+              "currentHp": 4953,
+              "atk": 1211,
+              "matk": 804,
+              "def": 390,
+              "mdef": 276,
+              "spd": 900,
+              "crit": 9,
+              "element": "fire",
+              "circle": "mana_reversal"
+            },
+            {
+              "index": 2,
+              "speciesId": "wolf",
+              "level": 540,
+              "hp": 6983,
+              "currentHp": 6983,
+              "atk": 1249,
+              "matk": 563,
+              "def": 530,
+              "mdef": 354,
+              "spd": 855,
+              "crit": 12,
+              "element": "wind",
+              "circle": "opening_rite"
+            },
+            {
+              "index": 3,
+              "speciesId": "fairy",
+              "level": 540,
+              "hp": 4804,
+              "currentHp": 4804,
+              "atk": 735,
+              "matk": 290,
+              "def": 390,
+              "mdef": 276,
+              "spd": 812,
+              "crit": 4,
+              "element": "light",
+              "circle": "last_life"
+            }
+          ],
+          "enemies": [
+            {
+              "index": 0,
+              "speciesId": "stone_golem",
+              "level": 600,
+              "hp": 23753,
+              "currentHp": 23753,
+              "atk": 1455,
+              "matk": 903,
+              "def": 1957,
+              "mdef": 1898,
+              "spd": 154,
+              "crit": 0.5,
+              "element": "earth",
+              "circle": "inheritance",
+              "gearLevel": 492,
+              "role631": "guardian",
+              "build631": {
+                "version": 631,
+                "role": "guardian",
+                "damageClass": "physical",
+                "element": "earth",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 492,
+                "plus": 2,
+                "rarity": "R",
+                "slots": 6,
+                "seriesId": "guardian",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "spirit",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "白銀の剣",
+                "weaponType": null,
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "atk": 247,
+                  "def": 48,
+                  "crit": 47,
+                  "hp": 706,
+                  "mdef": 224,
+                  "heal": 59,
+                  "matk": 94,
+                  "mp": 236,
+                  "spd": 59,
+                  "evasion": 35,
+                  "poisonRes": 212,
+                  "fireRes": 141
+                },
+                "affixes": {
+                  "defPct": 12,
+                  "hpPct": 15,
+                  "guardPower": 14,
+                  "statusResistance": 8
+                },
+                "series": {
+                  "def": 0.04,
+                  "statusRes": 0.08,
+                  "hp": 0.1
+                }
+              }
+            },
+            {
+              "index": 1,
+              "speciesId": "glacier_queen",
+              "level": 600,
+              "hp": 22986,
+              "currentHp": 22986,
+              "atk": 4218,
+              "matk": 5105,
+              "def": 1700,
+              "mdef": 2202,
+              "spd": 1331,
+              "crit": 0.09,
+              "element": "ice",
+              "circle": "aegis",
+              "gearLevel": 546,
+              "role631": "caster",
+              "build631": {
+                "version": 631,
+                "role": "caster",
+                "damageClass": "magic",
+                "element": "ice",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 546,
+                "plus": 2,
+                "rarity": "R",
+                "slots": 6,
+                "seriesId": "void",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "beast",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "深森のワンド",
+                "weaponType": "staff",
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "matk": 276,
+                  "mp": 375,
+                  "heal": 139,
+                  "hp": 750,
+                  "def": 25,
+                  "mdef": 238,
+                  "spd": 88,
+                  "evasion": 38,
+                  "poisonRes": 225,
+                  "capture": 38
+                },
+                "affixes": {
+                  "atkPct": 12,
+                  "mpPct": 27,
+                  "iceDamage": 8
+                },
+                "series": {
+                  "mp": 0.05,
+                  "evasion": 4,
+                  "atk": 0.06
+                }
+              }
+            },
+            {
+              "index": 2,
+              "speciesId": "forest_ape",
+              "level": 600,
+              "hp": 15746,
+              "currentHp": 15746,
+              "atk": 1647,
+              "matk": 999,
+              "def": 913,
+              "mdef": 729,
+              "spd": 726,
+              "crit": 0.9,
+              "element": "ice",
+              "circle": "judgment20",
+              "gearLevel": 510,
+              "role631": "striker",
+              "build631": {
+                "version": 631,
+                "role": "striker",
+                "damageClass": "physical",
+                "element": "ice",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 510,
+                "plus": 2,
+                "rarity": "N",
+                "slots": 6,
+                "seriesId": "royal",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "plant",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "狩人の短弓",
+                "weaponType": "bow",
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "atk": 144,
+                  "spd": 48,
+                  "crit": 84,
+                  "hp": 468,
+                  "def": 72,
+                  "mdef": 48,
+                  "evasion": 24,
+                  "mp": 72,
+                  "capture": 24
+                },
+                "affixes": {},
+                "series": {
+                  "atk": 0.04,
+                  "def": 0.05,
+                  "hp": 0.08
+                }
+              }
+            },
+            {
+              "index": 3,
+              "speciesId": "fairy",
+              "level": 600,
+              "hp": 8916,
+              "currentHp": 8916,
+              "atk": 474,
+              "matk": 1471,
+              "def": 314,
+              "mdef": 697,
+              "spd": 991,
+              "crit": 0.04,
+              "element": "light",
+              "circle": "sacrifice_lottery",
+              "gearLevel": 492,
+              "role631": "support",
+              "build631": {
+                "version": 631,
+                "role": "support",
+                "damageClass": "magic",
+                "element": "light",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 492,
+                "plus": 2,
+                "rarity": "SR",
+                "slots": 6,
+                "seriesId": "guardian",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "plant",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "精霊樹の杖",
+                "weaponType": "staff",
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "matk": 611,
+                  "mp": 822,
+                  "heal": 564,
+                  "hp": 1059,
+                  "def": 35,
+                  "mdef": 247,
+                  "spd": 82,
+                  "evasion": 47,
+                  "atk": 47,
+                  "fireRes": 200
+                },
+                "affixes": {
+                  "healPower": 16,
+                  "mpPct": 15,
+                  "mpCostReduction": 10,
+                  "statusResistance": 8
+                },
+                "series": {
+                  "def": 0.04,
+                  "statusRes": 0.08,
+                  "hp": 0.1
+                }
+              }
+            }
+          ],
+          "combatRules631": 631
+        },
+        "enemyFingerprint": "372183a41bd8482b5f17008d5a1adcdafcbdc21183d02e03c675b047ab3409e2",
+        "remainingHpRate": 0,
+        "hpConsumedRate": 1,
+        "metrics": {
+          "enemyActions": 11,
+          "enemyEffectiveActions": 10,
+          "allyActions": 7,
+          "firstRoundDeaths": 0,
+          "damageTaken": 24146,
+          "healing": 0,
+          "enemyMpSpent": 511
+        },
+        "resumed": null,
+        "actions": [
+          {
+            "turn": 1,
+            "enemy": 1,
+            "intent": "氷縛波の属性・効果が通る相手を狙う",
+            "mpSpent": 145
+          },
+          {
+            "turn": 1,
+            "enemy": 3,
+            "intent": "攻守の加護が切れた群れを強化する",
+            "mpSpent": 172
+          },
+          {
+            "turn": 1,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 1,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 3,
+            "intent": "実際に回復できる傷を見て群れを再生する",
+            "mpSpent": 194
+          },
+          {
+            "turn": 2,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 3,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 3,
+            "enemy": 3,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 3,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          }
+        ]
+      },
+      "prepared": {
+        "fixture": "constructed species/equipment/circle state; not a user save",
+        "source": "beb9a916438bc1a3f4e7b74e539c0e97eeb65408c4b79b9d20fe91557a3e886a",
+        "seed": 631,
+        "encounterSeed": 631,
+        "actionSeed": 631,
+        "floor": 60,
+        "outcome": "loss",
+        "rounds": 6,
+        "initial": {
+          "party": [
+            {
+              "index": 0,
+              "speciesId": "goblin_guard",
+              "level": 540,
+              "hp": 7406,
+              "currentHp": 7406,
+              "atk": 1038,
+              "matk": 411,
+              "def": 758,
+              "mdef": 541,
+              "spd": 387,
+              "crit": 6,
+              "element": "earth",
+              "circle": "aegis"
+            },
+            {
+              "index": 1,
+              "speciesId": "willowisp",
+              "level": 540,
+              "hp": 5214,
+              "currentHp": 5214,
+              "atk": 745,
+              "matk": 1291,
+              "def": 307,
+              "mdef": 421,
+              "spd": 879,
+              "crit": 9,
+              "element": "fire",
+              "circle": "mana_reversal"
+            },
+            {
+              "index": 2,
+              "speciesId": "wolf",
+              "level": 540,
+              "hp": 6983,
+              "currentHp": 6983,
+              "atk": 1249,
+              "matk": 563,
+              "def": 530,
+              "mdef": 354,
+              "spd": 855,
+              "crit": 12,
+              "element": "wind",
+              "circle": "opening_rite"
+            },
+            {
+              "index": 3,
+              "speciesId": "fairy",
+              "level": 540,
+              "hp": 5065,
+              "currentHp": 5065,
+              "atk": 269,
+              "matk": 777,
+              "def": 307,
+              "mdef": 421,
+              "spd": 791,
+              "crit": 4,
+              "element": "light",
+              "circle": "last_life"
+            }
+          ],
+          "enemies": [
+            {
+              "index": 0,
+              "speciesId": "stone_golem",
+              "level": 600,
+              "hp": 23753,
+              "currentHp": 23753,
+              "atk": 1455,
+              "matk": 903,
+              "def": 1957,
+              "mdef": 1898,
+              "spd": 154,
+              "crit": 0.5,
+              "element": "earth",
+              "circle": "inheritance",
+              "gearLevel": 492,
+              "role631": "guardian",
+              "build631": {
+                "version": 631,
+                "role": "guardian",
+                "damageClass": "physical",
+                "element": "earth",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 492,
+                "plus": 2,
+                "rarity": "R",
+                "slots": 6,
+                "seriesId": "guardian",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "spirit",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "白銀の剣",
+                "weaponType": null,
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "atk": 247,
+                  "def": 48,
+                  "crit": 47,
+                  "hp": 706,
+                  "mdef": 224,
+                  "heal": 59,
+                  "matk": 94,
+                  "mp": 236,
+                  "spd": 59,
+                  "evasion": 35,
+                  "poisonRes": 212,
+                  "fireRes": 141
+                },
+                "affixes": {
+                  "defPct": 12,
+                  "hpPct": 15,
+                  "guardPower": 14,
+                  "statusResistance": 8
+                },
+                "series": {
+                  "def": 0.04,
+                  "statusRes": 0.08,
+                  "hp": 0.1
+                }
+              }
+            },
+            {
+              "index": 1,
+              "speciesId": "glacier_queen",
+              "level": 600,
+              "hp": 22986,
+              "currentHp": 22986,
+              "atk": 4218,
+              "matk": 5105,
+              "def": 1700,
+              "mdef": 2202,
+              "spd": 1331,
+              "crit": 0.09,
+              "element": "ice",
+              "circle": "aegis",
+              "gearLevel": 546,
+              "role631": "caster",
+              "build631": {
+                "version": 631,
+                "role": "caster",
+                "damageClass": "magic",
+                "element": "ice",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 546,
+                "plus": 2,
+                "rarity": "R",
+                "slots": 6,
+                "seriesId": "void",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "beast",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "深森のワンド",
+                "weaponType": "staff",
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "matk": 276,
+                  "mp": 375,
+                  "heal": 139,
+                  "hp": 750,
+                  "def": 25,
+                  "mdef": 238,
+                  "spd": 88,
+                  "evasion": 38,
+                  "poisonRes": 225,
+                  "capture": 38
+                },
+                "affixes": {
+                  "atkPct": 12,
+                  "mpPct": 27,
+                  "iceDamage": 8
+                },
+                "series": {
+                  "mp": 0.05,
+                  "evasion": 4,
+                  "atk": 0.06
+                }
+              }
+            },
+            {
+              "index": 2,
+              "speciesId": "forest_ape",
+              "level": 600,
+              "hp": 15746,
+              "currentHp": 15746,
+              "atk": 1647,
+              "matk": 999,
+              "def": 913,
+              "mdef": 729,
+              "spd": 726,
+              "crit": 0.9,
+              "element": "ice",
+              "circle": "judgment20",
+              "gearLevel": 510,
+              "role631": "striker",
+              "build631": {
+                "version": 631,
+                "role": "striker",
+                "damageClass": "physical",
+                "element": "ice",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 510,
+                "plus": 2,
+                "rarity": "N",
+                "slots": 6,
+                "seriesId": "royal",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "plant",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "狩人の短弓",
+                "weaponType": "bow",
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "atk": 144,
+                  "spd": 48,
+                  "crit": 84,
+                  "hp": 468,
+                  "def": 72,
+                  "mdef": 48,
+                  "evasion": 24,
+                  "mp": 72,
+                  "capture": 24
+                },
+                "affixes": {},
+                "series": {
+                  "atk": 0.04,
+                  "def": 0.05,
+                  "hp": 0.08
+                }
+              }
+            },
+            {
+              "index": 3,
+              "speciesId": "fairy",
+              "level": 600,
+              "hp": 8916,
+              "currentHp": 8916,
+              "atk": 474,
+              "matk": 1471,
+              "def": 314,
+              "mdef": 697,
+              "spd": 991,
+              "crit": 0.04,
+              "element": "light",
+              "circle": "sacrifice_lottery",
+              "gearLevel": 492,
+              "role631": "support",
+              "build631": {
+                "version": 631,
+                "role": "support",
+                "damageClass": "magic",
+                "element": "light",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 492,
+                "plus": 2,
+                "rarity": "SR",
+                "slots": 6,
+                "seriesId": "guardian",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "plant",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "精霊樹の杖",
+                "weaponType": "staff",
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "matk": 611,
+                  "mp": 822,
+                  "heal": 564,
+                  "hp": 1059,
+                  "def": 35,
+                  "mdef": 247,
+                  "spd": 82,
+                  "evasion": 47,
+                  "atk": 47,
+                  "fireRes": 200
+                },
+                "affixes": {
+                  "healPower": 16,
+                  "mpPct": 15,
+                  "mpCostReduction": 10,
+                  "statusResistance": 8
+                },
+                "series": {
+                  "def": 0.04,
+                  "statusRes": 0.08,
+                  "hp": 0.1
+                }
+              }
+            }
+          ],
+          "combatRules631": 631
+        },
+        "enemyFingerprint": "372183a41bd8482b5f17008d5a1adcdafcbdc21183d02e03c675b047ab3409e2",
+        "remainingHpRate": 0,
+        "hpConsumedRate": 1,
+        "metrics": {
+          "enemyActions": 21,
+          "enemyEffectiveActions": 19,
+          "allyActions": 12,
+          "firstRoundDeaths": 0,
+          "damageTaken": 42403,
+          "healing": 17735,
+          "enemyMpSpent": 979
+        },
+        "resumed": null,
+        "actions": [
+          {
+            "turn": 1,
+            "enemy": 1,
+            "intent": "氷縛波の属性・効果が通る相手を狙う",
+            "mpSpent": 145
+          },
+          {
+            "turn": 1,
+            "enemy": 3,
+            "intent": "攻守の加護が切れた群れを強化する",
+            "mpSpent": 172
+          },
+          {
+            "turn": 1,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 1,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 3,
+            "intent": "光雨連射の属性・効果が通る相手を狙う",
+            "mpSpent": 205
+          },
+          {
+            "turn": 2,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 3,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 3,
+            "enemy": 3,
+            "intent": "実際に回復できる傷を見て群れを再生する",
+            "mpSpent": 194
+          },
+          {
+            "turn": 3,
+            "enemy": 2,
+            "intent": "氷縛波の属性・効果が通る相手を狙う",
+            "mpSpent": 55
+          },
+          {
+            "turn": 3,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 4,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 4,
+            "enemy": 3,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 4,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 4,
+            "enemy": 0,
+            "intent": "攻守の加護が切れた群れを強化する",
+            "mpSpent": 63
+          },
+          {
+            "turn": 5,
+            "enemy": 1,
+            "intent": "氷縛波の属性・効果が通る相手を狙う",
+            "mpSpent": 145
+          },
+          {
+            "turn": 5,
+            "enemy": 3,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 5,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 5,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 6,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          }
+        ]
+      }
+    },
+    {
+      "seed": 632,
+      "enemyLevel": 600,
+      "partyLevel": 540,
+      "note": "Same species, levels, rarity, gear levels/plus, circles and enemy seed. Change weapon/armour stat allocation and equipped native skills.",
+      "unprepared": {
+        "fixture": "constructed species/equipment/circle state; not a user save",
+        "source": "beb9a916438bc1a3f4e7b74e539c0e97eeb65408c4b79b9d20fe91557a3e886a",
+        "seed": 632,
+        "encounterSeed": 632,
+        "actionSeed": 632,
+        "floor": 60,
+        "outcome": "loss",
+        "rounds": 3,
+        "initial": {
+          "party": [
+            {
+              "index": 0,
+              "speciesId": "goblin_guard",
+              "level": 540,
+              "hp": 7406,
+              "currentHp": 7406,
+              "atk": 1038,
+              "matk": 411,
+              "def": 758,
+              "mdef": 541,
+              "spd": 387,
+              "crit": 6,
+              "element": "earth",
+              "circle": "aegis"
+            },
+            {
+              "index": 1,
+              "speciesId": "willowisp",
+              "level": 540,
+              "hp": 4953,
+              "currentHp": 4953,
+              "atk": 1211,
+              "matk": 804,
+              "def": 390,
+              "mdef": 276,
+              "spd": 900,
+              "crit": 9,
+              "element": "fire",
+              "circle": "mana_reversal"
+            },
+            {
+              "index": 2,
+              "speciesId": "wolf",
+              "level": 540,
+              "hp": 6983,
+              "currentHp": 6983,
+              "atk": 1249,
+              "matk": 563,
+              "def": 530,
+              "mdef": 354,
+              "spd": 855,
+              "crit": 12,
+              "element": "wind",
+              "circle": "opening_rite"
+            },
+            {
+              "index": 3,
+              "speciesId": "fairy",
+              "level": 540,
+              "hp": 4804,
+              "currentHp": 4804,
+              "atk": 735,
+              "matk": 290,
+              "def": 390,
+              "mdef": 276,
+              "spd": 812,
+              "crit": 4,
+              "element": "light",
+              "circle": "last_life"
+            }
+          ],
+          "enemies": [
+            {
+              "index": 0,
+              "speciesId": "stone_golem",
+              "level": 600,
+              "hp": 24200,
+              "currentHp": 24200,
+              "atk": 1519,
+              "matk": 756,
+              "def": 2027,
+              "mdef": 1817,
+              "spd": 22,
+              "crit": 0.97,
+              "element": "earth",
+              "circle": "inheritance",
+              "gearLevel": 492,
+              "role631": "guardian",
+              "build631": {
+                "version": 631,
+                "role": "guardian",
+                "damageClass": "physical",
+                "element": "earth",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 492,
+                "plus": 2,
+                "rarity": "R",
+                "slots": 6,
+                "seriesId": "guardian",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "spirit",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "骨喰らいの鎌",
+                "weaponType": null,
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "atk": 271,
+                  "crit": 94,
+                  "hp": 659,
+                  "def": 83,
+                  "mdef": 165,
+                  "heal": 59,
+                  "spd": -24,
+                  "poisonRes": 212,
+                  "mp": 118,
+                  "fireRes": 141
+                },
+                "affixes": {
+                  "defPct": 11,
+                  "hpPct": 16,
+                  "guardPower": 14,
+                  "statusResistance": 8
+                },
+                "series": {
+                  "def": 0.04,
+                  "statusRes": 0.08,
+                  "hp": 0.1
+                }
+              }
+            },
+            {
+              "index": 1,
+              "speciesId": "glacier_queen",
+              "level": 600,
+              "hp": 18964,
+              "currentHp": 18964,
+              "atk": 3827,
+              "matk": 4540,
+              "def": 1464,
+              "mdef": 1763,
+              "spd": 1310,
+              "crit": 0.09,
+              "element": "ice",
+              "circle": "random_arsenal",
+              "gearLevel": 546,
+              "role631": "caster",
+              "build631": {
+                "version": 631,
+                "role": "caster",
+                "damageClass": "magic",
+                "element": "ice",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 546,
+                "plus": 2,
+                "rarity": "N",
+                "slots": 6,
+                "seriesId": "void",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "beast",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "深森のワンド",
+                "weaponType": "staff",
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "matk": 225,
+                  "mp": 301,
+                  "heal": 50,
+                  "hp": 538,
+                  "def": 25,
+                  "mdef": 150,
+                  "spd": 75,
+                  "evasion": 25,
+                  "poisonRes": 175,
+                  "capture": 25
+                },
+                "affixes": {
+                  "mpPct": 5
+                },
+                "series": {
+                  "mp": 0.05,
+                  "evasion": 4,
+                  "atk": 0.06
+                }
+              }
+            },
+            {
+              "index": 2,
+              "speciesId": "forest_ape",
+              "level": 600,
+              "hp": 16136,
+              "currentHp": 16136,
+              "atk": 2535,
+              "matk": 1380,
+              "def": 1000,
+              "mdef": 741,
+              "spd": 726,
+              "crit": 0.95,
+              "element": "ice",
+              "circle": "slot_fate",
+              "gearLevel": 510,
+              "role631": "striker",
+              "build631": {
+                "version": 631,
+                "role": "striker",
+                "damageClass": "physical",
+                "element": "ice",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 510,
+                "plus": 2,
+                "rarity": "R",
+                "slots": 6,
+                "seriesId": "royal",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "plant",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "風切り双刃",
+                "weaponType": null,
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "atk": 252,
+                  "spd": 48,
+                  "crit": 96,
+                  "hp": 672,
+                  "def": 132,
+                  "mdef": 60,
+                  "evasion": 24,
+                  "mp": 120,
+                  "fireRes": 144
+                },
+                "affixes": {
+                  "atkPct": 18,
+                  "critRate": 7,
+                  "iceDamage": 8
+                },
+                "series": {
+                  "atk": 0.04,
+                  "def": 0.05,
+                  "hp": 0.08
+                }
+              }
+            },
+            {
+              "index": 3,
+              "speciesId": "fairy",
+              "level": 600,
+              "hp": 5955,
+              "currentHp": 5955,
+              "atk": 451,
+              "matk": 903,
+              "def": 242,
+              "mdef": 358,
+              "spd": 973,
+              "crit": 0.12,
+              "element": "light",
+              "circle": "weak_critical",
+              "gearLevel": 492,
+              "role631": "support",
+              "build631": {
+                "version": 631,
+                "role": "support",
+                "damageClass": "magic",
+                "element": "light",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 492,
+                "plus": 2,
+                "rarity": "N",
+                "slots": 6,
+                "seriesId": "guardian",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "plant",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "深森のワンド",
+                "weaponType": "staff",
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "matk": 213,
+                  "mp": 283,
+                  "heal": 83,
+                  "hp": 554,
+                  "def": 24,
+                  "mdef": 94,
+                  "spd": 71,
+                  "evasion": 24,
+                  "capture": 24
+                },
+                "affixes": {
+                  "statusResistance": 8
+                },
+                "series": {
+                  "def": 0.04,
+                  "statusRes": 0.08,
+                  "hp": 0.1
+                }
+              }
+            }
+          ],
+          "combatRules631": 631
+        },
+        "enemyFingerprint": "7797b5060977ba6144a14e6608cb083baef171de43f8c5fee508e618905d088e",
+        "remainingHpRate": 0,
+        "hpConsumedRate": 1,
+        "metrics": {
+          "enemyActions": 9,
+          "enemyEffectiveActions": 8,
+          "allyActions": 4,
+          "firstRoundDeaths": 1,
+          "damageTaken": 24146,
+          "healing": 0,
+          "enemyMpSpent": 280
+        },
+        "resumed": null,
+        "actions": [
+          {
+            "turn": 1,
+            "enemy": 1,
+            "intent": "氷縛波の属性・効果が通る相手を狙う",
+            "mpSpent": 105
+          },
+          {
+            "turn": 1,
+            "enemy": 3,
+            "intent": "攻守の加護が切れた群れを強化する",
+            "mpSpent": 80
+          },
+          {
+            "turn": 1,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 1,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 3,
+            "intent": "光雨連射の属性・効果が通る相手を狙う",
+            "mpSpent": 95
+          },
+          {
+            "turn": 2,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 3,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          }
+        ]
+      },
+      "prepared": {
+        "fixture": "constructed species/equipment/circle state; not a user save",
+        "source": "beb9a916438bc1a3f4e7b74e539c0e97eeb65408c4b79b9d20fe91557a3e886a",
+        "seed": 632,
+        "encounterSeed": 632,
+        "actionSeed": 632,
+        "floor": 60,
+        "outcome": "loss",
+        "rounds": 6,
+        "initial": {
+          "party": [
+            {
+              "index": 0,
+              "speciesId": "goblin_guard",
+              "level": 540,
+              "hp": 7406,
+              "currentHp": 7406,
+              "atk": 1038,
+              "matk": 411,
+              "def": 758,
+              "mdef": 541,
+              "spd": 387,
+              "crit": 6,
+              "element": "earth",
+              "circle": "aegis"
+            },
+            {
+              "index": 1,
+              "speciesId": "willowisp",
+              "level": 540,
+              "hp": 5214,
+              "currentHp": 5214,
+              "atk": 745,
+              "matk": 1291,
+              "def": 307,
+              "mdef": 421,
+              "spd": 879,
+              "crit": 9,
+              "element": "fire",
+              "circle": "mana_reversal"
+            },
+            {
+              "index": 2,
+              "speciesId": "wolf",
+              "level": 540,
+              "hp": 6983,
+              "currentHp": 6983,
+              "atk": 1249,
+              "matk": 563,
+              "def": 530,
+              "mdef": 354,
+              "spd": 855,
+              "crit": 12,
+              "element": "wind",
+              "circle": "opening_rite"
+            },
+            {
+              "index": 3,
+              "speciesId": "fairy",
+              "level": 540,
+              "hp": 5065,
+              "currentHp": 5065,
+              "atk": 269,
+              "matk": 777,
+              "def": 307,
+              "mdef": 421,
+              "spd": 791,
+              "crit": 4,
+              "element": "light",
+              "circle": "last_life"
+            }
+          ],
+          "enemies": [
+            {
+              "index": 0,
+              "speciesId": "stone_golem",
+              "level": 600,
+              "hp": 24200,
+              "currentHp": 24200,
+              "atk": 1519,
+              "matk": 756,
+              "def": 2027,
+              "mdef": 1817,
+              "spd": 22,
+              "crit": 0.97,
+              "element": "earth",
+              "circle": "inheritance",
+              "gearLevel": 492,
+              "role631": "guardian",
+              "build631": {
+                "version": 631,
+                "role": "guardian",
+                "damageClass": "physical",
+                "element": "earth",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 492,
+                "plus": 2,
+                "rarity": "R",
+                "slots": 6,
+                "seriesId": "guardian",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "spirit",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "骨喰らいの鎌",
+                "weaponType": null,
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "atk": 271,
+                  "crit": 94,
+                  "hp": 659,
+                  "def": 83,
+                  "mdef": 165,
+                  "heal": 59,
+                  "spd": -24,
+                  "poisonRes": 212,
+                  "mp": 118,
+                  "fireRes": 141
+                },
+                "affixes": {
+                  "defPct": 11,
+                  "hpPct": 16,
+                  "guardPower": 14,
+                  "statusResistance": 8
+                },
+                "series": {
+                  "def": 0.04,
+                  "statusRes": 0.08,
+                  "hp": 0.1
+                }
+              }
+            },
+            {
+              "index": 1,
+              "speciesId": "glacier_queen",
+              "level": 600,
+              "hp": 18964,
+              "currentHp": 18964,
+              "atk": 3827,
+              "matk": 4540,
+              "def": 1464,
+              "mdef": 1763,
+              "spd": 1310,
+              "crit": 0.09,
+              "element": "ice",
+              "circle": "random_arsenal",
+              "gearLevel": 546,
+              "role631": "caster",
+              "build631": {
+                "version": 631,
+                "role": "caster",
+                "damageClass": "magic",
+                "element": "ice",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 546,
+                "plus": 2,
+                "rarity": "N",
+                "slots": 6,
+                "seriesId": "void",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "beast",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "深森のワンド",
+                "weaponType": "staff",
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "matk": 225,
+                  "mp": 301,
+                  "heal": 50,
+                  "hp": 538,
+                  "def": 25,
+                  "mdef": 150,
+                  "spd": 75,
+                  "evasion": 25,
+                  "poisonRes": 175,
+                  "capture": 25
+                },
+                "affixes": {
+                  "mpPct": 5
+                },
+                "series": {
+                  "mp": 0.05,
+                  "evasion": 4,
+                  "atk": 0.06
+                }
+              }
+            },
+            {
+              "index": 2,
+              "speciesId": "forest_ape",
+              "level": 600,
+              "hp": 16136,
+              "currentHp": 16136,
+              "atk": 2535,
+              "matk": 1380,
+              "def": 1000,
+              "mdef": 741,
+              "spd": 726,
+              "crit": 0.95,
+              "element": "ice",
+              "circle": "slot_fate",
+              "gearLevel": 510,
+              "role631": "striker",
+              "build631": {
+                "version": 631,
+                "role": "striker",
+                "damageClass": "physical",
+                "element": "ice",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 510,
+                "plus": 2,
+                "rarity": "R",
+                "slots": 6,
+                "seriesId": "royal",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "plant",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "風切り双刃",
+                "weaponType": null,
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "atk": 252,
+                  "spd": 48,
+                  "crit": 96,
+                  "hp": 672,
+                  "def": 132,
+                  "mdef": 60,
+                  "evasion": 24,
+                  "mp": 120,
+                  "fireRes": 144
+                },
+                "affixes": {
+                  "atkPct": 18,
+                  "critRate": 7,
+                  "iceDamage": 8
+                },
+                "series": {
+                  "atk": 0.04,
+                  "def": 0.05,
+                  "hp": 0.08
+                }
+              }
+            },
+            {
+              "index": 3,
+              "speciesId": "fairy",
+              "level": 600,
+              "hp": 5955,
+              "currentHp": 5955,
+              "atk": 451,
+              "matk": 903,
+              "def": 242,
+              "mdef": 358,
+              "spd": 973,
+              "crit": 0.12,
+              "element": "light",
+              "circle": "weak_critical",
+              "gearLevel": 492,
+              "role631": "support",
+              "build631": {
+                "version": 631,
+                "role": "support",
+                "damageClass": "magic",
+                "element": "light",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 492,
+                "plus": 2,
+                "rarity": "N",
+                "slots": 6,
+                "seriesId": "guardian",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "plant",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "深森のワンド",
+                "weaponType": "staff",
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "matk": 213,
+                  "mp": 283,
+                  "heal": 83,
+                  "hp": 554,
+                  "def": 24,
+                  "mdef": 94,
+                  "spd": 71,
+                  "evasion": 24,
+                  "capture": 24
+                },
+                "affixes": {
+                  "statusResistance": 8
+                },
+                "series": {
+                  "def": 0.04,
+                  "statusRes": 0.08,
+                  "hp": 0.1
+                }
+              }
+            }
+          ],
+          "combatRules631": 631
+        },
+        "enemyFingerprint": "7797b5060977ba6144a14e6608cb083baef171de43f8c5fee508e618905d088e",
+        "remainingHpRate": 0,
+        "hpConsumedRate": 1,
+        "metrics": {
+          "enemyActions": 21,
+          "enemyEffectiveActions": 17,
+          "allyActions": 10,
+          "firstRoundDeaths": 1,
+          "damageTaken": 45788,
+          "healing": 21120,
+          "enemyMpSpent": 585
+        },
+        "resumed": null,
+        "actions": [
+          {
+            "turn": 1,
+            "enemy": 1,
+            "intent": "氷縛波の属性・効果が通る相手を狙う",
+            "mpSpent": 105
+          },
+          {
+            "turn": 1,
+            "enemy": 3,
+            "intent": "攻守の加護が切れた群れを強化する",
+            "mpSpent": 80
+          },
+          {
+            "turn": 1,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 1,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 3,
+            "intent": "実際に回復できる傷を見て群れを再生する",
+            "mpSpent": 90
+          },
+          {
+            "turn": 2,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 3,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 3,
+            "enemy": 3,
+            "intent": "光雨連射の属性・効果が通る相手を狙う",
+            "mpSpent": 95
+          },
+          {
+            "turn": 3,
+            "enemy": 2,
+            "intent": "氷縛波の属性・効果が通る相手を狙う",
+            "mpSpent": 64
+          },
+          {
+            "turn": 3,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 4,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 4,
+            "enemy": 3,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 4,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 4,
+            "enemy": 0,
+            "intent": "攻守の加護が切れた群れを強化する",
+            "mpSpent": 46
+          },
+          {
+            "turn": 5,
+            "enemy": 1,
+            "intent": "氷縛波の属性・効果が通る相手を狙う",
+            "mpSpent": 105
+          },
+          {
+            "turn": 5,
+            "enemy": 3,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 5,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 5,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 6,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          }
+        ]
+      }
+    },
+    {
+      "seed": 633,
+      "enemyLevel": 600,
+      "partyLevel": 540,
+      "note": "Same species, levels, rarity, gear levels/plus, circles and enemy seed. Change weapon/armour stat allocation and equipped native skills.",
+      "unprepared": {
+        "fixture": "constructed species/equipment/circle state; not a user save",
+        "source": "beb9a916438bc1a3f4e7b74e539c0e97eeb65408c4b79b9d20fe91557a3e886a",
+        "seed": 633,
+        "encounterSeed": 633,
+        "actionSeed": 633,
+        "floor": 60,
+        "outcome": "loss",
+        "rounds": 3,
+        "initial": {
+          "party": [
+            {
+              "index": 0,
+              "speciesId": "goblin_guard",
+              "level": 540,
+              "hp": 7406,
+              "currentHp": 7406,
+              "atk": 1038,
+              "matk": 411,
+              "def": 758,
+              "mdef": 541,
+              "spd": 387,
+              "crit": 6,
+              "element": "earth",
+              "circle": "aegis"
+            },
+            {
+              "index": 1,
+              "speciesId": "willowisp",
+              "level": 540,
+              "hp": 4953,
+              "currentHp": 4953,
+              "atk": 1211,
+              "matk": 804,
+              "def": 390,
+              "mdef": 276,
+              "spd": 900,
+              "crit": 9,
+              "element": "fire",
+              "circle": "mana_reversal"
+            },
+            {
+              "index": 2,
+              "speciesId": "wolf",
+              "level": 540,
+              "hp": 6983,
+              "currentHp": 6983,
+              "atk": 1249,
+              "matk": 563,
+              "def": 530,
+              "mdef": 354,
+              "spd": 855,
+              "crit": 12,
+              "element": "wind",
+              "circle": "opening_rite"
+            },
+            {
+              "index": 3,
+              "speciesId": "fairy",
+              "level": 540,
+              "hp": 4804,
+              "currentHp": 4804,
+              "atk": 735,
+              "matk": 290,
+              "def": 390,
+              "mdef": 276,
+              "spd": 812,
+              "crit": 4,
+              "element": "light",
+              "circle": "last_life"
+            }
+          ],
+          "enemies": [
+            {
+              "index": 0,
+              "speciesId": "stone_golem",
+              "level": 600,
+              "hp": 23966,
+              "currentHp": 23966,
+              "atk": 1471,
+              "matk": 753,
+              "def": 2114,
+              "mdef": 1749,
+              "spd": 97,
+              "crit": 0.5,
+              "element": "earth",
+              "circle": "death_drain",
+              "gearLevel": 492,
+              "role631": "guardian",
+              "build631": {
+                "version": 631,
+                "role": "guardian",
+                "damageClass": "physical",
+                "element": "earth",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 492,
+                "plus": 2,
+                "rarity": "R",
+                "slots": 6,
+                "seriesId": "guardian",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "spirit",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "毒蛇の鞭",
+                "weaponType": null,
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "atk": 247,
+                  "spd": 23,
+                  "poisonPower": 94,
+                  "crit": 47,
+                  "hp": 682,
+                  "def": 130,
+                  "mdef": 118,
+                  "poisonRes": 212,
+                  "mp": 118,
+                  "fireRes": 141
+                },
+                "affixes": {
+                  "defPct": 12,
+                  "hpPct": 15,
+                  "guardPower": 15,
+                  "statusResistance": 8
+                },
+                "series": {
+                  "def": 0.04,
+                  "statusRes": 0.08,
+                  "hp": 0.1
+                }
+              }
+            },
+            {
+              "index": 1,
+              "speciesId": "glacier_queen",
+              "level": 600,
+              "hp": 18591,
+              "currentHp": 18591,
+              "atk": 3752,
+              "matk": 4451,
+              "def": 1434,
+              "mdef": 1728,
+              "spd": 1310,
+              "crit": 0.09,
+              "element": "ice",
+              "circle": "death_mirror",
+              "gearLevel": 546,
+              "role631": "caster",
+              "build631": {
+                "version": 631,
+                "role": "caster",
+                "damageClass": "magic",
+                "element": "ice",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 546,
+                "plus": 2,
+                "rarity": "N",
+                "slots": 6,
+                "seriesId": "void",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "beast",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "深森のワンド",
+                "weaponType": "staff",
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "matk": 225,
+                  "mp": 301,
+                  "heal": 50,
+                  "hp": 538,
+                  "def": 25,
+                  "mdef": 150,
+                  "spd": 75,
+                  "evasion": 25,
+                  "poisonRes": 175,
+                  "capture": 25
+                },
+                "affixes": {
+                  "mpPct": 5
+                },
+                "series": {
+                  "mp": 0.05,
+                  "evasion": 4,
+                  "atk": 0.06
+                }
+              }
+            },
+            {
+              "index": 2,
+              "speciesId": "forest_ape",
+              "level": 600,
+              "hp": 16327,
+              "currentHp": 16327,
+              "atk": 2151,
+              "matk": 1182,
+              "def": 1011,
+              "mdef": 750,
+              "spd": 667,
+              "crit": 0.95,
+              "element": "ice",
+              "circle": "sacrifice_lottery",
+              "gearLevel": 510,
+              "role631": "striker",
+              "build631": {
+                "version": 631,
+                "role": "striker",
+                "damageClass": "physical",
+                "element": "ice",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 510,
+                "plus": 2,
+                "rarity": "R",
+                "slots": 6,
+                "seriesId": "royal",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "plant",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "狩人の短弓",
+                "weaponType": "bow",
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "atk": 240,
+                  "spd": 12,
+                  "crit": 120,
+                  "hp": 672,
+                  "def": 132,
+                  "mdef": 60,
+                  "evasion": 24,
+                  "mp": 120,
+                  "fireRes": 144
+                },
+                "affixes": {
+                  "atkPct": 18,
+                  "critRate": 7,
+                  "iceDamage": 8
+                },
+                "series": {
+                  "atk": 0.04,
+                  "def": 0.05,
+                  "hp": 0.08
+                }
+              }
+            },
+            {
+              "index": 3,
+              "speciesId": "fairy",
+              "level": 600,
+              "hp": 6389,
+              "currentHp": 6389,
+              "atk": 386,
+              "matk": 849,
+              "def": 245,
+              "mdef": 546,
+              "spd": 1171,
+              "crit": 0.04,
+              "element": "light",
+              "circle": "opening_rite",
+              "gearLevel": 492,
+              "role631": "support",
+              "build631": {
+                "version": 631,
+                "role": "support",
+                "damageClass": "magic",
+                "element": "light",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 492,
+                "plus": 2,
+                "rarity": "R",
+                "slots": 6,
+                "seriesId": "guardian",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "plant",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "深森のワンド",
+                "weaponType": "staff",
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "matk": 258,
+                  "mp": 354,
+                  "heal": 129,
+                  "hp": 706,
+                  "def": 24,
+                  "mdef": 224,
+                  "spd": 83,
+                  "evasion": 35,
+                  "poisonRes": 212,
+                  "capture": 35
+                },
+                "affixes": {
+                  "healPower": 16,
+                  "mpPct": 15,
+                  "mpCostReduction": 10,
+                  "statusResistance": 8
+                },
+                "series": {
+                  "def": 0.04,
+                  "statusRes": 0.08,
+                  "hp": 0.1
+                }
+              }
+            }
+          ],
+          "combatRules631": 631
+        },
+        "enemyFingerprint": "74e57ed30b924cfab14d17c6402ccb3f93a4ba6dae36482a5b16cbcd21102170",
+        "remainingHpRate": 0,
+        "hpConsumedRate": 1,
+        "metrics": {
+          "enemyActions": 9,
+          "enemyEffectiveActions": 8,
+          "allyActions": 4,
+          "firstRoundDeaths": 1,
+          "damageTaken": 24146,
+          "healing": 0,
+          "enemyMpSpent": 307
+        },
+        "resumed": null,
+        "actions": [
+          {
+            "turn": 1,
+            "enemy": 1,
+            "intent": "氷縛波の属性・効果が通る相手を狙う",
+            "mpSpent": 105
+          },
+          {
+            "turn": 1,
+            "enemy": 3,
+            "intent": "攻守の加護が切れた群れを強化する",
+            "mpSpent": 95
+          },
+          {
+            "turn": 1,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 1,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 3,
+            "intent": "実際に回復できる傷を見て群れを再生する",
+            "mpSpent": 107
+          },
+          {
+            "turn": 2,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 3,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          }
+        ]
+      },
+      "prepared": {
+        "fixture": "constructed species/equipment/circle state; not a user save",
+        "source": "beb9a916438bc1a3f4e7b74e539c0e97eeb65408c4b79b9d20fe91557a3e886a",
+        "seed": 633,
+        "encounterSeed": 633,
+        "actionSeed": 633,
+        "floor": 60,
+        "outcome": "loss",
+        "rounds": 6,
+        "initial": {
+          "party": [
+            {
+              "index": 0,
+              "speciesId": "goblin_guard",
+              "level": 540,
+              "hp": 7406,
+              "currentHp": 7406,
+              "atk": 1038,
+              "matk": 411,
+              "def": 758,
+              "mdef": 541,
+              "spd": 387,
+              "crit": 6,
+              "element": "earth",
+              "circle": "aegis"
+            },
+            {
+              "index": 1,
+              "speciesId": "willowisp",
+              "level": 540,
+              "hp": 5214,
+              "currentHp": 5214,
+              "atk": 745,
+              "matk": 1291,
+              "def": 307,
+              "mdef": 421,
+              "spd": 879,
+              "crit": 9,
+              "element": "fire",
+              "circle": "mana_reversal"
+            },
+            {
+              "index": 2,
+              "speciesId": "wolf",
+              "level": 540,
+              "hp": 6983,
+              "currentHp": 6983,
+              "atk": 1249,
+              "matk": 563,
+              "def": 530,
+              "mdef": 354,
+              "spd": 855,
+              "crit": 12,
+              "element": "wind",
+              "circle": "opening_rite"
+            },
+            {
+              "index": 3,
+              "speciesId": "fairy",
+              "level": 540,
+              "hp": 5065,
+              "currentHp": 5065,
+              "atk": 269,
+              "matk": 777,
+              "def": 307,
+              "mdef": 421,
+              "spd": 791,
+              "crit": 4,
+              "element": "light",
+              "circle": "last_life"
+            }
+          ],
+          "enemies": [
+            {
+              "index": 0,
+              "speciesId": "stone_golem",
+              "level": 600,
+              "hp": 23966,
+              "currentHp": 23966,
+              "atk": 1471,
+              "matk": 753,
+              "def": 2114,
+              "mdef": 1749,
+              "spd": 97,
+              "crit": 0.5,
+              "element": "earth",
+              "circle": "death_drain",
+              "gearLevel": 492,
+              "role631": "guardian",
+              "build631": {
+                "version": 631,
+                "role": "guardian",
+                "damageClass": "physical",
+                "element": "earth",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 492,
+                "plus": 2,
+                "rarity": "R",
+                "slots": 6,
+                "seriesId": "guardian",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "spirit",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "毒蛇の鞭",
+                "weaponType": null,
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "atk": 247,
+                  "spd": 23,
+                  "poisonPower": 94,
+                  "crit": 47,
+                  "hp": 682,
+                  "def": 130,
+                  "mdef": 118,
+                  "poisonRes": 212,
+                  "mp": 118,
+                  "fireRes": 141
+                },
+                "affixes": {
+                  "defPct": 12,
+                  "hpPct": 15,
+                  "guardPower": 15,
+                  "statusResistance": 8
+                },
+                "series": {
+                  "def": 0.04,
+                  "statusRes": 0.08,
+                  "hp": 0.1
+                }
+              }
+            },
+            {
+              "index": 1,
+              "speciesId": "glacier_queen",
+              "level": 600,
+              "hp": 18591,
+              "currentHp": 18591,
+              "atk": 3752,
+              "matk": 4451,
+              "def": 1434,
+              "mdef": 1728,
+              "spd": 1310,
+              "crit": 0.09,
+              "element": "ice",
+              "circle": "death_mirror",
+              "gearLevel": 546,
+              "role631": "caster",
+              "build631": {
+                "version": 631,
+                "role": "caster",
+                "damageClass": "magic",
+                "element": "ice",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 546,
+                "plus": 2,
+                "rarity": "N",
+                "slots": 6,
+                "seriesId": "void",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "beast",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "深森のワンド",
+                "weaponType": "staff",
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "matk": 225,
+                  "mp": 301,
+                  "heal": 50,
+                  "hp": 538,
+                  "def": 25,
+                  "mdef": 150,
+                  "spd": 75,
+                  "evasion": 25,
+                  "poisonRes": 175,
+                  "capture": 25
+                },
+                "affixes": {
+                  "mpPct": 5
+                },
+                "series": {
+                  "mp": 0.05,
+                  "evasion": 4,
+                  "atk": 0.06
+                }
+              }
+            },
+            {
+              "index": 2,
+              "speciesId": "forest_ape",
+              "level": 600,
+              "hp": 16327,
+              "currentHp": 16327,
+              "atk": 2151,
+              "matk": 1182,
+              "def": 1011,
+              "mdef": 750,
+              "spd": 667,
+              "crit": 0.95,
+              "element": "ice",
+              "circle": "sacrifice_lottery",
+              "gearLevel": 510,
+              "role631": "striker",
+              "build631": {
+                "version": 631,
+                "role": "striker",
+                "damageClass": "physical",
+                "element": "ice",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 510,
+                "plus": 2,
+                "rarity": "R",
+                "slots": 6,
+                "seriesId": "royal",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "plant",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "狩人の短弓",
+                "weaponType": "bow",
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "atk": 240,
+                  "spd": 12,
+                  "crit": 120,
+                  "hp": 672,
+                  "def": 132,
+                  "mdef": 60,
+                  "evasion": 24,
+                  "mp": 120,
+                  "fireRes": 144
+                },
+                "affixes": {
+                  "atkPct": 18,
+                  "critRate": 7,
+                  "iceDamage": 8
+                },
+                "series": {
+                  "atk": 0.04,
+                  "def": 0.05,
+                  "hp": 0.08
+                }
+              }
+            },
+            {
+              "index": 3,
+              "speciesId": "fairy",
+              "level": 600,
+              "hp": 6389,
+              "currentHp": 6389,
+              "atk": 386,
+              "matk": 849,
+              "def": 245,
+              "mdef": 546,
+              "spd": 1171,
+              "crit": 0.04,
+              "element": "light",
+              "circle": "opening_rite",
+              "gearLevel": 492,
+              "role631": "support",
+              "build631": {
+                "version": 631,
+                "role": "support",
+                "damageClass": "magic",
+                "element": "light",
+                "floor": 60,
+                "depth": 600,
+                "gearLevel": 492,
+                "plus": 2,
+                "rarity": "R",
+                "slots": 6,
+                "seriesId": "guardian",
+                "seriesPieces": 4,
+                "mastery": {
+                  "race": "plant",
+                  "tier": 2,
+                  "bonus": 0.1
+                },
+                "weaponName": "深森のワンド",
+                "weaponType": "staff",
+                "applied": true
+              },
+              "gearEffects": {
+                "stats": {
+                  "matk": 258,
+                  "mp": 354,
+                  "heal": 129,
+                  "hp": 706,
+                  "def": 24,
+                  "mdef": 224,
+                  "spd": 83,
+                  "evasion": 35,
+                  "poisonRes": 212,
+                  "capture": 35
+                },
+                "affixes": {
+                  "healPower": 16,
+                  "mpPct": 15,
+                  "mpCostReduction": 10,
+                  "statusResistance": 8
+                },
+                "series": {
+                  "def": 0.04,
+                  "statusRes": 0.08,
+                  "hp": 0.1
+                }
+              }
+            }
+          ],
+          "combatRules631": 631
+        },
+        "enemyFingerprint": "74e57ed30b924cfab14d17c6402ccb3f93a4ba6dae36482a5b16cbcd21102170",
+        "remainingHpRate": 0,
+        "hpConsumedRate": 1,
+        "metrics": {
+          "enemyActions": 21,
+          "enemyEffectiveActions": 20,
+          "allyActions": 13,
+          "firstRoundDeaths": 1,
+          "damageTaken": 65039,
+          "healing": 40371,
+          "enemyMpSpent": 748
+        },
+        "resumed": null,
+        "actions": [
+          {
+            "turn": 1,
+            "enemy": 1,
+            "intent": "氷縛波の属性・効果が通る相手を狙う",
+            "mpSpent": 105
+          },
+          {
+            "turn": 1,
+            "enemy": 3,
+            "intent": "攻守の加護が切れた群れを強化する",
+            "mpSpent": 95
+          },
+          {
+            "turn": 1,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 1,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 3,
+            "intent": "光雨連射の属性・効果が通る相手を狙う",
+            "mpSpent": 113
+          },
+          {
+            "turn": 2,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 2,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 3,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 3,
+            "enemy": 3,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 3,
+            "enemy": 2,
+            "intent": "氷縛波の属性・効果が通る相手を狙う",
+            "mpSpent": 64
+          },
+          {
+            "turn": 3,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 4,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 4,
+            "enemy": 3,
+            "intent": "実際に回復できる傷を見て群れを再生する",
+            "mpSpent": 107
+          },
+          {
+            "turn": 4,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 4,
+            "enemy": 0,
+            "intent": "攻守の加護が切れた群れを強化する",
+            "mpSpent": 46
+          },
+          {
+            "turn": 5,
+            "enemy": 1,
+            "intent": "氷縛波の属性・効果が通る相手を狙う",
+            "mpSpent": 105
+          },
+          {
+            "turn": 5,
+            "enemy": 3,
+            "intent": "光雨連射の属性・効果が通る相手を狙う",
+            "mpSpent": 113
+          },
+          {
+            "turn": 5,
+            "enemy": 2,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 5,
+            "enemy": 0,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          },
+          {
+            "turn": 6,
+            "enemy": 1,
+            "intent": "属性・防御・命中を見て通常攻撃",
+            "mpSpent": 0
+          }
+        ]
+      }
+    }
+  ],
+  "limitations": "Exploratory observations taken before native enemy IDs were stabilized. Enemy stats and RNG seeds matched, but wall-clock IDs could change AI tie-breaks. Retained as original failed conditions, not treated as the final strictly paired causal comparison."
+}
