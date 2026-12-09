@@ -1,0 +1,1596 @@
+{
+  "build": 628,
+  "version": "3.1.307",
+  "implementationCommit": "72387d9d8c3c670cc38a2aea751b83e2fc1814cb",
+  "workflowRun": {
+    "id": 48286501893,
+    "url": "https://github.com/enamiya1126k/abyss-dominion-remake/actions/runs/48286501893",
+    "status": "completed",
+    "conclusion": "success",
+    "completedAt": "2026-12-09T10:59:42Z"
+  },
+  "regressionAndReleaseChecks": {
+    "tests": 66,
+    "passed": 66,
+    "failed": 0,
+    "skipped": 0,
+    "command": "node --experimental-vm-modules --test --test-reporter=tap tests/build619-manual-trial.test.mjs tests/build621-ui-polish.test.mjs tests/build628-notices.test.mjs tests/build628-player-name.test.mjs tools/build628/release.test.mjs"
+  },
+  "browser": {
+    "engine": "Chromium",
+    "productionStylesheets": 315,
+    "fixture": "Actual production gate, dossier, dismiss handlers, quota/day functions, character text, notice UI/data, name prompt/scheduler/form/storage helpers and all CSS. Fixed in-memory state and Map-only name storage, art placeholders, encounter/controller/sync spies. No real storage or external connections; battle/quota consumption is not simulated.",
+    "viewports": [
+      {
+        "width": 320,
+        "height": 568
+      },
+      {
+        "width": 390,
+        "height": 844
+      },
+      {
+        "width": 430,
+        "height": 932
+      },
+      {
+        "width": 844,
+        "height": 390
+      }
+    ],
+    "checks": [
+      "320x568 zero remaining, ended labels, details available",
+      "320x568 gate geometry",
+      "320x568 end of gate scroll is reachable",
+      "320x568 dossier geometry primary",
+      "320x568 detail return preserves DOM, scroll and focus primary",
+      "320x568 zero quota unchanged after primary",
+      "320x568 dossier geometry x",
+      "320x568 detail return preserves DOM, scroll and focus x",
+      "320x568 zero quota unchanged after x",
+      "320x568 dossier geometry escape",
+      "320x568 detail return preserves DOM, scroll and focus escape",
+      "320x568 zero quota unchanged after escape",
+      "320x568 tabs still respond after details",
+      "320x568 JST midnight return restores 3 attempts without rebuilding gate",
+      "320x568 details consume no attempts and challenge has one handler",
+      "320x568 current notice count, archived absent and three current guides",
+      "320x568 notice geometry",
+      "320x568 live server notice remains conditional",
+      "320x568 name scheduler skips existing names and guarded screens",
+      "320x568 pending name prompt cancels on navigation",
+      "320x568 prior modal closes before delayed name prompt appears once",
+      "320x568 name prompt geometry and keyboard focus cycle",
+      "320x568 later suppresses this page session and preserves the default name",
+      "320x568 default name prompt reappears in a new page session",
+      "320x568 invalid names retain input and do not reach persistence",
+      "320x568 failed name save keeps the dialog and input without ranking sync",
+      "320x568 IME Enter and Escape do not save or dismiss; completed name saves once",
+      "320x568 keyboard-sized viewport keeps input, submit and later reachable",
+      "390x844 zero remaining, ended labels, details available",
+      "390x844 gate geometry",
+      "390x844 end of gate scroll is reachable",
+      "390x844 dossier geometry primary",
+      "390x844 detail return preserves DOM, scroll and focus primary",
+      "390x844 zero quota unchanged after primary",
+      "390x844 dossier geometry x",
+      "390x844 detail return preserves DOM, scroll and focus x",
+      "390x844 zero quota unchanged after x",
+      "390x844 dossier geometry escape",
+      "390x844 detail return preserves DOM, scroll and focus escape",
+      "390x844 zero quota unchanged after escape",
+      "390x844 tabs still respond after details",
+      "390x844 JST midnight return restores 3 attempts without rebuilding gate",
+      "390x844 details consume no attempts and challenge has one handler",
+      "390x844 current notice count, archived absent and three current guides",
+      "390x844 notice geometry",
+      "390x844 live server notice remains conditional",
+      "390x844 name scheduler skips existing names and guarded screens",
+      "390x844 pending name prompt cancels on navigation",
+      "390x844 prior modal closes before delayed name prompt appears once",
+      "390x844 name prompt geometry and keyboard focus cycle",
+      "390x844 later suppresses this page session and preserves the default name",
+      "390x844 default name prompt reappears in a new page session",
+      "390x844 invalid names retain input and do not reach persistence",
+      "390x844 failed name save keeps the dialog and input without ranking sync",
+      "390x844 IME Enter and Escape do not save or dismiss; completed name saves once",
+      "390x844 keyboard-sized viewport keeps input, submit and later reachable",
+      "430x932 zero remaining, ended labels, details available",
+      "430x932 gate geometry",
+      "430x932 end of gate scroll is reachable",
+      "430x932 dossier geometry primary",
+      "430x932 detail return preserves DOM, scroll and focus primary",
+      "430x932 zero quota unchanged after primary",
+      "430x932 dossier geometry x",
+      "430x932 detail return preserves DOM, scroll and focus x",
+      "430x932 zero quota unchanged after x",
+      "430x932 dossier geometry escape",
+      "430x932 detail return preserves DOM, scroll and focus escape",
+      "430x932 zero quota unchanged after escape",
+      "430x932 tabs still respond after details",
+      "430x932 JST midnight return restores 3 attempts without rebuilding gate",
+      "430x932 details consume no attempts and challenge has one handler",
+      "430x932 current notice count, archived absent and three current guides",
+      "430x932 notice geometry",
+      "430x932 live server notice remains conditional",
+      "430x932 name scheduler skips existing names and guarded screens",
+      "430x932 pending name prompt cancels on navigation",
+      "430x932 prior modal closes before delayed name prompt appears once",
+      "430x932 name prompt geometry and keyboard focus cycle",
+      "430x932 later suppresses this page session and preserves the default name",
+      "430x932 default name prompt reappears in a new page session",
+      "430x932 invalid names retain input and do not reach persistence",
+      "430x932 failed name save keeps the dialog and input without ranking sync",
+      "430x932 IME Enter and Escape do not save or dismiss; completed name saves once",
+      "430x932 keyboard-sized viewport keeps input, submit and later reachable",
+      "844x390 zero remaining, ended labels, details available",
+      "844x390 gate geometry",
+      "844x390 end of gate scroll is reachable",
+      "844x390 dossier geometry primary",
+      "844x390 detail return preserves DOM, scroll and focus primary",
+      "844x390 zero quota unchanged after primary",
+      "844x390 dossier geometry x",
+      "844x390 detail return preserves DOM, scroll and focus x",
+      "844x390 zero quota unchanged after x",
+      "844x390 dossier geometry escape",
+      "844x390 detail return preserves DOM, scroll and focus escape",
+      "844x390 zero quota unchanged after escape",
+      "844x390 tabs still respond after details",
+      "844x390 JST midnight return restores 3 attempts without rebuilding gate",
+      "844x390 details consume no attempts and challenge has one handler",
+      "844x390 current notice count, archived absent and three current guides",
+      "844x390 notice geometry",
+      "844x390 live server notice remains conditional",
+      "844x390 name scheduler skips existing names and guarded screens",
+      "844x390 pending name prompt cancels on navigation",
+      "844x390 prior modal closes before delayed name prompt appears once",
+      "844x390 name prompt geometry and keyboard focus cycle",
+      "844x390 later suppresses this page session and preserves the default name",
+      "844x390 default name prompt reappears in a new page session",
+      "844x390 invalid names retain input and do not reach persistence",
+      "844x390 failed name save keeps the dialog and input without ranking sync",
+      "844x390 IME Enter and Escape do not save or dismiss; completed name saves once",
+      "844x390 keyboard-sized viewport keeps input, submit and later reachable"
+    ],
+    "scrollports": [
+      {
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "selector": ".boss-gate-modal-v2 [data-boss-gate-panel=\"endgame\"]",
+        "max": 1868,
+        "top": 1868,
+        "endTop": 416.796875,
+        "endBottom": 448.796875,
+        "viewportBottom": 461.265625,
+        "viewportTop": 164.109375,
+        "visibleTop": 164.109375,
+        "visibleBottom": 461.109375,
+        "hitTarget": true,
+        "ancestors": [
+          {
+            "tag": "ARTICLE",
+            "className": "endgame-gate-entry exhausted",
+            "panel": null,
+            "selected": false,
+            "display": "grid",
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "touchAction": "auto",
+            "clientHeight": 113,
+            "scrollHeight": 113,
+            "scrollTop": 0,
+            "top": 336.296875,
+            "bottom": 448.796875
+          },
+          {
+            "tag": "SECTION",
+            "className": "",
+            "panel": "endgame",
+            "selected": true,
+            "display": "block",
+            "overflowX": "hidden",
+            "overflowY": "auto",
+            "touchAction": "pan-y",
+            "clientHeight": 297,
+            "scrollHeight": 2165,
+            "scrollTop": 1868,
+            "top": 164.109375,
+            "bottom": 461.265625
+          },
+          {
+            "tag": "DIV",
+            "className": "boss-gate-v2",
+            "panel": null,
+            "selected": false,
+            "display": "grid",
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "touchAction": "auto",
+            "clientHeight": 348,
+            "scrollHeight": 348,
+            "scrollTop": 0,
+            "top": 113.109375,
+            "bottom": 461.265625
+          },
+          {
+            "tag": "DIV",
+            "className": "game-modal-body",
+            "panel": null,
+            "selected": false,
+            "display": "grid",
+            "overflowX": "hidden",
+            "overflowY": "auto",
+            "touchAction": "auto",
+            "clientHeight": 348,
+            "scrollHeight": 348,
+            "scrollTop": 0,
+            "top": 113.109375,
+            "bottom": 461.265625
+          },
+          {
+            "tag": "DIV",
+            "className": "game-modal-card",
+            "panel": null,
+            "selected": false,
+            "display": "flex",
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "touchAction": "auto",
+            "clientHeight": 505,
+            "scrollHeight": 505,
+            "scrollTop": 0,
+            "top": 22.71875,
+            "bottom": 545.265625
+          },
+          {
+            "tag": "DIV",
+            "className": "game-modal test-endgame-modal boss-gate-modal-v2",
+            "panel": null,
+            "selected": false,
+            "display": "grid",
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "touchAction": "auto",
+            "clientHeight": 568,
+            "scrollHeight": 568,
+            "scrollTop": 0,
+            "top": 0,
+            "bottom": 568
+          },
+          {
+            "tag": "DIV",
+            "className": "",
+            "panel": null,
+            "selected": false,
+            "display": "block",
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "touchAction": "auto",
+            "clientHeight": 568,
+            "scrollHeight": 568,
+            "scrollTop": 0,
+            "top": 0,
+            "bottom": 568
+          },
+          {
+            "tag": "BODY",
+            "className": "",
+            "panel": null,
+            "selected": false,
+            "display": "block",
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "touchAction": "auto",
+            "clientHeight": 568,
+            "scrollHeight": 568,
+            "scrollTop": 0,
+            "top": 0,
+            "bottom": 568
+          },
+          {
+            "tag": "HTML",
+            "className": "",
+            "panel": null,
+            "selected": false,
+            "display": "block",
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "touchAction": "auto",
+            "clientHeight": 568,
+            "scrollHeight": 568,
+            "scrollTop": 0,
+            "top": 0,
+            "bottom": 568
+          }
+        ]
+      },
+      {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "selector": ".boss-gate-modal-v2 [data-boss-gate-panel=\"endgame\"]",
+        "max": 1614,
+        "top": 1614,
+        "endTop": 681.84375,
+        "endBottom": 713.84375,
+        "viewportBottom": 726.234375,
+        "viewportTop": 175.15625,
+        "visibleTop": 175.15625,
+        "visibleBottom": 726.15625,
+        "hitTarget": true,
+        "ancestors": [
+          {
+            "tag": "ARTICLE",
+            "className": "endgame-gate-entry exhausted",
+            "panel": null,
+            "selected": false,
+            "display": "grid",
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "touchAction": "auto",
+            "clientHeight": 113,
+            "scrollHeight": 113,
+            "scrollTop": 0,
+            "top": 601.34375,
+            "bottom": 713.84375
+          },
+          {
+            "tag": "SECTION",
+            "className": "",
+            "panel": "endgame",
+            "selected": true,
+            "display": "block",
+            "overflowX": "hidden",
+            "overflowY": "auto",
+            "touchAction": "pan-y",
+            "clientHeight": 551,
+            "scrollHeight": 2165,
+            "scrollTop": 1614,
+            "top": 175.15625,
+            "bottom": 726.234375
+          },
+          {
+            "tag": "DIV",
+            "className": "boss-gate-v2",
+            "panel": null,
+            "selected": false,
+            "display": "grid",
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "touchAction": "auto",
+            "clientHeight": 602,
+            "scrollHeight": 602,
+            "scrollTop": 0,
+            "top": 124.15625,
+            "bottom": 726.234375
+          },
+          {
+            "tag": "DIV",
+            "className": "game-modal-body",
+            "panel": null,
+            "selected": false,
+            "display": "grid",
+            "overflowX": "hidden",
+            "overflowY": "auto",
+            "touchAction": "auto",
+            "clientHeight": 602,
+            "scrollHeight": 602,
+            "scrollTop": 0,
+            "top": 124.15625,
+            "bottom": 726.234375
+          },
+          {
+            "tag": "DIV",
+            "className": "game-modal-card",
+            "panel": null,
+            "selected": false,
+            "display": "flex",
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "touchAction": "auto",
+            "clientHeight": 758,
+            "scrollHeight": 758,
+            "scrollTop": 0,
+            "top": 33.765625,
+            "bottom": 810.234375
+          },
+          {
+            "tag": "DIV",
+            "className": "game-modal test-endgame-modal boss-gate-modal-v2",
+            "panel": null,
+            "selected": false,
+            "display": "grid",
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "touchAction": "auto",
+            "clientHeight": 844,
+            "scrollHeight": 844,
+            "scrollTop": 0,
+            "top": 0,
+            "bottom": 844
+          },
+          {
+            "tag": "DIV",
+            "className": "",
+            "panel": null,
+            "selected": false,
+            "display": "block",
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "touchAction": "auto",
+            "clientHeight": 844,
+            "scrollHeight": 844,
+            "scrollTop": 0,
+            "top": 0,
+            "bottom": 844
+          },
+          {
+            "tag": "BODY",
+            "className": "",
+            "panel": null,
+            "selected": false,
+            "display": "block",
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "touchAction": "auto",
+            "clientHeight": 844,
+            "scrollHeight": 844,
+            "scrollTop": 0,
+            "top": 0,
+            "bottom": 844
+          },
+          {
+            "tag": "HTML",
+            "className": "",
+            "panel": null,
+            "selected": false,
+            "display": "block",
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "touchAction": "auto",
+            "clientHeight": 844,
+            "scrollHeight": 844,
+            "scrollTop": 0,
+            "top": 0,
+            "bottom": 844
+          }
+        ]
+      },
+      {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "selector": ".boss-gate-modal-v2 [data-boss-gate-panel=\"endgame\"]",
+        "max": 1543,
+        "top": 1543,
+        "endTop": 761.359375,
+        "endBottom": 793.359375,
+        "viewportBottom": 805.71875,
+        "viewportTop": 183.671875,
+        "visibleTop": 183.671875,
+        "visibleBottom": 805.671875,
+        "hitTarget": true,
+        "ancestors": [
+          {
+            "tag": "ARTICLE",
+            "className": "endgame-gate-entry exhausted",
+            "panel": null,
+            "selected": false,
+            "display": "grid",
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "touchAction": "auto",
+            "clientHeight": 113,
+            "scrollHeight": 113,
+            "scrollTop": 0,
+            "top": 680.859375,
+            "bottom": 793.359375
+          },
+          {
+            "tag": "SECTION",
+            "className": "",
+            "panel": "endgame",
+            "selected": true,
+            "display": "block",
+            "overflowX": "hidden",
+            "overflowY": "auto",
+            "touchAction": "pan-y",
+            "clientHeight": 622,
+            "scrollHeight": 2165,
+            "scrollTop": 1543,
+            "top": 183.671875,
+            "bottom": 805.71875
+          },
+          {
+            "tag": "DIV",
+            "className": "boss-gate-v2",
+            "panel": null,
+            "selected": false,
+            "display": "grid",
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "touchAction": "auto",
+            "clientHeight": 673,
+            "scrollHeight": 673,
+            "scrollTop": 0,
+            "top": 132.671875,
+            "bottom": 805.71875
+          },
+          {
+            "tag": "DIV",
+            "className": "game-modal-body",
+            "panel": null,
+            "selected": false,
+            "display": "grid",
+            "overflowX": "hidden",
+            "overflowY": "auto",
+            "touchAction": "auto",
+            "clientHeight": 673,
+            "scrollHeight": 673,
+            "scrollTop": 0,
+            "top": 132.671875,
+            "bottom": 805.71875
+          },
+          {
+            "tag": "DIV",
+            "className": "game-modal-card",
+            "panel": null,
+            "selected": false,
+            "display": "flex",
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "touchAction": "auto",
+            "clientHeight": 839,
+            "scrollHeight": 839,
+            "scrollTop": 0,
+            "top": 37.28125,
+            "bottom": 894.71875
+          },
+          {
+            "tag": "DIV",
+            "className": "game-modal test-endgame-modal boss-gate-modal-v2",
+            "panel": null,
+            "selected": false,
+            "display": "grid",
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "touchAction": "auto",
+            "clientHeight": 932,
+            "scrollHeight": 932,
+            "scrollTop": 0,
+            "top": 0,
+            "bottom": 932
+          },
+          {
+            "tag": "DIV",
+            "className": "",
+            "panel": null,
+            "selected": false,
+            "display": "block",
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "touchAction": "auto",
+            "clientHeight": 932,
+            "scrollHeight": 932,
+            "scrollTop": 0,
+            "top": 0,
+            "bottom": 932
+          },
+          {
+            "tag": "BODY",
+            "className": "",
+            "panel": null,
+            "selected": false,
+            "display": "block",
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "touchAction": "auto",
+            "clientHeight": 932,
+            "scrollHeight": 932,
+            "scrollTop": 0,
+            "top": 0,
+            "bottom": 932
+          },
+          {
+            "tag": "HTML",
+            "className": "",
+            "panel": null,
+            "selected": false,
+            "display": "block",
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "touchAction": "auto",
+            "clientHeight": 932,
+            "scrollHeight": 932,
+            "scrollTop": 0,
+            "top": 0,
+            "bottom": 932
+          }
+        ]
+      },
+      {
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "selector": ".boss-gate-modal-v2 [data-boss-gate-panel=\"endgame\"]",
+        "max": 1408,
+        "top": 1408,
+        "endTop": 189.578125,
+        "endBottom": 265.078125,
+        "viewportBottom": 277,
+        "viewportTop": 170.390625,
+        "visibleTop": 170.390625,
+        "visibleBottom": 277.390625,
+        "hitTarget": true,
+        "ancestors": [
+          {
+            "tag": "ARTICLE",
+            "className": "endgame-gate-entry exhausted",
+            "panel": null,
+            "selected": false,
+            "display": "grid",
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "touchAction": "auto",
+            "clientHeight": 76,
+            "scrollHeight": 76,
+            "scrollTop": 0,
+            "top": 189.578125,
+            "bottom": 265.078125
+          },
+          {
+            "tag": "SECTION",
+            "className": "",
+            "panel": "endgame",
+            "selected": true,
+            "display": "block",
+            "overflowX": "hidden",
+            "overflowY": "auto",
+            "touchAction": "pan-y",
+            "clientHeight": 107,
+            "scrollHeight": 1515,
+            "scrollTop": 1408,
+            "top": 170.390625,
+            "bottom": 277
+          },
+          {
+            "tag": "DIV",
+            "className": "boss-gate-v2",
+            "panel": null,
+            "selected": false,
+            "display": "grid",
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "touchAction": "auto",
+            "clientHeight": 158,
+            "scrollHeight": 158,
+            "scrollTop": 0,
+            "top": 119.390625,
+            "bottom": 277
+          },
+          {
+            "tag": "DIV",
+            "className": "game-modal-body",
+            "panel": null,
+            "selected": false,
+            "display": "grid",
+            "overflowX": "hidden",
+            "overflowY": "auto",
+            "touchAction": "auto",
+            "clientHeight": 158,
+            "scrollHeight": 158,
+            "scrollTop": 0,
+            "top": 119.390625,
+            "bottom": 277
+          },
+          {
+            "tag": "DIV",
+            "className": "game-modal-card",
+            "panel": null,
+            "selected": false,
+            "display": "flex",
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "touchAction": "auto",
+            "clientHeight": 332,
+            "scrollHeight": 332,
+            "scrollTop": 0,
+            "top": 20,
+            "bottom": 370
+          },
+          {
+            "tag": "DIV",
+            "className": "game-modal test-endgame-modal boss-gate-modal-v2",
+            "panel": null,
+            "selected": false,
+            "display": "grid",
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "touchAction": "auto",
+            "clientHeight": 390,
+            "scrollHeight": 390,
+            "scrollTop": 0,
+            "top": 0,
+            "bottom": 390
+          },
+          {
+            "tag": "DIV",
+            "className": "",
+            "panel": null,
+            "selected": false,
+            "display": "block",
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "touchAction": "auto",
+            "clientHeight": 390,
+            "scrollHeight": 390,
+            "scrollTop": 0,
+            "top": 0,
+            "bottom": 390
+          },
+          {
+            "tag": "BODY",
+            "className": "",
+            "panel": null,
+            "selected": false,
+            "display": "block",
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "touchAction": "auto",
+            "clientHeight": 390,
+            "scrollHeight": 390,
+            "scrollTop": 0,
+            "top": 0,
+            "bottom": 390
+          },
+          {
+            "tag": "HTML",
+            "className": "",
+            "panel": null,
+            "selected": false,
+            "display": "block",
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "touchAction": "auto",
+            "clientHeight": 390,
+            "scrollHeight": 390,
+            "scrollTop": 0,
+            "top": 0,
+            "bottom": 390
+          }
+        ]
+      }
+    ],
+    "scrollRestorations": [
+      {
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "method": "primary",
+        "expected": 751,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 297,
+          "scrollHeight": 2165
+        },
+        "requested": 751,
+        "scroll": 751,
+        "maxScroll": 1868,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 0,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "method": "x",
+        "expected": 751,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 297,
+          "scrollHeight": 2165
+        },
+        "requested": 751,
+        "scroll": 751,
+        "maxScroll": 1868,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 0,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "method": "escape",
+        "expected": 976,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 297,
+          "scrollHeight": 2165
+        },
+        "requested": 976,
+        "scroll": 976,
+        "maxScroll": 1868,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 0,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "method": "primary",
+        "expected": 301,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 297,
+          "scrollHeight": 2165
+        },
+        "requested": 301,
+        "scroll": 301,
+        "maxScroll": 1734,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 3,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "method": "x",
+        "expected": 370,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 297,
+          "scrollHeight": 2031
+        },
+        "requested": 370,
+        "scroll": 370,
+        "maxScroll": 1734,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 1,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "method": "primary",
+        "expected": 624,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 551,
+          "scrollHeight": 2165
+        },
+        "requested": 624,
+        "scroll": 624,
+        "maxScroll": 1614,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 0,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "method": "x",
+        "expected": 624,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 551,
+          "scrollHeight": 2165
+        },
+        "requested": 624,
+        "scroll": 624,
+        "maxScroll": 1614,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 0,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "method": "escape",
+        "expected": 624,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 551,
+          "scrollHeight": 2165
+        },
+        "requested": 624,
+        "scroll": 624,
+        "maxScroll": 1614,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 0,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "method": "primary",
+        "expected": 174,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 551,
+          "scrollHeight": 2165
+        },
+        "requested": 174,
+        "scroll": 174,
+        "maxScroll": 1480,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 3,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "method": "x",
+        "expected": 0,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 551,
+          "scrollHeight": 2031
+        },
+        "requested": 0,
+        "scroll": 0,
+        "maxScroll": 1480,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 1,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "method": "primary",
+        "expected": 588,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 622,
+          "scrollHeight": 2165
+        },
+        "requested": 588,
+        "scroll": 588,
+        "maxScroll": 1543,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 0,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "method": "x",
+        "expected": 588,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 622,
+          "scrollHeight": 2165
+        },
+        "requested": 588,
+        "scroll": 588,
+        "maxScroll": 1543,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 0,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "method": "escape",
+        "expected": 588,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 622,
+          "scrollHeight": 2165
+        },
+        "requested": 588,
+        "scroll": 588,
+        "maxScroll": 1543,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 0,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "method": "primary",
+        "expected": 138,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 622,
+          "scrollHeight": 2165
+        },
+        "requested": 138,
+        "scroll": 138,
+        "maxScroll": 1409,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 3,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "method": "x",
+        "expected": 0,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 622,
+          "scrollHeight": 2031
+        },
+        "requested": 0,
+        "scroll": 0,
+        "maxScroll": 1409,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 1,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "method": "primary",
+        "expected": 581,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 107,
+          "scrollHeight": 1515
+        },
+        "requested": 581,
+        "scroll": 581,
+        "maxScroll": 1408,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 0,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "method": "x",
+        "expected": 641,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 107,
+          "scrollHeight": 1515
+        },
+        "requested": 641,
+        "scroll": 641,
+        "maxScroll": 1408,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 0,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "method": "escape",
+        "expected": 732,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 107,
+          "scrollHeight": 1515
+        },
+        "requested": 732,
+        "scroll": 732,
+        "maxScroll": 1408,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 0,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "method": "primary",
+        "expected": 279,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 107,
+          "scrollHeight": 1515
+        },
+        "requested": 279,
+        "scroll": 279,
+        "maxScroll": 1274,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 3,
+        "saves": 0,
+        "challenges": 0
+      },
+      {
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "method": "x",
+        "expected": 315,
+        "clamped": false,
+        "scrollport": {
+          "selector": "[data-boss-gate-panel=\"endgame\"]",
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "clientHeight": 107,
+          "scrollHeight": 1381
+        },
+        "requested": 315,
+        "scroll": 315,
+        "maxScroll": 1274,
+        "sameGate": true,
+        "sameScroller": true,
+        "sameFocus": true,
+        "tab": "endgame",
+        "remaining": 1,
+        "saves": 0,
+        "challenges": 0
+      }
+    ],
+    "nameGeometry": [
+      {
+        "phase": "normal",
+        "viewport": {
+          "width": 320,
+          "height": 568,
+          "visualHeight": 568
+        },
+        "card": {
+          "left": 10,
+          "right": 310,
+          "top": 39.984375,
+          "bottom": 528,
+          "width": 300,
+          "height": 488.015625
+        },
+        "later": {
+          "left": 31,
+          "right": 274,
+          "top": 465,
+          "bottom": 509,
+          "width": 243,
+          "height": 44
+        },
+        "body": {
+          "width": 243,
+          "scrollWidth": 243,
+          "height": 390,
+          "scrollHeight": 390,
+          "overflowY": "auto"
+        },
+        "inputFont": 18,
+        "documentWidth": 320,
+        "role": "dialog",
+        "ariaModal": "true",
+        "title": "冒険者名を決めよう"
+      },
+      {
+        "phase": "keyboard-sized",
+        "viewport": {
+          "width": 320,
+          "height": 320,
+          "visualHeight": 320
+        },
+        "card": {
+          "left": 10,
+          "right": 310,
+          "top": 10,
+          "bottom": 310,
+          "width": 300,
+          "height": 300
+        },
+        "later": {
+          "left": 31,
+          "right": 274,
+          "top": 249,
+          "bottom": 293,
+          "width": 243,
+          "height": 44
+        },
+        "body": {
+          "width": 243,
+          "scrollWidth": 243,
+          "height": 214,
+          "scrollHeight": 390,
+          "overflowY": "auto"
+        },
+        "inputFont": 18,
+        "documentWidth": 320,
+        "role": "dialog",
+        "ariaModal": "true",
+        "title": "冒険者名を決めよう"
+      },
+      {
+        "phase": "normal",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "visualHeight": 844
+        },
+        "card": {
+          "left": 10,
+          "right": 380,
+          "top": 162.53125,
+          "bottom": 681.453125,
+          "width": 370,
+          "height": 518.921875
+        },
+        "later": {
+          "left": 37,
+          "right": 338,
+          "top": 616.453125,
+          "bottom": 660.453125,
+          "width": 301,
+          "height": 44
+        },
+        "body": {
+          "width": 301,
+          "scrollWidth": 301,
+          "height": 415,
+          "scrollHeight": 415,
+          "overflowY": "auto"
+        },
+        "inputFont": 18,
+        "documentWidth": 390,
+        "role": "dialog",
+        "ariaModal": "true",
+        "title": "冒険者名を決めよう"
+      },
+      {
+        "phase": "keyboard-sized",
+        "viewport": {
+          "width": 390,
+          "height": 320,
+          "visualHeight": 320
+        },
+        "card": {
+          "left": 10,
+          "right": 380,
+          "top": 10,
+          "bottom": 310,
+          "width": 370,
+          "height": 300
+        },
+        "later": {
+          "left": 37,
+          "right": 338,
+          "top": 249,
+          "bottom": 293,
+          "width": 301,
+          "height": 44
+        },
+        "body": {
+          "width": 301,
+          "scrollWidth": 301,
+          "height": 214,
+          "scrollHeight": 415,
+          "overflowY": "auto"
+        },
+        "inputFont": 18,
+        "documentWidth": 390,
+        "role": "dialog",
+        "ariaModal": "true",
+        "title": "冒険者名を決めよう"
+      },
+      {
+        "phase": "normal",
+        "viewport": {
+          "width": 430,
+          "height": 932,
+          "visualHeight": 932
+        },
+        "card": {
+          "left": 10,
+          "right": 420,
+          "top": 199.109375,
+          "bottom": 732.875,
+          "width": 410,
+          "height": 533.765625
+        },
+        "later": {
+          "left": 37,
+          "right": 378,
+          "top": 667.875,
+          "bottom": 711.875,
+          "width": 341,
+          "height": 44
+        },
+        "body": {
+          "width": 341,
+          "scrollWidth": 341,
+          "height": 430,
+          "scrollHeight": 430,
+          "overflowY": "auto"
+        },
+        "inputFont": 18,
+        "documentWidth": 430,
+        "role": "dialog",
+        "ariaModal": "true",
+        "title": "冒険者名を決めよう"
+      },
+      {
+        "phase": "keyboard-sized",
+        "viewport": {
+          "width": 430,
+          "height": 320,
+          "visualHeight": 320
+        },
+        "card": {
+          "left": 10,
+          "right": 420,
+          "top": 10,
+          "bottom": 310,
+          "width": 410,
+          "height": 300
+        },
+        "later": {
+          "left": 37,
+          "right": 378,
+          "top": 249,
+          "bottom": 293,
+          "width": 341,
+          "height": 44
+        },
+        "body": {
+          "width": 341,
+          "scrollWidth": 341,
+          "height": 214,
+          "scrollHeight": 430,
+          "overflowY": "auto"
+        },
+        "inputFont": 18,
+        "documentWidth": 430,
+        "role": "dialog",
+        "ariaModal": "true",
+        "title": "冒険者名を決めよう"
+      },
+      {
+        "phase": "normal",
+        "viewport": {
+          "width": 844,
+          "height": 390,
+          "visualHeight": 390
+        },
+        "card": {
+          "left": 152,
+          "right": 692,
+          "top": 10,
+          "bottom": 380,
+          "width": 540,
+          "height": 370
+        },
+        "later": {
+          "left": 179,
+          "right": 650,
+          "top": 319,
+          "bottom": 363,
+          "width": 471,
+          "height": 44
+        },
+        "body": {
+          "width": 471,
+          "scrollWidth": 471,
+          "height": 284,
+          "scrollHeight": 451,
+          "overflowY": "auto"
+        },
+        "inputFont": 18,
+        "documentWidth": 844,
+        "role": "dialog",
+        "ariaModal": "true",
+        "title": "冒険者名を決めよう"
+      },
+      {
+        "phase": "keyboard-sized",
+        "viewport": {
+          "width": 844,
+          "height": 320,
+          "visualHeight": 320
+        },
+        "card": {
+          "left": 152,
+          "right": 692,
+          "top": 10,
+          "bottom": 310,
+          "width": 540,
+          "height": 300
+        },
+        "later": {
+          "left": 179,
+          "right": 650,
+          "top": 249,
+          "bottom": 293,
+          "width": 471,
+          "height": 44
+        },
+        "body": {
+          "width": 471,
+          "scrollWidth": 471,
+          "height": 214,
+          "scrollHeight": 451,
+          "overflowY": "auto"
+        },
+        "inputFont": 18,
+        "documentWidth": 844,
+        "role": "dialog",
+        "ariaModal": "true",
+        "title": "冒険者名を決めよう"
+      }
+    ],
+    "failures": [],
+    "pageErrors": [],
+    "resourceErrors": [],
+    "externalRequests": []
+  },
+  "artifact": {
+    "id": 16273549050,
+    "name": "build628-browser",
+    "bytes": 986871,
+    "sha256": "a985c490ff567ce37a0caea8f5fd59fe99eaa41130aad71f573de998ad494c1b"
+  },
+  "limitations": [
+    "Isolated presentation and interaction fixture; no public player saves or live accounts were used.",
+    "Chromium verification does not constitute testing on a physical iPhone in Safari."
+  ]
+}
