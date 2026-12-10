@@ -34,6 +34,7 @@ const CODE_REWARDS=Object.freeze({
   ,"9d5c12ceb74d9ad485bdd55dbdc12916cd52e36ed38bbfbbab40f4920687b2ab":"mythicPackHide"
 });
 
+const GM_CHAPTER_TWO_SKIP_HASH="76c784b7ea1def9395ccef075d4c05a8ea8982ad9ab85260b38c8ef1496ea433";
 const GM_FLOOR99_HASH="623175bfb0aa02aa1abed1a8ea8f61a7082219a889bb05e6045e7f3beb84fbfd";
 const GM_FINALE_PACK_HASH="2225505eec400f3b7390af9f7cea986e9f7fb7c1a97ac648961b941b781ebce3";
 const GM_PROGRESS_PACK_HASH="55c5c028f98cd1991d73c2c031a40b84e7a673eb7950291490c982eddfdfd3cf";
@@ -293,9 +294,40 @@ export function applySerialReward(state,rewardId){
   };
 }
 
+// GM-only simulated chapter II completion. No loot, combat records, or stats are awarded.
+const gmSkipCount643=value=>Math.max(1,Math.min(1e9,Math.floor(Number(value)||0)));
+const gmSkipRecord643=value=>value&&typeof value==="object"&&!Array.isArray(value)?value:{};
+export function validateGmChapterTwoSkip643(state){
+ if(!state?.player)return{ok:false,message:"セーブデータを確認してください。"};
+ const p=state.chapterTwo376,c=state.campaign100,m=state.primordial422,o=state.onlineParty;
+ if(state.player.inRun||state.activeBattle||state.expeditionSnapshot||p?.run?.pending||Object.values(p?.runs378??{}).some(r=>r?.pending)||m?.attempt||c?.finalSessionPending||o?.progressIsolation?.activeGuestSession||o?.activeExpeditionRunId||o?.activeManualExploreRunId)return{ok:false,message:"探索・戦闘・オンライン遠征を終了してから拠点で使用してください。"};
+ if(Number(p?.areaClears378?.[4])>0&&m?.cleared===true&&m?.endingRead===true)return{ok:false,message:"第2章はすでにクリア済みです。"};
+ return{ok:true};
+}
+export function applyGmChapterTwoSkip643(state){
+ const check=validateGmChapterTwoSkip643(state);if(!check.ok)return check;
+ // Preserve the real first-chapter receipts and highest floor. Where the
+ // first-chapter gate is not met, only the campaign unlock flags are simulated.
+ const c=gmSkipRecord643(state.campaign100),arena=c.heroEncounters310?.finalArena??{},f=c.floors?.["100"],wins=new Set(["complete","narrow","all-preempted"]);
+ const firstUnlocked=f?.bossDefeated===true||f?.cleared===true||c.finalUnlocked===true||Number(state.player.maxFloor)>=100;
+ const firstWon=c.finalCompleted===true||(arena.completed===true&&wins.has(arena.lastEnding))||(Array.isArray(c.reincarnation319?.history)&&c.reincarnation319.history.some(r=>r?.victorious===true&&wins.has(r.ending)));
+ if(!firstUnlocked||!firstWon){state.campaign100={...c,finalUnlocked:true,finalCompleted:true};}
+ const p=gmSkipRecord643(state.chapterTwo376),areaClears378={...gmSkipRecord643(p.areaClears378)},stories378={...gmSkipRecord643(p.stories378)};
+ for(let area=0;area<5;area++)areaClears378[area]=gmSkipCount643(areaClears378[area]);
+ for(let area=1;area<5;area++)for(const phase of ["intro","outro"]){const kind="area"+area+"-"+phase;stories378[kind]={...gmSkipRecord643(stories378[kind]),complete:true};}
+ stories378.ending={...gmSkipRecord643(stories378.ending),complete:true};
+ state.chapterTwo376={...p,version:p.version??1,introComplete:true,epilogueComplete:true,clears:gmSkipCount643(Math.max(Number(p.clears)||0,areaClears378[0])),serial:p.serial??0,run:null,runs378:{...gmSkipRecord643(p.runs378)},areaClears378,stories378,endingComplete378:true,alliance380:{...gmSkipRecord643(p.alliance380),presentationAcknowledged396:true},dungeonHint377:false};
+ const m=gmSkipRecord643(state.primordial422),dialogues={...gmSkipRecord643(m.dialogues)};
+ for(const kind of ["introduction","audience","ending"])dialogues[kind]={...gmSkipRecord643(dialogues[kind]),complete:true};
+ state.primordial422={...m,phase:"cleared",cleared:true,introRead:true,endingRead:true,completionSeen424:true,wins:gmSkipCount643(m.wins),serial:m.serial??0,position:{x:10,y:19},attempt:null,dialogues};
+ state.gameMaster={...gmSkipRecord643(state.gameMaster),chapterTwoSkip643:{at:new Date().toISOString(),simulated:true}};
+ return{ok:true,kind:"chapterTwoSkip643",message:"第2章をGM模擬クリア状態にしました。ホームのダンジョンから第三章を選択できます。"};
+}
+
 export async function validateGameMasterCode(state,rawCode){
  const normalized=normalizeSerialInput(rawCode);if(!normalized)return{ok:false,message:"GMコードを入力してください。"};let hash;
  try{hash=await sha256(normalized)}catch(error){return{ok:false,message:error.message}}
+ if(hash===GM_CHAPTER_TWO_SKIP_HASH){const check=validateGmChapterTwoSkip643(state);return check.ok?{ok:true,kind:"chapterTwoSkip643"}:check}
  if(hash===GM_FLOOR99_HASH)return{ok:true,kind:"floor99Unlock362"};
  if(hash===GM_FINALE_PACK_HASH){const check=validateGmFinalePack(state);return check.ok?{ok:true,kind:"finalePack359"}:check}
  if(hash===GM_PROGRESS_PACK_HASH){const check=validateGmProgressPack(state);return check.ok?{ok:true,kind:"progressPack356"}:check}
@@ -307,6 +339,7 @@ export async function validateGameMasterCode(state,rawCode){
 }
 
 export function applyGameMasterReward(state,kind="grant"){
+ if(kind==="chapterTwoSkip643")return applyGmChapterTwoSkip643(state);
  if(kind==="floor99Unlock362"){state.settings??={};state.settings.gmFloorUnlockMax=Math.max(99,Number(state.settings.gmFloorUnlockMax)||0,Number(state.gameMaster?.floorUnlockMax)||0);return{ok:true,kind,message:"試運転用：99階まで出発先を解放しました。ホームのダンジョンから99階を選択できます。"};}
  if(kind==="finalePack359")return applyGmFinalePack(state);
  if(kind==="progressPack356")return applyGmProgressPack(state);
