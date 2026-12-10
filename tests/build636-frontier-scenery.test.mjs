@@ -7,7 +7,8 @@ import {PROP_KINDS636,frontierPropPng636} from '../tools/build636/frontier-props
 import {frontierScenery636,FRONTIER_ROOM_PROPS636} from '../src/chapterThree/FrontierScenery636.js';
 import {createChapterThreePreviewRun634,chapterThreePreviewWorld634} from '../src/chapterThree/ChapterThreePreview634.js';
 import {activeNoticeDefinitions,unreadNoticeIds} from '../src/core/NoticeSystem.js';
-const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+import {undoFrontier637} from './helpers/build637-expected-delta.mjs';
+const read=p=>undoFrontier637(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const old=p=>execFileSync('git',['show','d35417b824911cffc3fe85ed724093e12112a0a9:'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
 test('six original indexed transparent scenery PNGs decode correctly and are reproducible',()=>{
  for(const k of PROP_KINDS636){
@@ -41,7 +42,7 @@ test('only the preview renderer gains a scenery branch; regular UI, battle, maps
  const main=old('src/main.js').replace("function drawExploreDecoration(decoration,theme){\n","function drawExploreDecoration(decoration,theme){\n if(game?.preview634&&decoration.type==='frontierScenery636'){drawExplorationGroundAsset(decoration,cachedExplorationImage(decoration.asset),decoration.scale);return;}\n").replace('第3章専用の地形素材を試作しています。','第3章専用の地形と建物・旗などの装飾を試作しています。');assert.equal(read('src/main.js'),main);
  const preview=old('src/chapterThree/ChapterThreePreview634.js').replace('// Temporary prototype content;',"import {frontierScenery636} from './FrontierScenery636.js';\n\n// Temporary prototype content;").replace('decorations:[],bosses:','decorations:frontierScenery636(run),bosses:');assert.equal(read('src/chapterThree/ChapterThreePreview634.js'),preview);
  const prior=JSON.parse(read('world-raid-offline635-assets.json')),current=JSON.parse(read('world-raid-offline636-assets.json'));assert.deepEqual(current,[...prior,'./src/chapterThree/FrontierScenery636.js']);assert.ok(!current.some(x=>x.includes('/chapter-three/prop-')));
- const config=read('src/core/config.js');assert.equal(config,old('src/core/config.js').replace('APP_VERSION="3.1.314"','APP_VERSION="3.1.315"'));
+ const config=read('src/core/config.js');assert.equal(config,old('src/core/config.js').replace('APP_VERSION="3.1.314"','APP_VERSION="3.1.316"'));
  const s={chapterTwo376:{areaClears378:{4:1}},primordial422:{cleared:true,endingRead:false}};assert.equal(activeNoticeDefinitions(s).some(n=>n.id==='build636-chapter-three-frontier-scenery'),false);
  s.primordial422.endingRead=true;assert.equal(unreadNoticeIds(s).includes('build636-chapter-three-frontier-scenery'),true);
 });
