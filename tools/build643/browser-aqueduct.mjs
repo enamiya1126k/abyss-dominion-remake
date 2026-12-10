@@ -408,7 +408,10 @@ try{
      assert.equal(await frame.locator('.formation-member').filter({hasText:'裂風狼ヴェイラ'}).count(),1);
      await frame.locator('#backFormation').tap();await frame.locator('.explore-screen[data-scenery^="chapter-three-aqueduct-"]').waitFor();
      await frame.locator('#miniMap').tap();await map.waitFor();
-     assert.equal(await map.locator('[data-ch2-map-room]').count(),6);
+     // The shared map deliberately shows only visited rooms and their adjacent frontier.
+     assert.deepEqual(await map.locator('[data-ch2-map-room]').evaluateAll(nodes=>nodes.map(n=>n.dataset.ch2MapRoom)),['0','1']);
+     assert.match(await map.locator('[data-ch2-map-room="0"]').textContent(),/門の向こう岸/);
+     assert.match(await map.locator('[data-ch2-map-room="1"]').textContent(),/未探索の区画/);
      await frame.locator('.game-modal').last().locator('[data-modal-primary]').tap();
      await frame.locator('#exploreAutoToggle').tap();
      const receipt643=frame.locator('[data-aqueduct-receipt643]');
@@ -417,6 +420,10 @@ try{
      await receipt643.filter({hasText:'時刻の記録'}).waitFor({timeout:100000});
      await receipt643.locator('[data-aqueduct-complete643]').waitFor({timeout:100000});
      await page.screenshot({path:path.join(OUT,label+'-aqueduct-complete.png')});
+     await frame.locator('.game-modal').last().locator('[data-modal-primary]').tap();
+     await frame.locator('#miniMap').tap();await map.waitFor();
+     assert.deepEqual(await map.locator('[data-ch2-map-room]').evaluateAll(nodes=>nodes.map(n=>n.dataset.ch2MapRoom)),['0','1','2','3','4','5']);
+     assert.equal(await map.locator('[data-ch2-map-room]').filter({hasText:'未探索の区画'}).count(),0);
      await frame.locator('.game-modal').last().locator('[data-modal-primary]').tap();
      await frame.locator('[data-ch2-help]').tap();const aqueductHelp=frame.locator('[data-aqueduct-help643]');
      await aqueductHelp.waitFor();assert.match(await aqueductHelp.textContent(),/観測記録 3\/3/);
