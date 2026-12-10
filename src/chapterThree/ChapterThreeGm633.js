@@ -53,17 +53,19 @@ export function prepareChapterThreePreview633(source,{statsFor,mpFor}={}){
 }
 // Bind only while the eligible Chapter III tab is displayed. A late network
 // response must not launch a battle after navigation, reset or modal closure.
-export function bindChapterThreeGm633(modal,{getState,canLaunch,serverUrl,launch,authorize=authorizeChapterThreeGm633}){
+export function bindChapterThreeGm633(modal,{getState,canLaunch,serverUrl,launch,authorize=authorizeChapterThreeGm633,launchCity=async eligible=>{const {openCityPreview648}=await import("./CityPreview648.js?v=city648");return openCityPreview648({isEligible:eligible});}}){
  const form=modal.querySelector('[data-ch3-gm-form]');if(!form)return;
  const input=form.querySelector('[data-ch3-gm-code]'),button=form.querySelector('[data-ch3-gm-submit]'),status=form.querySelector('[data-ch3-gm-status]');
  if(!input||!button||!status)return;
+ const cityButton=form.querySelector('[data-ch3-city-submit]');
  let busy=false;
  form.addEventListener('submit',async event=>{
   event.preventDefault();if(busy)return;
+  const cityRequested=Boolean(cityButton&&event.submitter===cityButton);
   const initialState=getState();
   const eligible=()=>modal.isConnected&&form.isConnected&&getState()===initialState&&chapterThreeUnlocked632(initialState)&&canLaunch();
   if(!eligible()){input.value='';status.textContent=messages.busy;return;}
-  const code=input.value;input.value='';busy=true;button.disabled=true;status.textContent='GM認証中…';
+  const code=input.value;input.value='';busy=true;button.disabled=true;if(cityButton)cityButton.disabled=true;status.textContent='GM認証中…';
   const controller=new AbortController();
   let observer=null;
   if(typeof MutationObserver==='function'){
@@ -75,9 +77,9 @@ export function bindChapterThreeGm633(modal,{getState,canLaunch,serverUrl,launch
    if(!modal.isConnected||!form.isConnected)return;
    if(!result.ok){status.textContent=result.message??messages.unavailable;return;}
    if(!eligible()){status.textContent=messages.busy;return;}
-   const opened=await launch(result.scenario);
-   if(form.isConnected)status.textContent=opened?.ok?'GM模擬探索を開始しました。':opened?.message??messages.busy;
+   const opened=cityRequested?await launchCity(eligible):await launch(result.scenario);
+   if(form.isConnected)status.textContent=opened?.ok?(cityRequested?'GM都市探索を開始しました。':'GM模擬探索を開始しました。'):opened?.message??messages.busy;
   }catch{if(form.isConnected)status.textContent=messages.unavailable;}
-  finally{observer?.disconnect();busy=false;if(form.isConnected)button.disabled=false;}
+  finally{observer?.disconnect();busy=false;if(form.isConnected){button.disabled=false;if(cityButton)cityButton.disabled=false;}}
  });
 }
