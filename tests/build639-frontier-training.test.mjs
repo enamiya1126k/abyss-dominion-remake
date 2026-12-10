@@ -6,6 +6,7 @@ import {canFrontierRematch639,settleFrontierTraining639,frontierPursuitCue639,FR
 import {createMonster,totalExperience,expNeedFor,applyTotalExperience} from '../src/models/Monster.js';
 import {undoFrontier639} from './helpers/build639-expected-delta.mjs';
 import {undoFrontier640} from './helpers/build640-expected-delta.mjs';
+import {undoFrontier641} from './helpers/build641-expected-delta.mjs';
 const fixture=()=>{
  const old=createMonster('acid_slime',{level:40}),dead=createMonster('slime',{level:40}),reserve=createMonster('bat',{level:40});
  old.currentHp=10;dead.currentHp=0;reserve.currentHp=20;
@@ -51,7 +52,7 @@ test('level caps are respected and cue requires actual successful GM pursuit hit
  for(const args of [[undefined,actor,skill,1.35,10],[boot,actor,skill,1,10],[boot,actor,skill,1.35,0],[boot,{speciesId:'slime'},skill,1.35,10]])assert.equal(frontierPursuitCue639(...args),false);
 });
 test('ordinary runtime and original chapter UI remain byte-identical except exact reviewed GM deltas',()=>{
- const read=p=>undoFrontier640(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
+ const read=p=>undoFrontier640(p,undoFrontier641(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')));
  const old=p=>execFileSync('git',['show','7ebfee501ed918c441c97622bd7ebd7a79973028:'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
  for(const p of ['src/main.js','src/core/config.js','src/core/NoticeSystem.js','src/chapterThree/ChapterThreeGate632.js'])assert.equal(undoFrontier639(p,read(p)),old(p),p);
  for(const p of ['src/models/Monster.js','src/data/species.js','src/battle/SkillSystem.js','src/ui/screens/FormationScreen.js','src/ui/screens/BattleScreen.js','src/ui/screens/ExploreScreen.js','src/chapterTwo/ChapterTwoField.js','src/chapterTwo/ChapterTwoScreen.js','src/chapterThree/ChapterThreePreview634.js','src/chapterThree/FrontierAllies638.js','src/services/SaveService.js','online-server/server.js','online-server/src/ChapterThreeGm633.js'])assert.equal(read(p),old(p),p);
