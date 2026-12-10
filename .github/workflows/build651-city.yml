@@ -1,0 +1,84 @@
+name: Build651 central city browser and regression
+on:
+  push:
+    branches: [chapter3-city-redesign]
+    paths:
+      - 'src/chapterThree/**'
+      - 'src/chapterTwo/ChapterTwoScreen.js'
+      - 'src/practice/**'
+      - 'src/main.js'
+      - 'tests/build64[89]-*.test.mjs'
+      - 'tests/build65*-*.test.mjs'
+      - 'tools/build651/**'
+      - '.github/workflows/build651-city.yml'
+      - 'docs/chapter3-city-redesign/world-draft.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build651-city-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/**
+            /tests/build648-city-preview.test.mjs
+            /tests/build649-city-walk.test.mjs
+            /tests/build650-city-detail.test.mjs
+            /tests/build633-gm-preview.test.mjs
+            /docs/chapter3-city-redesign/world-draft.json
+            /world-raid-offline632-assets.json
+            /world-raid-offline633-assets.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Syntax and city/GM regression
+        run: |
+          node --check src/main.js
+          node --check src/chapterThree/CityWorld649.js
+          node --check src/chapterThree/CityField649.js
+          node --check src/chapterThree/CityArt650.js
+          node --experimental-vm-modules --test tests/build648-city-preview.test.mjs tests/build649-city-walk.test.mjs tests/build650-city-detail.test.mjs tests/build633-gm-preview.test.mjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/**
+            /index.html
+            /assets/ui/**
+            /assets/icons/**
+            /assets/fonts/**
+            /fonts/**
+            /assets/magic-circles/**
+            /assets/monsters/001_slime/**
+            /assets/monsters/008_acid_slime/**
+            /assets/story/**
+            /tools/build631/native-harness.mjs
+            /tools/build651/**
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y fonts-noto-cjk
+      - name: Actual touch input, native city UI, interiors and save isolation
+        run: node --experimental-vm-modules tools/build651/browser-city.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build651-city-screenshots
+          path: artifacts/build651-browser/
+          if-no-files-found: warn
+          retention-days: 14
