@@ -153,8 +153,13 @@ try{
     for(const name of ['鉄砦獣ガルド','裂風狼ヴェイラ','灯晶蛾ルメア'])assert.equal(await picker.locator('[data-formation-pick]').filter({hasText:name}).count(),1);
     await picker.locator('[data-formation-pick]').filter({hasText:'裂風狼ヴェイラ'}).tap();
     const member=frame.locator('.formation-member').filter({hasText:'裂風狼ヴェイラ'});
-    await member.waitFor();assert.match(await member.textContent(),/蝕風の牙/);
+    await member.waitFor();
     await page.screenshot({path:path.join(OUT,label+'-mixed-party.png')});
+    await member.locator('[data-formation-skills]').tap();
+    const skill=frame.locator('.skill-screen [data-skill-id="frontier638-pursuit"]');
+    await skill.waitFor();assert.match(await skill.textContent(),/蝕風の牙/);
+    await page.screenshot({path:path.join(OUT,label+'-loan-skill.png')});
+    await frame.locator('#backSkillHome').tap();await member.waitFor();
     await member.locator('[data-formation-remove]').tap();
     await frame.locator('#backFormation').tap();
     await frame.locator('[data-ch2-help]').waitFor();assert.match(await frame.locator('[data-ch2-help]').textContent(),/石畳の分岐路/);
