@@ -10,7 +10,7 @@ const point=(x,y)=>({x,y});
 const same=(a,b)=>a?.x===b?.x&&a?.y===b?.y;
 const grid=(w,h,fn)=>Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>fn(x,y)));
 const base=d=>({x:1+d.x*unit,y:1+d.y*unit});
-const worldTheme={id:'city-aurecia649',name:'アウレシア',minimapWall:'#514636',minimapFloor:'#b3a17e',dark:'#273c2b',light:'#e3cc96',floor:'#aa9570',wall:'#534739'};
+const worldTheme={id:'city-aurecia649',name:'アウレシア',accent:'#c2af7d',variant:0,minimapWall:'#514636',minimapFloor:'#b3a17e',dark:'#273c2b',light:'#e3cc96',floor:'#aa9570',wall:'#534739'};
 const getDistrict=p=>CITY_DISTRICTS648.find(d=>d.x===clamp(Math.floor((p.x-1)/unit),0,4)&&d.y===clamp(Math.floor((p.y-1)/unit),0,4));
 const gateLocations={north_gate:[36,1],west_gate:[1,36],east_gate:[70,36],south_gate:[36,70],old_road:[70,65]};
 const buildingStyle={church:'church',library:'library',weapon:'forge',armor:'forge',accessory:'shop',exchange:'shop',west_market:'bakery',east_market:'shop',inn:'inn',tavern:'inn',nursery:'farm',memorial:'memorial',residence_w:'house',residence_e:'house'};
@@ -67,7 +67,7 @@ export function createCityInterior649(id){
 }
 export function createCityRun649(){
  const world=createCityExterior649();
- return {room:0,position:{...world.start},world,exterior:world,interiorId:null,visited:[getDistrict(world.start).id],entered:[],clues:[],defeated:[],quest:'unseen',auto377:false,returnPoint:null};
+ return {room:0,startedAt:Date.now(),position:{...world.start},world,exterior:world,interiorId:null,visited:[getDistrict(world.start).id],entered:[],clues:[],defeated:[],quest:'unseen',auto377:false,returnPoint:null};
 }
 export function cityDistrict649(run){return run.interiorId?CITY_INTERIORS648[run.interiorId].name:getDistrict(run.position)?.name??'アウレシア';}
 export function cityRememberPosition649(run,p){
