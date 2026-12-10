@@ -1,0 +1,45 @@
+name: Build632 Chapter III gated entry regression
+on:
+  push:
+    branches: [build632-chapter-three-gate]
+permissions:
+  contents: read
+jobs:
+  gate-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/**
+            /index.html
+            /world-raid-offline631-assets.json
+            /world-raid-offline632-assets.json
+            /world-raid-offline632-sw.js
+            /tests/build632-*.test.mjs
+            /tests/build628-notices.test.mjs
+            /tests/build621-save-safety.test.mjs
+            /tests/build621-save-recovery.test.mjs
+            /tests/build620-affinity.test.mjs
+      - name: Fetch exact Build631 baseline
+        run: git fetch --no-tags --depth=1 origin 05125348e5fd634fb09ea922f041aaaba6076507
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check runtime syntax
+        run: |
+          node --check src/main.js
+          node --check src/chapterThree/ChapterThreeGate632.js
+          node --check src/core/NoticeSystem.js
+          node --check world-raid-offline632-sw.js
+      - name: Verify gated entry, prior markup, notices, savedata and affinities
+        run: >-
+          node --experimental-vm-modules --test
+          tests/build632-*.test.mjs
+          tests/build628-notices.test.mjs
+          tests/build621-save-safety.test.mjs
+          tests/build621-save-recovery.test.mjs
+          tests/build620-affinity.test.mjs
