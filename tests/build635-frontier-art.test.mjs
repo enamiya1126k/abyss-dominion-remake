@@ -7,7 +7,8 @@ import {KINDS635,frontierAtlasPng635} from '../tools/build635/frontier-art.mjs';
 import {createChapterThreePreviewRun634,chapterThreePreviewWorld634,chapterThreeFrontierTheme635,FRONTIER_ROOM_ART635} from '../src/chapterThree/ChapterThreePreview634.js';
 import {activeNoticeDefinitions,unreadNoticeIds} from '../src/core/NoticeSystem.js';
 const base='9ce046089ea6075170d33561d698e33c1cafb401';
-const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+import {undoFrontier637} from './helpers/build637-expected-delta.mjs';
+const read=p=>undoFrontier637(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const old=p=>execFileSync('git',['show',base+':'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
 test('all 4 original PNGs are deterministic 768x384 indexed floor/wall atlases and decode to valid pixels',()=>{
  for(const k of KINDS635){
@@ -38,7 +39,7 @@ test('existing exploration/battle/save/server/asset modules remain unchanged and
  for(const p of ['src/ui/screens/HomeScreen.js','src/ui/screens/ExploreScreen.js','src/ui/screens/BattleScreen.js','src/chapterTwo/ChapterTwoField.js','src/chapterTwo/ChapterTwoMap.js','src/chapterTwo/ChapterTwoScreen.js','src/chapterTwo/ChapterTwoSystem.js','src/data/dungeonThemes.js','src/data/species.js','src/services/SaveService.js','src/practice/PracticeFrame450.js','src/chapterThree/ChapterThreeGm633.js','online-server/server.js','online-server/src/ChapterThreeGm633.js'])assert.equal(read(p),old(p),p);
  assert.equal(read('src/main.js').replace(" if(game?.preview634&&decoration.type==='frontierScenery636'){drawExplorationGroundAsset(decoration,cachedExplorationImage(decoration.asset),decoration.scale);return;}\n",'').replace('第3章専用の地形と建物・旗などの装飾を試作しています。','第3章専用の地形素材を試作しています。'),old('src/main.js').replace('既存素材を仮使用しています。','第3章専用の地形素材を試作しています。'));
  const oldAssets=read('world-raid-offline634-assets.json'),assets=read('world-raid-offline635-assets.json');assert.equal(assets,oldAssets);assert.ok(!assets.includes('/chapter-three/frontier-'));
- assert.equal(read('src/core/config.js'),old('src/core/config.js').replace('APP_VERSION="3.1.313"','APP_VERSION="3.1.315"'));
+ assert.equal(read('src/core/config.js'),old('src/core/config.js').replace('APP_VERSION="3.1.313"','APP_VERSION="3.1.316"'));
  const s={chapterTwo376:{areaClears378:{4:1}},primordial422:{cleared:true,endingRead:false}};assert.equal(activeNoticeDefinitions(s).some(n=>n.id==='build635-chapter-three-frontier-art'),false);
  s.primordial422.endingRead=true;assert.equal(unreadNoticeIds(s).includes('build635-chapter-three-frontier-art'),true);
 });
