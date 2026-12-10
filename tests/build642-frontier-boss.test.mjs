@@ -9,6 +9,7 @@ import {SPECIES} from '../src/data/species.js';
 import {duelReady450,makeDuelEnemy450} from '../src/practice/PracticeSnapshot450.js';
 import {createBattleRulesState,applyEnemyDamage} from '../src/battle/BattleRules.js';
 import {undoFrontier642} from './helpers/build642-expected-delta.mjs';
+import {undoFrontier643} from './helpers/build643-expected-delta.mjs';
 const fixture=()=>{
  const monster=createMonster('slime',{level:40});monster.currentHp=1000;monster.currentMp=100;
  const original={chapterTwo376:{areaClears378:{4:1}},primordial422:{cleared:true,endingRead:true},party:[monster.id],monsters:[monster],player:{gold:123},inventory:{potions:3},equipment:[]};
@@ -68,7 +69,7 @@ test('retreat and defeat preserve gate, only actual boss victory records clear; 
  assert.deepEqual(f.state,before);assert.deepEqual(f.run.defeated,['preview-guard634']);assert.equal(f.run.trainingWins639,undefined);
 });
 test('shared battle formula, prior story, UI and save/server source unchanged outside exact GM integration',()=>{
- const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ const read=p=>undoFrontier643(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
  const old=p=>execFileSync('git',['show','e9c8db368279f3059908061b9012729324feae7f:'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
  for(const p of ['src/main.js','src/core/config.js','src/core/NoticeSystem.js','src/chapterThree/ChapterThreeGate632.js'])assert.equal(undoFrontier642(p,read(p)),old(p),p);
  for(const p of ['src/battle/BattleRules.js','src/battle/SkillSystem.js','src/practice/PracticeCombat450.js','src/practice/PracticeAI450.js','src/ui/screens/BattleScreen.js','src/ui/screens/ExploreScreen.js','src/chapterThree/FrontierStory641.js','src/chapterThree/ChapterThreePreview634.js','src/chapterThree/FrontierTraining639.js','src/chapterThree/FrontierEquipment640.js','src/primordial/Story422.js','src/core/CampaignStorySystem.js','src/data/species.js','src/data/equipment.js','src/services/SaveService.js','online-server/server.js','online-server/src/ChapterThreeGm633.js'])assert.equal(read(p),old(p),p);

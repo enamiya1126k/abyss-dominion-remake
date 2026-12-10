@@ -7,6 +7,7 @@ import {CAMPAIGN_STORY_CHARACTERS} from '../src/core/CampaignStorySystem.js';
 import {MOTHER_STORIES422} from '../src/primordial/Story422.js';
 import {undoFrontier641} from './helpers/build641-expected-delta.mjs';
 import {undoFrontier642} from './helpers/build642-expected-delta.mjs';
+import {undoFrontier643} from './helpers/build643-expected-delta.mjs';
 const fixture=()=>{
  const original={chapterTwo376:{areaClears378:{4:1}},primordial422:{cleared:true,endingRead:true},party:['old'],monsters:[{id:'old'}],player:{gold:123}};
  return {state:structuredClone(original),original,boot:{preview634:true,state:original},run:{room:0,visited:[0],defeated:[],chest:false,completed:false}};
@@ -56,7 +57,7 @@ test('three original story backgrounds and dialogue inherit actual prior ending,
  assert.match(FRONTIER_STORY641[0].dialogue[0].text,/こちらにも、朝が届いた/);
 });
 test('previous chapter dialogue, game layout, ordinary catalog, save and server source unchanged outside exact GM integration',()=>{
- const read=p=>undoFrontier642(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
+ const read=p=>undoFrontier642(p,undoFrontier643(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')));
  const old=p=>execFileSync('git',['show','71ceb2bcb4957239b67b43b58c2009b39ecf4d53:'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
  for(const p of ['src/main.js','src/core/config.js','src/core/NoticeSystem.js','src/chapterThree/ChapterThreeGate632.js'])assert.equal(undoFrontier641(p,read(p)),old(p),p);
  for(const p of ['src/primordial/Story422.js','src/core/CampaignStorySystem.js','src/core/ChapterTwoArchive401.js','src/chapterTwo/ChapterTwoField.js','src/chapterTwo/ChapterTwoScreen.js','src/chapterThree/ChapterThreePreview634.js','src/chapterThree/FrontierTraining639.js','src/chapterThree/FrontierEquipment640.js','src/data/species.js','src/data/equipment.js','src/battle/SkillSystem.js','src/ui/screens/BattleScreen.js','src/ui/screens/ExploreScreen.js','src/services/SaveService.js','online-server/server.js','online-server/src/ChapterThreeGm633.js'])assert.equal(read(p),old(p),p);
