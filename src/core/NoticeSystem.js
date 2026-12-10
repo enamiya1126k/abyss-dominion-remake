@@ -2,6 +2,17 @@ import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
 
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:"build635-chapter-three-frontier-art",
+  kind:"update",
+  icon:"🛠️",
+  label:"アップデート",
+  publishedAt:"2026-12-10",
+  requiresChapterThree:true,
+  title:"第三章・境界の荒野の地形素材を追加",
+  body:"GM模擬探索の荒野、石畳、泉、要塞に専用のドット絵地形を追加しました。操作、探索条件、報酬の仕様は変更していません。",
+  details:["運営用GM認証後の模擬探索だけで表示する試作素材です。通常の第三章は未公開です","第一章・第二章の素材、操作、バランス、保存データに変更はありません","Build633対応サーバーと同じGM用コードで利用できます"]
+ },
+ {
   id:"build634-chapter-three-preview-field",
   kind:"update",
   icon:"🛠️",
