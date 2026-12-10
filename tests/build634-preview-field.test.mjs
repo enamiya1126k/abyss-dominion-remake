@@ -49,6 +49,6 @@ test('normal home/battle/data/save and server modules are unchanged; only gated 
  const s={chapterTwo376:{areaClears378:{4:1}},primordial422:{cleared:true,endingRead:false}};
  assert.equal(activeNoticeDefinitions(s).some(n=>n.id==='build634-chapter-three-preview-field'),false);
  s.primordial422.endingRead=true;assert.equal(unreadNoticeIds(s).includes('build634-chapter-three-preview-field'),true);
- const config=read('src/core/config.js');assert.match(config,/SAVE_SCHEMA_VERSION=84/);assert.match(config,/APP_VERSION="3\.1\.314"/);
+ const config=read('src/core/config.js');assert.match(config,/SAVE_SCHEMA_VERSION=84/);assert.match(config,/APP_VERSION="3\.1\.315"/);
  const prior=JSON.parse(read('world-raid-offline633-assets.json')),current=JSON.parse(read('world-raid-offline634-assets.json'));assert.deepEqual(current,[...prior,'./src/chapterThree/ChapterThreePreview634.js']);
 });
