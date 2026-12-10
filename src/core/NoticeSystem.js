@@ -2,6 +2,13 @@ import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
 
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:"build639-chapter-three-frontier-training",
+  kind:"update",icon:"⚔️",label:"アップデート",publishedAt:"2026-12-10",requiresChapterThree:true,
+  title:"第三章・GM訓練EXPと再戦",
+  body:"GM模擬戦で勝利すると、生存した通常成長の参加魔物へ仮の訓練EXPを付与します。要塞前広場のヘルプから守備隊に再戦できます。",
+  details:["次Lv必要EXPの25%を仮付与。正式な報酬ではありません","ヴェイラの毒追撃が成立するとダメージ表示に毒追撃と出ます","GM終了時にすべて破棄。本編の戦闘UI・セーブ・サーバーは維持します"]
+ },
+ {
   id:"build638-chapter-three-frontier-allies",
   kind:"update",icon:"⚔️",label:"アップデート",publishedAt:"2026-12-10",requiresChapterThree:true,
   title:"第三章・GM貸出魔物3体と混成編成",

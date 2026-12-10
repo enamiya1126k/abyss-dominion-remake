@@ -38,6 +38,7 @@ import {bindChapterThreeGm633,prepareChapterThreePreview633} from './chapterThre
 import {CHAPTER_THREE_PREVIEW_PROFILE634,createChapterThreePreviewRun634,moveChapterThreePreview634,settleChapterThreePreview634} from './chapterThree/ChapterThreePreview634.js';
 import {FRONTIER_GUARD_NAME637,prepareFrontierOpponent637} from './chapterThree/FrontierEnemies637.js';
 import {grantFrontierAllies638} from './chapterThree/FrontierAllies638.js';
+import {canFrontierRematch639,frontierPursuitCue639,settleFrontierTraining639} from './chapterThree/FrontierTraining639.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
 import {prepareTrial415,snapshotTrial415,cleanupTrial415,trialTier415,contextKey415,battleAdaptationDescription415} from './battle/TrialAdaptation415.js';
@@ -1553,7 +1554,15 @@ function renderChapterThreePreview634(){
  app.innerHTML=ChapterTwoScreen(save.state,profile);
  const syncAuto=on=>{const b=document.getElementById('exploreAutoToggle');b?.classList.toggle('active',on);b?.setAttribute('aria-pressed',String(on));if(b)b.querySelector('small').textContent=on?'ON':'OFF';};
  const help=()=>{
-  app.insertAdjacentHTML('beforeend',Modal('第3章・GM探索検証','<div class="chapter-two-help"><h3>境界の荒野（仮）</h3><p>6区画を歩き、泉と検証用宝箱を確認し、要塞前広場の検証部隊に挑戦できます。第3章専用の地形と建物・旗などの装飾を試作しています。</p><p>この探索は本編から隔離されています。編成画面の控えに第3章の貸出魔物3体を追加しています。既存の魔物との交代・固有技・装備を試せます。閉じると全て破棄されます。正式報酬・バランスは未設定です。</p></div>','探索へ戻る'));topModalButton().onclick=closeTopModal;
+  const rematch=canFrontierRematch639(save.state,run,{boot:globalThis.__practiceBoot450});
+  const training=rematch?'<p>訓練勝利：'+(Number(run.trainingWins639)||0)+'回</p><button type="button" class="primary" data-frontier-rematch639 style="width:100%">国境守備隊に再戦</button>':'';
+  app.insertAdjacentHTML('beforeend',Modal('第3章・GM探索検証','<div class="chapter-two-help"><h3>境界の荒野（仮）</h3><p>6区画を歩き、泉と検証用宝箱を確認し、要塞前広場の検証部隊に挑戦できます。第3章専用の地形と建物・旗などの装飾を試作しています。</p><p>編成画面の控えに第3章の貸出魔物3体を追加しています。勝利時、生存している通常成長の参加魔物に次Lv必要EXPの25%を訓練用に付与します。初勝利後は要塞前広場のこのヘルプから再戦できます。すべてGM内の仮調整で、終了時に破棄されます。</p>'+training+'</div>','探索へ戻る'));
+  const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=closeTopModal;
+  modal.querySelector('[data-frontier-rematch639]')?.addEventListener('click',()=>{
+   if(!modal.isConnected||battle||!game?.preview634||run!==chapterThreePreviewRun634||!canFrontierRematch639(save.state,run,{boot:globalThis.__practiceBoot450}))return;
+   if(!explorationPartyMembers().some(m=>m.currentHp>0)){showToast('泉で回復してください。');return;}
+   run.auto377=false;syncAuto(false);game.saveChapterTwo();modal.remove();stopGame();startPracticeChild450({fromField:true});
+  });
  };
  const map=()=>{
   if(!game?.preview634)return;
@@ -1575,7 +1584,7 @@ function renderChapterThreePreview634(){
   if(object.type==='enemy'&&!run.defeated.includes(object.id)){
    run.auto377=false;syncAuto(false);
    if(!explorationPartyMembers().some(m=>m.currentHp>0)){showToast('泉で回復してください。');return;}
-   app.insertAdjacentHTML('beforeend',Modal(FRONTIER_GUARD_NAME637,'<div class="chapter-two-help"><p>鉄砦獣ガルド・裂風狼ヴェイラ・灯晶蛾ルメアの3体が待ち構えている。</p><p>防御強化、毒、毒への追撃、回復を組み合わせる部隊。支援役を先に倒す、毒を解除するなど、編成に合わせて対策しよう。</p><p>GM用の仮調整戦闘。勝敗・消費アイテムは本編に反映されません。</p></div>','挑戦する'));
+   app.insertAdjacentHTML('beforeend',Modal(FRONTIER_GUARD_NAME637,'<div class="chapter-two-help"><p>鉄砦獣ガルド・裂風狼ヴェイラ・灯晶蛾ルメアの3体が待ち構えている。</p><p>防御強化、毒、毒への追撃、回復を組み合わせる部隊。支援役を先に倒す、毒を解除するなど、編成に合わせて対策しよう。</p><p>GM用の仮調整戦闘。勝利するとGM内限定の訓練EXPを獲得します。勝敗・消費アイテムは本編に反映されません。</p></div>','挑戦する'));
    const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=()=>{if(battle||!modal.isConnected)return;modal.remove();stopGame();startPracticeChild450({fromField:true});};
   }
  }});
@@ -7015,7 +7024,7 @@ async function command(type,skillId=null,{skipRandomCircle=false}={}){
    for(const targetEnemy of skillTargets){const e=targetEnemy;let targetTotal=0;for(let i=0;i<hits&&e.hp>0;i++){
     if(!attackHits({accuracy:s.accuracy??100,accuracyUp:effectValue(battle,a.id,"accuracyUp"),accuracyDown:effectValue(battle,a.id,"accuracyDown"),evasion:e.evasion??0,evasionUp:effectValue(battle,e.id,"evasionUp","enemy"),evasionDown:effectValue(battle,e.id,"evasionDown","enemy"),guaranteedHit:Boolean(skill.guaranteedHit)||hasEffect(battle,a.id,"guaranteedHit")})){registerFloorBossDodge(e);addBattleLog(battle,`${e.name}が${skill.name}を回避した`);await floatText("MISS / 回避",e.id,"miss");continue}
     const converted=convertedAttackStats(s,a.id),critical=Boolean(skill.guaranteedCritical)||hasEffect(battle,a.id,"guaranteedCritical")||Math.random()<(ordinaryBattle631(battle)?criticalChance631(converted,{skillBonus:skill.critBonus,buff:effectValue(battle,a.id,"critUp"),circleBonus:magicCircleCriticalBonus(a,skill.power??1),signatureBonus:signatureBonus.critBonus}):Math.min(.95,affixCriticalChance(converted,Math.min(.9,.1+(skill.critBonus??0)+(converted.spd??0)*.004+effectValue(battle,a.id,"critUp")))+magicCircleCriticalBonus(a,skill.power??1)+signatureBonus.critBonus)),ignore=Math.max(0,Math.min(.9,Number(skill.defenseIgnore)||0)),boosted={...converted,atk:converted.atk*allyAttackFactor(a.id),matk:(converted.matk??converted.atk)*allyAttackFactor(a.id),_currentHpRatio:a.currentHp/Math.max(1,converted.hp)},execute=(skill.execute&&e.hp/e.maxHp<=skill.execute)?2:1,statusBonus=skill.bonusVsStatus?.id&&(battle.enemyStatuses?.[e.id]??[]).some(status=>status.id===skill.bonusVsStatus.id)?Math.max(1,Number(skill.bonusVsStatus.multiplier)||1):1,effectBonus=skill.bonusVsEffect?.kind&&hasEffect(battle,e.id,skill.bonusVsEffect.kind,"enemy")?Math.max(1,Number(skill.bonusVsEffect.multiplier)||1):1,enemyBuffBonus=skill.bonusVsEnemyBuff&&(battle.enemyEffects?.[e.id]??[]).some(effect=>POSITIVE_ENEMY_EFFECTS.has(effect.kind))?Math.max(1,Number(skill.bonusVsEnemyBuff.multiplier)||1):1,lowHpSkillBonus=Number(skill.lowHpBonus)>0&&a.currentHp/Math.max(1,converted.hp)<=Number(skill.lowHpThreshold??.5)?1+Number(skill.lowHpBonus):1,raw=skillDamage(boosted,{...e,def:e.def*enemyDefenseFactor(e.id)*(1-ignore),mdef:(e.mdef??e.def)*enemyDefenseFactor(e.id)*(1-ignore)},skill,critical)*execute*statusBonus*effectBonus*enemyBuffBonus*lowHpSkillBonus*turnPowerMultiplier(skill)*affixExecutionMultiplier(a,e)*(1+affixValue(a,"skillPower",200)/100)*signatureBonus.damageMultiplier,attackElement620=skill.element??a.attribute??SPECIES[a.speciesId]?.element??"neutral",affinityBase620=attributeDamageMultiplier(attackElement620,e.trialElement??e.element??SPECIES[e.speciesId]?.element??"neutral"),d=Math.max(1,Math.floor(raw*affinityBase620*abyssBattleMultiplier(a,"partyDamageRate")*enemyDamageMultiplier(e)*(e.hiddenDamageTaken??1)*endgameIncomingDamageMultiplier(e,skill.element)*weaponMasteryDamageMultiplier(save.state,a,e)*magicCircleDamageMultiplier(a))),affinity620=effectiveHitAffinity620(battle,e,affinityBase620,attackElement620),applied=applyEnemyDamage(battle,e,d,{sourceId:a.id,element:skill.element??a.attribute??SPECIES[a.speciesId]?.element??"neutral",damageClass:skill.damageClass??"physical"});
-    recordBattleDamage(a,applied.damage);registerWeaponFinisher(a,e,applied.beforeHp);total+=applied.damage;targetTotal+=applied.damage;await animateHit(e.id,critical);if(critical&&applied.damage)burstParticles(e.id,"critical",14);await floatText(applied.damage?`${critical?"会心 ":""}-${applied.damage}`:"完全ガード",e.id,applied.damage?(critical?"critical":"skill"):"guard",applied.damage>0?affinity620:1)
+    recordBattleDamage(a,applied.damage);registerWeaponFinisher(a,e,applied.beforeHp);total+=applied.damage;targetTotal+=applied.damage;await animateHit(e.id,critical);if(critical&&applied.damage)burstParticles(e.id,"critical",14);const pursuit639=frontierPursuitCue639(globalThis.__practiceBoot450,a,skill,statusBonus,applied.damage);if(pursuit639)addBattleLog(battle,`${displayName(a)}：毒追撃 ×${statusBonus}`);await floatText(applied.damage?`${pursuit639?"毒追撃 ":""}${critical?"会心 ":""}-${applied.damage}`:"完全ガード",e.id,applied.damage?(critical?"critical":"skill"):"guard",applied.damage>0?affinity620:1)
    }
     if(skill.currentHpDamage&&e.hp>0){const percentDamage=Math.max(1,Math.floor(e.hp*Math.min(.25,skill.currentHpDamage))),applied=applyEnemyDamage(battle,e,percentDamage,{sourceId:a.id,element:skill.element??a.attribute??SPECIES[a.speciesId]?.element??"neutral",damageClass:skill.damageClass??"physical",relicKind394:"excluded"});registerWeaponFinisher(a,e,applied.beforeHp);recordBattleDamage(a,applied.damage);total+=applied.damage;targetTotal+=applied.damage;await floatText(applied.damage?`割合 -${applied.damage}`:"完全ガード",e.id,applied.damage?"skill":"guard")}
     if(skill.status&&e.hp>0&&Math.random()<Math.min(1,skill.status.chance*(1+affixValue(a,"statusChance",100)/100))){const applied=applyEnemyStatus(battle,{...skill.status,power:(skill.status.power??0)*(1+affixValue(a,"dotDamage",150)/100)*abyssBattleMultiplier(a,"partyDamageRate"),sourceMonsterId:a.id,sourceSkillId:skill.id,authoredSetup415:true},e.id);if(applied){addBattleLog(battle,`${e.name}は${skill.status.name}状態になった`);await floatText(skill.status.name,e.id,skill.status.id)}}
@@ -7771,7 +7780,7 @@ function startPracticeChild450({fromField=false}={}){
   const d=normalizeDuel450(m.duel),definition=magicCircleById(d.circleId),circle=definition&&definition.id!=='none'?{...definition,level:d.circleLevel,levelEffect:magicCircleLevelEffect(definition,d.circleLevel)}:null;
   const e=makeDuelEnemy450(m,i,{species:SPECIES[m.speciesId],circle});if(frontier){e.frontierId637=m.frontierId637;e.role=m.role;e.race=m.race;}registerDuelSkills450(e);return e;
  });
- startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:`${opponent.displayName}との模擬戦`,specialSubtitle:frontier?'GM模擬戦・報酬なし':'AI対戦・報酬なし',auto:false});
+ startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:`${opponent.displayName}との模擬戦`,specialSubtitle:frontier?'GM模擬戦・訓練EXPのみ':'AI対戦・報酬なし',auto:false});
  globalThis.__practiceReady450=true;
 }
 function finishPractice450(result){
@@ -7780,10 +7789,17 @@ function finishPractice450(result){
  if(globalThis.__practiceBoot450?.preview634&&chapterThreePreviewRun634){
   const run=chapterThreePreviewRun634;settleChapterThreePreview634(run,result);
   clearPartySynergy();clearBattleCheckpoint({saveNow:false});
+  const vitals639=new Map(current.party.map(m=>[m.id,captureVitalSnapshot(m)]));
+  const training639=settleFrontierTraining639(save.state,run,current,result,{boot:globalThis.__practiceBoot450,totalExperience,expNeedFor,applyTotalExperience});
+  if(training639.rows.length){normalizeEquipmentState();for(const row of training639.rows){const m=save.state.monsters.find(x=>x.id===row.id);if(m)restoreVitalSnapshot(m,vitals639.get(m.id));}}
   if(result==='敗北')fullyRecoverParty();
   document.querySelector('.battle-screen')?.remove();app.classList.remove('battle-active');battle=null;
   const back=()=>{screen='chapterTwoField';render();};
-  const summary=()=>{app.insertAdjacentHTML('beforeend',Modal('模擬戦・'+result,'<div class="practice-result450"><h2>'+escapeAttribute(result)+'</h2><p>本編のHP・MP・アイテム・報酬・進行には影響しません。</p></div>','探索へ戻る'));const modal=topModal();const finish=()=>{modal.remove();back();};modal._onDismiss=finish;modal.querySelector('[data-modal-primary]').onclick=finish;};
+  const summary=()=>{
+   const rows=training639.rows.map(row=>{const m=save.state.monsters.find(x=>x.id===row.id);return '<p><b>'+escapeAttribute(displayName(m))+'</b>　EXP +'+row.exp.toLocaleString()+(row.afterLevel>row.beforeLevel?'　Lv.'+row.beforeLevel+' → '+row.afterLevel:'')+'</p>';}).join('');
+   const reward=training639.ok?'<section data-frontier-training639><h3>GM訓練EXP</h3>'+(rows||'<p>今回は成長上限または訓練対象外のためEXP加算なし。</p>')+'<p>累計訓練勝利 '+training639.wins+'回。要塞前広場のヘルプから再戦できます。</p></section>':'';
+   app.insertAdjacentHTML('beforeend',Modal('模擬戦・'+result,'<div class="practice-result450"><h2>'+escapeAttribute(result)+'</h2>'+reward+'<p>本編のHP・MP・アイテム・報酬・進行には影響しません。</p></div>','探索へ戻る'));const modal=topModal();const finish=()=>{modal.remove();back();};modal._onDismiss=finish;modal.querySelector('[data-modal-primary]').onclick=finish;
+  };
   const modal=openBattleContributionReport(report,summary,{auto:false});modal.querySelector('[data-modal-primary]').textContent='結果を見る';return;
  }
  const close=()=>parent.postMessage({type:'practice-close450'},new URL(document.baseURI).origin);

@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import {frontierAllySpecies638,frontierPreviewAllowed638,grantFrontierAllies638,FRONTIER_ALLY_IDS638} from '../src/chapterThree/FrontierAllies638.js';
 import {undoFrontier638} from './helpers/build638-expected-delta.mjs';
+import {undoFrontier639} from './helpers/build639-expected-delta.mjs';
 const state=(ending=true)=>({chapterTwo376:{areaClears378:{4:1}},primordial422:{cleared:true,endingRead:ending},player:{gold:123},party:['old'],monsters:[{id:'old',speciesId:'slime',level:100}],inventory:{potions:2}});
 const fixture=state();
 const boot={preview634:true,state:fixture};
@@ -58,7 +59,7 @@ test('native species and skill modules expose only gated loan IDs, use real grow
  const normal=run('normal');assert.equal(run('gm'),normal);assert.equal(run('locked'),normal);
 });
 test('ordinary UI, chapter I and II, server, save and catalogs are unchanged apart from exact gated deltas',()=>{
- const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ const read=p=>undoFrontier639(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
  const old=p=>execFileSync('git',['show','319448fce31c7d0c4d952c6e0b6209e0b690e599:'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
  for(const p of ['src/main.js','src/data/species.js','src/battle/SkillSystem.js','src/core/config.js','src/core/NoticeSystem.js','src/chapterThree/ChapterThreeGate632.js'])assert.equal(undoFrontier638(p,read(p)),old(p),p);
  for(const p of ['src/ui/screens/HomeScreen.js','src/ui/screens/ExploreScreen.js','src/ui/screens/FormationScreen.js','src/ui/screens/BattleScreen.js','src/models/Monster.js','src/chapterTwo/ChapterTwoField.js','src/chapterTwo/ChapterTwoMap.js','src/chapterTwo/ChapterTwoScreen.js','src/chapterTwo/ChapterTwoSystem.js','src/data/monsterCatalog.js','src/services/SaveService.js','src/practice/PracticeFrame450.js','src/practice/PracticeBoot483.js','src/chapterThree/ChapterThreeGm633.js','online-server/server.js','online-server/src/ChapterThreeGm633.js'])assert.equal(read(p),old(p),p);
