@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {aqueductCombatProfile646,aqueductProgress646,beginAqueductCombat646,settleAqueductCombat646,activateAqueductCombatRecord646} from '../src/chapterThree/AqueductCombat646.js';
+import {execFileSync} from 'node:child_process';
+import {undoAqueduct646} from './helpers/build646-expected-delta.mjs';
+import {aqueductCombatProfile646,aqueductProgress646,beginAqueductCombat646,cancelAqueductCombat646,settleAqueductCombat646,activateAqueductCombatRecord646} from '../src/chapterThree/AqueductCombat646.js';
 import {monsterSpriteUrl,monsterVisual} from '../src/ui/MonsterVisual.js';
 import {AQUEDUCT_ENEMIES646,AQUEDUCT_ENCOUNTERS646,aqueductEncounter646,prepareAqueductOpponent646} from '../src/chapterThree/AqueductEnemies646.js';
 import {enterAqueduct643,moveAqueduct643,createAqueductRun643} from '../src/chapterThree/Aqueduct643.js';
@@ -146,4 +148,25 @@ test('all three wins are needed for a complete survey, and field re-entry preser
  assert.equal(aqueductCombatProfile646(f.state,f.frontier,run,opts).progress(run),100);
  assert.equal(enterAqueduct643(f.state,f.frontier,opts),run);assert.equal(aqueductProgress646(f.state,f.frontier,run,opts).count,3);
  assert.equal(beginAqueductCombat646(f.state,f.frontier,run,'clock-watch646',opts),null);
+});
+
+test('draw and failed launch release only the exact ticket and never unlock a record',()=>{
+ const f=fixture(),run=clear(f),opts={boot:f.boot,statsFor,mpFor};move(f,run,'north');move(f,run,'west');
+ const start=()=>beginAqueductCombat646(f.state,f.frontier,run,'water-watch646',opts);
+ const first=start();assert.ok(first);assert.equal(cancelAqueductCombat646(f.state,f.frontier,run,{...first.ticket},opts),false);
+ assert.equal(cancelAqueductCombat646(f.state,f.frontier,run,first.ticket,opts),true);
+ const second=start(),battle={specialBattleType:'practice450',resultSettled:true,party:f.state.monsters,enemies:second.opponent.party.map(m=>({...m,aqueductEncounter646:'water-watch646',hp:1}))};
+ assert.equal(settleAqueductCombat646(f.state,f.frontier,run,second.ticket,battle,'引き分け',opts).won,false);
+ assert.equal(aqueductProgress646(f.state,f.frontier,run,opts).count,0);assert.ok(start());
+});
+test('only exact GM integrations are changed compared with production Build645; version and cache stay consistent',()=>{
+ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'),old=p=>execFileSync('git',['show','954d292243a6fbb2d3f828c2eec764555c41bbd2:'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
+ for(const p of ['src/main.js','src/core/config.js','src/core/NoticeSystem.js','src/chapterThree/ChapterThreeGate632.js'])assert.equal(undoAqueduct646(p,read(p)),old(p),p);
+ for(const p of ['src/chapterTwo/ChapterTwoField.js','src/chapterTwo/ChapterTwoScreen.js','src/battle/BattleRules.js','src/battle/SkillSystem.js','src/ui/screens/BattleScreen.js','src/ui/screens/ExploreScreen.js','src/data/species.js','src/data/equipment.js','src/services/SaveService.js','online-server/server.js','online-server/src/ChapterThreeGm633.js','src/core/SerialCodeSystem.js','src/chapterThree/Aqueduct643.js','src/chapterThree/FrontierBoss642.js'])assert.equal(read(p),old(p),p);
+ assert.match(read('src/core/config.js'),/APP_VERSION="3\.1\.325"/);
+ assert.match(read('index.html'),/const ASSET_BUILD = "build646"/);
+ const current=JSON.parse(read('world-raid-offline646-assets.json')),previous=JSON.parse(read('world-raid-offline645-assets.json'));
+ assert.deepEqual(current,[...previous,'./src/chapterThree/AqueductEnemies646.js','./src/chapterThree/AqueductCombat646.js']);
+ assert.match(read('world-raid-offline646-sw.js'),/offline-build646/);
+ assert.match(read('src/worldRaid/WorldRaidOfflineCache430.js'),/OFFLINE_BUILD622=646/);
 });

@@ -43,6 +43,8 @@ import {frontierEquipmentStatus640,grantFrontierEquipment640} from './chapterThr
 import {frontierStoryEntries641,frontierStoryComplete641,frontierStoryScene641,advanceFrontierStory641} from './chapterThree/FrontierStory641.js';
 import {FRONTIER_BOSS_NAME642,FRONTIER_BOSS_ART642,FRONTIER_ARMOR642,frontierGateState642,touchFrontierSigil642,prepareFrontierBoss642,frontierBossSubtitle642,settleFrontierBoss642} from './chapterThree/FrontierBoss642.js';
 import {AQUEDUCT_AREA643,AQUEDUCT_PROFILE643,enterAqueduct643,aqueductAllowed643,moveAqueduct643,activateAqueduct643} from './chapterThree/Aqueduct643.js';
+import {AQUEDUCT_ENEMIES646,aqueductEncounter646} from './chapterThree/AqueductEnemies646.js';
+import {aqueductCombatProfile646,aqueductProgress646,beginAqueductCombat646,cancelAqueductCombat646,settleAqueductCombat646,activateAqueductCombatRecord646} from './chapterThree/AqueductCombat646.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
 import {prepareTrial415,snapshotTrial415,cleanupTrial415,trialTier415,contextKey415,battleAdaptationDescription415} from './battle/TrialAdaptation415.js';
@@ -1695,12 +1697,12 @@ function renderChapterThreeAqueduct643(){
  const run=chapterThreeAqueductRun643,frontier=chapterThreePreviewRun634,options={boot:globalThis.__practiceBoot450};
  if(!aqueductAllowed643(save.state,frontier,run,options)){chapterThreeAqueductRun643=null;return renderChapterThreePreview634();}
  stopGame();
- const profile={...AQUEDUCT_PROFILE643,run};
+ const profile=aqueductCombatProfile646(save.state,frontier,run,options);if(!profile)return;
  app.innerHTML=ChapterTwoScreen(save.state,profile);
  const syncAuto=on=>{const b=document.getElementById('exploreAutoToggle');b?.classList.toggle('active',on);b?.setAttribute('aria-pressed',String(on));if(b)b.querySelector('small').textContent=on?'ON':'OFF';};
  const help=()=>{
   const count=run.records643.length;
-  app.insertAdjacentHTML('beforeend',Modal('第3章・黎明の水路','<div class="chapter-two-help" data-aqueduct-help643><h3>黎明の水路（仮）</h3><p>門を越えた先に、静かに水が流れる回廊が広がっている。西・東・時計室の記録端末を調べ、黎明の制御盤を起動しよう。</p><p>観測記録 '+count+'/3</p>'+(run.completed?'<p data-aqueduct-complete643>調査完了。水路の先は開発中です。</p>':'')+'<p>この地域はGM専用。新規戦闘・本編報酬はありません。前の地域へ戻っても記録と位置を保持します。</p><button type="button" class="primary" style="width:100%" data-aqueduct-return643>境界の荒野へ戻る</button></div>','探索へ戻る'));
+  app.insertAdjacentHTML('beforeend',Modal('第3章・黎明の水路','<div class="chapter-two-help" data-aqueduct-help643><h3>黎明の水路（仮）</h3><p>門を越えた先に、静かに水が流れる回廊が広がっている。西・東・時計室の守備隊を倒し、記録端末を調べ、黎明の制御盤を起動しよう。</p><p data-aqueduct-wins646>守備隊撃破 '+aqueductProgress646(save.state,frontier,run,options).count+'/3</p><p>観測記録 '+count+'/3</p>'+(run.completed?'<p data-aqueduct-complete643>調査完了。水路の先は開発中です。</p>':'')+'<p>この地域はGM専用。戦闘は試作、正式報酬はありません。前の地域へ戻っても撃破・記録・位置を保持します。</p><button type="button" class="primary" style="width:100%" data-aqueduct-return643>境界の荒野へ戻る</button></div>','探索へ戻る'));
   const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=closeTopModal;
   modal.querySelector('[data-aqueduct-return643]').onclick=()=>{
    if(!modal.isConnected||battle||!game?.aqueduct643||run!==chapterThreeAqueductRun643)return;
@@ -1717,8 +1719,21 @@ function renderChapterThreeAqueduct643(){
  mountChapterTwoField(game,{canvas:document.getElementById('gameCanvas'),Entity,Camera,findPath:path,drawScene:draw,bindInput,updateTrail:updateExplorationPartyTrail,TILE,run,profile,onSave:()=>{},onAutoChange:syncAuto,blocked:()=>Boolean(battle||document.querySelector('.game-modal')),onContact:object=>{
   if(object.type==='door'){if(moveAqueduct643(save.state,frontier,run,object.id,options))render();return;}
   if(object.type==='spring'){recoverChapterTwoSpring418(object);return;}
+  if(object.type==='enemy'){
+   const encounter=aqueductEncounter646(save.state,frontier,run,options);
+   if(!encounter||encounter.id!==object.id||aqueductProgress646(save.state,frontier,run,options).won.includes(object.id))return;
+   run.auto377=false;syncAuto(false);
+   if(!explorationPartyMembers().some(m=>m.currentHp>0)){showToast('泉で回復してください。');return;}
+   const names=encounter.members.map(id=>AQUEDUCT_ENEMIES646.find(m=>m.id===id).name).join('・');
+   app.insertAdjacentHTML('beforeend',Modal(encounter.name,'<div class="chapter-two-help" data-aqueduct-encounter646="'+escapeAttribute(encounter.id)+'"><p>'+escapeAttribute(names)+'が待ち構えている。</p><p>勝利すると、この区画の観測端末が解放されます。敗北・撤退後も再挑戦できます。</p><p>GM模擬戦・正式報酬なし。</p></div>','挑戦する'));
+   const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=()=>{
+    if(!modal.isConnected||battle||!game?.aqueduct643||run!==chapterThreeAqueductRun643)return;
+    modal.remove();startAqueductPractice646(encounter.id);
+   };
+   return;
+  }
   if(object.type!=='key')return;
-  const result=activateAqueduct643(save.state,frontier,run,object.id,options);if(!result.ok)return;
+  const result=activateAqueductCombatRecord646(save.state,frontier,run,object.id,options);if(!result.ok)return;
   render();
   app.insertAdjacentHTML('beforeend',Modal(result.title,'<div class="chapter-two-reward" data-aqueduct-receipt643><h3>'+escapeAttribute(result.title)+'</h3><p>'+escapeAttribute(result.text)+'</p><p>観測記録 '+result.count+'/3</p>'+(result.complete?'<p data-aqueduct-complete643>調査完了。次の地域は開発中です。</p>':'')+'<p>GM内の記録です。本編の報酬には反映されません。</p></div>','探索へ戻る'));
   const modal=topModal();modal.classList.add('chapter-two-reward-modal');modal.querySelector('[data-modal-primary]').onclick=()=>modal.remove();chapterTwoAutoModal380(modal,()=>modal.remove(),run.auto377);
@@ -7282,7 +7297,7 @@ async function dealEnemyHit(e,target,multiplier=1,label="",criticalChance=.08,el
  const protector=battle.party.find(monster=>monster.id!==target.id&&monster.currentHp>0&&signatureResonance(monster)?.id==="hide-guardian"&&target.currentHp/Math.max(1,st.hp)<=signatureResonance(monster).lowHpThreshold),protection=protector?1-(signatureResonance(protector).damageReduction??.4):1;
  const ailmentIgnore=allyAilment(target)?Number(e.floorBossPassive?.defenseIgnoreAgainstAilment)||0:0,ignore=Math.max(0,Math.min(.9,(Number(rules.defenseIgnore)||0)+(Number(e.floorBossPassive?.defenseIgnoreBonus)||0)+ailmentIgnore)),execute=rules.execute&&target.currentHp/Math.max(1,st.hp)<=rules.execute?2:1;
  const guardRuin=guard&&e.floorBossDomain?.effect==="guardRuin",guardPierce=guardRuin?Math.max(0,Math.min(1,Number(e.floorBossDomain.guardPierce)||0)):0,guardFxBase=Math.min(.85,effectValue(battle,target.id,"guard")*(1+affixValue(target,"guardPower",100)/100)),guardFx=guardFxBase*(1-guardPierce),guardBase=guard&&!rules.guaranteedHit?Math.max(.15,.45-affixValue(target,"guardPower",100)/200):1,guardMultiplier=guardRuin?1-(1-guardBase)*(1-guardPierce):guardBase;
- const vulnerable=effectValue(battle,target.id,"vulnerable"),reduction=Math.min(.75,affixValue(target,"damageReduction",75)/100+(signatureResonance(target)?.damageReduction??0)),attackElement=element??(e.frontierId637?e.element:SPECIES[e.speciesId]?.element)??null,targetElement=target.attribute??SPECIES[target.speciesId]?.element??"neutral",resistance=e.build631?.version===631?equipmentResistance631(target,attackElement):elementalResistance(target,attackElement),magic=rules.damageClass==="magic",hybrid=rules.damageClass==="hybrid",split=rules.damageClass==="split",conversionRate=e.endgameBossId?Math.max(0,Math.min(1,effectValue(battle,e.id,"magicToPhysical","enemy"))):0,convertedAtk=e.atk+(e.matk??e.atk)*conversionRate,convertedMatk=(e.matk??e.atk)*(1-conversionRate),attackValue=split?((convertedAtk+convertedMatk)/2):hybrid?Math.max(convertedAtk,convertedMatk):magic?convertedMatk:convertedAtk,defenseValue=split?((st.def+(st.mdef??st.def))/2):hybrid?Math.min(st.def,st.mdef??st.def):magic?(st.mdef??st.def):st.def,debuffPursuit=e.floorBossDomain?.effect==="debuffPursuit"&&hasEffect(battle,target.id,e.floorBossDomain.kind)?Math.max(1,Number(e.floorBossDomain.powerMultiplier)||1):1,convergenceDomain=e.floorBossDomain?.effect==="dualDebuffConvergence"?e.floorBossDomain:null,convergenceBonus=convergenceDomain?Math.min(Number(convergenceDomain.maxPower)||.26,(convergenceDomain.kinds??[]).filter(kind=>hasEffect(battle,target.id,kind)).length*Math.max(0,Number(convergenceDomain.perEffect)||0)):0,gravityBonus=e.floorBossDomain?.effect==="gravityPressure"?Math.min(Number(e.floorBossDomain.maxPower)||.30,(1-target.currentHp/Math.max(1,st.hp))*Math.max(0,Number(e.floorBossDomain.maxPower)||.30)):0,frozenBonus=e.floorBossDomain?.effect==="frozenShatter"&&allyAilment(target,"freeze")?Math.max(1,Number(e.floorBossDomain.powerMultiplier)||1):1,defenseImbalance=e.floorBossDomain?.effect==="defenseImbalance"?Math.min(Number(e.floorBossDomain.maxPower)||.26,Math.abs(st.def-(st.mdef??st.def))/Math.max(1,st.def,st.mdef??st.def)*Math.max(0,Number(e.floorBossDomain.maxPower)||.26)):0;
+ const vulnerable=effectValue(battle,target.id,"vulnerable"),reduction=Math.min(.75,affixValue(target,"damageReduction",75)/100+(signatureResonance(target)?.damageReduction??0)),attackElement=element??(e.frontierId637||e.aqueductId646?e.element:SPECIES[e.speciesId]?.element)??null,targetElement=target.attribute??SPECIES[target.speciesId]?.element??"neutral",resistance=e.build631?.version===631?equipmentResistance631(target,attackElement):elementalResistance(target,attackElement),magic=rules.damageClass==="magic",hybrid=rules.damageClass==="hybrid",split=rules.damageClass==="split",conversionRate=e.endgameBossId?Math.max(0,Math.min(1,effectValue(battle,e.id,"magicToPhysical","enemy"))):0,convertedAtk=e.atk+(e.matk??e.atk)*conversionRate,convertedMatk=(e.matk??e.atk)*(1-conversionRate),attackValue=split?((convertedAtk+convertedMatk)/2):hybrid?Math.max(convertedAtk,convertedMatk):magic?convertedMatk:convertedAtk,defenseValue=split?((st.def+(st.mdef??st.def))/2):hybrid?Math.min(st.def,st.mdef??st.def):magic?(st.mdef??st.def):st.def,debuffPursuit=e.floorBossDomain?.effect==="debuffPursuit"&&hasEffect(battle,target.id,e.floorBossDomain.kind)?Math.max(1,Number(e.floorBossDomain.powerMultiplier)||1):1,convergenceDomain=e.floorBossDomain?.effect==="dualDebuffConvergence"?e.floorBossDomain:null,convergenceBonus=convergenceDomain?Math.min(Number(convergenceDomain.maxPower)||.26,(convergenceDomain.kinds??[]).filter(kind=>hasEffect(battle,target.id,kind)).length*Math.max(0,Number(convergenceDomain.perEffect)||0)):0,gravityBonus=e.floorBossDomain?.effect==="gravityPressure"?Math.min(Number(e.floorBossDomain.maxPower)||.30,(1-target.currentHp/Math.max(1,st.hp))*Math.max(0,Number(e.floorBossDomain.maxPower)||.30)):0,frozenBonus=e.floorBossDomain?.effect==="frozenShatter"&&allyAilment(target,"freeze")?Math.max(1,Number(e.floorBossDomain.powerMultiplier)||1):1,defenseImbalance=e.floorBossDomain?.effect==="defenseImbalance"?Math.min(Number(e.floorBossDomain.maxPower)||.26,Math.abs(st.def-(st.mdef??st.def))/Math.max(1,st.def,st.mdef??st.def)*Math.max(0,Number(e.floorBossDomain.maxPower)||.26)):0;
  const attackPower=attackValue*enemyAttackFactor(e.id),defensePower=defenseValue*(1-ignore)*allyDefenseFactor(target.id)*.55,baseDamage=enemyDamageAfterDefense(attackPower,defensePower);
  const affinityBase620=attributeDamageMultiplier(attackElement,targetElement),affinity620=rules.currentHpDamage?1:effectiveHitAffinity620(battle,target,affinityBase620,battle._ultimateAction358?.element);
  let d=Math.max(1,Math.floor(baseDamage*multiplier*debuffPursuit*(1+convergenceBonus)*(1+gravityBonus)*(1+defenseImbalance)*frozenBonus*affinityBase620*execute*guardMultiplier*(1-guardFx)*(1+vulnerable)*(1-reduction)*(1-resistance)*(1-endgameCircleReduction)*abyssBattleMultiplier(target,"partyDamageTakenRate")*protection));if(rules.currentHpDamage)d+=Math.max(1,Math.floor(target.currentHp*Math.min(.25,rules.currentHpDamage))*protection);if(e.duel450)d=Math.max(1,Math.floor(d*duelOffense450(battle,e,target)*affixOutgoingDamageMultiplier({...e,_currentHpRatio:e.hp/Math.max(1,e.maxHp)},target,attackElement)*abyssBattleMultiplier(e,"partyDamageRate")*(e.heroSignature348?.damageMultiplier??1)*(rules.id?1+affixValue(e,"skillPower",200)/100:1)));if(e.build631?.version===631)d=Math.max(1,Math.floor(d*ordinaryEnemyDamageFactor631(e,target,attackElement,Boolean(rules.skill631))));if(critical)d=Math.floor(d*(e.build631?.version===631?criticalMultiplier631(e,Boolean(rules.skill631)):e.duel450?1.65+affixValue(e,"critDamage",150)/100:Math.max(1,Number(e.floorBossPassive?.critDamageMultiplier)||1.55)));if(hasCircleEffect(target,"soleSurvivor")&&battle.party.filter(member=>member.currentHp>0).length===1)d=Math.max(1,Math.floor(d*(1-circleEffectNumber(target,"damageReductionRate",.4))));d=Math.floor(d*relicIncomingMultiplier394(battle,target)*(rules.damageMultiplier409??1));d=consumePairGuard409(battle,target,'ally',d,guardFx);d=absorbSignatureShield(target,d);d=absorbMagicCircleShield(target,d);if(critical&&d>0&&e.floorBossDomain?.effect==="criticalCharge")e._floorBossCriticalReady=true;
@@ -7919,6 +7934,43 @@ async function challengePlayer450(playerId,button){
  }catch(error){showToast(error?.message??'対戦情報を取得できませんでした')}
  finally{if(button.isConnected){button.disabled=false;if(label)label.textContent='対戦する'}}
 }
+function startAqueductPractice646(id){
+ const boot=globalThis.__practiceBoot450,run=chapterThreeAqueductRun643,frontier=chapterThreePreviewRun634;
+ if(battle||!game?.aqueduct643||!boot?.preview634||!run||saveProtectionPaused621)return false;
+ const started=beginAqueductCombat646(save.state,frontier,run,id,{boot,statsFor:calculatedStats,mpFor:maxMp});
+ if(!started){showToast('守備隊の挑戦条件を確認してください。');return false;}
+ const {ticket,opponent}=started;
+ try{
+  if(!duelReady450(opponent.party))throw Error('水路の部隊を準備できませんでした');
+  const enemies=opponent.party.map((m,i)=>{
+   const e=makeDuelEnemy450(m,i,{species:SPECIES[m.speciesId],circle:null});
+   e.id='enemy-aqueduct-'+i;e.aqueductId646=m.aqueductId646;e.aqueductEncounter646=opponent.aqueductEncounter646;e.role=m.role;e.race=m.race;
+   registerDuelSkills450(e);return e;
+  });
+  run.auto377=false;game.saveChapterTwo();stopGame();
+  startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:opponent.displayName+'との模擬戦',specialSubtitle:'GM模擬戦・観測端末の解放',aqueductTicket646:ticket,auto:false});
+  if(battle?.aqueductTicket646!==ticket)throw Error('水路の戦闘を開始できませんでした');
+  return true;
+ }catch(error){
+  if(battle?.aqueductTicket646===ticket){battle.resultSettled=true;clearPartySynergy();clearBattleCheckpoint({saveNow:false});battle=null;}
+  cancelAqueductCombat646(save.state,frontier,run,ticket,{boot});
+  screen='chapterTwoField';render();showToast(error?.message??'戦闘を開始できませんでした');return false;
+ }
+}
+function finishAqueductPractice646(current,result,report){
+ const boot=globalThis.__practiceBoot450,run=chapterThreeAqueductRun643,frontier=chapterThreePreviewRun634,ticket=current.aqueductTicket646;
+ const receipt=settleAqueductCombat646(save.state,frontier,run,ticket,current,result,{boot});
+ if(!receipt.ok)cancelAqueductCombat646(save.state,frontier,run,ticket,{boot});
+ clearPartySynergy();clearBattleCheckpoint({saveNow:false});
+ if(result==='敗北')fullyRecoverParty();
+ document.querySelector('.battle-screen')?.remove();app.classList.remove('battle-active');battle=null;
+ const summary=()=>{
+  const status=receipt.won?'守備隊を撃破しました。観測端末が解放されました。':'観測端末は未解放です。再挑戦できます。';
+  app.insertAdjacentHTML('beforeend',Modal('模擬戦・'+escapeAttribute(result),'<div class="practice-result450"><h2>'+escapeAttribute(result)+'</h2><section data-aqueduct-battle-result646><h3>'+escapeAttribute(receipt.name??'水路守備隊')+'</h3><p>'+status+'</p><p>守備隊撃破 '+(receipt.count??aqueductProgress646(save.state,frontier,run,{boot})?.count??0)+'/3</p></section><p>本編のHP・MP・アイテム・報酬・進行には影響しません。</p></div>','探索へ戻る'));
+  const modal=topModal();const finish=()=>{modal.remove();screen='chapterTwoField';render();};modal._onDismiss=finish;modal.querySelector('[data-modal-primary]').onclick=finish;
+ };
+ const modal=openBattleContributionReport(report,summary,{auto:false});modal.querySelector('[data-modal-primary]').textContent='結果を見る';
+}
 function startPracticeChild450({fromField=false,frontierBoss642=false}={}){
  const boot=globalThis.__practiceBoot450;normalizeEquipmentState();
  if(boot.preview634&&!chapterThreeUnlocked632(save.state))throw Error('第2章の完結が必要です');
@@ -7948,6 +8000,7 @@ function startPracticeChild450({fromField=false,frontierBoss642=false}={}){
 function finishPractice450(result){
  if(!battle||battle.resultSettled)return;const current=battle;current.resultSettled=true;current.busy=true;
  const report=battleContributionSnapshot(current);audio.setScene(result==='勝利'?'victory':'defeat');
+ if(globalThis.__practiceBoot450?.preview634&&current.aqueductTicket646)return finishAqueductPractice646(current,result,report);
  if(globalThis.__practiceBoot450?.preview634&&chapterThreePreviewRun634){
   const run=chapterThreePreviewRun634,isBoss642=current.enemies?.length===1&&current.enemies[0]?.frontierBoss642===true;
   const bossResult642=isBoss642?settleFrontierBoss642(save.state,run,current,result,{boot:globalThis.__practiceBoot450}):null;

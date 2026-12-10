@@ -2,6 +2,13 @@ import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
 
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:"build646-chapter-three-aqueduct-combat",
+  kind:"update",icon:"⚔️",label:"アップデート",publishedAt:"2026-12-10",requiresChapterThree:true,
+  title:"第三章・水路の守備隊",
+  body:"GM模擬探索の黎明の水路に3体の新魔物と3つの守備隊を追加しました。各部隊を撃破すると観測端末を調べられます。",
+  details:["水鎧蟹リヴァル・記晶魚セフィル・刻輪鳥クロノア","敗北・撤退・引き分け後も再挑戦可能。正式報酬はありません","GM終了時に破棄し、通常の第1・2章およびセーブには反映しません"]
+ },
+ {
   id:"build643-chapter-three-aqueduct",
   kind:"update",icon:"🌊",label:"アップデート",publishedAt:"2026-12-10",requiresChapterThree:true,
   title:"第三章・黎明の水路",

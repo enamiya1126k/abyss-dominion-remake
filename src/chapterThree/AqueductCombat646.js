@@ -1,8 +1,8 @@
 import {AQUEDUCT_PROFILE643,AQUEDUCT_AREA643,AQUEDUCT_RECORDS643,aqueductAllowed643,activateAqueduct643} from './Aqueduct643.js';
 import {AQUEDUCT_ENEMIES646,AQUEDUCT_ENCOUNTERS646,aqueductEncounter646,prepareAqueductOpponent646} from './AqueductEnemies646.js';
 
-// One encounter ledger per actual authenticated waterway run. The main game
-// neither imports this module nor modifies a normal chapter's world.
+// One encounter ledger per actual authenticated waterway run. The GM waterway renderer
+// uses this module without modifying a normal chapter's world.
 const ledgers=new WeakMap();
 function ledger(run){let l=ledgers.get(run);if(!l){l={won:new Set(),pending:null};ledgers.set(run,l);}return l;}
 const byRoom=room=>AQUEDUCT_ENCOUNTERS646.find(e=>e.room===room);
@@ -65,7 +65,7 @@ export function settleAqueductCombat646(state,frontier,run,ticket,battle,result,
  const l=ledger(run),encounter=byId(ticket?.id);
  if(!ticket||l.pending!==ticket||!encounter||encounter.room!==run.room||battle?.specialBattleType!=='practice450'||battle.resultSettled!==true)return none;
  if(!Array.isArray(battle.enemies)||battle.enemies.length!==encounter.members.length||!encounter.members.every(id=>battle.enemies.filter(e=>e.aqueductId646===id&&e.aqueductEncounter646===encounter.id).length===1))return none;
- if(!['勝利','敗北','撤退'].includes(result))return none;
+ if(!['勝利','敗北','撤退','引き分け'].includes(result))return none;
  if(result==='勝利'&&(!battle.enemies.every(e=>Number.isFinite(e.hp)&&e.hp<=0)||!battle.party?.some(m=>state.monsters.includes(m)&&state.party.includes(m.id)&&m.currentHp>0)))return none;
  l.pending=null;run.auto377=false;
  if(result==='勝利'){l.won.add(encounter.id);if(!run.defeated.includes(encounter.id))run.defeated.push(encounter.id);}
@@ -77,4 +77,10 @@ export function activateAqueductCombatRecord646(state,frontier,run,id,{boot}={})
  if(record&&!l.won.has(byRoom(record.room).id))return {ok:false};
  if(id==='aqueduct-control643'&&l.won.size!==3)return {ok:false};
  return activateAqueduct643(state,frontier,run,id,{boot});
+}
+
+export function cancelAqueductCombat646(state,frontier,run,ticket,{boot}={}){
+ if(!permitted(state,frontier,run,boot)||!ticket)return false;
+ const l=ledger(run);if(l.pending!==ticket)return false;
+ l.pending=null;run.auto377=false;return true;
 }
