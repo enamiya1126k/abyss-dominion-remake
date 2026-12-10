@@ -41,6 +41,7 @@ import {grantFrontierAllies638} from './chapterThree/FrontierAllies638.js';
 import {canFrontierRematch639,frontierPursuitCue639,settleFrontierTraining639} from './chapterThree/FrontierTraining639.js';
 import {frontierEquipmentStatus640,grantFrontierEquipment640} from './chapterThree/FrontierEquipment640.js';
 import {frontierStoryEntries641,frontierStoryComplete641,frontierStoryScene641,advanceFrontierStory641} from './chapterThree/FrontierStory641.js';
+import {FRONTIER_BOSS_NAME642,FRONTIER_BOSS_ART642,FRONTIER_ARMOR642,frontierGateState642,touchFrontierSigil642,prepareFrontierBoss642,frontierBossSubtitle642,settleFrontierBoss642} from './chapterThree/FrontierBoss642.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
 import {prepareTrial415,snapshotTrial415,cleanupTrial415,trialTier415,contextKey415,battleAdaptationDescription415} from './battle/TrialAdaptation415.js';
@@ -1556,6 +1557,8 @@ function renderChapterThreePreview634(){
  const storyEntries641=()=>frontierStoryEntries641(save.state,run,storyOptions641);
  const profile={...CHAPTER_THREE_PREVIEW_PROFILE634,run,objective:r=>{
   const objective=CHAPTER_THREE_PREVIEW_PROFILE634.objective(r),next=storyEntries641().find(e=>e.available&&!e.complete);
+  const gate642=frontierGateState642(save.state,r,storyOptions641);
+  if(gate642.status!=='locked')return {...objective,title:gate642.cleared?'国境の試練・制覇':gate642.status==='ready'?'封門機兵に挑戦':'三紋の封門を解く'};
   return next&&(r.room===0||r.completed)?{...objective,title:'物語：'+next.title}:objective;
  }};
  app.innerHTML=ChapterTwoScreen(save.state,profile);
@@ -1594,15 +1597,41 @@ function renderChapterThreePreview634(){
   modal._onDismiss=close;primary.onclick=advance;modal.addEventListener('keydown',e=>{if(e.target===modal&&['Enter',' ','ArrowRight'].includes(e.key)){e.preventDefault();advance();}});
   paint();requestAnimationFrame(()=>primary.focus());return true;
  };
+ const openGate642=()=>{
+  if(battle||!game?.preview634||run!==chapterThreePreviewRun634||frontierGateState642(save.state,run,storyOptions641).status==='locked')return;
+  if(run.auto377)game.chapterTwoToggleAuto();
+  game.saveChapterTwo();
+  app.insertAdjacentHTML('beforeend',Modal('三紋の封門','<div class="chapter-two-help" data-frontier-gate-body642></div>','探索へ戻る'));
+  const modal=topModal(),body=modal.querySelector('[data-frontier-gate-body642]');
+  const drawGate=feedback=>{
+   const entry=frontierGateState642(save.state,run,storyOptions641),puzzle=entry.status==='puzzle';
+   body.innerHTML='<p>石板の記録：石の礎に毒晶を納め、最後に灯を点す。</p><h3>紋様 '+entry.step+'/3</h3><p aria-live="polite" data-frontier-gate-feedback642>'+escapeAttribute(feedback??'')+'</p>'+(puzzle?'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px"><button type="button" data-frontier-sigil642="light">灯紋</button><button type="button" data-frontier-sigil642="stone">石紋</button><button type="button" data-frontier-sigil642="venom">毒晶紋</button></div>':'<div data-frontier-boss-ready642><img src="'+FRONTIER_BOSS_ART642+'" alt="" style="display:block;width:112px;height:112px;margin:0 auto;image-rendering:pixelated"><h3>'+FRONTIER_BOSS_NAME642+'</h3><p>三紋装甲：3層。1層につき受けるダメージ15%軽減。攻撃などで装甲が破損し、軽減率が下がります。</p><p>'+ (entry.cleared?'初回撃破済み。再戦可能。':'封門の先に待つ新たな敵。')+' GM限定・捕獲・正式報酬なし。</p><button class="primary" type="button" style="width:100%" data-frontier-boss-start642>'+ (entry.cleared?'ボスに再戦':'ボスに挑戦')+'</button></div>');
+   body.querySelectorAll('[data-frontier-sigil642]').forEach(button=>button.onclick=()=>{
+    if(!modal.isConnected||battle||!game?.preview634||run!==chapterThreePreviewRun634)return;
+    const result=touchFrontierSigil642(save.state,run,button.dataset.frontierSigil642,storyOptions641);
+    if(result.ok)drawGate(result.correct?(result.step===3?'三紋の封門が開いた。':'紋様が光った。'):'順序が違います。最初の紋様に戻りました。');
+   });
+   body.querySelector('[data-frontier-boss-start642]')?.addEventListener('click',()=>{
+    if(!modal.isConnected||battle||!game?.preview634||run!==chapterThreePreviewRun634)return;
+    if(!explorationPartyMembers().some(m=>m.currentHp>0)){showToast('泉で回復してください。');return;}
+    if(!['ready','cleared'].includes(frontierGateState642(save.state,run,storyOptions641).status))return;
+    run.auto377=false;syncAuto(false);game.saveChapterTwo();modal.remove();stopGame();startPracticeChild450({fromField:true,frontierBoss642:true});
+   });
+  };
+  modal.querySelector('[data-modal-primary]').onclick=closeTopModal;drawGate('');
+ };
  const help=()=>{
   const rematch=canFrontierRematch639(save.state,run,{boot:globalThis.__practiceBoot450});
   const training=rematch?'<p>訓練勝利：'+(Number(run.trainingWins639)||0)+'回</p><button type="button" class="primary" data-frontier-rematch639 style="width:100%">国境守備隊に再戦</button>':'';
   const equipmentState640=frontierEquipmentStatus640(save.state,run,{boot:globalThis.__practiceBoot450});
   const gear640=equipmentState640==='claimed'?'<p>第3章貸出装備3種：受取済み</p>':equipmentState640==='ready'||equipmentState640==='full'?'<p>第3章貸出装備3種（GM限定）'+(equipmentState640==='full'?'・空き3枠が必要':'')+'</p><button type="button" class="primary" data-frontier-gear640 style="width:100%" '+(equipmentState640==='full'?'disabled':'')+'>貸出装備を受け取る</button>':'';
   const entries641=storyEntries641(),read641=entries641.filter(e=>e.complete).length;
-  const story641='<section data-frontier-story-list641><h3>国境の記録 '+read641+'/3</h3>'+entries641.map(e=>'<p><button type="button" class="primary" data-frontier-story641="'+e.id+'" style="width:100%" '+(e.available?'':'disabled')+'>'+escapeAttribute(e.title)+'　'+(e.complete?'回想':e.available?'読む':'未解禁')+'</button></p>').join('')+(frontierStoryComplete641(save.state,run,storyOptions641)?'<p data-frontier-story-ready641>国境の記録を読了。門の奥は開発中です。</p>':'<p>入口・東西の見張り台・守備隊撃破後の順に記録を解禁します。</p>')+'</section>';
-  app.insertAdjacentHTML('beforeend',Modal('第3章・GM探索検証','<div class="chapter-two-help"><h3>境界の荒野（仮）</h3><p>6区画を歩き、泉と検証用宝箱から貸出装備を受け取り、、要塞前広場の検証部隊に挑戦できます。第3章専用の地形と建物・旗などの装飾を試作しています。</p><p>編成画面の控えに第3章の貸出魔物3体を追加しています。勝利時、生存している通常成長の参加魔物に次Lv必要EXPの25%を訓練用に付与します。初勝利後は要塞前広場のこのヘルプから再戦できます。すべてGM内の仮調整で、終了時に破棄されます。</p>'+story641+gear640+training+'</div>','探索へ戻る'));
+  const story641='<section data-frontier-story-list641><h3>国境の記録 '+read641+'/3</h3>'+entries641.map(e=>'<p><button type="button" class="primary" data-frontier-story641="'+e.id+'" style="width:100%" '+(e.available?'':'disabled')+'>'+escapeAttribute(e.title)+'　'+(e.complete?'回想':e.available?'読む':'未解禁')+'</button></p>').join('')+(frontierStoryComplete641(save.state,run,storyOptions641)?'<p data-frontier-story-ready641>国境の記録を読了。要塞前広場で三紋の封門を調べましょう。</p>':'<p>入口・東西の見張り台・守備隊撃破後の順に記録を解禁します。</p>')+'</section>';
+  const gate642=frontierGateState642(save.state,run,storyOptions641);
+  const boss642=gate642.status==='locked'?'':'<p><button type="button" class="primary" data-frontier-open-gate642 style="width:100%">三紋の封門'+(gate642.cleared?'・撃破済み':'')+'</button></p>';
+  app.insertAdjacentHTML('beforeend',Modal('第3章・GM探索検証','<div class="chapter-two-help"><h3>境界の荒野（仮）</h3><p>6区画を歩き、泉と検証用宝箱から貸出装備を受け取り、要塞前広場の検証部隊に挑戦できます。第3章専用の地形と建物・旗などの装飾を試作しています。</p><p>編成画面の控えに第3章の貸出魔物3体を追加しています。勝利時、生存している通常成長の参加魔物に次Lv必要EXPの25%を訓練用に付与します。初勝利後は要塞前広場のこのヘルプから再戦できます。すべてGM内の仮調整で、終了時に破棄されます。</p>'+story641+boss642+gear640+training+'</div>','探索へ戻る'));
   const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=closeTopModal;
+  modal.querySelector('[data-frontier-open-gate642]')?.addEventListener('click',()=>{if(!modal.isConnected||battle||!game?.preview634)return;modal.remove();openGate642();});
   modal.querySelectorAll('[data-frontier-story641]').forEach(button=>button.onclick=()=>{
    if(!modal.isConnected||button.disabled||battle||!game?.preview634)return;
    modal.remove();openStory641(button.dataset.frontierStory641);
@@ -6617,6 +6646,7 @@ function renderBattle(){
  sanitizeBattleParty();
  clearContextGuide();
  refreshBattleHpTrails();
+ const subtitle642=frontierBossSubtitle642(globalThis.__practiceBoot450,battle);if(subtitle642)battle.specialSubtitle=subtitle642;
  app.classList.add("battle-active");mountBattleScreen(app,BattleScreen(battle,save.state.inventory,save.state.settings,save.state.player.currentFloor));
  mountBattleBossLayout(document.querySelector('.battle-screen'));
  if(battle.heroFortitudeCue361?.length){showToast(battle.heroFortitudeCue361.splice(0).join(' ／ '));}
@@ -7817,7 +7847,7 @@ async function challengePlayer450(playerId,button){
  }catch(error){showToast(error?.message??'対戦情報を取得できませんでした')}
  finally{if(button.isConnected){button.disabled=false;if(label)label.textContent='対戦する'}}
 }
-function startPracticeChild450({fromField=false}={}){
+function startPracticeChild450({fromField=false,frontierBoss642=false}={}){
  const boot=globalThis.__practiceBoot450;normalizeEquipmentState();
  if(boot.preview634&&!chapterThreeUnlocked632(save.state))throw Error('第2章の完結が必要です');
  const members=(save.state.party??[]).map(id=>save.state.monsters.find(m=>m.id===id)).filter(Boolean);
@@ -7829,23 +7859,30 @@ function startPracticeChild450({fromField=false}={}){
   normalizeEquipmentState();
   chapterThreePreviewRun634=createChapterThreePreviewRun634();save.state.settings.minimapVisible=true;screen='chapterTwoField';render();globalThis.__practiceReady450=true;return;
  }
- const frontier=Boolean(boot.preview634&&fromField),opponent=frontier?prepareFrontierOpponent637(save.state,{statsFor:calculatedStats,mpFor:maxMp}):boot.opponent;
+ const frontier=Boolean(boot.preview634&&fromField);
+ if(frontierBoss642&&!frontier)return;
+ const opponent=frontierBoss642?prepareFrontierBoss642(save.state,chapterThreePreviewRun634,{boot,statsFor:calculatedStats,mpFor:maxMp}):frontier?prepareFrontierOpponent637(save.state,{statsFor:calculatedStats,mpFor:maxMp}):boot.opponent;
+ if(frontierBoss642&&!opponent){screen='chapterTwoField';render();showToast('封門の条件を確認してください。');return;}
  if(!opponent||!duelReady450(opponent.party))throw Error('検証用部隊を準備できませんでした');
  const enemies=opponent.party.map((m,i)=>{
   const d=normalizeDuel450(m.duel),definition=magicCircleById(d.circleId),circle=definition&&definition.id!=='none'?{...definition,level:d.circleLevel,levelEffect:magicCircleLevelEffect(definition,d.circleLevel)}:null;
-  const e=makeDuelEnemy450(m,i,{species:SPECIES[m.speciesId],circle});if(frontier){e.id='enemy-frontier-'+i;e.frontierId637=m.frontierId637;e.role=m.role;e.race=m.race;}registerDuelSkills450(e);return e;
+  const e=makeDuelEnemy450(m,i,{species:SPECIES[m.speciesId],circle});if(frontier){e.id='enemy-frontier-'+i;e.frontierId637=m.frontierId637;e.role=m.role;e.race=m.race;}
+  if(frontierBoss642&&m.frontierBoss642===true){e.id='enemy-frontier-boss642';e.frontierBoss642=true;e.boss=true;e.floorBossPassive={...FRONTIER_ARMOR642};e._floorBossArmorLayers=FRONTIER_ARMOR642.startingArmorLayers;}
+  registerDuelSkills450(e);return e;
  });
- startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:`${opponent.displayName}との模擬戦`,specialSubtitle:frontier?'GM模擬戦・訓練EXPのみ':'AI対戦・報酬なし',auto:false});
+ startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:`${opponent.displayName}との模擬戦`,specialSubtitle:frontierBoss642?'三紋装甲 3/3・被ダメージ 45%軽減':frontier?'GM模擬戦・訓練EXPのみ':'AI対戦・報酬なし',auto:false});
  globalThis.__practiceReady450=true;
 }
 function finishPractice450(result){
  if(!battle||battle.resultSettled)return;const current=battle;current.resultSettled=true;current.busy=true;
  const report=battleContributionSnapshot(current);audio.setScene(result==='勝利'?'victory':'defeat');
  if(globalThis.__practiceBoot450?.preview634&&chapterThreePreviewRun634){
-  const run=chapterThreePreviewRun634;settleChapterThreePreview634(run,result);
+  const run=chapterThreePreviewRun634,isBoss642=current.enemies?.length===1&&current.enemies[0]?.frontierBoss642===true;
+  const bossResult642=isBoss642?settleFrontierBoss642(save.state,run,current,result,{boot:globalThis.__practiceBoot450}):null;
+  if(!isBoss642)settleChapterThreePreview634(run,result);
   clearPartySynergy();clearBattleCheckpoint({saveNow:false});
   const vitals639=new Map(current.party.map(m=>[m.id,captureVitalSnapshot(m)]));
-  const training639=settleFrontierTraining639(save.state,run,current,result,{boot:globalThis.__practiceBoot450,totalExperience,expNeedFor,applyTotalExperience});
+  const training639=isBoss642?{ok:false,rows:[],wins:0}:settleFrontierTraining639(save.state,run,current,result,{boot:globalThis.__practiceBoot450,totalExperience,expNeedFor,applyTotalExperience});
   if(training639.rows.length){normalizeEquipmentState();for(const row of training639.rows){const m=save.state.monsters.find(x=>x.id===row.id);if(m)restoreVitalSnapshot(m,vitals639.get(m.id));}}
   if(result==='敗北')fullyRecoverParty();
   document.querySelector('.battle-screen')?.remove();app.classList.remove('battle-active');battle=null;
@@ -7853,7 +7890,8 @@ function finishPractice450(result){
   const summary=()=>{
    const rows=training639.rows.map(row=>{const m=save.state.monsters.find(x=>x.id===row.id);return '<p><b>'+escapeAttribute(displayName(m))+'</b>　EXP +'+row.exp.toLocaleString()+(row.afterLevel>row.beforeLevel?'　Lv.'+row.beforeLevel+' → '+row.afterLevel:'')+'</p>';}).join('');
    const reward=training639.ok?'<section data-frontier-training639><h3>GM訓練EXP</h3>'+(rows||'<p>今回は成長上限または訓練対象外のためEXP加算なし。</p>')+'<p>累計訓練勝利 '+training639.wins+'回。要塞前広場のヘルプから再戦できます。</p></section>':'';
-   app.insertAdjacentHTML('beforeend',Modal('模擬戦・'+result,'<div class="practice-result450"><h2>'+escapeAttribute(result)+'</h2>'+reward+'<p>本編のHP・MP・アイテム・報酬・進行には影響しません。</p></div>','探索へ戻る'));const modal=topModal();const finish=()=>{modal.remove();back();};modal._onDismiss=finish;modal.querySelector('[data-modal-primary]').onclick=finish;
+   const bossSummary642=isBoss642?'<section data-frontier-boss-result642><h3>'+FRONTIER_BOSS_NAME642+'</h3><p>'+(bossResult642?.ok?'三紋の封門・撃破記録を更新しました。':'封門は開いたままです。再挑戦できます。')+'</p><p>GM限定・訓練EXPおよび正式報酬なし。</p></section>':'';
+   app.insertAdjacentHTML('beforeend',Modal('模擬戦・'+result,'<div class="practice-result450"><h2>'+escapeAttribute(result)+'</h2>'+reward+bossSummary642+'<p>本編のHP・MP・アイテム・報酬・進行には影響しません。</p></div>','探索へ戻る'));const modal=topModal();const finish=()=>{modal.remove();back();};modal._onDismiss=finish;modal.querySelector('[data-modal-primary]').onclick=finish;
   };
   const modal=openBattleContributionReport(report,summary,{auto:false});modal.querySelector('[data-modal-primary]').textContent='結果を見る';return;
  }
