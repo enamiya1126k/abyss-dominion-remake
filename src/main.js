@@ -2561,8 +2561,27 @@ async function redeemSettingsGameMasterCode(event){
  event?.preventDefault();
  const input=document.getElementById("gameMasterCodeInput"),button=document.getElementById("redeemGameMasterCode");if(!input||!button)return;
  button.disabled=true;const oldText=button.textContent;button.textContent="認証中…";
+ const initialState=save.state;
  const validation=await validateGameMasterCode(save.state,input.value);
  if(!validation.ok){button.disabled=false;button.textContent=oldText;return showToast(validation.message)}
+ if(validation.kind==="chapterTwoSkip643"){
+  const ready=()=>screen==="settings"&&input.isConnected&&save.state===initialState&&!battle&&!game?.running&&!save.state.activeBattle&&!save.state.player.inRun&&!saveProtectionPaused621&&!save.readOnlyReason621&&!globalThis.__practiceBoot450;
+  const resetButton=()=>{button.disabled=false;button.textContent=oldText;};
+  if(!ready()){resetButton();return showToast("拠点の設定画面から再試行してください。")}
+  input.value="";resetButton();
+  app.insertAdjacentHTML("beforeend",Modal("GM・第2章スキップ確認",'<div class="serial-reward-result"><p><b>第2章を模擬クリア済みにしますか？</b></p><p>開発テスト専用です。現在のセーブに攻略済みフラグを保存します。第1章未攻略の場合は章解禁フラグも補います。所持品・編成・通貨・最高到達階は変更せず、攻略報酬も配布しません。</p><p>取り消しはできません。テスト用セーブで実行してください。</p></div>',"スキップを実行"));
+  const modal=topModal();let committed=false;
+  modal.querySelector("[data-modal-primary]").onclick=()=>{
+   if(committed||!modal.isConnected)return;
+   if(!ready()){modal.remove();return showToast("拠点の設定画面から再試行してください。")}
+   committed=true;modal.querySelector("[data-modal-primary]").disabled=true;
+   const result=chapterTwoCommit(()=>applyGameMasterReward(save.state,validation.kind));
+   modal.remove();if(!result.ok){if(result.message)showToast(result.message);return;}
+   app.insertAdjacentHTML("beforeend",Modal("GM・第2章スキップ完了",'<div class="serial-reward-result"><p><b>'+result.message+'</b></p><small>第3章の模擬探索には従来のサーバーGM認証が必要です。</small></div>',"ホームへ"));
+   topModalButton().onclick=()=>{closeTopModal();go("home")};
+  };
+  return;
+ }
  if(validation.kind==="reset"){button.disabled=false;button.textContent=oldText;return requestFullGameReset()}
  const backup=typeof structuredClone==="function"?structuredClone(save.state):JSON.parse(JSON.stringify(save.state));
  const result=applyGameMasterReward(save.state,validation.kind);
