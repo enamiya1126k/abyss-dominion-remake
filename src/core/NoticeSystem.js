@@ -2,6 +2,13 @@ import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
 
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:"build641-chapter-three-frontier-story",
+  kind:"update",icon:"📜",label:"アップデート",publishedAt:"2026-12-10",requiresChapterThree:true,
+  title:"第三章・国境の記録",
+  body:"GM模擬探索のヘルプに、第2章エンディングから続く国境の物語3場面を追加しました。",
+  details:["入口・東西の見張り台・守備隊撃破後の順に解禁します","会話の途中再開と読了後の回想に対応。専用背景3種を追加しました","GM終了時に破棄。第1・2章の物語・保存・通常戦闘は変更しません。門の奥は開発中です"]
+ },
+ {
   id:"build640-chapter-three-frontier-equipment",
   kind:"update",icon:"🛡️",label:"アップデート",publishedAt:"2026-12-10",requiresChapterThree:true,
   title:"第三章・GM専用貸出装備3種",
