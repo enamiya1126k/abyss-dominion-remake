@@ -28,6 +28,9 @@ jobs:
             /online-server/tests/chapter-three-gm633.test.js
             /online-server/package.json
             /online-server/server.js
+            /online-server/06_START_GM_ONLINE.bat
+            /online-server/06_START_GM_ONLINE.ps1
+            /docs/build633/gm-server-setup.md
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -47,3 +50,17 @@ jobs:
           tests/build621-save-safety.test.mjs
           tests/build621-save-recovery.test.mjs
           tests/build620-affinity.test.mjs
+
+      - name: Package only the GM server update (never include runtime data)
+        run: |
+          mkdir -p artifacts/build633-server/online-server/src
+          cp online-server/server.js online-server/06_START_GM_ONLINE.bat online-server/06_START_GM_ONLINE.ps1 artifacts/build633-server/online-server/
+          cp online-server/src/ChapterThreeGm633.js artifacts/build633-server/online-server/src/
+          cp docs/build633/gm-server-setup.md artifacts/build633-server/README_GM.md
+          find artifacts/build633-server -type f | sort
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ABYSS-DOMINION-Build633-GM-server-patch
+          path: artifacts/build633-server/
+          if-no-files-found: error
+          retention-days: 90
