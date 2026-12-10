@@ -45,6 +45,7 @@ import {FRONTIER_BOSS_NAME642,FRONTIER_BOSS_ART642,FRONTIER_ARMOR642,frontierGat
 import {AQUEDUCT_AREA643,AQUEDUCT_PROFILE643,enterAqueduct643,aqueductAllowed643,moveAqueduct643,activateAqueduct643} from './chapterThree/Aqueduct643.js';
 import {AQUEDUCT_ENEMIES646,aqueductEncounter646} from './chapterThree/AqueductEnemies646.js';
 import {aqueductCombatProfile646,aqueductProgress646,beginAqueductCombat646,cancelAqueductCombat646,settleAqueductCombat646,activateAqueductCombatRecord646} from './chapterThree/AqueductCombat646.js';
+import {AQUEDUCT_BOSS_NAME647,AQUEDUCT_BOSS_PARTS647,aqueductBossState647,aqueductBossCleared647,aqueductBossProfile647,beginAqueductBoss647,cancelAqueductBoss647,settleAqueductBoss647,aqueductBossSubtitle647} from './chapterThree/AqueductBoss647.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
 import {prepareTrial415,snapshotTrial415,cleanupTrial415,trialTier415,contextKey415,battleAdaptationDescription415} from './battle/TrialAdaptation415.js';
@@ -1697,13 +1698,27 @@ function renderChapterThreeAqueduct643(){
  const run=chapterThreeAqueductRun643,frontier=chapterThreePreviewRun634,options={boot:globalThis.__practiceBoot450};
  if(!aqueductAllowed643(save.state,frontier,run,options)){chapterThreeAqueductRun643=null;return renderChapterThreePreview634();}
  stopGame();
- const profile=aqueductCombatProfile646(save.state,frontier,run,options);if(!profile)return;
+ const profile=aqueductBossProfile647(save.state,frontier,run,options);if(!profile)return;
  app.innerHTML=ChapterTwoScreen(save.state,profile);
  const syncAuto=on=>{const b=document.getElementById('exploreAutoToggle');b?.classList.toggle('active',on);b?.setAttribute('aria-pressed',String(on));if(b)b.querySelector('small').textContent=on?'ON':'OFF';};
+ const openBoss647=()=>{
+  if(battle||!game?.aqueduct643||run!==chapterThreeAqueductRun643||aqueductBossState647(save.state,frontier,run,options).status!=='ready')return;
+  if(!explorationPartyMembers().some(m=>m.currentHp>0)){showToast('泉で回復してください。');return;}
+  if(run.auto377)game.chapterTwoToggleAuto();game.saveChapterTwo();
+  const cards=AQUEDUCT_BOSS_PARTS647.map(part=>'<p><img src="'+escapeAttribute(part.customVisualAsset)+'" alt="" width="48" height="48" style="vertical-align:middle;image-rendering:pixelated"> '+escapeAttribute(part.name)+'</p>').join('');
+  app.insertAdjacentHTML('beforeend',Modal(AQUEDUCT_BOSS_NAME647,'<div class="chapter-two-help" data-aqueduct-boss-prompt647>'+cards+'<p>復元核が回復を、加速核が速度強化を担当します。補助核を停止させるか、本体を先に狙うかは編成次第です。</p><p>全3体を撃破すれば勝利。GM模擬戦・正式報酬なし。</p></div>','挑戦する'));
+  const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=()=>{
+   if(!modal.isConnected||battle||!game?.aqueduct643||run!==chapterThreeAqueductRun643)return;
+   modal.remove();startAqueductBossPractice647();
+  };
+ };
  const help=()=>{
   const count=run.records643.length;
-  app.insertAdjacentHTML('beforeend',Modal('第3章・黎明の水路','<div class="chapter-two-help" data-aqueduct-help643><h3>黎明の水路（仮）</h3><p>門を越えた先に、静かに水が流れる回廊が広がっている。西・東・時計室の守備隊を倒し、記録端末を調べ、黎明の制御盤を起動しよう。</p><p data-aqueduct-wins646>守備隊撃破 '+aqueductProgress646(save.state,frontier,run,options).count+'/3</p><p>観測記録 '+count+'/3</p>'+(run.completed?'<p data-aqueduct-complete643>調査完了。水路の先は開発中です。</p>':'')+'<p>この地域はGM専用。戦闘は試作、正式報酬はありません。前の地域へ戻っても撃破・記録・位置を保持します。</p><button type="button" class="primary" style="width:100%" data-aqueduct-return643>境界の荒野へ戻る</button></div>','探索へ戻る'));
+  const bossState647=aqueductBossState647(save.state,frontier,run,options),bossCleared647=aqueductBossCleared647(save.state,frontier,run,options);
+  const bossInfo647=bossCleared647?'<p data-aqueduct-boss-cleared647>黎明時守アクレイア・撃破済み。水路制覇！ 次の地域は開発中です。</p>':bossState647.status==='ready'?'<button type="button" class="primary" style="width:100%" data-aqueduct-boss-start647>黎明時守アクレイアに挑戦</button>':run.completed?'<p>黎明の制御室で水路の守護者に挑戦できます。</p>':'';
+  app.insertAdjacentHTML('beforeend',Modal('第3章・黎明の水路','<div class="chapter-two-help" data-aqueduct-help643><h3>黎明の水路（仮）</h3><p>門を越えた先に、静かに水が流れる回廊が広がっている。西・東・時計室の守備隊を倒し、記録端末を調べ、黎明の制御盤を起動しよう。</p><p data-aqueduct-wins646>守備隊撃破 '+aqueductProgress646(save.state,frontier,run,options).count+'/3</p><p>観測記録 '+count+'/3</p>'+(run.completed?'<p data-aqueduct-complete643>観測調査完了・制御盤起動済み。</p>':'')+bossInfo647+'<p>この地域はGM専用。戦闘は試作、正式報酬はありません。前の地域へ戻っても撃破・記録・位置を保持します。</p><button type="button" class="primary" style="width:100%" data-aqueduct-return643>境界の荒野へ戻る</button></div>','探索へ戻る'));
   const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=closeTopModal;
+  modal.querySelector('[data-aqueduct-boss-start647]')?.addEventListener('click',()=>{if(!modal.isConnected||battle||!game?.aqueduct643)return;modal.remove();openBoss647();});
   modal.querySelector('[data-aqueduct-return643]').onclick=()=>{
    if(!modal.isConnected||battle||!game?.aqueduct643||run!==chapterThreeAqueductRun643)return;
    run.auto377=false;game.saveChapterTwo();modal.remove();stopGame();chapterThreeAqueductRun643=null;render();
@@ -1720,6 +1735,7 @@ function renderChapterThreeAqueduct643(){
   if(object.type==='door'){if(moveAqueduct643(save.state,frontier,run,object.id,options))render();return;}
   if(object.type==='spring'){recoverChapterTwoSpring418(object);return;}
   if(object.type==='enemy'){
+   if(object.id==='aqueduct-boss647'){openBoss647();return;}
    const encounter=aqueductEncounter646(save.state,frontier,run,options);
    if(!encounter||encounter.id!==object.id||aqueductProgress646(save.state,frontier,run,options).won.includes(object.id))return;
    run.auto377=false;syncAuto(false);
@@ -1735,8 +1751,8 @@ function renderChapterThreeAqueduct643(){
   if(object.type!=='key')return;
   const result=activateAqueductCombatRecord646(save.state,frontier,run,object.id,options);if(!result.ok)return;
   render();
-  app.insertAdjacentHTML('beforeend',Modal(result.title,'<div class="chapter-two-reward" data-aqueduct-receipt643><h3>'+escapeAttribute(result.title)+'</h3><p>'+escapeAttribute(result.text)+'</p><p>観測記録 '+result.count+'/3</p>'+(result.complete?'<p data-aqueduct-complete643>調査完了。次の地域は開発中です。</p>':'')+'<p>GM内の記録です。本編の報酬には反映されません。</p></div>','探索へ戻る'));
-  const modal=topModal();modal.classList.add('chapter-two-reward-modal');modal.querySelector('[data-modal-primary]').onclick=()=>modal.remove();chapterTwoAutoModal380(modal,()=>modal.remove(),run.auto377);
+  app.insertAdjacentHTML('beforeend',Modal(result.title,'<div class="chapter-two-reward" data-aqueduct-receipt643><h3>'+escapeAttribute(result.title)+'</h3><p>'+escapeAttribute(result.text)+'</p><p>観測記録 '+result.count+'/3</p>'+(result.complete?'<p data-aqueduct-complete643>調査完了。黎明時守アクレイアへの挑戦が解放されました。</p><button type="button" class="primary" style="width:100%" data-aqueduct-boss-start647>守護者に挑戦</button>':'')+'<p>GM内の記録です。本編の報酬には反映されません。</p></div>','探索へ戻る'));
+  const modal=topModal();modal.classList.add('chapter-two-reward-modal');modal.querySelector('[data-modal-primary]').onclick=()=>modal.remove();modal.querySelector('[data-aqueduct-boss-start647]')?.addEventListener('click',()=>{if(!modal.isConnected||battle||!game?.aqueduct643)return;modal.remove();openBoss647();});chapterTwoAutoModal380(modal,()=>modal.remove(),run.auto377);
  }});
  for(const object of game.chapterTwoObjects??[])if(object.type==='key'&&object.aqueduct643){const source=game.world.campaignKeys.find(key=>key.id===object.id);if(source)object.label=source.label;}
  document.getElementById('centerCamera').onclick=()=>game?.centerChapterTwo?.();
@@ -6734,6 +6750,7 @@ function renderBattle(){
  clearContextGuide();
  refreshBattleHpTrails();
  const subtitle642=frontierBossSubtitle642(globalThis.__practiceBoot450,battle);if(subtitle642)battle.specialSubtitle=subtitle642;
+ const subtitle647=aqueductBossSubtitle647(globalThis.__practiceBoot450,battle);if(subtitle647)battle.specialSubtitle=subtitle647;
  app.classList.add("battle-active");mountBattleScreen(app,BattleScreen(battle,save.state.inventory,save.state.settings,save.state.player.currentFloor));
  mountBattleBossLayout(document.querySelector('.battle-screen'));
  if(battle.heroFortitudeCue361?.length){showToast(battle.heroFortitudeCue361.splice(0).join(' ／ '));}
@@ -7934,6 +7951,43 @@ async function challengePlayer450(playerId,button){
  }catch(error){showToast(error?.message??'対戦情報を取得できませんでした')}
  finally{if(button.isConnected){button.disabled=false;if(label)label.textContent='対戦する'}}
 }
+function startAqueductBossPractice647(){
+ const boot=globalThis.__practiceBoot450,run=chapterThreeAqueductRun643,frontier=chapterThreePreviewRun634;
+ if(battle||!game?.aqueduct643||!boot?.preview634||!run||saveProtectionPaused621)return false;
+ const started=beginAqueductBoss647(save.state,frontier,run,{boot,statsFor:calculatedStats,mpFor:maxMp});
+ if(!started){showToast('水路の守護者の挑戦条件を確認してください。');return false;}
+ const {ticket,opponent}=started;
+ try{
+  if(!duelReady450(opponent.party))throw Error('水路の守護者を準備できませんでした');
+  const enemies=opponent.party.map((m,i)=>{
+   const e=makeDuelEnemy450(m,i,{species:SPECIES[m.speciesId],circle:null});
+   e.id='enemy-aqueduct-boss-'+i;e.aqueductId646=m.aqueductId646;e.aqueductBossPart647=m.aqueductBossPart647;e.role=m.role;e.race=m.race;
+   registerDuelSkills450(e);return e;
+  });
+  run.auto377=false;game.saveChapterTwo();stopGame();
+  startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:AQUEDUCT_BOSS_NAME647+'との模擬戦',specialSubtitle:'復元核 稼働 ／ 加速核 稼働',aqueductBossTicket647:ticket,auto:false});
+  if(battle?.aqueductBossTicket647!==ticket)throw Error('水路の守護者戦を開始できませんでした');
+  return true;
+ }catch(error){
+  if(battle?.aqueductBossTicket647===ticket){battle.resultSettled=true;clearPartySynergy();clearBattleCheckpoint({saveNow:false});battle=null;}
+  cancelAqueductBoss647(save.state,frontier,run,ticket,{boot});
+  screen='chapterTwoField';render();showToast(error?.message??'戦闘を開始できませんでした');return false;
+ }
+}
+function finishAqueductBossPractice647(current,result,report){
+ const boot=globalThis.__practiceBoot450,run=chapterThreeAqueductRun643,frontier=chapterThreePreviewRun634,ticket=current.aqueductBossTicket647;
+ const receipt=settleAqueductBoss647(save.state,frontier,run,ticket,current,result,{boot});
+ if(!receipt.ok)cancelAqueductBoss647(save.state,frontier,run,ticket,{boot});
+ clearPartySynergy();clearBattleCheckpoint({saveNow:false});
+ if(result==='敗北')fullyRecoverParty();
+ document.querySelector('.battle-screen')?.remove();app.classList.remove('battle-active');battle=null;
+ const summary=()=>{
+  const status=receipt.won?'黎明時守アクレイアを撃破しました。水路制覇！ 次の地域は開発中です。':'守護者は未撃破です。再挑戦できます。';
+  app.insertAdjacentHTML('beforeend',Modal('模擬戦・'+escapeAttribute(result),'<div class="practice-result450"><h2>'+escapeAttribute(result)+'</h2><section data-aqueduct-boss-result647><h3>'+AQUEDUCT_BOSS_NAME647+'</h3><p>'+status+'</p></section><p>本編のHP・MP・アイテム・報酬・進行には影響しません。</p></div>','探索へ戻る'));
+  const modal=topModal();const finish=()=>{modal.remove();screen='chapterTwoField';render();};modal._onDismiss=finish;modal.querySelector('[data-modal-primary]').onclick=finish;
+ };
+ const modal=openBattleContributionReport(report,summary,{auto:false});modal.querySelector('[data-modal-primary]').textContent='結果を見る';
+}
 function startAqueductPractice646(id){
  const boot=globalThis.__practiceBoot450,run=chapterThreeAqueductRun643,frontier=chapterThreePreviewRun634;
  if(battle||!game?.aqueduct643||!boot?.preview634||!run||saveProtectionPaused621)return false;
@@ -8000,6 +8054,7 @@ function startPracticeChild450({fromField=false,frontierBoss642=false}={}){
 function finishPractice450(result){
  if(!battle||battle.resultSettled)return;const current=battle;current.resultSettled=true;current.busy=true;
  const report=battleContributionSnapshot(current);audio.setScene(result==='勝利'?'victory':'defeat');
+ if(globalThis.__practiceBoot450?.preview634&&current.aqueductBossTicket647)return finishAqueductBossPractice647(current,result,report);
  if(globalThis.__practiceBoot450?.preview634&&current.aqueductTicket646)return finishAqueductPractice646(current,result,report);
  if(globalThis.__practiceBoot450?.preview634&&chapterThreePreviewRun634){
   const run=chapterThreePreviewRun634,isBoss642=current.enemies?.length===1&&current.enemies[0]?.frontierBoss642===true;

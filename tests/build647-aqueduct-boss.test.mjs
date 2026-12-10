@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {AQUEDUCT_BOSS_NAME647,AQUEDUCT_BOSS_PARTS647,aqueductBossState647,beginAqueductBoss647,cancelAqueductBoss647,settleAqueductBoss647,aqueductBossSubtitle647} from '../src/chapterThree/AqueductBoss647.js';
+import {execFileSync} from 'node:child_process';
+import {undoAqueduct647} from './helpers/build647-expected-delta.mjs';
+import {AQUEDUCT_BOSS_NAME647,AQUEDUCT_BOSS_PARTS647,aqueductBossState647,aqueductBossProfile647,aqueductBossCleared647,beginAqueductBoss647,cancelAqueductBoss647,settleAqueductBoss647,aqueductBossSubtitle647} from '../src/chapterThree/AqueductBoss647.js';
 import {beginAqueductCombat646,settleAqueductCombat646,activateAqueductCombatRecord646} from '../src/chapterThree/AqueductCombat646.js';
 import {AQUEDUCT_ENCOUNTERS646} from '../src/chapterThree/AqueductEnemies646.js';
 import {enterAqueduct643,moveAqueduct643,createAqueductRun643} from '../src/chapterThree/Aqueduct643.js';
@@ -100,4 +102,33 @@ test('invalid party and extreme inputs do not produce unsafe snapshots',()=>{
   assert.ok(a.opponent.party.every(m=>Object.values(m.duel.stats).every(n=>Number.isFinite(n)&&n>=0&&n<=1e12)));
   assert.equal(cancelAqueductBoss647(f.state,f.frontier,run,a.ticket,options(f)),true);
  }
+});
+
+test('boss field profile unlocks the walkable boss only after control activation and reaches 100 percent only on victory',()=>{
+ const f=fixture(),run=clear(f),opts=options(f),profile=()=>aqueductBossProfile647(f.state,f.frontier,run,opts);
+ assert.equal(aqueductBossProfile647(f.original,f.frontier,run,opts),null);
+ assert.ok(!profile().world(run).bosses.some(b=>b.id==='aqueduct-boss647'));
+ survey(f,run,{activate:false});assert.ok(!profile().world(run).bosses.some(b=>b.id==='aqueduct-boss647'));
+ assert.equal(activateAqueductCombatRecord646(f.state,f.frontier,run,'aqueduct-control643',opts).complete,true);
+ const world=profile().world(run),boss=world.bosses.find(b=>b.id==='aqueduct-boss647');
+ assert.ok(boss.active);assert.equal(world.tiles[boss.y][boss.x],0);assert.equal(world.sectionByCell[boss.x+','+boss.y],'forest-5');
+ assert.ok(!world.sectionPortals.some(p=>p.x===boss.x&&p.y===boss.y||p.arrivalX===boss.x&&p.arrivalY===boss.y));
+ assert.notDeepEqual({x:boss.x,y:boss.y},{x:run.objects.control.x,y:run.objects.control.y});
+ assert.equal(profile().objective(run).targetRoom,5);assert.equal(profile().progress(run),Math.round(13/14*100));
+ const first=begin(f,run);assert.equal(settle(f,run,first.ticket,{...result(f,first),aqueductBossTicket647:null},'勝利').ok,false);
+ assert.equal(settle(f,run,first.ticket,result(f,first),'勝利').won,true);
+ assert.equal(aqueductBossCleared647(f.state,f.frontier,run,opts),true);assert.equal(profile().progress(run),100);
+ assert.equal(profile().world(run).bosses.find(b=>b.id==='aqueduct-boss647').active,false);
+ assert.match(profile().objective(run).title,/制覇/);
+ move(f,run,'west');assert.equal(aqueductBossCleared647(f.state,f.frontier,run,opts),true);
+});
+test('only exact GM integration changes production Build646; version and cache consistent',()=>{
+ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'),old=p=>execFileSync('git',['show','354d3001b28db93806b5b56390ebcc3deea057e8:'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
+ for(const p of ['src/main.js','src/core/config.js','src/core/NoticeSystem.js','src/chapterThree/ChapterThreeGate632.js'])assert.equal(undoAqueduct647(p,read(p)),old(p),p);
+ for(const p of ['src/chapterTwo/ChapterTwoField.js','src/chapterTwo/ChapterTwoScreen.js','src/battle/BattleRules.js','src/battle/SkillSystem.js','src/ui/screens/BattleScreen.js','src/ui/screens/ExploreScreen.js','src/data/species.js','src/data/equipment.js','src/services/SaveService.js','online-server/server.js','online-server/src/ChapterThreeGm633.js','src/core/SerialCodeSystem.js','src/chapterThree/Aqueduct643.js','src/chapterThree/AqueductCombat646.js','src/chapterThree/AqueductEnemies646.js','src/chapterThree/FrontierBoss642.js'])assert.equal(read(p),old(p),p);
+ assert.match(read('src/core/config.js'),/APP_VERSION="3\.1\.326"/);
+ assert.match(read('index.html'),/const ASSET_BUILD = "build647"/);
+ assert.deepEqual(JSON.parse(read('world-raid-offline647-assets.json')),[...JSON.parse(read('world-raid-offline646-assets.json')),'./src/chapterThree/AqueductBoss647.js']);
+ assert.match(read('world-raid-offline647-sw.js'),/offline-build647/);
+ assert.match(read('src/worldRaid/WorldRaidOfflineCache430.js'),/OFFLINE_BUILD622=647/);
 });

@@ -2,6 +2,13 @@ import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
 
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:"build647-chapter-three-aqueduct-boss",
+  kind:"update",icon:"⚔️",label:"アップデート",publishedAt:"2026-12-10",requiresChapterThree:true,
+  title:"第三章・黎明時守アクレイア",
+  body:"GM模擬探索の黎明の水路で3部隊を撃破し、全観測記録を集めて制御盤を起動すると、黎明時守アクレイアに挑戦できます。",
+  details:["本体・水位の復元核・刻時の加速核の3体連携戦","補助核の稼働状況を表示。敗北・撤退・引き分け後も再挑戦可能","GM限定の試作。正式報酬・次地域は未実装。本編セーブには反映しません"]
+ },
+ {
   id:"build646-chapter-three-aqueduct-combat",
   kind:"update",icon:"⚔️",label:"アップデート",publishedAt:"2026-12-10",requiresChapterThree:true,
   title:"第三章・水路の守備隊",

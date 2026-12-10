@@ -1,5 +1,5 @@
 import {aqueductAllowed643,AQUEDUCT_RECORDS643} from './Aqueduct643.js';
-import {aqueductProgress646} from './AqueductCombat646.js';
+import {aqueductCombatProfile646,aqueductProgress646} from './AqueductCombat646.js';
 
 // One ledger per authenticated waterway run. The gate and encounter are
 // isolated from the ordinary game, including the already-shipped guard battles.
@@ -57,16 +57,39 @@ export function settleAqueductBoss647(state,frontier,run,ticket,battle,result,{b
  const none={ok:false,won:false};
  if(!ready(state,frontier,run,boot)||!ticket)return none;
  const l=ledger(run);
- if(l.pending!==ticket||battle?.specialBattleType!=='practice450'||battle.resultSettled!==true||!['勝利','敗北','撤退','引き分け'].includes(result))return none;
+ if(l.pending!==ticket||battle?.aqueductBossTicket647!==ticket||battle?.specialBattleType!=='practice450'||battle.resultSettled!==true||!['勝利','敗北','撤退','引き分け'].includes(result))return none;
  const enemies=battle.enemies;
  if(!Array.isArray(enemies)||enemies.length!==3||!AQUEDUCT_BOSS_PARTS647.every(p=>enemies.filter(e=>e.aqueductBossPart647===p.id).length===1))return none;
  if(result==='勝利'&&(!enemies.every(e=>Number.isFinite(e.hp)&&e.hp<=0)||!battle.party?.some(m=>state.monsters.includes(m)&&state.party.includes(m.id)&&m.currentHp>0)))return none;
  l.pending=null;run.auto377=false;
- if(result==='勝利')l.cleared=true;
+ if(result==='勝利'){l.cleared=true;if(!run.defeated.includes('aqueduct-boss647'))run.defeated.push('aqueduct-boss647');}
  return {ok:true,won:result==='勝利',cleared:l.cleared};
 }
 export function aqueductBossSubtitle647(boot,battle){
  if(boot?.preview634!==true||battle?.specialBattleType!=='practice450'||battle.enemies?.length!==3||!battle.aqueductBossTicket647||!AQUEDUCT_BOSS_PARTS647.every(p=>battle.enemies.filter(e=>e.aqueductBossPart647===p.id).length===1))return null;
  const alive=id=>battle.enemies.some(e=>e.aqueductBossPart647===id&&e.hp>0);
  return '復元核 '+(alive('tide-core')?'稼働':'停止')+' ／ 加速核 '+(alive('time-core')?'稼働':'停止');
+}
+
+export function aqueductBossCleared647(state,frontier,run,{boot}={}){
+ return Boolean(permitted(state,frontier,run,boot)&&ledger(run).cleared);
+}
+export function aqueductBossProfile647(state,frontier,run,options={}){
+ const profile=aqueductCombatProfile646(state,frontier,run,options);if(!profile)return null;
+ const cleared=()=>aqueductBossCleared647(state,frontier,run,options);
+ const surveyed=()=>run.completed&&aqueductProgress646(state,frontier,run,options)?.count===3&&AQUEDUCT_RECORDS643.every(r=>run.records643.includes(r.id));
+ const rooms=()=>profile.rooms(run).map(r=>r.id===5&&surveyed()?{...r,encounter:'aqueduct-boss647',hint:cleared()?'水路の守護者を撃破済み。':'黎明時守アクレイアに挑戦。'}:r);
+ const objective=r=>surveyed()?{...profile.objective(r),title:cleared()?'黎明の水路・制覇':r.room===5?'黎明時守に挑戦':'黎明の制御室へ',detail:cleared()?'次の地域は開発中。':'制御室の守護者と二つの補助核を撃破しよう。',targetRoom:cleared()?null:5}:profile.objective(r);
+ return {...profile,rooms,area:()=>({...profile.area(run),rooms:rooms()}),encounters:{...profile.encounters,'aqueduct-boss647':{name:AQUEDUCT_BOSS_NAME647,species:['slime'],vault:false}},objective,
+  progress:r=>Math.round((r.visited.length+r.records643.length+aqueductProgress646(state,frontier,run,options).count+Number(r.completed)+Number(cleared()))/14*100),
+  world:r=>{
+   const w=profile.world(r);if(!surveyed())return w;
+   const section=w.sections[5],control=r.objects.control;
+   const used=new Set([...w.sectionPortals.flatMap(p=>[p.x+','+p.y,p.arrivalX+','+p.arrivalY]),...w.bosses.map(p=>p.x+','+p.y),...r.objects.records.map(p=>p.x+','+p.y),control.x+','+control.y,r.objects.spring.x+','+r.objects.spring.y]);
+   const point=section.cells.filter(p=>w.tiles[p.y]?.[p.x]===0&&!used.has(p.x+','+p.y)).sort((a,b)=>Math.abs(Math.hypot(a.x-control.x,a.y-control.y)-4)-Math.abs(Math.hypot(b.x-control.x,b.y-control.y)-4)||a.y-b.y||a.x-b.x)[0];
+   if(!point)throw Error('Aqueduct boss has no free cell');
+   return {...w,bossDefeated:cleared(),bosses:[...w.bosses,{...point,id:'aqueduct-boss647',sectionId:section.id,active:!cleared(),hidden:false,chapterEnemy:{speciesId:'slime',level:1,customVisualAsset:AQUEDUCT_BOSS_PARTS647[0].customVisualAsset}}]};
+  },
+  autoTarget:(r,objects,targetRoom)=>{const target=objective(r).targetRoom;return target==null?null:targetRoom(target);}
+ };
 }
