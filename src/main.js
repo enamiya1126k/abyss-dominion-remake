@@ -37,6 +37,7 @@ import {chapterThreeUnlocked632,chapterThreeTab632,chapterThreeColumns632,chapte
 import {bindChapterThreeGm633,prepareChapterThreePreview633} from './chapterThree/ChapterThreeGm633.js';
 import {CHAPTER_THREE_PREVIEW_PROFILE634,createChapterThreePreviewRun634,moveChapterThreePreview634,settleChapterThreePreview634} from './chapterThree/ChapterThreePreview634.js';
 import {FRONTIER_GUARD_NAME637,prepareFrontierOpponent637} from './chapterThree/FrontierEnemies637.js';
+import {grantFrontierAllies638} from './chapterThree/FrontierAllies638.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
 import {prepareTrial415,snapshotTrial415,cleanupTrial415,trialTier415,contextKey415,battleAdaptationDescription415} from './battle/TrialAdaptation415.js';
@@ -1552,7 +1553,7 @@ function renderChapterThreePreview634(){
  app.innerHTML=ChapterTwoScreen(save.state,profile);
  const syncAuto=on=>{const b=document.getElementById('exploreAutoToggle');b?.classList.toggle('active',on);b?.setAttribute('aria-pressed',String(on));if(b)b.querySelector('small').textContent=on?'ON':'OFF';};
  const help=()=>{
-  app.insertAdjacentHTML('beforeend',Modal('第3章・GM探索検証','<div class="chapter-two-help"><h3>境界の荒野（仮）</h3><p>6区画を歩き、泉と検証用宝箱を確認し、要塞前広場の検証部隊に挑戦できます。第3章専用の地形と建物・旗などの装飾を試作しています。</p><p>この探索は本編から隔離されています。閉じると今回の検証内容は破棄されます。新章の報酬やバランスはまだ設定していません。</p></div>','探索へ戻る'));topModalButton().onclick=closeTopModal;
+  app.insertAdjacentHTML('beforeend',Modal('第3章・GM探索検証','<div class="chapter-two-help"><h3>境界の荒野（仮）</h3><p>6区画を歩き、泉と検証用宝箱を確認し、要塞前広場の検証部隊に挑戦できます。第3章専用の地形と建物・旗などの装飾を試作しています。</p><p>この探索は本編から隔離されています。編成画面の控えに第3章の貸出魔物3体を追加しています。既存の魔物との交代・固有技・装備を試せます。閉じると全て破棄されます。正式報酬・バランスは未設定です。</p></div>','探索へ戻る'));topModalButton().onclick=closeTopModal;
  };
  const map=()=>{
   if(!game?.preview634)return;
@@ -7758,7 +7759,12 @@ function startPracticeChild450({fromField=false}={}){
  const members=(save.state.party??[]).map(id=>save.state.monsters.find(m=>m.id===id)).filter(Boolean);
  if(!members.length||!duelReady450(boot.opponent.party))throw Error('模擬戦の編成情報が不足しています');
  if(!fromField)for(const m of members){m.currentHp=calculatedStats(m).hp;m.currentMp=maxMp(m);m.ailments=[];}
- if(boot.preview634&&!fromField){chapterThreePreviewRun634=createChapterThreePreviewRun634();save.state.settings.minimapVisible=true;screen='chapterTwoField';render();globalThis.__practiceReady450=true;return;}
+ if(boot.preview634&&!fromField){
+  const loan=grantFrontierAllies638(save.state,{boot,createMonster,speciesFor:id=>SPECIES[id]});
+  if(!loan.ok)throw Error('GM貸出魔物の準備ができませんでした');
+  normalizeEquipmentState();
+  chapterThreePreviewRun634=createChapterThreePreviewRun634();save.state.settings.minimapVisible=true;screen='chapterTwoField';render();globalThis.__practiceReady450=true;return;
+ }
  const frontier=Boolean(boot.preview634&&fromField),opponent=frontier?prepareFrontierOpponent637(save.state,{statsFor:calculatedStats,mpFor:maxMp}):boot.opponent;
  if(!opponent||!duelReady450(opponent.party))throw Error('検証用部隊を準備できませんでした');
  const enemies=opponent.party.map((m,i)=>{

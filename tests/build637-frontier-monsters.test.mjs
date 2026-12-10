@@ -10,7 +10,8 @@ import {duelReady450,makeDuelEnemy450} from '../src/practice/PracticeSnapshot450
 import {registerDuelSkills450,chooseDuelAction450,duelActionInfo450,commitDuelAction450} from '../src/practice/PracticeAI450.js';
 import {activeNoticeDefinitions,unreadNoticeIds} from '../src/core/NoticeSystem.js';
 import {undoFrontier637} from './helpers/build637-expected-delta.mjs';
-const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+import {undoFrontier638} from './helpers/build638-expected-delta.mjs';
+const read=p=>undoFrontier638(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const old=p=>execFileSync('git',['show','abdc57ee3444e0433773bec69f62850116b74e43:'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
 const fixture=(complete=true,count=4)=>({chapterTwo376:{areaClears378:{4:1}},primordial422:{cleared:true,endingRead:complete},party:Array.from({length:count},(_,i)=>'m'+i),monsters:Array.from({length:count},(_,i)=>({id:'m'+i,level:100+i})),player:{gold:10000},inventory:{potions:3}});
 const statsFor=()=>({hp:1000,atk:200,matk:180,def:100,mdef:90,spd:100});
