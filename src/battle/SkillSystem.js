@@ -1,3 +1,4 @@
+import {FRONTIER_ALLY_IDS638} from '../chapterThree/FrontierAllies638.js';
 import {hardImmune415,preparationAvailable415} from './PairPreparation415.js';
 import {pairSkillCost409} from './PairSynergy409.js?v=3.1.89-build409';
 import {twinReady385} from './TwinResonance385.js?v=3.1.89-build409';
@@ -238,6 +239,12 @@ for(const species of Object.values(SPECIES)){
  skills[index]={...skill,...addition,tag:`${skill.tag??"固有"}・${identity.label}`,description:`${skill.description??"固有能力を発動する。"} ${identity.label}の追加効果。`,effects:[...effects,...identityEffects]};
 }
 for(const species of Object.values(SPECIES))GENERATED[species.id]=balanceIndividualSkillKit(species,GENERATED[species.id],{preserveAuthored:PROTECTED_AUTHORED_SPECIES.has(species.id)});
+// Only the isolated GM realm has these non-enumerated species. Keep their
+// authored mechanics separate from all ordinary generated skill kits.
+for(const id of FRONTIER_ALLY_IDS638){
+ const species=SPECIES[id];
+ if(species?.gmFrontier638)GENERATED[id]=structuredClone(species.authoredSkills);
+}
 const BY_ID=new Map(Object.values(GENERATED).flat().map(skill=>[skill.id,skill]));
 const LEGACY_SKILL_IDS=new Map(Object.values(GENERATED).flat().flatMap(skill=>(skill.legacySkillIds??[]).map(id=>[id,skill.id])));
 export function canonicalSkillId(id){return LEGACY_SKILL_IDS.get(id)??id}

@@ -8,7 +8,8 @@ import {frontierScenery636,FRONTIER_ROOM_PROPS636} from '../src/chapterThree/Fro
 import {createChapterThreePreviewRun634,chapterThreePreviewWorld634} from '../src/chapterThree/ChapterThreePreview634.js';
 import {activeNoticeDefinitions,unreadNoticeIds} from '../src/core/NoticeSystem.js';
 import {undoFrontier637} from './helpers/build637-expected-delta.mjs';
-const read=p=>undoFrontier637(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
+import {undoFrontier638} from './helpers/build638-expected-delta.mjs';
+const read=p=>undoFrontier637(p,undoFrontier638(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')));
 const old=p=>execFileSync('git',['show','d35417b824911cffc3fe85ed724093e12112a0a9:'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
 test('six original indexed transparent scenery PNGs decode correctly and are reproducible',()=>{
  for(const k of PROP_KINDS636){

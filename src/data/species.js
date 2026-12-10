@@ -1,3 +1,4 @@
+import {frontierAllySpecies638} from '../chapterThree/FrontierAllies638.js';
 import {applyChapterTwoPairName406} from './chapterTwoPairNames406.js?v=3.1.86-build406';
 import {CHAPTER_TWO_SPECIES392} from './chapterTwoSpecies392.js?v=3.1.72-build392';
 import {CHAPTER_TWO_SPECIES391} from './chapterTwoSpecies391.js?v=3.1.71-build391';
@@ -81,6 +82,11 @@ function highRarityStrategicIdentity(species){
  return{...species,baseStats:base,strategicIdentity:{kind,label,evasion:base.evasion,accuracy:base.accuracy}};
 }
 const ALL_SPECIES={...BASE_SPECIES,...EXPANDED_SPECIES,...ADDITIONAL_SPECIES,...MYTHIC_SERIAL_SPECIES,...BUILD198_SPECIES,...RAID_SPECIES,...CHAPTER_TWO_SPECIES383,...CHAPTER_TWO_SPECIES384,...CHAPTER_TWO_SPECIES385,...CHAPTER_TWO_SPECIES386,...CHAPTER_TWO_SPECIES387,...CHAPTER_TWO_SPECIES388,...CHAPTER_TWO_SPECIES389,...CHAPTER_TWO_SPECIES390,...CHAPTER_TWO_SPECIES391,...CHAPTER_TWO_SPECIES392};
-export const SPECIES=Object.freeze(Object.fromEntries(
+const resolvedSpecies638=Object.fromEntries(
   Object.entries(ALL_SPECIES).map(([id,species])=>[id,applyChapterTwoPairName406(applyMonsterNameOverride(highRarityStrategicIdentity({...species,element:canonicalAttribute(species.element,id)})))])
-));
+);
+// Only the GM child can resolve the loan IDs. Keep ordinary enumeration intact.
+for(const species of frontierAllySpecies638(globalThis.__practiceBoot450)){
+ Object.defineProperty(resolvedSpecies638,species.id,{value:species,enumerable:false});
+}
+export const SPECIES=Object.freeze(resolvedSpecies638);

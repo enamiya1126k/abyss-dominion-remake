@@ -2,6 +2,13 @@ import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
 
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:"build638-chapter-three-frontier-allies",
+  kind:"update",icon:"⚔️",label:"アップデート",publishedAt:"2026-12-10",requiresChapterThree:true,
+  title:"第三章・GM貸出魔物3体と混成編成",
+  body:"GM模擬探索の控えにガルド・ヴェイラ・ルメアを貸し出します。既存の編成・スキル画面で入れ替えて戦闘を検証できます。",
+  details:["旧魔物が付与した毒もヴェイラの追撃条件になります","貸出個体は開始部隊の平均レベルを基準に生成する仮能力です","本編の捕獲・召喚・図鑑・報酬に追加せず、GM終了時に破棄します"]
+ },
+ {
   id:"build637-chapter-three-frontier-monsters",
   kind:"update",
   icon:"⚔️",
