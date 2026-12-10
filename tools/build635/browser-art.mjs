@@ -59,6 +59,16 @@ try{
   await context.addInitScript(({state,key,origin})=>{
    for(let proto=navigator;proto;proto=Object.getPrototypeOf(proto)){const descriptor=Object.getOwnPropertyDescriptor(proto,'serviceWorker');if(descriptor?.configurable)delete proto.serviceWorker;}
    Object.defineProperty(globalThis,'WebSocket',{value:undefined,configurable:true});
+   // Resource Timing does not reliably expose img fetches in srcdoc frames.
+   // Observe successful calls of the native Canvas renderer, never fake them.
+   const drawn=new Set(),nativeDraw=CanvasRenderingContext2D.prototype.drawImage;
+   Object.defineProperty(window,'__terrainDraws635',{value:drawn});
+   CanvasRenderingContext2D.prototype.drawImage=function(source,...args){
+    const result=nativeDraw.call(this,source,...args);
+    const url=source?.currentSrc||source?.src;
+    if(typeof url==='string'&&url.includes('/assets/ui/chapter-three/frontier-')&&source.naturalWidth>0)drawn.add(url);
+    return result;
+   };
    if(location.origin===origin&&window===window.top){localStorage.setItem(key,JSON.stringify(state));localStorage.setItem('abyss-dominion-online-display-name','検証用冒険者');}
   },{state:fixture(c),key,origin});
   await context.route('**/*',async route=>{
@@ -106,7 +116,7 @@ try{
     const verifyArt=async kind=>{
      const asset='assets/ui/chapter-three/frontier-'+kind+'-635.png';
      assert.equal(await frame.locator('.explore-screen').getAttribute('data-scenery'),'chapter-three-frontier-'+kind);
-     await child.waitForFunction(asset=>performance.getEntriesByType('resource').some(r=>r.name.includes(asset)),asset,{timeout:20000});
+     await child.waitForFunction(asset=>[...window.__terrainDraws635].some(url=>url.includes(asset)),asset,{timeout:20000});
      assert.ok(artResponses.some(r=>r.url.includes(asset)&&r.status===200),kind+' production renderer loaded original PNG');
      const dims=await child.evaluate(async asset=>{const image=new Image();image.src=new URL(asset,document.baseURI).href;await image.decode();return [image.naturalWidth,image.naturalHeight];},asset+'?v=3.1.314-build635');
      assert.deepEqual(dims,[768,384]);
