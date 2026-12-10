@@ -76,7 +76,7 @@ export function bindChapterThreeGm633(modal,{getState,canLaunch,serverUrl,launch
    if(!result.ok){status.textContent=result.message??messages.unavailable;return;}
    if(!eligible()){status.textContent=messages.busy;return;}
    const opened=await launch(result.scenario);
-   if(form.isConnected)status.textContent=opened?.ok?'隔離模擬戦を開始しました。':opened?.message??messages.busy;
+   if(form.isConnected)status.textContent=opened?.ok?'GM模擬探索を開始しました。':opened?.message??messages.busy;
   }catch{if(form.isConnected)status.textContent=messages.unavailable;}
   finally{observer?.disconnect();busy=false;if(form.isConnected)button.disabled=false;}
  });
