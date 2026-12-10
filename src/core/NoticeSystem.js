@@ -2,6 +2,13 @@ import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
 
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:"build643-chapter-three-aqueduct",
+  kind:"update",icon:"🌊",label:"アップデート",publishedAt:"2026-12-10",requiresChapterThree:true,
+  title:"第三章・黎明の水路",
+  body:"GM模擬探索で封門機兵オルヴェンを撃破すると、第2地域・黎明の水路へ進めます。6区画の水路を探索し、三つの観測記録と制御盤を調べましょう。",
+  details:["独自の4種の地形素材・端末2種","前地域へ戻ってもGM内の探索位置・観測記録・編成を維持","新地域の戦闘・正式報酬は未実装。終了時に破棄し、本編には影響しません"]
+ },
+ {
   id:"build642-chapter-three-frontier-boss",
   kind:"update",icon:"⚔️",label:"アップデート",publishedAt:"2026-12-10",requiresChapterThree:true,
   title:"第三章・三紋の封門",
