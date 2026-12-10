@@ -2,6 +2,13 @@ import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
 
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:"build640-chapter-three-frontier-equipment",
+  kind:"update",icon:"🛡️",label:"アップデート",publishedAt:"2026-12-10",requiresChapterThree:true,
+  title:"第三章・GM専用貸出装備3種",
+  body:"GM模擬探索の宝箱から盾・指輪・杖の3種を試験貸出します。既存の装備管理画面から旧魔物にも新魔物にも装備できます。",
+  details:["防御、毒の付与・継続ダメージ、回復・MP効率をそれぞれ支援します","装備欄に3枠必要。不足時は整理して探索ヘルプから受け取れます","専用素材・能力は試作。正式な入手方法・能力調整は未確定でGM終了時に破棄します"]
+ },
+ {
   id:"build639-chapter-three-frontier-training",
   kind:"update",icon:"⚔️",label:"アップデート",publishedAt:"2026-12-10",requiresChapterThree:true,
   title:"第三章・GM訓練EXPと再戦",

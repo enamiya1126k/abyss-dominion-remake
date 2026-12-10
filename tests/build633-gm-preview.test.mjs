@@ -59,7 +59,7 @@ test('production entry uses the fixed server and existing practice iframe; save 
  const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'),main=read('src/main.js'),config=read('src/core/config.js');
  assert.match(main,/serverUrl:DEFAULT_ONLINE_SERVER_URL,launch:async scenario/);
  assert.match(main,/openPracticeFrame450\(\{state:prepared\.state,opponent:prepared\.opponent/);
- assert.match(config,/SAVE_SCHEMA_VERSION=84/);assert.match(config,/APP_VERSION="3\.1\.318"/);
+ assert.match(config,/SAVE_SCHEMA_VERSION=84/);assert.match(config,/APP_VERSION="3\.1\.319"/);
  const old=JSON.parse(read('world-raid-offline632-assets.json')),next=JSON.parse(read('world-raid-offline633-assets.json'));assert.deepEqual(next,[...old,'./src/chapterThree/ChapterThreeGm633.js']);
 });
 

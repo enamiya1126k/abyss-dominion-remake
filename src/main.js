@@ -39,6 +39,7 @@ import {CHAPTER_THREE_PREVIEW_PROFILE634,createChapterThreePreviewRun634,moveCha
 import {FRONTIER_GUARD_NAME637,prepareFrontierOpponent637} from './chapterThree/FrontierEnemies637.js';
 import {grantFrontierAllies638} from './chapterThree/FrontierAllies638.js';
 import {canFrontierRematch639,frontierPursuitCue639,settleFrontierTraining639} from './chapterThree/FrontierTraining639.js';
+import {frontierEquipmentStatus640,grantFrontierEquipment640} from './chapterThree/FrontierEquipment640.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
 import {prepareTrial415,snapshotTrial415,cleanupTrial415,trialTier415,contextKey415,battleAdaptationDescription415} from './battle/TrialAdaptation415.js';
@@ -1553,11 +1554,23 @@ function renderChapterThreePreview634(){
  const run=chapterThreePreviewRun634,profile={...CHAPTER_THREE_PREVIEW_PROFILE634,run};
  app.innerHTML=ChapterTwoScreen(save.state,profile);
  const syncAuto=on=>{const b=document.getElementById('exploreAutoToggle');b?.classList.toggle('active',on);b?.setAttribute('aria-pressed',String(on));if(b)b.querySelector('small').textContent=on?'ON':'OFF';};
+ const loanEquipment640=()=>grantFrontierEquipment640(save.state,run,{boot:globalThis.__practiceBoot450,createEquipment});
+ const equipmentReceipt640=result=>result.reason==='granted'
+  ?'<div data-frontier-equipment-receipt640><h3>第3章・貸出装備</h3>'+result.items.map(item=>'<p>'+equipmentVisual(item,{className:'equipment-picker-art'})+' '+escapeAttribute(item.name)+'</p>').join('')+'<p>装備管理で旧魔物にも新魔物にも装備できます。GM終了時に破棄されます。</p></div>'
+  :result.reason==='full'?'<p>装備欄に3枠の空きが必要です。整理後、探索ヘルプから受け取れます。</p>'
+  :'<p>貸出装備は未取得です。探索ヘルプから再度確認してください。</p>';
  const help=()=>{
   const rematch=canFrontierRematch639(save.state,run,{boot:globalThis.__practiceBoot450});
   const training=rematch?'<p>訓練勝利：'+(Number(run.trainingWins639)||0)+'回</p><button type="button" class="primary" data-frontier-rematch639 style="width:100%">国境守備隊に再戦</button>':'';
-  app.insertAdjacentHTML('beforeend',Modal('第3章・GM探索検証','<div class="chapter-two-help"><h3>境界の荒野（仮）</h3><p>6区画を歩き、泉と検証用宝箱を確認し、要塞前広場の検証部隊に挑戦できます。第3章専用の地形と建物・旗などの装飾を試作しています。</p><p>編成画面の控えに第3章の貸出魔物3体を追加しています。勝利時、生存している通常成長の参加魔物に次Lv必要EXPの25%を訓練用に付与します。初勝利後は要塞前広場のこのヘルプから再戦できます。すべてGM内の仮調整で、終了時に破棄されます。</p>'+training+'</div>','探索へ戻る'));
+  const equipmentState640=frontierEquipmentStatus640(save.state,run,{boot:globalThis.__practiceBoot450});
+  const gear640=equipmentState640==='claimed'?'<p>第3章貸出装備3種：受取済み</p>':equipmentState640==='ready'||equipmentState640==='full'?'<p>第3章貸出装備3種（GM限定）'+(equipmentState640==='full'?'・空き3枠が必要':'')+'</p><button type="button" class="primary" data-frontier-gear640 style="width:100%" '+(equipmentState640==='full'?'disabled':'')+'>貸出装備を受け取る</button>':'';
+  app.insertAdjacentHTML('beforeend',Modal('第3章・GM探索検証','<div class="chapter-two-help"><h3>境界の荒野（仮）</h3><p>6区画を歩き、泉と検証用宝箱から貸出装備を受け取りし、要塞前広場の検証部隊に挑戦できます。第3章専用の地形と建物・旗などの装飾を試作しています。</p><p>編成画面の控えに第3章の貸出魔物3体を追加しています。勝利時、生存している通常成長の参加魔物に次Lv必要EXPの25%を訓練用に付与します。初勝利後は要塞前広場のこのヘルプから再戦できます。すべてGM内の仮調整で、終了時に破棄されます。</p>'+gear640+training+'</div>','探索へ戻る'));
   const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=closeTopModal;
+  modal.querySelector('[data-frontier-gear640]')?.addEventListener('click',()=>{
+   if(!modal.isConnected||battle||!game?.preview634||run!==chapterThreePreviewRun634)return;
+   const receipt=loanEquipment640();modal.remove();
+   app.insertAdjacentHTML('beforeend',Modal('GM貸出装備',equipmentReceipt640(receipt),'探索へ戻る'));topModalButton().onclick=closeTopModal;
+  });
   modal.querySelector('[data-frontier-rematch639]')?.addEventListener('click',()=>{
    if(!modal.isConnected||battle||!game?.preview634||run!==chapterThreePreviewRun634||!canFrontierRematch639(save.state,run,{boot:globalThis.__practiceBoot450}))return;
    if(!explorationPartyMembers().some(m=>m.currentHp>0)){showToast('泉で回復してください。');return;}
@@ -1577,8 +1590,9 @@ function renderChapterThreePreview634(){
   if(object.type==='spring'){recoverChapterTwoSpring418(object);return;}
   if(object.type==='chest'&&!run.chest){
    run.chest=true;run.completed=run.visited.length===6&&run.defeated.length>0;
+   const receipt640=loanEquipment640();
    render();
-   app.insertAdjacentHTML('beforeend',Modal('宝箱を開いた','<div class="chapter-two-reward"><h3>検証用宝箱・開封完了</h3><p>模擬探索のみ。報酬は付与しません。</p></div>','探索へ戻る'));
+   app.insertAdjacentHTML('beforeend',Modal('宝箱を開いた','<div class="chapter-two-reward"><h3>検証用宝箱・開封完了</h3>'+equipmentReceipt640(receipt640)+'<p>本編の報酬には反映されません。</p></div>','探索へ戻る'));
    const modal=topModal();modal.classList.add('chapter-two-reward-modal');modal.querySelector('[data-modal-primary]').onclick=()=>modal.remove();chapterTwoAutoModal380(modal,()=>modal.remove(),run.auto377);return;
   }
   if(object.type==='enemy'&&!run.defeated.includes(object.id)){
