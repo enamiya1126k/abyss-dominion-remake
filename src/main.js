@@ -40,6 +40,7 @@ import {FRONTIER_GUARD_NAME637,prepareFrontierOpponent637} from './chapterThree/
 import {grantFrontierAllies638} from './chapterThree/FrontierAllies638.js';
 import {canFrontierRematch639,frontierPursuitCue639,settleFrontierTraining639} from './chapterThree/FrontierTraining639.js';
 import {frontierEquipmentStatus640,grantFrontierEquipment640} from './chapterThree/FrontierEquipment640.js';
+import {frontierStoryEntries641,frontierStoryComplete641,frontierStoryScene641,advanceFrontierStory641} from './chapterThree/FrontierStory641.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
 import {prepareTrial415,snapshotTrial415,cleanupTrial415,trialTier415,contextKey415,battleAdaptationDescription415} from './battle/TrialAdaptation415.js';
@@ -1551,7 +1552,12 @@ function renderChapterTwo(field=false){
 function renderChapterThreePreview634(){
  if(!globalThis.__practiceBoot450?.preview634||!chapterThreeUnlocked632(save.state)||!chapterThreePreviewRun634)return;
  stopGame();
- const run=chapterThreePreviewRun634,profile={...CHAPTER_THREE_PREVIEW_PROFILE634,run};
+ const run=chapterThreePreviewRun634,storyOptions641={boot:globalThis.__practiceBoot450};
+ const storyEntries641=()=>frontierStoryEntries641(save.state,run,storyOptions641);
+ const profile={...CHAPTER_THREE_PREVIEW_PROFILE634,run,objective:r=>{
+  const objective=CHAPTER_THREE_PREVIEW_PROFILE634.objective(r),next=storyEntries641().find(e=>e.available&&!e.complete);
+  return next&&(r.room===0||r.completed)?{...objective,title:'物語：'+next.title}:objective;
+ }};
  app.innerHTML=ChapterTwoScreen(save.state,profile);
  const syncAuto=on=>{const b=document.getElementById('exploreAutoToggle');b?.classList.toggle('active',on);b?.setAttribute('aria-pressed',String(on));if(b)b.querySelector('small').textContent=on?'ON':'OFF';};
  const loanEquipment640=()=>grantFrontierEquipment640(save.state,run,{boot:globalThis.__practiceBoot450,createEquipment});
@@ -1559,13 +1565,48 @@ function renderChapterThreePreview634(){
   ?'<div data-frontier-equipment-receipt640><h3>第3章・貸出装備</h3>'+result.items.map(item=>'<p>'+equipmentVisual(item,{className:'equipment-picker-art'})+' '+escapeAttribute(item.name)+'</p>').join('')+'<p>装備管理で旧魔物にも新魔物にも装備できます。GM終了時に破棄されます。</p></div>'
   :result.reason==='full'?'<p>装備欄に3枠の空きが必要です。整理後、探索ヘルプから受け取れます。</p>'
   :'<p>貸出装備は未取得です。探索ヘルプから再度確認してください。</p>';
+ const openStory641=id=>{
+  if(battle||campaignStoryPresenting||!game?.preview634||run!==chapterThreePreviewRun634)return false;
+  const entry=storyEntries641().find(e=>e.id===id),scene=entry?.available?frontierStoryScene641(id,CAMPAIGN_STORY_CHARACTERS):null;
+  if(!scene)return false;
+  const activeGame=game;
+  if(run.auto377)activeGame.chapterTwoToggleAuto();
+  activeGame.saveChapterTwo();activeGame.paused=true;campaignStoryPresenting=true;
+  app.insertAdjacentHTML('beforeend',Modal('第三章・国境の記録',campaignStoryPresentationBody(scene),'次の会話'));
+  const modal=topModal(),primary=modal.querySelector('[data-modal-primary]'),characters=orderedCampaignStoryCharacters(scene),lines=scene.dialogue;
+  let index=entry.complete?0:entry.index,closed=false;
+  modal.classList.add('campaign-story-modal','chapter-two-story-modal','frontier-story-modal641');modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
+  const close=()=>{if(closed)return;closed=true;modal.remove();campaignStoryPresenting=false;if(game===activeGame){activeGame.paused=false;if(!battle&&screen==='chapterTwoField'&&run===chapterThreePreviewRun634)render();}};
+  const paint=()=>{
+   const line=lines[index],speaker=characters.find(c=>c.id===line.speakerId),box=modal.querySelector('[data-story-dialogue]');
+   box.className='campaign-story-dialogue';box.style.setProperty('--story-speaker-x',((characters.indexOf(speaker)+.5)*100/characters.length)+'%');
+   box.querySelector('[data-story-speaker-title]').textContent=speaker.title;box.querySelector('[data-story-speaker]').textContent=speaker.name;box.querySelector('[data-story-text]').textContent=line.text;
+   modal.querySelectorAll('[data-story-character-id]').forEach(n=>n.classList.toggle('is-speaking',n.dataset.storyCharacterId===line.speakerId));
+   modal.querySelector('[data-story-line-progress]').innerHTML=lines.map((_,n)=>'<i class="'+(n===index?'current':n<index?'passed':'')+'"></i>').join('');
+   modal.dataset.frontierStoryLine641=String(index);primary.textContent=index===lines.length-1?'探索へ戻る':'次の会話';
+  };
+  const advance=()=>{
+   if(closed||!modal.isConnected||game!==activeGame||run!==chapterThreePreviewRun634||battle)return;
+   if(entry.complete){if(index===lines.length-1){close();return;}index++;paint();return;}
+   const result=advanceFrontierStory641(save.state,run,id,index,storyOptions641);
+   if(!result.ok){close();return;}if(result.complete){close();return;}index=result.index;paint();
+  };
+  modal._onDismiss=close;primary.onclick=advance;modal.addEventListener('keydown',e=>{if(e.target===modal&&['Enter',' ','ArrowRight'].includes(e.key)){e.preventDefault();advance();}});
+  paint();requestAnimationFrame(()=>primary.focus());return true;
+ };
  const help=()=>{
   const rematch=canFrontierRematch639(save.state,run,{boot:globalThis.__practiceBoot450});
   const training=rematch?'<p>訓練勝利：'+(Number(run.trainingWins639)||0)+'回</p><button type="button" class="primary" data-frontier-rematch639 style="width:100%">国境守備隊に再戦</button>':'';
   const equipmentState640=frontierEquipmentStatus640(save.state,run,{boot:globalThis.__practiceBoot450});
   const gear640=equipmentState640==='claimed'?'<p>第3章貸出装備3種：受取済み</p>':equipmentState640==='ready'||equipmentState640==='full'?'<p>第3章貸出装備3種（GM限定）'+(equipmentState640==='full'?'・空き3枠が必要':'')+'</p><button type="button" class="primary" data-frontier-gear640 style="width:100%" '+(equipmentState640==='full'?'disabled':'')+'>貸出装備を受け取る</button>':'';
-  app.insertAdjacentHTML('beforeend',Modal('第3章・GM探索検証','<div class="chapter-two-help"><h3>境界の荒野（仮）</h3><p>6区画を歩き、泉と検証用宝箱から貸出装備を受け取りし、要塞前広場の検証部隊に挑戦できます。第3章専用の地形と建物・旗などの装飾を試作しています。</p><p>編成画面の控えに第3章の貸出魔物3体を追加しています。勝利時、生存している通常成長の参加魔物に次Lv必要EXPの25%を訓練用に付与します。初勝利後は要塞前広場のこのヘルプから再戦できます。すべてGM内の仮調整で、終了時に破棄されます。</p>'+gear640+training+'</div>','探索へ戻る'));
+  const entries641=storyEntries641(),read641=entries641.filter(e=>e.complete).length;
+  const story641='<section data-frontier-story-list641><h3>国境の記録 '+read641+'/3</h3>'+entries641.map(e=>'<p><button type="button" class="primary" data-frontier-story641="'+e.id+'" style="width:100%" '+(e.available?'':'disabled')+'>'+escapeAttribute(e.title)+'　'+(e.complete?'回想':e.available?'読む':'未解禁')+'</button></p>').join('')+(frontierStoryComplete641(save.state,run,storyOptions641)?'<p data-frontier-story-ready641>国境の記録を読了。門の奥は開発中です。</p>':'<p>入口・東西の見張り台・守備隊撃破後の順に記録を解禁します。</p>')+'</section>';
+  app.insertAdjacentHTML('beforeend',Modal('第3章・GM探索検証','<div class="chapter-two-help"><h3>境界の荒野（仮）</h3><p>6区画を歩き、泉と検証用宝箱から貸出装備を受け取り、、要塞前広場の検証部隊に挑戦できます。第3章専用の地形と建物・旗などの装飾を試作しています。</p><p>編成画面の控えに第3章の貸出魔物3体を追加しています。勝利時、生存している通常成長の参加魔物に次Lv必要EXPの25%を訓練用に付与します。初勝利後は要塞前広場のこのヘルプから再戦できます。すべてGM内の仮調整で、終了時に破棄されます。</p>'+story641+gear640+training+'</div>','探索へ戻る'));
   const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=closeTopModal;
+  modal.querySelectorAll('[data-frontier-story641]').forEach(button=>button.onclick=()=>{
+   if(!modal.isConnected||button.disabled||battle||!game?.preview634)return;
+   modal.remove();openStory641(button.dataset.frontierStory641);
+  });
   modal.querySelector('[data-frontier-gear640]')?.addEventListener('click',()=>{
    if(!modal.isConnected||battle||!game?.preview634||run!==chapterThreePreviewRun634)return;
    const receipt=loanEquipment640();modal.remove();
