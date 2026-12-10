@@ -8,7 +8,7 @@ export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,upd
  let frame=0,disposed=false,last=performance.now(),lastPaint=0,target=null;
  const busy=()=>blocked()||g.paused||disposed;
  function fit(){
-  const rect=canvas.getBoundingClientRect(),ratio=Math.min(2,globalThis.devicePixelRatio||1);canvas.width=Math.max(1,Math.round(rect.width*ratio));canvas.height=Math.max(1,Math.round(rect.height*ratio));g.camera.z=Math.max(.55,Math.min(1.25,canvas.width/(TILE*13)));g.camera.clamp(g.world);
+  const rect=canvas.getBoundingClientRect(),ratio=Math.min(2,globalThis.devicePixelRatio||1);canvas.width=Math.max(1,Math.round(rect.width*ratio));canvas.height=Math.max(1,Math.round(rect.height*ratio));g.camera.z=Math.max(.25,Math.min(1.25,canvas.width/(TILE*13)));g.camera.clamp(g.world);
   const mini=document.getElementById('miniMap');if(mini){const r=mini.getBoundingClientRect();mini.width=Math.max(1,Math.round((r.width||170)*ratio));mini.height=Math.max(1,Math.round((r.height||170)*ratio));}
  }
  g.camera.reset(g.player.x*TILE,g.player.y*TILE);fit();const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(fit):null;observer?.observe(canvas);
