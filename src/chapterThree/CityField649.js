@@ -6,7 +6,7 @@ import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cit
  // a nearby mobile control from stealing a tap on a street.
 const CITY_CONTROL_STRIP652 = `
 #app .explore-screen[data-scenery="city-aurecia649"] .explore-stage #gameCanvas {
- inset:56px 0 0 0!important; width:100%!important; height:calc(100% - 56px)!important;
+ inset:56px 0 auto 0!important; width:100%!important; height:calc(100% - 56px - var(--city-nav-inset653, 0px))!important;
  border:0!important; touch-action:none!important;
 }
 #app .explore-screen[data-scenery="city-aurecia649"] .explore-stage #miniMapToggle,
@@ -21,6 +21,10 @@ const CITY_CONTROL_STRIP652 = `
 }
 #app .explore-screen[data-scenery="city-aurecia649"] .explore-run-clock {pointer-events:none!important}
 `;
+export function cityNavInset653(stageHeight,canvasTop,navTop,viewportBottom){
+ const limit=Math.min(Number.isFinite(navTop)?navTop:Infinity,Number.isFinite(viewportBottom)?viewportBottom:Infinity);
+ return Math.max(0,Math.ceil(stageHeight-56-Math.max(1,limit-canvasTop-2)));
+}
 export function cityCanvasSize652(rect,dpr=1){
  const ratio=Math.min(2,Math.max(1,Number(dpr)||1));
  return {width:Math.max(1,Math.round(rect.width*ratio)),height:Math.max(1,Math.round(rect.height*ratio)),ratio};
@@ -33,6 +37,9 @@ export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,upd
  let frame=0,disposed=false,last=performance.now(),lastPaint=0,target=null,fitted=false;
  const busy=()=>blocked()||g.paused||disposed;
  function fit(resetZoom=false){
+  const stage=canvas.closest('.explore-stage'),nav=canvas.closest('.explore-screen')?.querySelector('.explore-nav');
+  if(stage){const inset=cityNavInset653(stage.clientHeight,canvas.getBoundingClientRect().top,nav?.getBoundingClientRect().top,window.innerHeight)+'px';
+   if(canvas.style.getPropertyValue('--city-nav-inset653')!==inset)canvas.style.setProperty('--city-nav-inset653',inset);}
   const rect=canvas.getBoundingClientRect(),{width,height,ratio}=cityCanvasSize652(rect,globalThis.devicePixelRatio);
   if(!resetZoom&&fitted&&canvas.width===width&&canvas.height===height)return;
   const oldWidth=canvas.width,oldZoom=g.camera.z;
@@ -41,7 +48,7 @@ export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,upd
   fitted=true;g.camera.clamp(g.world);
   const mini=document.getElementById('miniMap');if(mini){const r=mini.getBoundingClientRect();mini.width=Math.max(1,Math.round((r.width||170)*ratio));mini.height=Math.max(1,Math.round((r.height||170)*ratio));}
  }
- g.camera.reset(g.player.x*TILE,g.player.y*TILE);fit(true);const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>fit()):null;observer?.observe(canvas);
+ g.camera.reset(g.player.x*TILE,g.player.y*TILE);fit(true);const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>fit()):null;observer?.observe(canvas);const stage=canvas.closest('.explore-stage'),nav=canvas.closest('.explore-screen')?.querySelector('.explore-nav');if(stage)observer?.observe(stage);if(nav)observer?.observe(nav);const resized=()=>fit();window.addEventListener('resize',resized);
  const persist=()=>{if(run.world===g.world)cityRememberPosition649(run,{x:g.player.x,y:g.player.y});};
  function contact(o){
   if(busy()||!o||run.world!==g.world)return false;
@@ -86,7 +93,7 @@ export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,upd
  }
  g.centerChapterTwo=()=>{g.camera.reset(g.player.rx*TILE,g.player.ry*TILE);fit(true);};
  g.saveChapterTwo=persist;
- g.disposeChapterTwo=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(frame);observer?.disconnect();strip.remove();g.movableControlsResizeObserver?.disconnect();document.removeEventListener('keydown',keyboard);canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=null;persist();};
+ g.disposeChapterTwo=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(frame);observer?.disconnect();window.removeEventListener('resize',resized);strip.remove();g.movableControlsResizeObserver?.disconnect();document.removeEventListener('keydown',keyboard);canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=null;persist();};
  frame=requestAnimationFrame(tick);return g;
 }
 

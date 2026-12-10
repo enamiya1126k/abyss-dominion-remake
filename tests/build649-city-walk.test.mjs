@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {cityCanvasSize652} from '../src/chapterThree/CityField649.js';
+import {cityCanvasSize652,cityNavInset653} from '../src/chapterThree/CityField649.js';
 import {createCityExterior649,createCityRun649,cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityMapMarkup649} from '../src/chapterThree/CityWorld649.js';
 const reach=(w,start)=>{
  const seen=new Set([start.x+','+start.y]),q=[start];
@@ -45,7 +45,13 @@ test('city control strip and canvas backing store are scoped; CSS pixels map to 
  assert.deepEqual(cityCanvasSize652({width:0,height:0},0),{width:1,height:1,ratio:1});
  const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
  const city=read('src/chapterThree/CityField649.js'),gate=read('src/chapterThree/ChapterThreeGate632.js'),gm=read('src/chapterThree/ChapterThreeGm633.js');
- assert.match(city,/data-scenery="city-aurecia649"/);assert.match(city,/height:calc\(100% - 56px\)/);assert.match(city,/strip\.remove\(\)/);
+ assert.match(city,/data-scenery="city-aurecia649"/);assert.match(city,/--city-nav-inset653/);assert.match(city,/strip\.remove\(\)/);
  assert.ok(gate.indexOf('data-ch3-city-submit')<gate.indexOf('data-ch3-gm-submit'));
  assert.match(gm,/event\.submitter!==button/);
+});
+
+test('bottom movement area is clipped to navigation and viewport',()=>{
+ assert.equal(cityNavInset653(570,273,748,808),41);
+ assert.equal(cityNavInset653(400,170,620,700),0);
+ assert.equal(cityNavInset653(400,170,620,480),36);
 });

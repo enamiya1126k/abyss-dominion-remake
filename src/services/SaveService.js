@@ -875,3 +875,6 @@ export class SaveService{
  }
 }
 
+
+// Development fixture factory; does not construct a SaveService or save state.
+export {initialState as createGmCityFixtureBase653};

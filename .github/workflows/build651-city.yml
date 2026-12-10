@@ -33,6 +33,8 @@ jobs:
             /tests/build649-city-walk.test.mjs
             /tests/build650-city-detail.test.mjs
             /tests/build633-gm-preview.test.mjs
+            /tests/build653-city-standalone.test.mjs
+            /online-server/src/GmCityPreview653.js
             /docs/chapter3-city-redesign/world-draft.json
             /world-raid-offline632-assets.json
             /world-raid-offline633-assets.json
@@ -45,7 +47,7 @@ jobs:
           node --check src/chapterThree/CityWorld649.js
           node --check src/chapterThree/CityField649.js
           node --check src/chapterThree/CityArt650.js
-          node --experimental-vm-modules --test tests/build648-city-preview.test.mjs tests/build649-city-walk.test.mjs tests/build650-city-detail.test.mjs tests/build633-gm-preview.test.mjs
+          node --experimental-vm-modules --test tests/build648-city-preview.test.mjs tests/build649-city-walk.test.mjs tests/build650-city-detail.test.mjs tests/build633-gm-preview.test.mjs tests/build653-city-standalone.test.mjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 18

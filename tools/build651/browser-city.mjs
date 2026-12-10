@@ -114,7 +114,7 @@ try{
    // Initial control hit targets must never cover any part of the walking canvas.
    await child.waitForFunction(()=>{
     const c=document.querySelector('#gameCanvas')?.getBoundingClientRect();
-    return c&&['miniMapToggle','exploreAutoToggle'].every(id=>document.getElementById(id).getBoundingClientRect().bottom<=c.top+1);
+    return c&&c.bottom<=Math.min(window.innerHeight,document.querySelector('.explore-nav').getBoundingClientRect().top)+1&&['miniMapToggle','exploreAutoToggle'].every(id=>document.getElementById(id).getBoundingClientRect().bottom<=c.top+1);
    });
    assert.deepEqual(await frame.locator('.explore-nav button').evaluateAll(nodes=>nodes.map(n=>n.id)),['pauseParty','fieldEquipment','pauseItems','centerCamera','returnHome']);
    assert.equal(await frame.locator('[data-city648-dialog]').count(),0);
