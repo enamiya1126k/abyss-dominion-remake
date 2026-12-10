@@ -63,8 +63,8 @@ try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  for(const spec of [{width:320,height:568,ending:false},{width:390,height:844,ending:false},{width:320,height:568,ending:true},{width:390,height:844,ending:true}]){
   const c=cases.find(c=>c.id===(spec.ending?'complete':'mother-won')),label=spec.width+'-'+c.id;
-  const context=await browser.newContext({viewport:{width:spec.width,height:spec.height},locale:'ja-JP',timezoneId:'Asia/Tokyo',hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block'});
-  const requests=[],errors=[];
+  const context=await browser.newContext({viewport:{width:spec.width,height:spec.height},deviceScaleFactor:2,locale:'ja-JP',timezoneId:'Asia/Tokyo',hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block'});
+  const requests=[],errors=[],trace=[];let childRef=null;
   await context.addInitScript(({state,key,origin})=>{
    for(let proto=navigator;proto;proto=Object.getPrototypeOf(proto)){const descriptor=Object.getOwnPropertyDescriptor(proto,'serviceWorker');if(descriptor?.configurable)delete proto.serviceWorker;}
    Object.defineProperty(globalThis,'WebSocket',{value:undefined,configurable:true});
@@ -101,7 +101,7 @@ try{
    await input.fill(wrongCode);await submit.tap();await page.waitForFunction(()=>document.querySelector('[data-ch3-gm-status]')?.textContent.includes('一致しません'));assert.equal(await page.locator('.practice-frame-shell450').count(),0);
    const parentBefore=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
    await input.fill(fixtureCode);await submit.tap();await page.locator('.practice-frame-shell450 iframe').waitFor();
-   const frame=page.frameLocator('.practice-frame-shell450 iframe'),child=page.frames().find(f=>f.parentFrame()===page.mainFrame());assert.ok(child);
+   const frame=page.frameLocator('.practice-frame-shell450 iframe'),child=page.frames().find(f=>f.parentFrame()===page.mainFrame());assert.ok(child);childRef=child;
    await child.waitForFunction(()=>window.__practiceReady450&&window.__cityObserve651?.(),null,{timeout:30000});
    const canvas=frame.locator('#gameCanvas');await canvas.waitFor();
    assert.deepEqual(await frame.locator('.explore-nav button').evaluateAll(nodes=>nodes.map(n=>n.id)),['pauseParty','fieldEquipment','pauseItems','centerCamera','returnHome']);
@@ -116,7 +116,7 @@ try{
      assert.ok(v);
      const tap=v.taps.at(-1);
      assert.ok(tap,'no visible tap to '+JSON.stringify(destination)+' from '+JSON.stringify(v.position));
-     await canvas.tap({position:{x:tap.x,y:tap.y}});
+     trace.push({destination:destination.id,from:v.position,tap});await canvas.tap({position:{x:tap.x,y:tap.y}});
      if(tap.final){
       if(['door','exit'].includes(destination.type))await child.waitForFunction(old=>window.__cityObserve651()?.interior!==old,v.interior,{timeout:25000});
       else if(destination.id)await frame.locator('.game-modal').last().waitFor({timeout:25000});
@@ -128,7 +128,10 @@ try{
     throw Error('too many touch steps');
    };
    await shot('arrival');
-   if(await frame.locator('#miniMap').isVisible())await frame.locator('#miniMapToggle').tap();
+   assert.equal(await frame.locator('#miniMap').isVisible(),false);
+   const hud=await child.evaluate(()=>{const a=document.querySelector('.v2-hud-title').getBoundingClientRect(),b=document.querySelector('.v2-hud-resources').getBoundingClientRect();return {titleBottom:a.bottom,resourcesTop:b.top}});
+   assert.ok(hud.titleBottom<=hud.resourcesTop+1,JSON.stringify(hud));
+   await frame.locator('#miniMapToggle').tap();await frame.locator('.chapter-two-map-dialog').waitFor();await shot('map');await dismiss();
    await walkTo(await getObject('npc:plaza'));assert.match(await frame.locator('.game-modal').last().textContent(),/勇者/);await shot('npc');await dismiss();
    if(spec.width===390){
     await walkTo(await getObject('door:church'));assert.equal((await read()).interior,'church');await shot('church');
@@ -148,7 +151,7 @@ try{
    assert.deepEqual(pick(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)),pick(parentBefore));
    assert.deepEqual(requests.map(r=>r.keys),[['code'],['code'],['token']]);assert.deepEqual(errors,[]);
    report.checks.push({label,result:'pass',requests:requests.length,scope:spec.width===390?'full city loop + menus + save isolation':'arrival + NPC + save isolation'});
-  }catch(error){report.failures.push({label,error:String(error),pageErrors:errors});await shot('failure').catch(()=>{});}
+  }catch(error){const lastState=await childRef?.evaluate(()=>window.__cityObserve651?.()).catch(()=>null);report.failures.push({label,error:String(error),pageErrors:errors,lastState:lastState?{position:lastState.position,moving:lastState.moving,interior:lastState.interior,archiveOpen:lastState.archiveOpen}:null,trace:trace.slice(-8)});await shot('failure').catch(()=>{});}
   finally{await context.close();}
  }
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));await fs.writeFile(path.join(OUT,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));}
