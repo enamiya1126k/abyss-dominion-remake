@@ -1,17 +1,47 @@
 import {cityTile650,cityBuilding650,cityProp650} from './CityArt650.js?v=city650';
 import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649} from './CityWorld649.js?v=city649';
 
+// Build652: the stage controls retain their original buttons and drag behavior,
+ // but their initial hit targets are outside the walking canvas. This prevents
+ // a nearby mobile control from stealing a tap on a street.
+const CITY_CONTROL_STRIP652 = `
+#app .explore-screen[data-scenery="city-aurecia649"] .explore-stage #gameCanvas {
+ inset:56px 0 0 0!important; width:100%!important; height:calc(100% - 56px)!important;
+ border:0!important; touch-action:none!important;
+}
+#app .explore-screen[data-scenery="city-aurecia649"] .explore-stage #miniMapToggle,
+#app .explore-screen[data-scenery="city-aurecia649"] .explore-stage #exploreAutoToggle {
+ box-sizing:border-box!important; min-height:36px!important; height:36px!important;
+ max-height:36px!important; padding:2px 5px!important; display:flex!important;
+ align-items:center!important; justify-content:center!important; gap:4px!important;
+}
+#app .explore-screen[data-scenery="city-aurecia649"] .explore-stage #miniMapToggle .home-pixel-icon,
+#app .explore-screen[data-scenery="city-aurecia649"] .explore-stage #exploreAutoToggle .home-pixel-icon {
+ width:19px!important; height:19px!important;
+}
+#app .explore-screen[data-scenery="city-aurecia649"] .explore-run-clock {pointer-events:none!important}
+`;
+export function cityCanvasSize652(rect,dpr=1){
+ const ratio=Math.min(2,Math.max(1,Number(dpr)||1));
+ return {width:Math.max(1,Math.round(rect.width*ratio)),height:Math.max(1,Math.round(rect.height*ratio)),ratio};
+}
 // Keep the game's Entity, Camera, tap/pan/pinch input, pathfinder and party renderer.
 // Only the town's terrain, interaction rules and room transitions differ.
 export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,updateTrail,drawParty,TILE,run,onResult,onPosition,blocked=()=>false}){
  g.chapterTwo=true;g.world=run.world;g.player=new Entity(run.position.x,run.position.y);g.canvas=canvas;g.ctx=canvas.getContext('2d');g.camera=new Camera(canvas);g.running=true;g.paused=false;g.partyTrail=[];
- let frame=0,disposed=false,last=performance.now(),lastPaint=0,target=null;
+ const strip=document.createElement('style');strip.dataset.cityControlStrip652='';strip.textContent=CITY_CONTROL_STRIP652;canvas.closest('.explore-stage')?.append(strip);
+ let frame=0,disposed=false,last=performance.now(),lastPaint=0,target=null,fitted=false;
  const busy=()=>blocked()||g.paused||disposed;
- function fit(){
-  const rect=canvas.getBoundingClientRect(),ratio=Math.min(2,globalThis.devicePixelRatio||1);canvas.width=Math.max(1,Math.round(rect.width*ratio));canvas.height=Math.max(1,Math.round(rect.height*ratio));g.camera.z=Math.max(.25,Math.min(1.25,canvas.width/(TILE*13)));g.camera.clamp(g.world);
+ function fit(resetZoom=false){
+  const rect=canvas.getBoundingClientRect(),{width,height,ratio}=cityCanvasSize652(rect,globalThis.devicePixelRatio);
+  if(!resetZoom&&fitted&&canvas.width===width&&canvas.height===height)return;
+  const oldWidth=canvas.width,oldZoom=g.camera.z;
+  canvas.width=width;canvas.height=height;
+  g.camera.z=resetZoom||!fitted?Math.max(.25,Math.min(1.25,width/(TILE*13))):Math.max(.25,Math.min(2.25,oldZoom*width/Math.max(1,oldWidth)));
+  fitted=true;g.camera.clamp(g.world);
   const mini=document.getElementById('miniMap');if(mini){const r=mini.getBoundingClientRect();mini.width=Math.max(1,Math.round((r.width||170)*ratio));mini.height=Math.max(1,Math.round((r.height||170)*ratio));}
  }
- g.camera.reset(g.player.x*TILE,g.player.y*TILE);fit();const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(fit):null;observer?.observe(canvas);
+ g.camera.reset(g.player.x*TILE,g.player.y*TILE);fit(true);const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>fit()):null;observer?.observe(canvas);
  const persist=()=>{if(run.world===g.world)cityRememberPosition649(run,{x:g.player.x,y:g.player.y});};
  function contact(o){
   if(busy()||!o||run.world!==g.world)return false;
@@ -54,9 +84,9 @@ export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,upd
   }
   if(!disposed)frame=requestAnimationFrame(tick);
  }
- g.centerChapterTwo=()=>{g.camera.reset(g.player.rx*TILE,g.player.ry*TILE);fit();};
+ g.centerChapterTwo=()=>{g.camera.reset(g.player.rx*TILE,g.player.ry*TILE);fit(true);};
  g.saveChapterTwo=persist;
- g.disposeChapterTwo=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(frame);observer?.disconnect();g.movableControlsResizeObserver?.disconnect();document.removeEventListener('keydown',keyboard);canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=null;persist();};
+ g.disposeChapterTwo=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(frame);observer?.disconnect();strip.remove();g.movableControlsResizeObserver?.disconnect();document.removeEventListener('keydown',keyboard);canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=null;persist();};
  frame=requestAnimationFrame(tick);return g;
 }
 

@@ -19,6 +19,8 @@ export async function authorizeChapterThreeGm633({code,serverUrl,fetchImpl=globa
    const response=await fetchImpl(origin+path,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal,headers:{'content-type':'application/json','ngrok-skip-browser-warning':'true'},body:JSON.stringify(body)});
    if(response.status===401)return failure('denied');
    if(response.status===429)return failure('limited');
+   if(response.status===503)return {...failure('unavailable'),message:'GM認証が有効になっていません。運営PCで06_START_GM_ONLINEを起動してください。'};
+   if(response.status===403)return {...failure('unavailable'),message:'このゲームURLはGM認証サーバーで許可されていません。運営用のURLを確認してください。'};
    if(response.status!==200)return failure('unavailable');
    const value=await response.json();
    return value?.ok===true?value:failure('unavailable');
@@ -61,7 +63,8 @@ export function bindChapterThreeGm633(modal,{getState,canLaunch,serverUrl,launch
  let busy=false;
  form.addEventListener('submit',async event=>{
   event.preventDefault();if(busy)return;
-  const cityRequested=Boolean(cityButton&&event.submitter===cityButton);
+  // The city is the primary action (including keyboard implicit submit).
+  const cityRequested=Boolean(cityButton&&event.submitter!==button);
   const initialState=getState();
   const eligible=()=>modal.isConnected&&form.isConnected&&getState()===initialState&&chapterThreeUnlocked632(initialState)&&canLaunch();
   if(!eligible()){input.value='';status.textContent=messages.busy;return;}

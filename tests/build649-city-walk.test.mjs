@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {cityCanvasSize652} from '../src/chapterThree/CityField649.js';
 import {createCityExterior649,createCityRun649,cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityMapMarkup649} from '../src/chapterThree/CityWorld649.js';
 const reach=(w,start)=>{
  const seen=new Set([start.x+','+start.y]),q=[start];
@@ -36,4 +37,15 @@ test('GM town reuses native UI, native input and isolated practice entry; no gri
  assert.ok(frame.includes('city649?{city649:true}:{}'));
  assert.ok(main.includes('globalThis.__practiceBoot450?.preview634&&globalThis.__practiceBoot450?.city649&&field&&chapterThreeCityRun649'));
  assert.ok(!gm.includes('openCityPreview648'));assert.ok(screen.includes('profile?.districtCount??6'));
+});
+
+test('city control strip and canvas backing store are scoped; CSS pixels map to DPR without overflowing',()=>{
+ assert.deepEqual(cityCanvasSize652({width:320,height:240},3),{width:640,height:480,ratio:2});
+ assert.deepEqual(cityCanvasSize652({width:390,height:510},1),{width:390,height:510,ratio:1});
+ assert.deepEqual(cityCanvasSize652({width:0,height:0},0),{width:1,height:1,ratio:1});
+ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ const city=read('src/chapterThree/CityField649.js'),gate=read('src/chapterThree/ChapterThreeGate632.js'),gm=read('src/chapterThree/ChapterThreeGm633.js');
+ assert.match(city,/data-scenery="city-aurecia649"/);assert.match(city,/height:calc\(100% - 56px\)/);assert.match(city,/strip\.remove\(\)/);
+ assert.ok(gate.indexOf('data-ch3-city-submit')<gate.indexOf('data-ch3-gm-submit'));
+ assert.match(gm,/event\.submitter!==button/);
 });

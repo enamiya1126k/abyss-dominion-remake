@@ -104,6 +104,18 @@ try{
    const frame=page.frameLocator('.practice-frame-shell450 iframe'),child=page.frames().find(f=>f.parentFrame()===page.mainFrame());assert.ok(child);childRef=child;
    await child.waitForFunction(()=>window.__practiceReady450&&window.__cityObserve651?.(),null,{timeout:30000});
    const canvas=frame.locator('#gameCanvas');await canvas.waitFor();
+   await child.evaluate(()=>{
+    window.__cityPointerTrace652=[];
+    for(const type of ['pointerdown','pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,e=>{
+     window.__cityPointerTrace652.push({type,target:e.target?.id||e.target?.tagName||'',x:e.clientX,y:e.clientY,pointerType:e.pointerType});
+     if(window.__cityPointerTrace652.length>24)window.__cityPointerTrace652.shift();
+    },true);
+   });
+   // Initial control hit targets must never cover any part of the walking canvas.
+   await child.waitForFunction(()=>{
+    const c=document.querySelector('#gameCanvas')?.getBoundingClientRect();
+    return c&&['miniMapToggle','exploreAutoToggle'].every(id=>document.getElementById(id).getBoundingClientRect().bottom<=c.top+1);
+   });
    assert.deepEqual(await frame.locator('.explore-nav button').evaluateAll(nodes=>nodes.map(n=>n.id)),['pauseParty','fieldEquipment','pauseItems','centerCamera','returnHome']);
    assert.equal(await frame.locator('[data-city648-dialog]').count(),0);
    await child.waitForFunction(()=>window.__cityDraw651.tiles>10&&window.__cityDraw651.sprites>0,null,{timeout:20000});
@@ -116,7 +128,11 @@ try{
      assert.ok(v);
      const tap=v.taps.at(-1);
      assert.ok(tap,'no visible tap to '+JSON.stringify(destination)+' from '+JSON.stringify(v.position));
-     trace.push({destination:destination.id,from:v.position,tap});await canvas.tap({position:{x:tap.x,y:tap.y}});
+     const box=await canvas.boundingBox();assert.ok(box);
+     trace.push({destination:destination.id,from:v.position,tap,screen:{x:box.x+tap.x,y:box.y+tap.y}});
+     // A real touch at the calculated absolute pixel, rather than locator
+     // auto-scrolling a canvas between coordinate sampling and dispatch.
+     await page.touchscreen.tap(box.x+tap.x,box.y+tap.y);
      if(tap.final){
       if(['door','exit'].includes(destination.type))await child.waitForFunction(old=>window.__cityObserve651()?.interior!==old,v.interior,{timeout:25000});
       else if(destination.id)await frame.locator('.game-modal').last().waitFor({timeout:25000});
@@ -151,7 +167,7 @@ try{
    assert.deepEqual(pick(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)),pick(parentBefore));
    assert.deepEqual(requests.map(r=>r.keys),[['code'],['code'],['token']]);assert.deepEqual(errors,[]);
    report.checks.push({label,result:'pass',requests:requests.length,scope:spec.width===390?'full city loop + menus + save isolation':'arrival + NPC + save isolation'});
-  }catch(error){const lastState=await childRef?.evaluate(()=>window.__cityObserve651?.()).catch(()=>null);report.failures.push({label,error:String(error),pageErrors:errors,lastState:lastState?{position:lastState.position,moving:lastState.moving,interior:lastState.interior,archiveOpen:lastState.archiveOpen}:null,trace:trace.slice(-8)});await shot('failure').catch(()=>{});}
+  }catch(error){const lastState=await childRef?.evaluate(()=>window.__cityObserve651?.()).catch(()=>null);report.failures.push({label,error:String(error),pageErrors:errors,lastState:lastState?{position:lastState.position,moving:lastState.moving,interior:lastState.interior,archiveOpen:lastState.archiveOpen}:null,trace:trace.slice(-8),pointers:await childRef?.evaluate(()=>window.__cityPointerTrace652??[]).catch(()=>[])??[]});await shot('failure').catch(()=>{});}
   finally{await context.close();}
  }
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));await fs.writeFile(path.join(OUT,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));}
