@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import http from 'node:http';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
+import {loadNativeRuntime} from '../build631/native-harness.mjs';
+
+const ROOT=path.resolve(fileURLToPath(new URL('../../',import.meta.url)));
+const OUT=path.join(ROOT,'artifacts/build651-browser');
+await fs.mkdir(OUT,{recursive:true});
+const runtime=await loadNativeRuntime(ROOT);
+const key='abyss-dominion-remake-v001';
+const cases=[
+ {id:'first',floor:1,areas:0,cleared:false,ending:false},
+ {id:'chapter-two',floor:100,areas:2,cleared:false,ending:false},
+ {id:'mother-pending',floor:100,areas:5,cleared:false,ending:false},
+ {id:'mother-won',floor:100,areas:5,cleared:true,ending:false},
+ {id:'complete',floor:100,areas:5,cleared:true,ending:true},
+ {id:'mixed',floor:100,areas:5,cleared:true,ending:true}
+];
+const oldPoison=runtime.imports.allLearnedSkills(runtime.imports.createMonster('acid_slime',{level:40})).find(s=>s.status?.id==='poison'&&s.power>0);
+assert.ok(oldPoison,'Existing acid slime poison skill');
+function fixture(c){
+ const s=structuredClone(runtime.defaultState);
+ s.appVersion='3.1.315';s.player.currentFloor=1;s.player.maxFloor=c.floor;s.player.inRun=false;s.activeBattle=null;
+ if(c.id==='mixed'){
+  const old=runtime.imports.createMonster('acid_slime',{level:40,nickname:'旧章・酸スライム',equippedSkills:[oldPoison.id],skillLoadoutInitialized:true});
+  s.monsters=[old];s.party=[old.id];s.equipment=[];delete s.player.homePartySlots;
+ }
+ if(c.ending){s.monsters=Array.from({length:4},()=>runtime.imports.createMonster('slime',{level:50}));s.party=s.monsters.map(m=>m.id);s.equipment=[];delete s.player.homePartySlots;}
+ s.settings.explorePartyHudCollapsed=true;s.settings.contextualGuide={disabled:true};s.settings.audioEnabled=false;s.settings.autoBattle=false;s.settings.battleSpeed=4;
+ s.campaign100.finalUnlocked=c.floor===100;s.campaign100.finalCompleted=c.floor===100;
+ if(c.floor===100){
+  s.chapterTwo376={introComplete:true,epilogueComplete:true,clears:1,serial:0,run:null,areaClears378:Object.fromEntries(Array.from({length:c.areas},(_,i)=>[i,1])),runs378:{},endingComplete378:c.areas===5,alliance380:{presentationAcknowledged396:true},dungeonHint377:false};
+  s.primordial422={phase:c.cleared?'cleared':'ready',cleared:c.cleared,endingRead:c.ending,introRead:true,completionSeen424:c.ending,position:{x:10,y:19},dialogues:{}};
+ }
+ for(let i=0;i<50;i++){
+  const scene=runtime.imports.nextCampaignStoryScene(s);
+  if(!scene)break;
+  runtime.imports.acknowledgeCampaignStoryScene(s,scene.id);
+ }
+ assert.equal(runtime.imports.nextCampaignStoryScene(s),null,'All already-read story scenes in synthetic fixture');
+ assert.equal(runtime.imports.chapterThreeUnlocked632(s),c.ending);
+ return s;
+}
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf'};
+const cityObserver651="\n;Object.defineProperty(globalThis,'__cityObserve651',{value:(destination=null)=>{\n if(!game?.city649||!chapterThreeCityRun649||!game.running)return null;\n const r=chapterThreeCityRun649,w=game.world,canvas=game.canvas,rect=canvas.getBoundingClientRect();\n const result={position:{x:game.player.x,y:game.player.y},moving:game.player.path.length,interior:r.interiorId,visited:r.visited.slice(),entered:r.entered.slice(),clues:r.clues.slice(),archiveOpen:r.archiveOpen,objects:w.objects.map(o=>({id:o.id,x:o.x,y:o.y,type:o.type,key:o.key}))};\n if(destination){\n  const goal={x:destination.x,y:destination.y},doors=w.objects.filter(o=>['door','exit'].includes(o.type)&&!(o.x===goal.x&&o.y===goal.y)&&!(o.x===game.player.x&&o.y===game.player.y));\n  const copy={...w,tiles:w.tiles.map(row=>row.slice())};for(const d of doors)copy.tiles[d.y][d.x]=1;\n  const route=path(copy,game.player,goal),candidates=route.length?route:[goal];\n  result.taps=candidates.slice(0,12).map(p=>{\n   const a=game.camera.world((p.x+.5)*TILE,(p.y+.5)*TILE),x=a.x*rect.width/canvas.width,y=a.y*rect.height/canvas.height;\n   const hit=chapterThreeCityModules649.worldModule.cityTarget649(r,p);\n   const final=p.x===goal.x&&p.y===goal.y;\n   return {x,y,world:p,final,valid:x>5&&y>5&&x<rect.width-5&&y<rect.height-5&&document.elementFromPoint(rect.left+x,rect.top+y)===canvas&&(!hit||(final&&hit.id===destination.id))};\n  }).filter(v=>v.valid);\n }\n return result;\n}});\n";
+const server=http.createServer(async(req,res)=>{
+ try{const u=new URL(req.url,'http://fixture.local');if(u.pathname==='/favicon.ico'){res.writeHead(204);res.end();return;}
+  const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));
+  if(!file.startsWith(ROOT+path.sep)){res.writeHead(403);res.end();return;}
+  let data=await fs.readFile(file);if(file===path.join(ROOT,'src/main.js'))data=Buffer.from(data.toString('utf8')+cityObserver651);res.writeHead(200,{'content-type':types[path.extname(file)]??'application/octet-stream','cache-control':'no-store'});res.end(data);
+ }catch{res.writeHead(404);res.end('not found');}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
+
+const report={scope:'Real game boot and Canvas rendering on Chromium using synthetic saves. GM HTTP mocked; no real server or iPhone. Navigation by actual canvas touch only.',checks:[],failures:[]};
+const fixtureCode='fixture_only_not_a_real_gm_secret_123456',wrongCode='fixture_wrong_code_not_a_real_secret_12345',grant='A'.repeat(43),trusted='https://stumble-mountain-lego.ngrok-free.dev';
+const pick=s=>({player:{gold:s.player.gold,crystals:s.player.crystals,maxFloor:s.player.maxFloor,currentFloor:s.player.currentFloor,inRun:s.player.inRun},monsters:s.monsters,party:s.party,inventory:s.inventory,equipment:s.equipment,chapterTwo376:s.chapterTwo376,primordial422:s.primordial422,activeBattle:s.activeBattle??null,records:s.records});
+let browser;
+try{
+ browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ for(const spec of [{width:320,height:568,ending:false},{width:390,height:844,ending:false},{width:320,height:568,ending:true},{width:390,height:844,ending:true}]){
+  const c=cases.find(c=>c.id===(spec.ending?'complete':'mother-won')),label=spec.width+'-'+c.id;
+  const context=await browser.newContext({viewport:{width:spec.width,height:spec.height},locale:'ja-JP',timezoneId:'Asia/Tokyo',hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block'});
+  const requests=[],errors=[];
+  await context.addInitScript(({state,key,origin})=>{
+   for(let proto=navigator;proto;proto=Object.getPrototypeOf(proto)){const descriptor=Object.getOwnPropertyDescriptor(proto,'serviceWorker');if(descriptor?.configurable)delete proto.serviceWorker;}
+   Object.defineProperty(globalThis,'WebSocket',{value:undefined,configurable:true});
+   const nativeDraw=CanvasRenderingContext2D.prototype.drawImage;window.__cityDraw651={tiles:0,sprites:0};
+   CanvasRenderingContext2D.prototype.drawImage=function(source,...args){
+    const result=nativeDraw.call(this,source,...args);
+    if(this.canvas.id==='gameCanvas'){if(source instanceof HTMLCanvasElement)window.__cityDraw651.tiles++;if(source instanceof HTMLImageElement&&source.naturalWidth>0)window.__cityDraw651.sprites++;}
+    return result;
+   };
+   if(location.origin===origin&&window===window.top){localStorage.setItem(key,JSON.stringify(state));localStorage.setItem('abyss-dominion-online-display-name','検証用冒険者');}
+  },{state:fixture(c),key,origin});
+  await context.route('**/*',async route=>{
+   const req=route.request(),url=req.url();
+   if(url.startsWith(origin+'/'))return route.continue();
+   if(url===trusted+'/chapter-three/gm-auth'||url===trusted+'/chapter-three/gm-preview'){
+    const headers={'access-control-allow-origin':origin,'access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'content-type, ngrok-skip-browser-warning','content-type':'application/json','cache-control':'no-store'};
+    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+    if(req.method()!=='POST')return route.fulfill({status:405,headers,body:'{}'});
+    const data=req.postDataJSON();requests.push({path:new URL(url).pathname,keys:Object.keys(data)});
+    if(url.endsWith('gm-auth'))return route.fulfill({status:data.code===fixtureCode?200:401,headers,body:JSON.stringify(data.code===fixtureCode?{ok:true,token:grant,expiresIn:300}:{ok:false})});
+    return route.fulfill({status:data.token===grant?200:401,headers,body:JSON.stringify(data.token===grant?{ok:true,scope:'chapter-three-isolation-smoke',scenario:'mirror-battle'}:{ok:false})});
+   }
+   return route.abort();
+  });
+  const page=await context.newPage();page.setDefaultTimeout(25000);page.on('pageerror',e=>errors.push(String(e)));page.on('dialog',d=>d.accept());
+  const shot=async suffix=>page.screenshot({path:path.join(OUT,label+'-'+suffix+'.png')});
+  try{
+   await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__abyssBootComplete||window.__abyssRuntimeFailure625);
+   assert.equal(await page.evaluate(()=>window.__abyssRuntimeFailure625??null),null);
+   await page.locator('#openExplore').tap();const modal=page.locator('.departure-modal').last();await modal.waitFor();
+   if(!c.ending){assert.equal(await modal.locator('[data-depart-tab="chapterThree"]').count(),0);assert.equal(requests.length,0);report.checks.push({label,result:'pass: no Chapter III entry before Chapter II ending'});continue;}
+   await modal.locator('[data-depart-tab="chapterThree"]').tap();const input=modal.locator('[data-ch3-gm-code]'),submit=modal.locator('[data-ch3-city-submit]');
+   assert.ok(await submit.isVisible());assert.equal(await input.getAttribute('type'),'password');
+   await input.fill(wrongCode);await submit.tap();await page.waitForFunction(()=>document.querySelector('[data-ch3-gm-status]')?.textContent.includes('一致しません'));assert.equal(await page.locator('.practice-frame-shell450').count(),0);
+   const parentBefore=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+   await input.fill(fixtureCode);await submit.tap();await page.locator('.practice-frame-shell450 iframe').waitFor();
+   const frame=page.frameLocator('.practice-frame-shell450 iframe'),child=page.frames().find(f=>f.parentFrame()===page.mainFrame());assert.ok(child);
+   await child.waitForFunction(()=>window.__practiceReady450&&window.__cityObserve651?.(),null,{timeout:30000});
+   const canvas=frame.locator('#gameCanvas');await canvas.waitFor();
+   assert.deepEqual(await frame.locator('.explore-nav button').evaluateAll(nodes=>nodes.map(n=>n.id)),['pauseParty','fieldEquipment','pauseItems','centerCamera','returnHome']);
+   assert.equal(await frame.locator('[data-city648-dialog]').count(),0);
+   await child.waitForFunction(()=>window.__cityDraw651.tiles>10&&window.__cityDraw651.sprites>0,null,{timeout:20000});
+   const read=()=>child.evaluate(()=>window.__cityObserve651());
+   const getObject=async id=>{const v=(await read()).objects.find(o=>o.id===id);assert.ok(v,'missing '+id);return v};
+   const dismiss=async()=>{const m=frame.locator('.game-modal').last();await m.waitFor();await m.locator('[data-modal-primary]').tap();await m.waitFor({state:'detached'});};
+   const walkTo=async destination=>{
+    for(let step=0;step<100;step++){
+     const v=await child.evaluate(d=>window.__cityObserve651(d),destination);
+     assert.ok(v);
+     const tap=v.taps.at(-1);
+     assert.ok(tap,'no visible tap to '+JSON.stringify(destination)+' from '+JSON.stringify(v.position));
+     await canvas.tap({position:{x:tap.x,y:tap.y}});
+     if(tap.final){
+      if(['door','exit'].includes(destination.type))await child.waitForFunction(old=>window.__cityObserve651()?.interior!==old,v.interior,{timeout:25000});
+      else if(destination.id)await frame.locator('.game-modal').last().waitFor({timeout:25000});
+      else await child.waitForFunction(p=>{const n=window.__cityObserve651();return n&&!n.moving&&n.position.x===p.x&&n.position.y===p.y},tap.world,{timeout:25000});
+      return;
+     }
+     await child.waitForFunction(p=>{const n=window.__cityObserve651();return n&&!n.moving&&n.position.x===p.x&&n.position.y===p.y},tap.world,{timeout:25000});
+    }
+    throw Error('too many touch steps');
+   };
+   await shot('arrival');
+   if(await frame.locator('#miniMap').isVisible())await frame.locator('#miniMapToggle').tap();
+   await walkTo(await getObject('npc:plaza'));assert.match(await frame.locator('.game-modal').last().textContent(),/勇者/);await shot('npc');await dismiss();
+   if(spec.width===390){
+    await walkTo(await getObject('door:church'));assert.equal((await read()).interior,'church');await shot('church');
+    await walkTo(await getObject('prop:inside:church:altar'));await dismiss();assert.ok((await read()).clues.some(s=>s.endsWith(':altar')));
+    await walkTo(await getObject('exit:church'));assert.equal((await read()).interior,null);
+    await walkTo(await getObject('door:memorial'));assert.equal((await read()).interior,'memorial');assert.equal((await read()).archiveOpen,false);await shot('memorial-before');
+    await walkTo(await getObject('prop:inside:memorial:portrait'));await dismiss();assert.equal((await read()).archiveOpen,true);await shot('memorial-open');
+    await walkTo(await getObject('prop:inside:memorial:record'));await dismiss();assert.ok((await read()).clues.some(s=>s.endsWith(':record')));
+    await walkTo(await getObject('exit:memorial'));assert.equal((await read()).interior,null);
+    const beforeMenu=(await read()).position;
+    for(const [button,back] of [['pauseParty','backFormation'],['fieldEquipment','backEquipmentHome'],['pauseItems','backInventory']]){
+     await frame.locator('#'+button).tap();await frame.locator('#'+back).tap();await child.waitForFunction(()=>window.__cityObserve651?.());assert.deepEqual((await read()).position,beforeMenu);
+    }
+   }
+   await shot('return');
+   await frame.locator('#returnHome').tap();await page.locator('.practice-frame-shell450').waitFor({state:'detached'});
+   assert.deepEqual(pick(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)),pick(parentBefore));
+   assert.deepEqual(requests.map(r=>r.keys),[['code'],['code'],['token']]);assert.deepEqual(errors,[]);
+   report.checks.push({label,result:'pass',requests:requests.length,scope:spec.width===390?'full city loop + menus + save isolation':'arrival + NPC + save isolation'});
+  }catch(error){report.failures.push({label,error:String(error),pageErrors:errors});await shot('failure').catch(()=>{});}
+  finally{await context.close();}
+ }
+}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));await fs.writeFile(path.join(OUT,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));}
+assert.deepEqual(report.failures,[]);
+assert.equal(report.checks.length,4);
