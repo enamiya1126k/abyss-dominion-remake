@@ -9,7 +9,9 @@ import {activeNoticeDefinitions,unreadNoticeIds} from '../src/core/NoticeSystem.
 const base='9ce046089ea6075170d33561d698e33c1cafb401';
 import {undoFrontier637} from './helpers/build637-expected-delta.mjs';
 import {undoFrontier638} from './helpers/build638-expected-delta.mjs';
-const read=p=>undoFrontier637(p,undoFrontier638(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')));
+import {undoFrontier639} from './helpers/build639-expected-delta.mjs';
+import {undoFrontier640} from './helpers/build640-expected-delta.mjs';
+const read=p=>undoFrontier637(p,undoFrontier638(p,undoFrontier639(p,undoFrontier640(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')))));
 const old=p=>execFileSync('git',['show',base+':'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
 test('all 4 original PNGs are deterministic 768x384 indexed floor/wall atlases and decode to valid pixels',()=>{
  for(const k of KINDS635){
