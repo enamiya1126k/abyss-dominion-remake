@@ -42,6 +42,7 @@ import {canFrontierRematch639,frontierPursuitCue639,settleFrontierTraining639} f
 import {frontierEquipmentStatus640,grantFrontierEquipment640} from './chapterThree/FrontierEquipment640.js';
 import {frontierStoryEntries641,frontierStoryComplete641,frontierStoryScene641,advanceFrontierStory641} from './chapterThree/FrontierStory641.js';
 import {FRONTIER_BOSS_NAME642,FRONTIER_BOSS_ART642,FRONTIER_ARMOR642,frontierGateState642,touchFrontierSigil642,prepareFrontierBoss642,frontierBossSubtitle642,settleFrontierBoss642} from './chapterThree/FrontierBoss642.js';
+import {AQUEDUCT_AREA643,AQUEDUCT_PROFILE643,enterAqueduct643,aqueductAllowed643,moveAqueduct643,activateAqueduct643} from './chapterThree/Aqueduct643.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
 import {prepareTrial415,snapshotTrial415,cleanupTrial415,trialTier415,contextKey415,battleAdaptationDescription415} from './battle/TrialAdaptation415.js';
@@ -242,6 +243,7 @@ function campaignBattleBossWasDefeated(state,floor,boss){
 }
 function floorBossDisplayFloor(definition){return floorBossCampaignDisplayFloor(definition)??Math.max(1,Math.floor(Number(definition?.floor)||1))}
 let chapterThreePreviewRun634=null;
+let chapterThreeAqueductRun643=null;
 const SCREEN_SESSION_KEY="abyss-dominion:current-screen",INVITE_SESSION_KEY="abyss-dominion:last-party-invite",REFRESHABLE_SCREENS=new Set(["home","formation","onlineParty","monsters","settings","explore","campaignFinalFloor","gauntlet","equipment","shop","skills","abyssSkills","inventory","armory","storyArchive","campaignIntel","chapterTwo","chapterTwoField","primordial422","worldRaid428","race451"]);
 const POWER_RANKING_CACHE_KEY="abyss-dominion:power-ranking-cache:v1";
 function readPowerRankingCache(){try{const cached=JSON.parse(localStorage.getItem(POWER_RANKING_CACHE_KEY)||"null");if(!cached?.state||!Array.isArray(cached.state.entries))return null;return{...cached.state,_cached:true,_cachedAt:Math.max(0,Number(cached.cachedAt)||0),entries:cached.state.entries.map(entry=>({...entry,online:false})),self:cached.state.self?{...cached.state.self,online:false}:null}}catch{return null}}
@@ -1552,13 +1554,14 @@ function renderChapterTwo(field=false){
 
 function renderChapterThreePreview634(){
  if(!globalThis.__practiceBoot450?.preview634||!chapterThreeUnlocked632(save.state)||!chapterThreePreviewRun634)return;
+ if(chapterThreeAqueductRun643)return renderChapterThreeAqueduct643();
  stopGame();
  const run=chapterThreePreviewRun634,storyOptions641={boot:globalThis.__practiceBoot450};
  const storyEntries641=()=>frontierStoryEntries641(save.state,run,storyOptions641);
  const profile={...CHAPTER_THREE_PREVIEW_PROFILE634,run,objective:r=>{
   const objective=CHAPTER_THREE_PREVIEW_PROFILE634.objective(r),next=storyEntries641().find(e=>e.available&&!e.complete);
   const gate642=frontierGateState642(save.state,r,storyOptions641);
-  if(gate642.status!=='locked')return {...objective,title:gate642.cleared?'国境の試練・制覇':gate642.status==='ready'?'封門機兵に挑戦':'三紋の封門を解く'};
+  if(gate642.status!=='locked')return {...objective,title:gate642.cleared?'黎明の水路へ':gate642.status==='ready'?'封門機兵に挑戦':'三紋の封門を解く'};
   return next&&(r.room===0||r.completed)?{...objective,title:'物語：'+next.title}:objective;
  }};
  app.innerHTML=ChapterTwoScreen(save.state,profile);
@@ -1629,8 +1632,14 @@ function renderChapterThreePreview634(){
   const story641='<section data-frontier-story-list641><h3>国境の記録 '+read641+'/3</h3>'+entries641.map(e=>'<p><button type="button" class="primary" data-frontier-story641="'+e.id+'" style="width:100%" '+(e.available?'':'disabled')+'>'+escapeAttribute(e.title)+'　'+(e.complete?'回想':e.available?'読む':'未解禁')+'</button></p>').join('')+(frontierStoryComplete641(save.state,run,storyOptions641)?'<p data-frontier-story-ready641>国境の記録を読了。要塞前広場で三紋の封門を調べましょう。</p>':'<p>入口・東西の見張り台・守備隊撃破後の順に記録を解禁します。</p>')+'</section>';
   const gate642=frontierGateState642(save.state,run,storyOptions641);
   const boss642=gate642.status==='locked'?'':'<p><button type="button" class="primary" data-frontier-open-gate642 style="width:100%">三紋の封門'+(gate642.cleared?'・撃破済み':'')+'</button></p>';
-  app.insertAdjacentHTML('beforeend',Modal('第3章・GM探索検証','<div class="chapter-two-help"><h3>境界の荒野（仮）</h3><p>6区画を歩き、泉と検証用宝箱から貸出装備を受け取り、要塞前広場の検証部隊に挑戦できます。第3章専用の地形と建物・旗などの装飾を試作しています。</p><p>編成画面の控えに第3章の貸出魔物3体を追加しています。勝利時、生存している通常成長の参加魔物に次Lv必要EXPの25%を訓練用に付与します。初勝利後は要塞前広場のこのヘルプから再戦できます。すべてGM内の仮調整で、終了時に破棄されます。</p>'+story641+boss642+gear640+training+'</div>','探索へ戻る'));
+  const passage643=gate642.cleared?'<p><button type="button" class="primary" data-aqueduct-enter643 style="width:100%">第2地域・黎明の水路へ</button></p>':'';
+  app.insertAdjacentHTML('beforeend',Modal('第3章・GM探索検証','<div class="chapter-two-help"><h3>境界の荒野（仮）</h3><p>6区画を歩き、泉と検証用宝箱から貸出装備を受け取り、要塞前広場の検証部隊に挑戦できます。第3章専用の地形と建物・旗などの装飾を試作しています。</p><p>編成画面の控えに第3章の貸出魔物3体を追加しています。勝利時、生存している通常成長の参加魔物に次Lv必要EXPの25%を訓練用に付与します。初勝利後は要塞前広場のこのヘルプから再戦できます。すべてGM内の仮調整で、終了時に破棄されます。</p>'+story641+boss642+passage643+gear640+training+'</div>','探索へ戻る'));
   const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=closeTopModal;
+  modal.querySelector('[data-aqueduct-enter643]')?.addEventListener('click',()=>{
+   if(!modal.isConnected||battle||!game?.preview634||game.aqueduct643||run!==chapterThreePreviewRun634)return;
+   const next=enterAqueduct643(save.state,run,storyOptions641);if(!next)return;
+   run.auto377=false;game.saveChapterTwo();modal.remove();stopGame();chapterThreeAqueductRun643=next;render();
+  });
   modal.querySelector('[data-frontier-open-gate642]')?.addEventListener('click',()=>{if(!modal.isConnected||battle||!game?.preview634)return;modal.remove();openGate642();});
   modal.querySelectorAll('[data-frontier-story641]').forEach(button=>button.onclick=()=>{
    if(!modal.isConnected||button.disabled||battle||!game?.preview634)return;
@@ -1672,6 +1681,49 @@ function renderChapterThreePreview634(){
    const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=()=>{if(battle||!modal.isConnected)return;modal.remove();stopGame();startPracticeChild450({fromField:true});};
   }
  }});
+ document.getElementById('centerCamera').onclick=()=>game?.centerChapterTwo?.();
+ document.getElementById('resourceHelp').onclick=help;document.querySelector('[data-ch2-help]').onclick=help;
+ bindMovableMapToggle({onMapTap:map,onAutoTap:()=>game?.chapterTwoToggleAuto?.(),alwaysVisible:true,holdDelay:260,toggleMapButton:true});
+ const menu=target=>{stopGame();snapshot=null;if(target==='formation')formationOrigin='chapterTwoField';else if(target==='equipment')navigationOrigin='chapterTwoField';else inventoryNavigationOrigin='chapterTwoField';go(target);};
+ document.getElementById('pauseParty').onclick=()=>menu('formation');document.getElementById('fieldEquipment').onclick=()=>menu('equipment');document.getElementById('pauseItems').onclick=()=>{inventoryCategory='consumable';menu('inventory');};
+ const homeButton=document.getElementById('returnHome');homeButton.innerHTML='<i>'+pixelIcon('rest')+'</i>拠点へ';homeButton.onclick=()=>{stopGame();parent.postMessage({type:'practice-close450'},new URL(document.baseURI).origin);};
+ document.getElementById('toggleExplorePartyHud').onclick=()=>{save.state.settings.explorePartyHudCollapsed=!save.state.settings.explorePartyHudCollapsed;render();};
+ document.querySelectorAll('[data-explore-monster]').forEach(b=>b.onclick=()=>{equipmentTarget=b.dataset.exploreMonster;menu('equipment');});
+}
+
+function renderChapterThreeAqueduct643(){
+ const run=chapterThreeAqueductRun643,frontier=chapterThreePreviewRun634,options={boot:globalThis.__practiceBoot450};
+ if(!aqueductAllowed643(save.state,frontier,run,options)){chapterThreeAqueductRun643=null;return renderChapterThreePreview634();}
+ stopGame();
+ const profile={...AQUEDUCT_PROFILE643,run};
+ app.innerHTML=ChapterTwoScreen(save.state,profile);
+ const syncAuto=on=>{const b=document.getElementById('exploreAutoToggle');b?.classList.toggle('active',on);b?.setAttribute('aria-pressed',String(on));if(b)b.querySelector('small').textContent=on?'ON':'OFF';};
+ const help=()=>{
+  const count=run.records643.length;
+  app.insertAdjacentHTML('beforeend',Modal('第3章・黎明の水路','<div class="chapter-two-help" data-aqueduct-help643><h3>黎明の水路（仮）</h3><p>門を越えた先に、静かに水が流れる回廊が広がっている。西・東・時計室の記録端末を調べ、黎明の制御盤を起動しよう。</p><p>観測記録 '+count+'/3</p>'+(run.completed?'<p data-aqueduct-complete643>調査完了。水路の先は開発中です。</p>':'')+'<p>この地域はGM専用。新規戦闘・本編報酬はありません。前の地域へ戻っても記録と位置を保持します。</p><button type="button" class="primary" style="width:100%" data-aqueduct-return643>境界の荒野へ戻る</button></div>','探索へ戻る'));
+  const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=closeTopModal;
+  modal.querySelector('[data-aqueduct-return643]').onclick=()=>{
+   if(!modal.isConnected||battle||!game?.aqueduct643||run!==chapterThreeAqueductRun643)return;
+   run.auto377=false;game.saveChapterTwo();modal.remove();stopGame();chapterThreeAqueductRun643=null;render();
+  };
+ };
+ const map=()=>{
+  if(!game?.aqueduct643)return;game.saveChapterTwo();
+  app.insertAdjacentHTML('beforeend',Modal('黎明の水路・マップ',chapterTwoMapMarkup(game.world,run,profile),'探索へ戻る'));
+  const modal=topModal();modal.classList.add('chapter-two-help-modal');modal.querySelector('[data-modal-primary]').onclick=()=>modal.remove();
+  modal.querySelectorAll('[data-ch2-map-room]').forEach(b=>b.onclick=()=>{modal.remove();game?.chapterTwoNavigate?.(Number(b.dataset.ch2MapRoom));});
+ };
+ game={preview634:true,aqueduct643:true};
+ mountChapterTwoField(game,{canvas:document.getElementById('gameCanvas'),Entity,Camera,findPath:path,drawScene:draw,bindInput,updateTrail:updateExplorationPartyTrail,TILE,run,profile,onSave:()=>{},onAutoChange:syncAuto,blocked:()=>Boolean(battle||document.querySelector('.game-modal')),onContact:object=>{
+  if(object.type==='door'){if(moveAqueduct643(save.state,frontier,run,object.id,options))render();return;}
+  if(object.type==='spring'){recoverChapterTwoSpring418(object);return;}
+  if(object.type!=='key')return;
+  const result=activateAqueduct643(save.state,frontier,run,object.id,options);if(!result.ok)return;
+  render();
+  app.insertAdjacentHTML('beforeend',Modal(result.title,'<div class="chapter-two-reward" data-aqueduct-receipt643><h3>'+escapeAttribute(result.title)+'</h3><p>'+escapeAttribute(result.text)+'</p><p>観測記録 '+result.count+'/3</p>'+(result.complete?'<p data-aqueduct-complete643>調査完了。次の地域は開発中です。</p>':'')+'<p>GM内の記録です。本編の報酬には反映されません。</p></div>','探索へ戻る'));
+  const modal=topModal();modal.classList.add('chapter-two-reward-modal');modal.querySelector('[data-modal-primary]').onclick=()=>modal.remove();chapterTwoAutoModal380(modal,()=>modal.remove(),run.auto377);
+ }});
+ for(const object of game.chapterTwoObjects??[])if(object.type==='key'&&object.aqueduct643){const source=game.world.campaignKeys.find(key=>key.id===object.id);if(source)object.label=source.label;}
  document.getElementById('centerCamera').onclick=()=>game?.centerChapterTwo?.();
  document.getElementById('resourceHelp').onclick=help;document.querySelector('[data-ch2-help]').onclick=help;
  bindMovableMapToggle({onMapTap:map,onAutoTap:()=>game?.chapterTwoToggleAuto?.(),alwaysVisible:true,holdDelay:260,toggleMapButton:true});
@@ -5676,6 +5728,7 @@ function drawCampaignSectionPortal(portal){
  c.strokeStyle="rgba(241,211,139,.76)";c.lineWidth=Math.max(1,size*.025);c.beginPath();c.moveTo(-size*.74,nearY);c.lineTo(size*.74,nearY);c.stroke();c.restore()
 }
 function drawCampaignKey(key){
+ if(game?.aqueduct643&&key?.aqueduct643){if(!key.collected){drawExploreGlow(key,'#9cdbce',2.2,.25);drawExplorationGroundAsset(key,cachedExplorationImage(key.asset),key.id==='aqueduct-control643'?1.9:1.5);}return;}
  if(!key||key.collected)return;const c=game.ctx,p=game.camera.world(key.x*TILE,key.y*TILE),size=TILE*game.camera.z,pulse=.85+Math.sin(performance.now()/180)*.15;drawExploreGlow(key,"#ffe46b",2.2,.34*pulse);const image=explorationTexture("campaignKey");if(drawExplorationTileAsset(key,image,1.05))return;c.save();c.translate(p.x+size*.5,p.y+size*.48);c.rotate(-Math.PI/5);c.shadowColor="#fff3a2";c.shadowBlur=Math.max(5,size*.2);c.strokeStyle="#ffd84c";c.fillStyle="#8d5b13";c.lineWidth=Math.max(3,size*.09);c.beginPath();c.arc(-size*.2,0,size*.19,0,Math.PI*2);c.stroke();c.beginPath();c.moveTo(-size*.02,0);c.lineTo(size*.34,0);c.lineTo(size*.34,size*.15);c.lineTo(size*.2,size*.15);c.lineTo(size*.2,size*.05);c.stroke();c.restore()
 }
 function drawCampaignTrophy(chest){
@@ -7876,7 +7929,7 @@ function startPracticeChild450({fromField=false,frontierBoss642=false}={}){
   const loan=grantFrontierAllies638(save.state,{boot,createMonster,speciesFor:id=>SPECIES[id]});
   if(!loan.ok)throw Error('GM貸出魔物の準備ができませんでした');
   normalizeEquipmentState();
-  chapterThreePreviewRun634=createChapterThreePreviewRun634();save.state.settings.minimapVisible=true;screen='chapterTwoField';render();globalThis.__practiceReady450=true;return;
+  chapterThreeAqueductRun643=null;chapterThreePreviewRun634=createChapterThreePreviewRun634();save.state.settings.minimapVisible=true;screen='chapterTwoField';render();globalThis.__practiceReady450=true;return;
  }
  const frontier=Boolean(boot.preview634&&fromField);
  if(frontierBoss642&&!frontier)return;

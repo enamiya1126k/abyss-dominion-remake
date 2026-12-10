@@ -12,6 +12,7 @@ import {assignEquipmentToSubslot,normalizeEquipmentLoadouts} from '../src/servic
 import {undoFrontier640} from './helpers/build640-expected-delta.mjs';
 import {undoFrontier641} from './helpers/build641-expected-delta.mjs';
 import {undoFrontier642} from './helpers/build642-expected-delta.mjs';
+import {undoFrontier643} from './helpers/build643-expected-delta.mjs';
 const fixture=()=>{
  const m=createMonster('acid_slime',{level:40}),n=createMonster('slime',{level:10});
  const old=createEquipment('weapon',{rarity:'R'});
@@ -58,7 +59,7 @@ test('new original icons and native equipment slots, affixes and old monster com
  assert.ok(items.every(item=>item.equippedBy===member.id));
 });
 test('ordinary chapter UI, equipment, skill and save modules are unchanged; only exact GM-gated integration and cache version change',()=>{
- const read=p=>undoFrontier641(p,undoFrontier642(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')));
+ const read=p=>undoFrontier641(p,undoFrontier642(p,undoFrontier643(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'))));
  const old=p=>execFileSync('git',['show','2d34cc0a16b83eb092204e89f3208c792ca5e481:'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
  for(const p of ['src/main.js','src/core/config.js','src/core/NoticeSystem.js','src/chapterThree/ChapterThreeGate632.js'])assert.equal(undoFrontier640(p,read(p)),old(p),p);
  for(const p of ['src/models/Equipment.js','src/models/Monster.js','src/data/species.js','src/data/equipment.js','src/data/equipmentAffixes.js','src/core/EquipmentAffixSystem.js','src/services/EquipmentLoadoutSystem.js','src/services/EquipmentStorage.js','src/battle/SkillSystem.js','src/ui/screens/EquipmentScreen.js','src/ui/screens/FormationScreen.js','src/ui/screens/BattleScreen.js','src/ui/screens/ExploreScreen.js','src/chapterTwo/ChapterTwoField.js','src/chapterTwo/ChapterTwoScreen.js','src/chapterThree/ChapterThreePreview634.js','src/chapterThree/FrontierAllies638.js','src/chapterThree/FrontierTraining639.js','src/services/SaveService.js','online-server/server.js','online-server/src/ChapterThreeGm633.js'])assert.equal(read(p),old(p),p);
