@@ -16,7 +16,10 @@ jobs:
           sparse-checkout: |
             /src/**
             /index.html
+            /world-raid-offline632-assets.json
             /world-raid-offline633-assets.json
+            /online-server/server.js
+            /online-server/src/ChapterThreeGm633.js
             /world-raid-offline634-assets.json
             /world-raid-offline634-sw.js
             /tests/build634-*.test.mjs

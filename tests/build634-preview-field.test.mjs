@@ -44,8 +44,7 @@ test('normal Chapter II screen and map markup remain byte-identical with the def
 });
 test('normal home/battle/data/save and server modules are unchanged; only gated notices appear',()=>{
  for(const p of ['src/ui/screens/HomeScreen.js','src/ui/screens/ExploreScreen.js','src/ui/screens/BattleScreen.js','src/services/SaveService.js','src/chapterTwo/ChapterTwoSystem.js','src/chapterTwo/ChapterTwoContent.js','src/chapterTwo/ChapterTwoMap.js','src/data/species.js','src/battle/SkillSystem.js','online-server/server.js','online-server/src/ChapterThreeGm633.js']){
-  // Server modules are verified by git tree rather than loading real server.
-  if(p.startsWith('online-server/'))continue;assert.equal(read(p),old(p),p);
+  assert.equal(read(p),old(p),p);
  }
  const s={chapterTwo376:{areaClears378:{4:1}},primordial422:{cleared:true,endingRead:false}};
  assert.equal(activeNoticeDefinitions(s).some(n=>n.id==='build634-chapter-three-preview-field'),false);
