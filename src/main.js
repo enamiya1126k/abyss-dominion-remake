@@ -8063,15 +8063,16 @@ function finishAqueductPractice646(current,result,report){
  };
  const modal=openBattleContributionReport(report,summary,{auto:false});modal.querySelector('[data-modal-primary]').textContent='結果を見る';
 }
-async function startPracticeChild450({fromField=false,frontierBoss642=false}={}){
+function startPracticeChild450({fromField=false,frontierBoss642=false}={}){
  const boot=globalThis.__practiceBoot450;normalizeEquipmentState();
  if(boot.preview634&&!chapterThreeUnlocked632(save.state))throw Error('第2章の完結が必要です');
  const members=(save.state.party??[]).map(id=>save.state.monsters.find(m=>m.id===id)).filter(Boolean);
  if(!members.length||!duelReady450(boot.opponent.party))throw Error('模擬戦の編成情報が不足しています');
  if(!fromField)for(const m of members){m.currentHp=calculatedStats(m).hp;m.currentMp=maxMp(m);m.ailments=[];}
  if(boot.preview634&&boot.city649&&!fromField){
-  const [worldModule,fieldModule]=await Promise.all([import('./chapterThree/CityWorld649.js?v=city649'),import('./chapterThree/CityField649.js?v=city649')]);
-  chapterThreeCityModules649={worldModule,fieldModule};chapterThreeCityRun649=worldModule.createCityRun649();save.state.settings.minimapVisible=true;screen='chapterTwoField';render();globalThis.__practiceReady450=true;return;
+  return Promise.all([import('./chapterThree/CityWorld649.js?v=city649'),import('./chapterThree/CityField649.js?v=city649')]).then(([worldModule,fieldModule])=>{
+   chapterThreeCityModules649={worldModule,fieldModule};chapterThreeCityRun649=worldModule.createCityRun649();save.state.settings.minimapVisible=true;screen='chapterTwoField';render();globalThis.__practiceReady450=true;
+  });
  }
  if(boot.preview634&&!fromField){
   const loan=grantFrontierAllies638(save.state,{boot,createMonster,speciesFor:id=>SPECIES[id]});
