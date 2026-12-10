@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="crispEdges" role="img" aria-label="刻輪鳥クロノア">
+<path fill="#29243d" d="M56 9h16v7h13v8h9v13h12v12h12v13h-8v19H98v14H85v14H72v11H56v-11H43V95H30V81H18V62h-8V49h12V37h12V24h9v-8h13z"/>
+<path fill="#4e4b68" d="M57 14h14v7h13v9h8v12h12v12h9v8h-8v15H95v13H82v14H68v10h-8v-10H46V90H33V77H23V62h-8v-8h9V42h12V30h8v-9h13z"/>
+<path fill="#9f8960" d="M52 21h24v5h9v8h7v26h-5v10H76v6H52v-6H41V60h-5V34h7v-8h9zm2 7v5h-8v8h-4v17h6v8h7v4h18v-4h7v-8h6V41h-4v-8h-8v-5z" fill-rule="evenodd"/>
+<path fill="#c8b98a" d="M52 21h24v3H52zM43 26h7v3h-7zM38 36h4v8h-4zM86 35h4v8h-4zM61 23h5v8h-5zM61 66h5v8h-5zM39 46h8v4h-8zM81 46h8v4h-8z"/>
+<path fill="#656c89" d="M18 52h15l17 18 7 15-19-8-11-9v-8h-9zM95 52h15v8h-9v8l-11 9-19 8 7-15z"/>
+<path fill="#929dba" d="M25 53h7l18 19-8-3-9-8h-8zM96 53h7v8h-8l-9 8-8 3zM34 75l17 11-9 4-8-7zM94 75v8l-8 7-9-4z"/>
+<path fill="#36364e" d="M54 37h20l8 10-5 14-5 8v21l-8 13-8-13V69l-5-8-5-14z"/>
+<path fill="#9b9cbd" d="M55 39h18l6 8-6 11H55l-6-11zM58 63h12v21l-6 11-6-11z"/>
+<path fill="#d6d5e0" d="M56 41h16v5H56zM62 65h4v21h-4z"/>
+<path fill="#24243c" d="M53 47h9v7h-9zM66 47h9v7h-9z"/>
+<path fill="#fae6a6" d="M55 48h5v3h-5zM68 48h5v3h-5zM61 55h6v7h-6z"/>
+<path fill="#8d7555" d="M45 94h10v11h-5v4H40v-5h5zM73 94h10v10h5v5H78v-4h-5z"/>
+</svg>

@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {aqueductCombatProfile646,aqueductProgress646,beginAqueductCombat646,settleAqueductCombat646,activateAqueductCombatRecord646} from '../src/chapterThree/AqueductCombat646.js';
+import {monsterSpriteUrl,monsterVisual} from '../src/ui/MonsterVisual.js';
 import {AQUEDUCT_ENEMIES646,AQUEDUCT_ENCOUNTERS646,aqueductEncounter646,prepareAqueductOpponent646} from '../src/chapterThree/AqueductEnemies646.js';
 import {enterAqueduct643,moveAqueduct643,createAqueductRun643} from '../src/chapterThree/Aqueduct643.js';
 import {FRONTIER_STORY641,advanceFrontierStory641} from '../src/chapterThree/FrontierStory641.js';
@@ -67,4 +70,80 @@ test('extreme or missing stat inputs remain finite and within native snapshot bo
   assert.equal(duelReady450(result.party),true);
   for(const m of result.party)assert.ok(Object.values(m.duel.stats).every(x=>Number.isFinite(x)&&x>=0&&x<=1e12));
  }
+});
+
+test('three original transparent SVG sprites are distinct and use native field and battle visual URLs',()=>{
+ const files=new Set();
+ for(const m of AQUEDUCT_ENEMIES646){
+  const file=m.customVisualAsset.split('?')[0];files.add(file);
+  const svg=fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
+  assert.match(svg,/viewBox="0 0 128 128" width="128" height="128"/);
+  assert.match(svg,/shape-rendering="crispEdges"/);
+  assert.ok(svg.includes(m.name));assert.ok((svg.match(/<path /g)??[]).length>=9);
+  assert.doesNotMatch(svg,/<(?:image|script|foreignObject|rect)\b|https?:\/\/(?!www\.w3\.org\/2000\/svg)/i);
+ }
+ assert.equal(files.size,3);
+ const f=fixture(),run=clear(f);move(f,run,'north');move(f,run,'west');
+ for(const m of prepare(f,run).party){
+  const e=makeDuelEnemy450(m,0,{species:{emoji:'',role:m.role,race:m.race},circle:null});
+  assert.equal(monsterSpriteUrl(e),m.customVisualAsset);
+  assert.ok(monsterVisual(e).includes(m.customVisualAsset));
+ }
+});
+test('combat profile positions three walkable guards apart from all other objects; hides records until victory',()=>{
+ const f=fixture(),run=clear(f),options={boot:f.boot},profile=aqueductCombatProfile646(f.state,f.frontier,run,options);
+ assert.equal(aqueductCombatProfile646(f.original,f.frontier,run,options),null);
+ assert.equal(aqueductCombatProfile646(f.state,f.frontier,{...run},options),null);
+ const w=profile.world(run);
+ assert.equal(w.bosses.length,3);assert.equal(w.campaignKeys.length,0);
+ assert.equal(new Set(w.bosses.map(p=>p.x+','+p.y)).size,3);
+ for(const guard of w.bosses){
+  assert.ok(guard.active);assert.equal(w.tiles[guard.y][guard.x],0);
+  assert.equal(w.sectionByCell[guard.x+','+guard.y],guard.sectionId);
+  assert.ok(!run.objects.records.some(p=>p.x===guard.x&&p.y===guard.y));
+  assert.ok(!w.sectionPortals.some(p=>p.x===guard.x&&p.y===guard.y||p.arrivalX===guard.x&&p.arrivalY===guard.y));
+  assert.match(monsterSpriteUrl(guard.chapterEnemy),/monster-.*-646\.svg/);
+ }
+ assert.equal(profile.objective(run).targetRoom,2);assert.match(profile.objective(run).title,/守備隊/);
+ assert.equal(profile.progress(run),Math.round(100/13));
+});
+test('retreat, defeat, invalid win, replay and cross-room tickets cannot unlock records or grant main-save rewards',()=>{
+ const f=fixture(),run=clear(f),opts={boot:f.boot,statsFor,mpFor},stateBefore=structuredClone(f.state),parentBefore=structuredClone(f.original);
+ move(f,run,'north');move(f,run,'west');
+ const encounter='water-watch646',record='aqueduct-water643';
+ const begin=()=>beginAqueductCombat646(f.state,f.frontier,run,encounter,opts);
+ const finish=(ticket,battle,result)=>settleAqueductCombat646(f.state,f.frontier,run,ticket,battle,result,opts);
+ assert.equal(activateAqueductCombatRecord646(f.state,f.frontier,run,record,opts).ok,false);
+ assert.equal(beginAqueductCombat646(f.state,f.frontier,run,'clock-watch646',opts),null);
+ const first=begin();assert.ok(first);assert.equal(begin(),null);
+ const battle=op=>({specialBattleType:'practice450',resultSettled:true,party:f.state.monsters,enemies:op.party.map(m=>({...m,aqueductEncounter646:op.aqueductEncounter646,hp:1}))});
+ const b=battle(first.opponent);assert.equal(finish(first.ticket,b,'勝利').ok,false);
+ assert.equal(finish({...first.ticket},b,'撤退').ok,false);
+ assert.equal(finish(first.ticket,{...b,enemies:[b.enemies[0],b.enemies[0]]},'撤退').ok,false);
+ assert.equal(finish(first.ticket,b,'撤退').won,false);
+ assert.equal(aqueductProgress646(f.state,f.frontier,run,opts).count,0);
+ const second=begin();assert.equal(finish(second.ticket,battle(second.opponent),'敗北').won,false);
+ assert.equal(activateAqueductCombatRecord646(f.state,f.frontier,run,record,opts).ok,false);
+ const third=begin();const win=battle(third.opponent);win.enemies.forEach(e=>e.hp=0);
+ assert.equal(finish(third.ticket,win,'勝利').won,true);assert.equal(finish(third.ticket,win,'勝利').ok,false);assert.equal(begin(),null);
+ assert.equal(aqueductCombatProfile646(f.state,f.frontier,run,opts).world(run).bosses.find(x=>x.id===encounter).active,false);
+ assert.equal(activateAqueductCombatRecord646(f.state,f.frontier,run,record,opts).ok,true);
+ assert.equal(activateAqueductCombatRecord646(f.state,f.frontier,run,record,opts).ok,false);
+ assert.deepEqual(f.state,stateBefore);assert.deepEqual(f.original,parentBefore);
+});
+test('all three wins are needed for a complete survey, and field re-entry preserves ledger and progress',()=>{
+ const f=fixture(),run=clear(f),opts={boot:f.boot,statsFor,mpFor};
+ move(f,run,'north');move(f,run,'west');
+ for(const [room,steps,record] of [[2,[],'aqueduct-water643'],[3,['east','east'],'aqueduct-crossing643'],[4,['north','west'],'aqueduct-time643']]){
+  for(const d of steps)move(f,run,d);
+  const encounter=AQUEDUCT_ENCOUNTERS646.find(e=>e.room===room),start=beginAqueductCombat646(f.state,f.frontier,run,encounter.id,opts);
+  assert.ok(start);const battle={specialBattleType:'practice450',resultSettled:true,party:f.state.monsters,enemies:start.opponent.party.map(m=>({...m,aqueductEncounter646:encounter.id,hp:0}))};
+  assert.equal(settleAqueductCombat646(f.state,f.frontier,run,start.ticket,battle,'勝利',opts).won,true);
+  assert.equal(activateAqueductCombatRecord646(f.state,f.frontier,run,record,opts).ok,true);
+ }
+ move(f,run,'east');assert.equal(run.room,5);
+ assert.equal(activateAqueductCombatRecord646(f.state,f.frontier,run,'aqueduct-control643',opts).complete,true);
+ assert.equal(aqueductCombatProfile646(f.state,f.frontier,run,opts).progress(run),100);
+ assert.equal(enterAqueduct643(f.state,f.frontier,opts),run);assert.equal(aqueductProgress646(f.state,f.frontier,run,opts).count,3);
+ assert.equal(beginAqueductCombat646(f.state,f.frontier,run,'clock-watch646',opts),null);
 });
