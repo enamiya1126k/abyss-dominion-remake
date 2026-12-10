@@ -57,7 +57,7 @@ test('new original icons and native equipment slots, affixes and old monster com
 });
 test('ordinary chapter UI, equipment, skill and save modules are unchanged; only exact GM-gated integration and cache version change',()=>{
  const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
- const old=p=>execFileSync('git',['show','1690407ad8a9c039f05ac02985804e0db14d234c:'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
+ const old=p=>execFileSync('git',['show','2d34cc0a16b83eb092204e89f3208c792ca5e481:'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
  for(const p of ['src/main.js','src/core/config.js','src/core/NoticeSystem.js','src/chapterThree/ChapterThreeGate632.js'])assert.equal(undoFrontier640(p,read(p)),old(p),p);
  for(const p of ['src/models/Equipment.js','src/models/Monster.js','src/data/species.js','src/data/equipment.js','src/data/equipmentAffixes.js','src/core/EquipmentAffixSystem.js','src/services/EquipmentLoadoutSystem.js','src/services/EquipmentStorage.js','src/battle/SkillSystem.js','src/ui/screens/EquipmentScreen.js','src/ui/screens/FormationScreen.js','src/ui/screens/BattleScreen.js','src/ui/screens/ExploreScreen.js','src/chapterTwo/ChapterTwoField.js','src/chapterTwo/ChapterTwoScreen.js','src/chapterThree/ChapterThreePreview634.js','src/chapterThree/FrontierAllies638.js','src/chapterThree/FrontierTraining639.js','src/services/SaveService.js','online-server/server.js','online-server/src/ChapterThreeGm633.js'])assert.equal(read(p),old(p),p);
  const assets=JSON.parse(read('world-raid-offline640-assets.json'));assert.deepEqual(assets,[...JSON.parse(read('world-raid-offline639-assets.json')),'./src/chapterThree/FrontierEquipment640.js']);assert.ok(!assets.some(p=>p.includes('/chapter-three/gear-')));

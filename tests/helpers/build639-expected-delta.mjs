@@ -2,6 +2,10 @@
 const patches={
   "src/main.js": [
     [
+      "  const e=makeDuelEnemy450(m,i,{species:SPECIES[m.speciesId],circle});if(frontier){e.id='enemy-frontier-'+i;e.frontierId637=m.frontierId637;e.role=m.role;e.race=m.race;}registerDuelSkills450(e);return e;",
+      "  const e=makeDuelEnemy450(m,i,{species:SPECIES[m.speciesId],circle});if(frontier){e.frontierId637=m.frontierId637;e.role=m.role;e.race=m.race;}registerDuelSkills450(e);return e;"
+    ],
+    [
       "  const summary=()=>{\n   const rows=training639.rows.map(row=>{const m=save.state.monsters.find(x=>x.id===row.id);return '<p><b>'+escapeAttribute(displayName(m))+'</b>　EXP +'+row.exp.toLocaleString()+(row.afterLevel>row.beforeLevel?'　Lv.'+row.beforeLevel+' → '+row.afterLevel:'')+'</p>';}).join('');\n   const reward=training639.ok?'<section data-frontier-training639><h3>GM訓練EXP</h3>'+(rows||'<p>今回は成長上限または訓練対象外のためEXP加算なし。</p>')+'<p>累計訓練勝利 '+training639.wins+'回。要塞前広場のヘルプから再戦できます。</p></section>':'';\n   app.insertAdjacentHTML('beforeend',Modal('模擬戦・'+result,'<div class=\"practice-result450\"><h2>'+escapeAttribute(result)+'</h2>'+reward+'<p>本編のHP・MP・アイテム・報酬・進行には影響しません。</p></div>','探索へ戻る'));const modal=topModal();const finish=()=>{modal.remove();back();};modal._onDismiss=finish;modal.querySelector('[data-modal-primary]').onclick=finish;\n  };",
       "  const summary=()=>{app.insertAdjacentHTML('beforeend',Modal('模擬戦・'+result,'<div class=\"practice-result450\"><h2>'+escapeAttribute(result)+'</h2><p>本編のHP・MP・アイテム・報酬・進行には影響しません。</p></div>','探索へ戻る'));const modal=topModal();const finish=()=>{modal.remove();back();};modal._onDismiss=finish;modal.querySelector('[data-modal-primary]').onclick=finish;};"
     ],
