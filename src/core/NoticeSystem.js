@@ -1,4 +1,17 @@
+import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
+
 export const NOTICE_DEFINITIONS=Object.freeze([
+ {
+  id:"build632-chapter-three-gate",
+  kind:"update",
+  icon:"🛠️",
+  label:"アップデート",
+  publishedAt:"2026-12-10",
+  requiresChapterThree:true,
+  title:"第三章の入口を追加",
+  body:"第二章の最終エンディングを見終えた方に、探索開始画面の第三章タブを追加しました。第三章は現在開発中です。",
+  details:["現時点では開発状況の案内のみです。第三章の探索・戦闘・GM先行体験はまだ開始できません","第一章・第二章の進行、戦闘、報酬、召喚、既存セーブの仕様は変更していません"]
+ },
  {
   id:"build631-ordinary-enemy-tactics",
   kind:"update",
@@ -200,13 +213,13 @@ export function normalizeNoticeState(state){
  return state.notices;
 }
 
-function noticeDefinitionsForState(notices){
+function noticeDefinitionsForState(notices,state){
  // Archive articles in the catalog, not in player saves. Display and unread
  // counts must use the same visible set, while existing read IDs stay intact.
- const visible=NOTICE_DEFINITIONS.filter(notice=>notice.archived!==true);
+ const visible=NOTICE_DEFINITIONS.filter(notice=>notice.archived!==true&&(notice.requiresChapterThree!==true||chapterThreeUnlocked632(state)));
  return notices.serverMaintenance.active?[SERVER_MAINTENANCE_NOTICE,...visible]:visible;
 }
-export function activeNoticeDefinitions(state){return noticeDefinitionsForState(normalizeNoticeState(state))}
+export function activeNoticeDefinitions(state){return noticeDefinitionsForState(normalizeNoticeState(state),state)}
 
 export function setServerMaintenanceState(state,offline,{now=Date.now()}={}){
  const notices=normalizeNoticeState(state),active=Boolean(offline),previous=Boolean(notices.serverMaintenance.active),timestamp=new Date(now).toISOString();
@@ -275,14 +288,14 @@ export function claimDailyNoticeGift(state,value=Date.now()){
 export function unreadNoticeIds(state){
  const notices=normalizeNoticeState(state);
  const read=new Set(notices.readIds);
- return noticeDefinitionsForState(notices).map(notice=>notice.id).filter(id=>!read.has(id));
+ return noticeDefinitionsForState(notices,state).map(notice=>notice.id).filter(id=>!read.has(id));
 }
 
 export function noticeAttentionCount(state){return unreadNoticeIds(state).length+(dailyNoticeGiftStatus(state).available?1:0)+pendingNoticeRewards(state).length}
 
 export function markNoticeRead(state,id){
  const notices=normalizeNoticeState(state),noticeId=String(id??"");
- if(!noticeDefinitionsForState(notices).some(notice=>notice.id===noticeId))return notices;
+ if(!noticeDefinitionsForState(notices,state).some(notice=>notice.id===noticeId))return notices;
  notices.readIds=[...new Set([...notices.readIds,noticeId])].slice(-200);
  notices.lastReadAt=new Date().toISOString();
  return notices;
@@ -290,7 +303,7 @@ export function markNoticeRead(state,id){
 
 export function markAllNoticesRead(state){
  const notices=normalizeNoticeState(state);
- notices.readIds=[...new Set([...notices.readIds,...noticeDefinitionsForState(notices).map(notice=>notice.id)])].slice(-200);
+ notices.readIds=[...new Set([...notices.readIds,...noticeDefinitionsForState(notices,state).map(notice=>notice.id)])].slice(-200);
  notices.lastReadAt=new Date().toISOString();
  return notices;
 }
