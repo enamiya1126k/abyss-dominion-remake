@@ -2,6 +2,17 @@ import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
 
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:"build636-chapter-three-frontier-scenery",
+  kind:"update",
+  icon:"🛠️",
+  label:"アップデート",
+  publishedAt:"2026-12-10",
+  requiresChapterThree:true,
+  title:"第三章・境界の荒野に建物と装飾を追加",
+  body:"GM模擬探索に専用の見張り台、要塞門、廃壁、旗、物資箱、道標を追加しました。探索経路や報酬は変更していません。",
+  details:["建物・装飾は第三章のGM模擬探索専用です。通常の第三章は未公開です","第一章・第二章の操作、戦闘、素材、セーブデータに変更はありません","Build633対応サーバーと同じGM用コードを利用します"]
+ },
+ {
   id:"build635-chapter-three-frontier-art",
   kind:"update",
   icon:"🛠️",

@@ -1551,7 +1551,7 @@ function renderChapterThreePreview634(){
  app.innerHTML=ChapterTwoScreen(save.state,profile);
  const syncAuto=on=>{const b=document.getElementById('exploreAutoToggle');b?.classList.toggle('active',on);b?.setAttribute('aria-pressed',String(on));if(b)b.querySelector('small').textContent=on?'ON':'OFF';};
  const help=()=>{
-  app.insertAdjacentHTML('beforeend',Modal('第3章・GM探索検証','<div class="chapter-two-help"><h3>境界の荒野（仮）</h3><p>6区画を歩き、泉と検証用宝箱を確認し、要塞前広場の検証部隊に挑戦できます。第3章専用の地形素材を試作しています。</p><p>この探索は本編から隔離されています。閉じると今回の検証内容は破棄されます。新章の報酬やバランスはまだ設定していません。</p></div>','探索へ戻る'));topModalButton().onclick=closeTopModal;
+  app.insertAdjacentHTML('beforeend',Modal('第3章・GM探索検証','<div class="chapter-two-help"><h3>境界の荒野（仮）</h3><p>6区画を歩き、泉と検証用宝箱を確認し、要塞前広場の検証部隊に挑戦できます。第3章専用の地形と建物・旗などの装飾を試作しています。</p><p>この探索は本編から隔離されています。閉じると今回の検証内容は破棄されます。新章の報酬やバランスはまだ設定していません。</p></div>','探索へ戻る'));topModalButton().onclick=closeTopModal;
  };
  const map=()=>{
   if(!game?.preview634)return;
@@ -5492,6 +5492,7 @@ function drawExploreWallEdges(world,theme){
  c.restore()
 }
 function drawExploreDecoration(decoration,theme){
+ if(game?.preview634&&decoration.type==='frontierScenery636'){drawExplorationGroundAsset(decoration,cachedExplorationImage(decoration.asset),decoration.scale);return;}
  const frameTime=performance.now(),pulse=.92+Math.sin(frameTime/310+decoration.phase)*.08,usedAlpha=decoration.used?.48:1;
  if(decoration.type==="water"){
   const basinScale=(decoration.scale??1.2)*1.48;

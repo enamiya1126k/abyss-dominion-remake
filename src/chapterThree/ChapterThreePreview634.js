@@ -1,5 +1,7 @@
 import {generateSectionDungeon} from '../core/DungeonSectionSystem.js?v=3.1.60-build380';
 
+import {frontierScenery636} from './FrontierScenery636.js';
+
 // Temporary prototype content; no entry in the normal monster, drop or summon catalogs.
 // Keep the existing six-section field engine and its internal section IDs.
 const id=n=>'forest-'+n;
@@ -44,7 +46,7 @@ export function chapterThreeFrontierTheme635(room=0){
 const previewTheme=chapterThreeFrontierTheme635;
 export function chapterThreePreviewWorld634(run){
  const l=run.layout,sectionId=id(run.room);
- return {...l,chapterTwo:true,currentSectionId:sectionId,currentRoomId:sectionId,currentAttribute:l.sections[run.room].attribute,discoveredSections:run.visited.map(id),decorations:[],bosses:[{...run.objects.guard,active:!run.defeated.includes('preview-guard634')}],chests:[{...run.objects.chest,open:run.chest}],hotSpring:{...run.objects.spring},campaignKeys:[],enemies:[],bossDefeated:run.completed,exit:{...l.start,active:false,locked:true},shop:null,theme:previewTheme(run.room)};
+ return {...l,chapterTwo:true,currentSectionId:sectionId,currentRoomId:sectionId,currentAttribute:l.sections[run.room].attribute,discoveredSections:run.visited.map(id),decorations:frontierScenery636(run),bosses:[{...run.objects.guard,active:!run.defeated.includes('preview-guard634')}],chests:[{...run.objects.chest,open:run.chest}],hotSpring:{...run.objects.spring},campaignKeys:[],enemies:[],bossDefeated:run.completed,exit:{...l.start,active:false,locked:true},shop:null,theme:previewTheme(run.room)};
 }
 export function moveChapterThreePreview634(run,direction){
  const next=PREVIEW_AREA634.rooms[run.room]?.links[direction];
