@@ -32,13 +32,13 @@ test('six rooms select only the four original images, terrain and game objects d
  const file='src/chapterThree/ChapterThreePreview634.js',current=read(file),previous=old(file);
  const strip=s=>s.slice(s.indexOf('const id=n=>'),s.indexOf('function previewTheme(room)'));
  assert.equal(strip(previous),current.slice(current.indexOf('const id=n=>'),current.indexOf('// Chapter III art')));
- assert.equal(previous.slice(previous.indexOf('export function chapterThreePreviewWorld634')),current.slice(current.indexOf('export function chapterThreePreviewWorld634')));
+ assert.equal(previous.slice(previous.indexOf('export function chapterThreePreviewWorld634')),current.slice(current.indexOf('export function chapterThreePreviewWorld634')).replace('decorations:frontierScenery636(run)','decorations:[]'));
 });
 test('existing exploration/battle/save/server/asset modules remain unchanged and GM art is not in ordinary prefetch',()=>{
  for(const p of ['src/ui/screens/HomeScreen.js','src/ui/screens/ExploreScreen.js','src/ui/screens/BattleScreen.js','src/chapterTwo/ChapterTwoField.js','src/chapterTwo/ChapterTwoMap.js','src/chapterTwo/ChapterTwoScreen.js','src/chapterTwo/ChapterTwoSystem.js','src/data/dungeonThemes.js','src/data/species.js','src/services/SaveService.js','src/practice/PracticeFrame450.js','src/chapterThree/ChapterThreeGm633.js','online-server/server.js','online-server/src/ChapterThreeGm633.js'])assert.equal(read(p),old(p),p);
- assert.equal(read('src/main.js'),old('src/main.js').replace('既存素材を仮使用しています。','第3章専用の地形素材を試作しています。'));
+ assert.equal(read('src/main.js').replace(" if(game?.preview634&&decoration.type==='frontierScenery636'){drawExplorationGroundAsset(decoration,cachedExplorationImage(decoration.asset),decoration.scale);return;}\n",'').replace('第3章専用の地形と建物・旗などの装飾を試作しています。','第3章専用の地形素材を試作しています。'),old('src/main.js').replace('既存素材を仮使用しています。','第3章専用の地形素材を試作しています。'));
  const oldAssets=read('world-raid-offline634-assets.json'),assets=read('world-raid-offline635-assets.json');assert.equal(assets,oldAssets);assert.ok(!assets.includes('/chapter-three/frontier-'));
- assert.equal(read('src/core/config.js'),old('src/core/config.js').replace('APP_VERSION="3.1.313"','APP_VERSION="3.1.314"'));
+ assert.equal(read('src/core/config.js'),old('src/core/config.js').replace('APP_VERSION="3.1.313"','APP_VERSION="3.1.315"'));
  const s={chapterTwo376:{areaClears378:{4:1}},primordial422:{cleared:true,endingRead:false}};assert.equal(activeNoticeDefinitions(s).some(n=>n.id==='build635-chapter-three-frontier-art'),false);
  s.primordial422.endingRead=true;assert.equal(unreadNoticeIds(s).includes('build635-chapter-three-frontier-art'),true);
 });
