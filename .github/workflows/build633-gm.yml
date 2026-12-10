@@ -1,0 +1,49 @@
+name: Build633 GM authorization and isolation regression
+on:
+  push:
+    branches: [build633-chapter-three-gm]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/**
+            /index.html
+            /world-raid-offline632-assets.json
+            /world-raid-offline633-assets.json
+            /world-raid-offline633-sw.js
+            /tests/build633-*.test.mjs
+            /tests/build628-notices.test.mjs
+            /tests/build621-save-safety.test.mjs
+            /tests/build621-save-recovery.test.mjs
+            /tests/build620-affinity.test.mjs
+            /online-server/src/ChapterThreeGm633.js
+            /online-server/tests/chapter-three-gm633.test.js
+            /online-server/package.json
+            /online-server/server.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check syntax
+        run: |
+          node --check src/main.js
+          node --check src/chapterThree/ChapterThreeGate632.js
+          node --check src/chapterThree/ChapterThreeGm633.js
+          node --check online-server/server.js
+          node --check world-raid-offline633-sw.js
+      - name: Server credential, one-time grant and client/clone tests
+        run: >-
+          node --experimental-vm-modules --test
+          online-server/tests/chapter-three-gm633.test.js
+          tests/build633-*.test.mjs
+          tests/build628-notices.test.mjs
+          tests/build621-save-safety.test.mjs
+          tests/build621-save-recovery.test.mjs
+          tests/build620-affinity.test.mjs
