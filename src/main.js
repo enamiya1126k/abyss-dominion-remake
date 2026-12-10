@@ -246,6 +246,7 @@ function campaignBattleBossWasDefeated(state,floor,boss){
 }
 function floorBossDisplayFloor(definition){return floorBossCampaignDisplayFloor(definition)??Math.max(1,Math.floor(Number(definition?.floor)||1))}
 let chapterThreePreviewRun634=null;
+let chapterThreeCityRun649=null,chapterThreeCityModules649=null;
 let chapterThreeAqueductRun643=null;
 const SCREEN_SESSION_KEY="abyss-dominion:current-screen",INVITE_SESSION_KEY="abyss-dominion:last-party-invite",REFRESHABLE_SCREENS=new Set(["home","formation","onlineParty","monsters","settings","explore","campaignFinalFloor","gauntlet","equipment","shop","skills","abyssSkills","inventory","armory","storyArchive","campaignIntel","chapterTwo","chapterTwoField","primordial422","worldRaid428","race451"]);
 const POWER_RANKING_CACHE_KEY="abyss-dominion:power-ranking-cache:v1";
@@ -1486,6 +1487,12 @@ function openChapterTwoDestinations({mode='chapterTwo',area=null}={}){
     if(!duelReady450(prepared.opponent.party))return {ok:false,message:'検証用部隊を準備できませんでした。'};
     const frame=await openPracticeFrame450({state:prepared.state,opponent:prepared.opponent,preview634:true,onClose:()=>{audio.setScene('home')}});
     return {ok:Boolean(frame),message:frame?'':'すでに模擬戦が開いています。'};
+   },launchCity:async eligible=>{
+    if(!eligible())return {ok:false,message:'拠点で再試行してください。'};
+    const prepared=prepareChapterThreePreview633(save.state,{statsFor:calculatedStats,mpFor:maxMp});if(!prepared.ok)return prepared;
+    if(!eligible()||!duelReady450(prepared.opponent.party))return {ok:false,message:'都市探索用部隊を準備できませんでした。'};
+    const frame=await openPracticeFrame450({state:prepared.state,opponent:prepared.opponent,preview634:true,city649:true,onClose:()=>{audio.setScene('home')}});
+    return {ok:Boolean(frame),message:frame?'':'すでに模擬戦が開いています。'};
    }});
    const primary=modal.querySelector('[data-modal-primary]');primary.textContent='閉じる';primary.onclick=()=>modal.remove();
    return;
@@ -1529,6 +1536,7 @@ function showChapterTwoMap(){
  modal.querySelectorAll('[data-ch2-map-room]').forEach(b=>b.onclick=()=>{modal.remove();const label=game?.chapterTwoNavigate?.(Number(b.dataset.ch2MapRoom));showToast(label?`${label}へ向かう入口まで移動します。`:'現在いる区画です。目的・遊び方から次の行動を確認できます。')});
 }
 function renderChapterTwo(field=false){
+ if(globalThis.__practiceBoot450?.preview634&&globalThis.__practiceBoot450?.city649&&field&&chapterThreeCityRun649)return renderChapterThreeCity649();
  if(globalThis.__practiceBoot450?.preview634&&field&&chapterThreePreviewRun634)return renderChapterThreePreview634();
  stopGame();
  const p=chapterTwoState(save.state);if(!p||save.state.player.inRun){screen='home';app.innerHTML=HomeScreen(save.state,{serverStatus:homeServerStatus});bindHome();return}
@@ -1553,6 +1561,36 @@ function renderChapterTwo(field=false){
  document.getElementById('toggleExplorePartyHud').onclick=()=>{save.state.settings.explorePartyHudCollapsed=!save.state.settings.explorePartyHudCollapsed;save.save();render()};
  document.querySelectorAll('[data-explore-monster]').forEach(b=>b.onclick=()=>{equipmentTarget=b.dataset.exploreMonster;menu('equipment')});
  if(!p.guideSeen377){requestAnimationFrame(()=>{if(screen!=='chapterTwoField'||battle||document.querySelector('.game-modal'))return;showChapterTwoHelp();chapterTwoCommit(()=>{chapterTwoState(save.state).guideSeen377=true;return{ok:true}})})}
+}
+
+function renderChapterThreeCity649(){
+ if(!globalThis.__practiceBoot450?.preview634||!globalThis.__practiceBoot450?.city649||!chapterThreeUnlocked632(save.state)||!chapterThreeCityRun649||!chapterThreeCityModules649)return;
+ stopGame();
+ const run=chapterThreeCityRun649,{worldModule,fieldModule}=chapterThreeCityModules649,profile=worldModule.cityProfile649(run);
+ app.innerHTML=ChapterTwoScreen(save.state,profile);
+ const openInfo=(title,content)=>{
+  app.insertAdjacentHTML('beforeend',Modal(title,content,'探索へ戻る'));const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=()=>modal.remove();
+ };
+ const help=()=>openInfo('中央都市アウレシア','<div class="chapter-two-help"><p>地面をタップして歩き、建物の入口に触れると屋内へ移動します。住民や気になる物をタップすると、先頭の魔物が近づいて会話・調査します。</p><p>街は自由に探索できます。周辺都市への道、商店の売買・装備加工は未実装です。</p></div>');
+ const map=()=>{game?.saveChapterTwo?.();openInfo('中央都市アウレシア・マップ',worldModule.cityMapMarkup649(run));};
+ const onPosition=()=>{
+  const card=document.querySelector('[data-ch2-help]'),small=card?.querySelectorAll('small')?.[1],bar=card?.querySelector('i em');
+  if(small)small.textContent=worldModule.cityDistrict649(run)+'・発見 '+run.visited.length+'/25区画';
+  if(bar)bar.style.width=(run.visited.length/25*100)+'%';
+ };
+ game={preview634:true,city649:true};
+ fieldModule.mountCityField649(game,{canvas:document.getElementById('gameCanvas'),Entity,Camera,findPath:path,bindInput,updateTrail:updateExplorationPartyTrail,drawParty:explorationPartySceneObjects,TILE,run,onPosition,blocked:()=>Boolean(battle||document.querySelector('.game-modal')),onResult:result=>{
+  if(result.transition){render();return;}
+  if(result.title)openInfo(escapeAttribute(result.title),'<div class="chapter-two-help"><p>'+escapeAttribute(result.text)+'</p></div>');
+ }});
+ document.getElementById('centerCamera').onclick=()=>game?.centerChapterTwo?.();
+ document.getElementById('resourceHelp').onclick=help;document.querySelector('[data-ch2-help]').onclick=help;
+ bindMovableMapToggle({onMapTap:map,onAutoTap:()=>showToast('街の試作は手動探索です。'),alwaysVisible:true,holdDelay:260,toggleMapButton:true});
+ const menu=target=>{stopGame();snapshot=null;if(target==='formation')formationOrigin='chapterTwoField';else if(target==='equipment')navigationOrigin='chapterTwoField';else inventoryNavigationOrigin='chapterTwoField';go(target);};
+ document.getElementById('pauseParty').onclick=()=>menu('formation');document.getElementById('fieldEquipment').onclick=()=>menu('equipment');document.getElementById('pauseItems').onclick=()=>{inventoryCategory='consumable';menu('inventory');};
+ const homeButton=document.getElementById('returnHome');homeButton.innerHTML='<i>'+pixelIcon('rest')+'</i>拠点へ';homeButton.onclick=()=>{stopGame();parent.postMessage({type:'practice-close450'},new URL(document.baseURI).origin);};
+ document.getElementById('toggleExplorePartyHud').onclick=()=>{save.state.settings.explorePartyHudCollapsed=!save.state.settings.explorePartyHudCollapsed;render();};
+ document.querySelectorAll('[data-explore-monster]').forEach(b=>b.onclick=()=>{equipmentTarget=b.dataset.exploreMonster;menu('equipment');});
 }
 
 function renderChapterThreePreview634(){
@@ -8025,12 +8063,16 @@ function finishAqueductPractice646(current,result,report){
  };
  const modal=openBattleContributionReport(report,summary,{auto:false});modal.querySelector('[data-modal-primary]').textContent='結果を見る';
 }
-function startPracticeChild450({fromField=false,frontierBoss642=false}={}){
+async function startPracticeChild450({fromField=false,frontierBoss642=false}={}){
  const boot=globalThis.__practiceBoot450;normalizeEquipmentState();
  if(boot.preview634&&!chapterThreeUnlocked632(save.state))throw Error('第2章の完結が必要です');
  const members=(save.state.party??[]).map(id=>save.state.monsters.find(m=>m.id===id)).filter(Boolean);
  if(!members.length||!duelReady450(boot.opponent.party))throw Error('模擬戦の編成情報が不足しています');
  if(!fromField)for(const m of members){m.currentHp=calculatedStats(m).hp;m.currentMp=maxMp(m);m.ailments=[];}
+ if(boot.preview634&&boot.city649&&!fromField){
+  const [worldModule,fieldModule]=await Promise.all([import('./chapterThree/CityWorld649.js?v=city649'),import('./chapterThree/CityField649.js?v=city649')]);
+  chapterThreeCityModules649={worldModule,fieldModule};chapterThreeCityRun649=worldModule.createCityRun649();save.state.settings.minimapVisible=true;screen='chapterTwoField';render();globalThis.__practiceReady450=true;return;
+ }
  if(boot.preview634&&!fromField){
   const loan=grantFrontierAllies638(save.state,{boot,createMonster,speciesFor:id=>SPECIES[id]});
   if(!loan.ok)throw Error('GM貸出魔物の準備ができませんでした');
