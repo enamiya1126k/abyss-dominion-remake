@@ -213,6 +213,13 @@ try{
     const receiptText=await receipt.textContent();
     assert.match(receiptText,/境界石殻の盾/);assert.match(receiptText,/蝕風毒晶の指輪/);assert.match(receiptText,/灯晶の導杖/);
     await frame.locator('.game-modal').filter({hasText:'国境守備隊'}).waitFor({timeout:120000});
+    await child.evaluate(()=>{
+     const seen=new Set();Object.defineProperty(window,'__skillBanners637',{value:seen});
+     const observe=()=>{for(const el of document.querySelectorAll('.battle-cinematic-banner strong'))seen.add(el.textContent);};
+     new MutationObserver(observe).observe(document.getElementById('app'),{childList:true,subtree:true});observe();
+    });
+    // Observe the encounter introduction before the first command is sent.
+    await child.evaluate(()=>{Math.random=()=>.12;});
     await frame.locator('.game-modal').filter({hasText:'国境守備隊'}).locator('[data-modal-primary]').tap();
     await frame.locator('.battle-screen').waitFor({timeout:30000});
     assert.match(await frame.locator('.battle-screen').textContent(),/国境守備隊/);
@@ -223,13 +230,10 @@ try{
      const imgs=[...document.querySelectorAll('.battle-enemy-visual img')].filter(img=>img.src.includes('/chapter-three/monster-'));
      return imgs.length===3&&imgs.every(img=>img.complete&&img.naturalWidth===128);
     },null,{timeout:20000});
+    await child.waitForFunction(()=>[...window.__skillBanners637].some(t=>t.includes('部隊戦'))&&!document.querySelector('.battle-cinematic-banner'),null,{timeout:20000});
     await frame.locator('[data-command="guard"]').waitFor();
     await page.screenshot({path:path.join(OUT,label+'-battle.png')});
-    await child.evaluate(()=>{
-     const seen=new Set();Object.defineProperty(window,'__skillBanners637',{value:seen});
-     const observe=()=>{for(const el of document.querySelectorAll('.battle-cinematic-banner strong'))seen.add(el.textContent);};
-     new MutationObserver(observe).observe(document.getElementById('app'),{childList:true,subtree:true});observe();
-    });
+
     if(c.id==='mixed'){
      // Real existing poison skill and new ally attack, through unchanged battle controls.
      // Fixed random input is scoped to the synthetic browser fixture only.
@@ -295,10 +299,18 @@ try{
      await frame.locator('[data-command="guard"]').waitFor({timeout:50000});
 
     }else{
-    // Stable fixture input for the existing single-starter enemy skill observation.
-    await child.evaluate(()=>{Math.random=()=>.12;});
-    await frame.locator('[data-command="guard"]').tap();
-    await child.waitForFunction(()=>['鉄砦の陣','灯晶の胞子','蝕風の牙'].every(name=>[...window.__skillBanners637].some(t=>t.includes(name))),null,{timeout:40000});
+    // The command may be present before the intro finishes. Retry only while
+    // the first manual turn remains active and no action has started.
+    const seenAll=()=>['鉄砦の陣','灯晶の胞子','蝕風の牙'].every(name=>[...window.__skillBanners637].some(t=>t.includes(name)));
+    const firstTurn=await child.evaluate(()=>({round:document.querySelector('.round-label b')?.textContent,actor:document.querySelector('.battle-party .battle-unit.active')?.id}));
+    for(let attempt=0;attempt<5;attempt++){
+     if(await child.evaluate(seenAll))break;
+     const ready=await child.evaluate(t=>document.querySelector('.round-label b')?.textContent===t.round&&document.querySelector('.battle-party .battle-unit.active')?.id===t.actor&&Boolean(document.querySelector('[data-command="guard"]'))&&!document.querySelector('.battle-cinematic-banner'),firstTurn);
+     if(!ready)break;
+     await frame.locator('[data-command="guard"]').tap();
+     try{await child.waitForFunction(t=>document.querySelector('.battle-party .battle-unit.active')?.id!==t.actor||document.querySelector('.round-label b')?.textContent!==t.round||Boolean(document.querySelector('.floating-number.guard')),firstTurn,{timeout:2000});break;}catch(error){if(error.name!=='TimeoutError')throw error;}
+    }
+    await child.waitForFunction(seenAll,null,{timeout:40000});
     await frame.locator('[data-command="guard"]').waitFor({timeout:40000});
     }
     await page.screenshot({path:path.join(OUT,label+'-skills.png')});
