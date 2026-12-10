@@ -62,3 +62,14 @@ test('production entry uses the fixed server and existing practice iframe; save 
  assert.match(config,/SAVE_SCHEMA_VERSION=84/);assert.match(config,/APP_VERSION="3\.1\.312"/);
  const old=JSON.parse(read('world-raid-offline632-assets.json')),next=JSON.parse(read('world-raid-offline633-assets.json'));assert.deepEqual(next,[...old,'./src/chapterThree/ChapterThreeGm633.js']);
 });
+
+test('Build633 notice is restricted to complete Chapter II saves and respects unread history',async()=>{
+ const {activeNoticeDefinitions,unreadNoticeIds,markAllNoticesRead,markNoticeRead}=await import('../src/core/NoticeSystem.js');
+ const s=state(false),id='build633-chapter-three-gm-preview';
+ assert.equal(activeNoticeDefinitions(s).some(n=>n.id===id),false);
+ markAllNoticesRead(s);assert.equal(s.notices.readIds.includes(id),false);
+ markNoticeRead(s,id);assert.equal(s.notices.readIds.includes(id),false);
+ s.primordial422.endingRead=true;
+ assert.equal(activeNoticeDefinitions(s)[0].id,id);assert.equal(unreadNoticeIds(s).includes(id),true);
+ markNoticeRead(s,id);assert.equal(unreadNoticeIds(s).includes(id),false);
+});

@@ -2,6 +2,17 @@ import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
 
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:"build633-chapter-three-gm-preview",
+  kind:"update",
+  icon:"🛠️",
+  label:"アップデート",
+  publishedAt:"2026-12-10",
+  requiresChapterThree:true,
+  title:"第三章・GM模擬戦の入口を追加",
+  body:"第二章を最後まで攻略した方の第三章タブに、運営専用のGMコード入力欄を追加しました。第三章は引き続き開発中です。",
+  details:["GM模擬戦は対応サーバーの稼働と運営用コードが必要です。一般プレイヤーは第三章をまだ探索できません","隔離検証用の戦闘のみで、経験値・報酬・アイテム・HP・MPは本編に反映しません","第一章・第二章の進行やバランス、既存のセーブ仕様は変更していません"]
+ },
+ {
   id:"build632-chapter-three-gate",
   kind:"update",
   icon:"🛠️",
