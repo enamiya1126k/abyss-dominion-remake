@@ -16,7 +16,7 @@ export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,upd
  function contact(o){
   if(busy()||!o||run.world!==g.world)return false;
   persist();const result=cityInteract649(run,o);if(!result.ok)return false;
-  target=null;g.player.setPath([]);onResult(result);return true;
+  target=null;g.player.setPath([]);g.cityMiniLayer=null;onResult(result);return true;
  }
  g.chapterTwoTap=goal=>{
   if(busy())return;
@@ -100,6 +100,8 @@ export function drawCityField649(g,{TILE,drawParty}){
  for(const b of w.buildings)if(visible(b))scene.push({y:b.y+b.h,order:10,draw:()=>cityBuilding650(c,b,p(b.x,b.y),s)});
  for(const o of w.objects)if(visible(o))scene.push({y:o.y+.8,order:20,draw:()=>{const a=p(o.x,o.y);if(!cityProp650(c,o,a,s))prop(c,o,a,s)}});
  scene.push(...drawParty());scene.sort((a,b)=>a.y-b.y||a.order-b.order).forEach(o=>o.draw());
+ // Only nearby public signs and residents are named. Hidden clues have no marker.
+ for(const o of w.objects){if(!['door','exit','npc','gate'].includes(o.type)||!visible(o)||Math.hypot(o.x-g.player.rx,o.y-g.player.ry)>5.5)continue;const a=p(o.x,o.y);label(c,o.label,a.x+s*.5,a.y+(o.type==='door'||o.type==='exit'?.9:-.96)*s,s);}
  const mini=document.getElementById('miniMap');
  if(mini&&!mini.hidden&&g.miniPaint!==false){const mc=mini.getContext('2d'),m=Math.min(mini.width/w.cols,mini.height/w.rows),ox=(mini.width-w.cols*m)/2,oy=(mini.height-w.rows*m)/2;
   if(!g.cityMiniLayer||g.cityMiniLayer.width!==mini.width||g.cityMiniLayer.height!==mini.height){const layer=document.createElement('canvas');layer.width=mini.width;layer.height=mini.height;const lc=layer.getContext('2d');rect(lc,0,0,layer.width,layer.height,'#26382a');for(let y=0;y<w.rows;y++)for(let x=0;x<w.cols;x++)rect(lc,ox+x*m,oy+y*m,m,m,w.tiles[y][x]?'#544d40':w.terrain[y][x]==='grass'?'#63784a':'#b3a17e');g.cityMiniLayer=layer;}
