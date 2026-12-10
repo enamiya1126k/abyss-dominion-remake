@@ -1,0 +1,24 @@
+name: Build646 aqueduct enemy data
+on:
+  push:
+    branches: [build646-aqueduct-enemies]
+permissions:
+  contents: read
+jobs:
+  enemy-data:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/**
+            /tests/build646-aqueduct-enemies.test.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          node --check src/chapterThree/AqueductEnemies646.js
+          node --test tests/build646-aqueduct-enemies.test.mjs
