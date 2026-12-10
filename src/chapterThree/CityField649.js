@@ -1,3 +1,4 @@
+import {cityTile650,cityBuilding650,cityProp650} from './CityArt650.js?v=city650';
 import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649} from './CityWorld649.js?v=city649';
 
 // Keep the game's Entity, Camera, tap/pan/pinch input, pathfinder and party renderer.
@@ -21,7 +22,11 @@ export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,upd
   if(busy())return;
   const o=cityTarget649(run,goal),destination=o?{x:o.x,y:o.y}:goal;
   if(!Number.isInteger(destination?.x)||!Number.isInteger(destination?.y)||g.world.tiles[destination.y]?.[destination.x]!==0)return;
-  const route=findPath(g.world,g.player,destination),atDestination=g.player.x===destination.x&&g.player.y===destination.y;
+  // Doors trigger on touch; avoid routing through unrelated door tiles.
+  const doors=g.world.objects.filter(v=>(v.type==='door'||v.type==='exit')&&(v.x!==destination.x||v.y!==destination.y)&&(v.x!==g.player.x||v.y!==g.player.y));
+  const routeWorld=doors.length?{...g.world,tiles:g.world.tiles.map(row=>row.slice())}:g.world;
+  for(const d of doors)routeWorld.tiles[d.y][d.x]=1;
+  const route=findPath(routeWorld,g.player,destination),atDestination=g.player.x===destination.x&&g.player.y===destination.y;
   if(!atDestination&&!route.length)return;
   target=o??null;g.player.setPath(route);g.camera.manual=false;
   if(atDestination&&o)contact(o);
@@ -56,35 +61,9 @@ export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,upd
 }
 
 // Temporary original town art; native monster sprites are drawn by the existing game.
-const palette={grass:['#63784a','#6c8050','#758854'],road:['#b4a487','#b9aa8b','#aa9a7c'],plaza:['#c4b69a','#bcad92','#c9bba2'],wood:['#9a7651','#a47e58','#95704b'],foundation:['#645747','#6d5e4d','#71614e'],wall:['#4e5543','#515a47','#59604b']};
-const roofs={church:'#647d83',library:'#79534c',forge:'#60564e',shop:'#8b6551',bakery:'#985c46',inn:'#795747',farm:'#69754c',memorial:'#69747a',house:'#82644f'};
-function hash(x,y){return (Math.imul(x+17,1973)^Math.imul(y+31,9277))>>>0;}
 function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h));}
 function polygon(c,points,color){c.fillStyle=color;c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();}
 function label(c,text,x,y,s){c.save();c.font='bold '+Math.max(10,Math.min(18,s*.24))+'px serif';c.textAlign='center';c.textBaseline='middle';c.strokeStyle='#242018';c.lineWidth=3;c.strokeText(text,x,y);c.fillStyle='#fff3d5';c.fillText(text,x,y);c.restore();}
-function building(c,b,p,s){
- const x=p.x,y=p.y,w=b.w*s,h=b.h*s;
- if(b.kind==='tree'){
-  rect(c,x+s*.42,y-s*.1,s*.22,s*.95,'#74543a');polygon(c,[[x-s*.3,y+s*.22],[x-s*.45,y-s*.58],[x+s*.12,y-s*1.06],[x+s*.9,y-s*1.13],[x+s*1.4,y-s*.5],[x+s*1.2,y+s*.22]],'#38553a');
-  polygon(c,[[x-s*.24,y-s*.35],[x+s*.15,y-s*.93],[x+s*.85,y-s*.98],[x+s*1.12,y-s*.52],[x+s*.68,y+s*.03]],'#577649');return;
- }
- if(['counter','shelf','altar'].includes(b.kind)){
-  rect(c,x,y,w,h,'#694c37');rect(c,x+s*.08,y+s*.08,w-s*.16,h*.7,b.kind==='altar'?'#b3aaa0':'#9c754d');rect(c,x+s*.12,y+h*.67,w-s*.24,s*.12,'#4b392c');
-  if(b.kind==='shelf')for(let i=0;i<9;i++)rect(c,x+s*.25+i*w/10,y+s*.2,w/15,h*.45,['#9d5649','#606e55','#c1a46a'][i%3]);return;
- }
- rect(c,x+s*.17,y+s*.18,w+s*.06,h+s*.12,'#3b3a2b55');
- rect(c,x,y+s*.48,w,h-s*.48,'#b5a084');rect(c,x+s*.17,y+s*.7,w-s*.34,h-s*.9,'#c5b294');
- rect(c,x,y+h-s*.35,w,s*.35,'#766b59');
- const roof=roofs[b.kind]??roofs.house;
- polygon(c,[[x-s*.23,y+s*1.2],[x+w*.5,y-s*.45],[x+w+s*.23,y+s*1.2],[x+w+s*.14,y+h-s*1.7],[x-s*.14,y+h-s*1.7]],roof);
- polygon(c,[[x+w*.5,y-s*.45],[x+w+s*.23,y+s*1.2],[x+w+s*.14,y+h-s*1.7],[x+w*.5,y+h-s*2]],'#443c3955');
- for(let j=0;j<5;j++)rect(c,x+s*.13,y+s*1.3+j*s*.36,w-s*.26,s*.055,'#372b2a44');
- rect(c,x-s*.13,y+h-s*1.73,w+s*.26,s*.15,'#4a4038');
- for(const dx of [.9,b.w-1.6]){rect(c,x+dx*s,y+h-s*1.16,s*.7,s*.63,'#645343');rect(c,x+(dx+.08)*s,y+h-s*1.08,s*.54,s*.46,'#aab9ae');rect(c,x+(dx+.32)*s,y+h-s*1.08,s*.07,s*.46,'#685746');}
- const dx=b.door.x-b.x;rect(c,x+dx*s+s*.08,y+h-s*1.12,s*.84,s*1.12,'#443a30');rect(c,x+dx*s+s*.2,y+h-s*.96,s*.6,s*.96,'#765843');rect(c,x+dx*s+s*.65,y+h-s*.4,s*.09,s*.09,'#dbc17c');
- label(c,b.label,x+w/2,y+h-s*.16,s);
- if(b.kind==='church'){rect(c,x+w*.45,y-s*.82,s*.2,s*.52,'#e5d3a9');rect(c,x+w*.36,y-s*.68,s*.56,s*.13,'#e5d3a9');}
-}
 function prop(c,o,p,s){
  const x=p.x,y=p.y;
  if(o.type==='door'||o.type==='exit'){
@@ -114,15 +93,12 @@ export function drawCityField649(g,{TILE,drawParty}){
  c.imageSmoothingEnabled=false;rect(c,0,0,g.canvas.width,g.canvas.height,'#33382d');
  const top=g.camera.screen(0,0),bottom=g.camera.screen(g.canvas.width,g.canvas.height),minX=Math.max(0,Math.floor(top.x/TILE)-2),minY=Math.max(0,Math.floor(top.y/TILE)-2),maxX=Math.min(w.cols-1,Math.ceil(bottom.x/TILE)+2),maxY=Math.min(w.rows-1,Math.ceil(bottom.y/TILE)+2);
  for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
-  const t=w.terrain[y][x],a=p(x,y),v=hash(x,y),colors=palette[t]??palette.grass;rect(c,a.x,a.y,s+1,s+1,colors[v%3]);
-  if(t==='road'||t==='plaza'){rect(c,a.x,a.y+s*.49,s,s*.035,'#6d624822');rect(c,a.x+s*(y%2?.25:.75),a.y,s*.035,s*.5,'#6d624822');}
-  if(t==='wood')rect(c,a.x,a.y+s*.9,s,s*.06,'#5b423333');
-  if(t==='grass'&&v%5===0){rect(c,a.x+s*.24,a.y+s*.58,s*.12,s*.06,'#435b3a');rect(c,a.x+s*.6,a.y+s*.22,s*.09,s*.06,'#8c9d63');}
+  const t=w.terrain[y][x],a=p(x,y);cityTile650(c,t,a.x,a.y,s,x,y);
  }
  const visible=o=>o.x+(o.w??1)>=minX-2&&o.x<=maxX+2&&o.y+(o.h??1)>=minY-2&&o.y<=maxY+2;
  const scene=[];
- for(const b of w.buildings)if(visible(b))scene.push({y:b.y+b.h,order:10,draw:()=>building(c,b,p(b.x,b.y),s)});
- for(const o of w.objects)if(visible(o))scene.push({y:o.y+.8,order:20,draw:()=>prop(c,o,p(o.x,o.y),s)});
+ for(const b of w.buildings)if(visible(b))scene.push({y:b.y+b.h,order:10,draw:()=>cityBuilding650(c,b,p(b.x,b.y),s)});
+ for(const o of w.objects)if(visible(o))scene.push({y:o.y+.8,order:20,draw:()=>{const a=p(o.x,o.y);if(!cityProp650(c,o,a,s))prop(c,o,a,s)}});
  scene.push(...drawParty());scene.sort((a,b)=>a.y-b.y||a.order-b.order).forEach(o=>o.draw());
  const mini=document.getElementById('miniMap');
  if(mini&&!mini.hidden&&g.miniPaint!==false){const mc=mini.getContext('2d'),m=Math.min(mini.width/w.cols,mini.height/w.rows),ox=(mini.width-w.cols*m)/2,oy=(mini.height-w.rows*m)/2;
