@@ -48,7 +48,7 @@ export function cityTile650(c,t,x,y,s,wx,wy){
  c.imageSmoothingEnabled=false;c.drawImage(a,Math.floor(x),Math.floor(y),Math.ceil(s)+1,Math.ceil(s)+1);
 }
 function tree(q,w,h,variant){
- const cx=w/2,base=h-3;fill(q,cx-5,base-3,13,4,'#2e3f2e88');fill(q,cx-2,base-15,5,15,'#6d4e34');fill(q,cx-1,base-15,1,14,'#b28b58');
+ const cx=w/2,base=42;fill(q,cx-5,base-3,13,4,'#2e3f2e88');fill(q,cx-2,base-15,5,15,'#6d4e34');fill(q,cx-1,base-15,1,14,'#b28b58');
  const colors=['#304a34','#45643c','#587b45','#73914d','#90a65f'];
  for(let i=0;i<38;i++){const a=rnd(i,variant)*Math.PI*2,r=Math.sqrt(rnd(i+99,variant))*13,xx=Math.round(cx+Math.cos(a)*r),yy=Math.round(base-21+Math.sin(a)*r*.78);fill(q,xx-3,yy-3,6,6,colors[Math.min(4,Math.floor((1-r/16)*3+rnd(i,variant+3)*2))]);}
  for(let i=0;i<18;i++){const xx=cx-10+Math.floor(rnd(i,variant+5)*20),yy=base-30+Math.floor(rnd(i+50,variant)*17);fill(q,xx,yy,2,1,'#9baa6b');}
