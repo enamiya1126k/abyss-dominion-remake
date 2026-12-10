@@ -2,6 +2,13 @@ import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
 
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:"build642-chapter-three-frontier-boss",
+  kind:"update",icon:"⚔️",label:"アップデート",publishedAt:"2026-12-10",requiresChapterThree:true,
+  title:"第三章・三紋の封門",
+  body:"GM模擬探索の国境の記録を読了すると、要塞前広場で三つの紋様を調査し、新ボス・封門機兵オルヴェンに挑戦できます。",
+  details:["三紋装甲3層。1層15%の被ダメージ軽減、攻撃で装甲を破壊","独自のボス素材・固有技3種。専用戦闘の勝敗・封門進捗はGM終了時に破棄","仮の能力・ギミック。通常の第3章は未公開、第1・2章のデータ・戦闘画面は変更しません"]
+ },
+ {
   id:"build641-chapter-three-frontier-story",
   kind:"update",icon:"📜",label:"アップデート",publishedAt:"2026-12-10",requiresChapterThree:true,
   title:"第三章・国境の記録",

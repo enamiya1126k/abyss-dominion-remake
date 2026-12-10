@@ -11,7 +11,8 @@ import {undoFrontier638} from './helpers/build638-expected-delta.mjs';
 import {undoFrontier639} from './helpers/build639-expected-delta.mjs';
 import {undoFrontier640} from './helpers/build640-expected-delta.mjs';
 import {undoFrontier641} from './helpers/build641-expected-delta.mjs';
-const read=p=>undoFrontier638(p,undoFrontier639(p,undoFrontier640(p,undoFrontier641(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')))));
+import {undoFrontier642} from './helpers/build642-expected-delta.mjs';
+const read=p=>undoFrontier638(p,undoFrontier639(p,undoFrontier640(p,undoFrontier641(p,undoFrontier642(p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'))))));
 const old=p=>execFileSync('git',['show','cbd3a207625abbe385412c5477a8e607fdd064b4:'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
 test('six connected sections with reciprocal portals, walkable objects and deterministic separate runs',()=>{
  for(const seed of [1,634,9999]){
