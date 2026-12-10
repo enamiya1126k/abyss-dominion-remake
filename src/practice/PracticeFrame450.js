@@ -1,9 +1,9 @@
 import {practiceDocument483} from './PracticeBoot483.js';
 
-export async function openPracticeFrame450({state,opponent,onClose=()=>{},preview634=false}){
+export async function openPracticeFrame450({state,opponent,onClose=()=>{},preview634=false,city649=false}){
  if(document.querySelector('.practice-frame-shell450'))return;
  // Clone before opening the overlay: invalid input must never strand the parent.
- const snapshot=structuredClone(preview634?{state,opponent,preview634:true}:{state,opponent});
+ const snapshot=structuredClone(preview634?{state,opponent,preview634:true,...(city649?{city649:true}:{})}:{state,opponent});
  const base=new URL('./',document.baseURI).href;
  const styles=[...document.querySelectorAll('link[rel="stylesheet"],style')].map(e=>e.outerHTML).join('\n');
  const map=document.querySelector('script[type="importmap"]')?.textContent??'{"imports":{}}';
