@@ -206,6 +206,13 @@ try{
      });
      const target=frame.locator('.enemy-combatant').filter({hasText:'鉄砦獣ガルド'}),guard=frame.locator('[data-command="guard"]');
      await guard.waitFor();
+     // Tapping the already-selected enemy deliberately opens its detail modal.
+     // Select via the sprite only if it is not selected; never tap its status chips.
+     const selectGuard=async()=>{
+      if(!(await target.evaluate(el=>el.classList.contains('targeted'))))await target.locator('.side-unit-sprite').tap();
+      await target.evaluate(el=>{if(!el.classList.contains('targeted'))throw Error('Guard target not selected');});
+      assert.equal(await frame.locator('.battle-status-detail-modal').count(),0);
+     };
      assert.equal(await frame.locator('.battle-party .battle-unit').filter({hasText:'裂風狼ヴェイラ'}).count(),1);
      let appliedOldPoison=false,triggered=false;
      for(let step=0;step<10&&!triggered;step++){
@@ -213,13 +220,13 @@ try{
       const turn=await child.evaluate(()=>({round:document.querySelector('.round-label b')?.textContent,actor:document.querySelector('.battle-party .battle-unit.active')?.id,name:document.querySelector('.battle-command-head h2')?.textContent}));
       assert.ok(turn.actor&&turn.name,'Active ally turn');
       if(turn.name.includes('酸スライム')&&!appliedOldPoison){
-       await target.tap();await frame.locator('[data-command="skill"]').tap();
+       await selectGuard();await frame.locator('[data-command="skill"]').tap();
        await frame.locator('[data-skill-id="'+oldPoison.id+'"]').tap();
        await target.locator('.status-chip.poison').waitFor({timeout:40000});
        appliedOldPoison=true;
       }else if(turn.name.includes('ヴェイラ')&&appliedOldPoison){
        assert.ok(await target.locator('.status-chip.poison').count(),'Poison from previous old-unit action is still active');
-       await target.tap();await frame.locator('[data-command="skill"]').tap();
+       await selectGuard();await frame.locator('[data-command="skill"]').tap();
        await frame.locator('[data-skill-id="frontier638-pursuit"]').tap();
        await child.waitForFunction(()=>window.__frontierHits639.length>0,null,{timeout:40000});
        assert.match((await child.evaluate(()=>window.__frontierHits639))[0],/毒追撃.*-\d/);
