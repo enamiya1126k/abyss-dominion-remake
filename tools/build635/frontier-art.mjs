@@ -74,3 +74,28 @@ export function frontierAtlasSvg635(kind){
  const paths=[...groups].map(([color,segments])=>'<path fill="'+color+'" d="'+segments.join('')+'"/>').join('\n');
  return '<svg xmlns="http://www.w3.org/2000/svg" width="768" height="384" viewBox="0 0 384 192" shape-rendering="crispEdges">\n<title>Chapter III frontier: '+kind+' — floor / wall</title>\n'+paths+'\n</svg>\n';
 }
+
+// Deterministic indexed PNG: duplicate logical pixels 2x, use bounded
+// uncompressed DEFLATE blocks, palette and CRCs. Browser decodes a simple
+// raster rather than tessellating tens of thousands of SVG subpaths.
+const u32=v=>[(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255];
+const ascii=s=>Array.from(s,c=>c.charCodeAt(0));
+const concat=(...parts)=>{const out=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let pos=0;for(const p of parts){out.set(p,pos);pos+=p.length;}return out;};
+function crc32(bytes){let crc=0xffffffff;for(const byte of bytes){crc^=byte;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return(crc^0xffffffff)>>>0;}
+function chunk(name,data){const body=concat(ascii(name),data);return concat(u32(data.length),body,u32(crc32(body)));}
+function storedZlib(data){
+ const out=[new Uint8Array([0x78,0x01])];let a=1,b=0;
+ for(const v of data){a=(a+v)%65521;b=(b+a)%65521;}
+ for(let i=0;i<data.length;){const size=Math.min(65535,data.length-i),last=i+size===data.length,inv=(~size)&65535;
+  out.push(new Uint8Array([last?1:0,size&255,size>>>8,inv&255,inv>>>8]),data.subarray(i,i+size));i+=size;}
+ out.push(new Uint8Array(u32((b<<16)|a)));return concat(...out);
+}
+export function frontierAtlasPng635(kind){
+ if(!KINDS635.includes(kind))throw Error('Unknown frontier atlas: '+kind);
+ const seed=635+KINDS635.indexOf(kind)*79,panels=[panel(kind,false,seed),panel(kind,true,seed+197)];
+ const width=N*4,height=N*2,colors=[...new Set(panels.flat(2))],indexes=new Map(colors.map((c,i)=>[c,i]));
+ const raw=new Uint8Array((width+1)*height);
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++)raw[y*(width+1)+1+x]=indexes.get(panels[Math.floor(x/(N*2))][Math.floor(y/2)][Math.floor(x/2)%N]);
+ const plte=colors.flatMap(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
+ return concat([137,80,78,71,13,10,26,10],chunk('IHDR',concat(u32(width),u32(height),[8,3,0,0,0])),chunk('PLTE',plte),chunk('IDAT',storedZlib(raw)),chunk('IEND',[]));
+}
