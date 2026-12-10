@@ -28,7 +28,7 @@ test('old articles are retained in the catalog but absent from visible entries a
  assert.equal(NOTICE_DEFINITIONS.filter(entry=>entry.archived===true).length,10);
  assert.deepEqual(activeNoticeDefinitions(save).map(entry=>entry.id),[...PUBLISHED,...GUIDES]);
  assert.deepEqual(unreadNoticeIds(save),[...PUBLISHED,...GUIDES]);
- assert.equal(NOTICE_DEFINITIONS[0].id,'build646-chapter-three-aqueduct-combat','Newest update is first in the catalog');
+ assert.equal(NOTICE_DEFINITIONS[0].id,'build647-chapter-three-aqueduct-boss','Newest update is first in the catalog');
  assert.equal(activeNoticeDefinitions(save)[0].id,CURRENT,'Newest eligible public update stays first');
  for(const [id,action] of [['tutorial-guide','tutorial'],['codex-guide','codex']]){
   assert.equal(activeNoticeDefinitions(save).find(entry=>entry.id===id).action,action);

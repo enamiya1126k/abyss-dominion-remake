@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="crispEdges" role="img" aria-label="水位の復元核">
+<path fill="#162b3b" d="M49 11h30v12h13v13h12v25h12v18h-12v14H91v13H76v12H52v-12H37V93H24V79H12V61h12V36h12V23h13z"/>
+<path fill="#436c7c" d="M51 17h26v12h13v13h9v24h12v9H99v14H86v13H72v10H56v-10H42V89H29V75H17v-9h12V42h9V29h13z"/>
+<path fill="#b2c49f" d="M50 21h28v10h12v12h5v37H85v15H73v9H55v-9H43V80H33V43h5V31h12z"/>
+<path fill="#263e4e" d="M55 31h18v10h12v14h6v18H80v12H70v10H58V85H48V73H37V55h6V41h12z"/>
+<path fill="#69a6ab" d="M61 38h6v10h9v11h8v13H73v10h-6v9h-6v-9h-6V72H44V59h8V48h9z"/>
+<path fill="#b9ead2" d="M61 48h6v13h9v10h-9v12h-6V71h-9V61h9z"/>
+<path fill="#eef5d4" d="M62 57h4v18h-4zM55 64h18v4H55z"/>
+<path fill="#d8d6a4" d="M51 21h26v4H51zM39 32h11v4H39zM78 32h11v4H78zM25 64h9v7h-9zM94 64h9v7h-9zM55 98h18v5H55z"/>
+</svg>
