@@ -1,0 +1,75 @@
+name: Build634 preview field regression and browser
+on:
+  push:
+    branches: [build634-chapter-three-field]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/**
+            /index.html
+            /world-raid-offline632-assets.json
+            /world-raid-offline633-assets.json
+            /online-server/server.js
+            /online-server/src/ChapterThreeGm633.js
+            /world-raid-offline634-assets.json
+            /world-raid-offline634-sw.js
+            /tests/build634-*.test.mjs
+            /tests/build633-gm-preview.test.mjs
+            /tests/build628-notices.test.mjs
+            /tests/build621-save-safety.test.mjs
+            /tests/build621-save-recovery.test.mjs
+            /tests/build620-affinity.test.mjs
+      - run: git fetch --no-tags --depth=1 origin cbd3a207625abbe385412c5477a8e607fdd064b4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Syntax and regression
+        run: |
+          node --check src/main.js
+          node --check src/chapterTwo/ChapterTwoField.js
+          node --check src/chapterTwo/ChapterTwoScreen.js
+          node --check src/chapterThree/ChapterThreePreview634.js
+          node --experimental-vm-modules --test tests/build634-*.test.mjs tests/build633-gm-preview.test.mjs tests/build628-notices.test.mjs tests/build621-save-safety.test.mjs tests/build621-save-recovery.test.mjs tests/build620-affinity.test.mjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/**
+            /index.html
+            /assets/ui/**
+            /assets/icons/**
+            /assets/fonts/**
+            /fonts/**
+            /assets/magic-circles/**
+            /assets/monsters/001_slime/**
+            /tools/build631/native-harness.mjs
+            /tools/build634/**
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y fonts-noto-cjk
+      - name: Real game field and isolated battle
+        run: node --experimental-vm-modules tools/build634/browser-preview.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build634-browser
+          path: artifacts/build634-browser/
+          if-no-files-found: warn
+          retention-days: 14

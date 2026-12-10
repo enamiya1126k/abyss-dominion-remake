@@ -2,6 +2,17 @@ import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
 
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:"build634-chapter-three-preview-field",
+  kind:"update",
+  icon:"🛠️",
+  label:"アップデート",
+  publishedAt:"2026-12-10",
+  requiresChapterThree:true,
+  title:"第三章・GM探索の試験区画",
+  body:"運営用GM認証で、第三章の仮素材による6区画の模擬探索を開始できます。第一章・第二章と同じ探索操作を使います。",
+  details:["第三章は引き続き開発中で、通常プレイヤーの探索はまだ解禁していません","模擬探索の移動・編成・泉・宝箱・戦闘を検証します。報酬、進行、HP・MP、装備は本編に反映されません","Build633対応サーバーと同じGM用コードを使用します"]
+ },
+ {
   id:"build633-chapter-three-gm-preview",
   kind:"update",
   icon:"🛠️",

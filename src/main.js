@@ -35,6 +35,7 @@ import {MOTHER_ID422,MOTHER_ROOM422,MOTHER_ENEMY422,tuneMother422} from './primo
 import {motherUnlocked422,motherState422,beginMother422,settleMother422} from './primordial/State422.js';
 import {chapterThreeUnlocked632,chapterThreeTab632,chapterThreeColumns632,chapterThreeGateMarkup632} from './chapterThree/ChapterThreeGate632.js';
 import {bindChapterThreeGm633,prepareChapterThreePreview633} from './chapterThree/ChapterThreeGm633.js';
+import {CHAPTER_THREE_PREVIEW_PROFILE634,createChapterThreePreviewRun634,moveChapterThreePreview634,settleChapterThreePreview634} from './chapterThree/ChapterThreePreview634.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
 import {prepareTrial415,snapshotTrial415,cleanupTrial415,trialTier415,contextKey415,battleAdaptationDescription415} from './battle/TrialAdaptation415.js';
@@ -234,6 +235,7 @@ function campaignBattleBossWasDefeated(state,floor,boss){
  return floorBossWasDefeated(state?.player,floor)
 }
 function floorBossDisplayFloor(definition){return floorBossCampaignDisplayFloor(definition)??Math.max(1,Math.floor(Number(definition?.floor)||1))}
+let chapterThreePreviewRun634=null;
 const SCREEN_SESSION_KEY="abyss-dominion:current-screen",INVITE_SESSION_KEY="abyss-dominion:last-party-invite",REFRESHABLE_SCREENS=new Set(["home","formation","onlineParty","monsters","settings","explore","campaignFinalFloor","gauntlet","equipment","shop","skills","abyssSkills","inventory","armory","storyArchive","campaignIntel","chapterTwo","chapterTwoField","primordial422","worldRaid428","race451"]);
 const POWER_RANKING_CACHE_KEY="abyss-dominion:power-ranking-cache:v1";
 function readPowerRankingCache(){try{const cached=JSON.parse(localStorage.getItem(POWER_RANKING_CACHE_KEY)||"null");if(!cached?.state||!Array.isArray(cached.state.entries))return null;return{...cached.state,_cached:true,_cachedAt:Math.max(0,Number(cached.cachedAt)||0),entries:cached.state.entries.map(entry=>({...entry,online:false})),self:cached.state.self?{...cached.state.self,online:false}:null}}catch{return null}}
@@ -679,7 +681,7 @@ function render(){
  if(screen==="campaignFinalFloor"&&campaignHeroLedger().rewind?.active)screen="home";
  const powerRecord=recordPartyCombatPower(save.state),collectionSync=syncCollectionRewardInbox(save.state),achievementSync=syncAchievementRewardInbox(save.state);if(powerRecord.changed||collectionSync.added||achievementSync.added)save.save();
  try{const refreshScreen=screen==="shop"&&onlineSecretRoomContext?"onlineParty":screen;if(REFRESHABLE_SCREENS.has(refreshScreen))sessionStorage.setItem(SCREEN_SESSION_KEY,refreshScreen)}catch{}
- schedulePowerRankingPublish();
+ if(!globalThis.__practiceBoot450?.preview634)schedulePowerRankingPublish();
  document.body.classList.toggle("phase2",hasCleared1000(save.state));
  if(!battle)audio.setScene(["explore","gauntlet","chapterTwoField"].includes(screen)?"explore":screen==="campaignFinalFloor"?"divine":"home");
  if(screen==="home"){app.innerHTML=HomeScreen(save.state,{serverStatus:homeServerStatus});bindHome()}
@@ -711,7 +713,7 @@ function render(){
  bindSharedUi();
  pixelizeUiEmoji(app);
  if(equipmentView625)restoreEquipmentScroll625(app,equipmentScroll625,equipmentView625);
- if(!maybeShowHeroAlliance396()){requestAnimationFrame(scheduleContextGuide);queueCampaignStoryScenes({delay:220});maybeStartChapterTwoIntro()}
+ if(!globalThis.__practiceBoot450?.preview634&&!maybeShowHeroAlliance396()){requestAnimationFrame(scheduleContextGuide);queueCampaignStoryScenes({delay:220});maybeStartChapterTwoIntro()}
  scheduleHomePlayerNamePrompt628();
 }
 function expeditionActive(){return Boolean(save.state.player.inRun)}
@@ -736,6 +738,7 @@ function finishOnlinePartyNavigation(target="home"){
 }
 function go(s){
  if(saveProtectionPaused621)return;
+ if(globalThis.__practiceBoot450?.preview634&&!["chapterTwoField","formation","equipment","inventory","armory","detail","skills","abyssSkills"].includes(s))s="chapterTwoField";
  if(game?.royal&&s!==screen)stopGame();
  if(s==="home"&&expeditionActive()){
   if(screen!=="explore")showToast("探索中は「帰還」から拠点へ戻れます");
@@ -1470,7 +1473,7 @@ function openChapterTwoDestinations({mode='chapterTwo',area=null}={}){
     if(scenario!=='mirror-battle'||!chapterThreeUnlocked632(save.state)||battle||game?.running||save.state.activeBattle||save.state.player.inRun||saveProtectionPaused621||save.readOnlyReason621)return {ok:false,message:'拠点で再試行してください。'};
     const prepared=prepareChapterThreePreview633(save.state,{statsFor:calculatedStats,mpFor:maxMp});if(!prepared.ok)return prepared;
     if(!duelReady450(prepared.opponent.party))return {ok:false,message:'検証用部隊を準備できませんでした。'};
-    const frame=await openPracticeFrame450({state:prepared.state,opponent:prepared.opponent,onClose:()=>{audio.setScene('home')}});
+    const frame=await openPracticeFrame450({state:prepared.state,opponent:prepared.opponent,preview634:true,onClose:()=>{audio.setScene('home')}});
     return {ok:Boolean(frame),message:frame?'':'すでに模擬戦が開いています。'};
    }});
    const primary=modal.querySelector('[data-modal-primary]');primary.textContent='閉じる';primary.onclick=()=>modal.remove();
@@ -1515,6 +1518,7 @@ function showChapterTwoMap(){
  modal.querySelectorAll('[data-ch2-map-room]').forEach(b=>b.onclick=()=>{modal.remove();const label=game?.chapterTwoNavigate?.(Number(b.dataset.ch2MapRoom));showToast(label?`${label}へ向かう入口まで移動します。`:'現在いる区画です。目的・遊び方から次の行動を確認できます。')});
 }
 function renderChapterTwo(field=false){
+ if(globalThis.__practiceBoot450?.preview634&&field&&chapterThreePreviewRun634)return renderChapterThreePreview634();
  stopGame();
  const p=chapterTwoState(save.state);if(!p||save.state.player.inRun){screen='home';app.innerHTML=HomeScreen(save.state,{serverStatus:homeServerStatus});bindHome();return}
  if(!field||!p.run||!p.introComplete){screen='home';app.innerHTML=HomeScreen(save.state,{serverStatus:homeServerStatus});bindHome();requestAnimationFrame(openChapterTwo);return}
@@ -1539,6 +1543,50 @@ function renderChapterTwo(field=false){
  document.querySelectorAll('[data-explore-monster]').forEach(b=>b.onclick=()=>{equipmentTarget=b.dataset.exploreMonster;menu('equipment')});
  if(!p.guideSeen377){requestAnimationFrame(()=>{if(screen!=='chapterTwoField'||battle||document.querySelector('.game-modal'))return;showChapterTwoHelp();chapterTwoCommit(()=>{chapterTwoState(save.state).guideSeen377=true;return{ok:true}})})}
 }
+
+function renderChapterThreePreview634(){
+ if(!globalThis.__practiceBoot450?.preview634||!chapterThreeUnlocked632(save.state)||!chapterThreePreviewRun634)return;
+ stopGame();
+ const run=chapterThreePreviewRun634,profile={...CHAPTER_THREE_PREVIEW_PROFILE634,run};
+ app.innerHTML=ChapterTwoScreen(save.state,profile);
+ const syncAuto=on=>{const b=document.getElementById('exploreAutoToggle');b?.classList.toggle('active',on);b?.setAttribute('aria-pressed',String(on));if(b)b.querySelector('small').textContent=on?'ON':'OFF';};
+ const help=()=>{
+  app.insertAdjacentHTML('beforeend',Modal('第3章・GM探索検証','<div class="chapter-two-help"><h3>境界の荒野（仮）</h3><p>6区画を歩き、泉と検証用宝箱を確認し、要塞前広場の検証部隊に挑戦できます。既存素材を仮使用しています。</p><p>この探索は本編から隔離されています。閉じると今回の検証内容は破棄されます。新章の報酬やバランスはまだ設定していません。</p></div>','探索へ戻る'));topModalButton().onclick=closeTopModal;
+ };
+ const map=()=>{
+  if(!game?.preview634)return;
+  game.saveChapterTwo();
+  app.insertAdjacentHTML('beforeend',Modal('境界の荒野・マップ',chapterTwoMapMarkup(game.world,run,profile),'探索へ戻る'));
+  const modal=topModal();modal.classList.add('chapter-two-help-modal');modal.querySelector('[data-modal-primary]').onclick=()=>modal.remove();
+  modal.querySelectorAll('[data-ch2-map-room]').forEach(b=>b.onclick=()=>{modal.remove();game?.chapterTwoNavigate?.(Number(b.dataset.ch2MapRoom));});
+ };
+ game={preview634:true};
+ mountChapterTwoField(game,{canvas:document.getElementById('gameCanvas'),Entity,Camera,findPath:path,drawScene:draw,bindInput,updateTrail:updateExplorationPartyTrail,TILE,run,profile,onSave:()=>{},onAutoChange:syncAuto,blocked:()=>Boolean(battle||document.querySelector('.game-modal')),onContact:object=>{
+  if(object.type==='door'){if(moveChapterThreePreview634(run,object.id))render();return;}
+  if(object.type==='spring'){recoverChapterTwoSpring418(object);return;}
+  if(object.type==='chest'&&!run.chest){
+   run.chest=true;run.completed=run.visited.length===6&&run.defeated.length>0;
+   render();
+   app.insertAdjacentHTML('beforeend',Modal('宝箱を開いた','<div class="chapter-two-reward"><h3>検証用宝箱・開封完了</h3><p>模擬探索のみ。報酬は付与しません。</p></div>','探索へ戻る'));
+   const modal=topModal();modal.classList.add('chapter-two-reward-modal');modal.querySelector('[data-modal-primary]').onclick=()=>modal.remove();chapterTwoAutoModal380(modal,()=>modal.remove(),run.auto377);return;
+  }
+  if(object.type==='enemy'&&!run.defeated.includes(object.id)){
+   run.auto377=false;syncAuto(false);
+   if(!explorationPartyMembers().some(m=>m.currentHp>0)){showToast('泉で回復してください。');return;}
+   app.insertAdjacentHTML('beforeend',Modal('検証用スライム部隊','<div class="chapter-two-help"><p>既存の戦闘画面で操作を確認します。勝敗や消費アイテムは本編に反映されません。</p></div>','挑戦する'));
+   const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=()=>{if(battle||!modal.isConnected)return;modal.remove();stopGame();startPracticeChild450({fromField:true});};
+  }
+ }});
+ document.getElementById('centerCamera').onclick=()=>game?.centerChapterTwo?.();
+ document.getElementById('resourceHelp').onclick=help;document.querySelector('[data-ch2-help]').onclick=help;
+ bindMovableMapToggle({onMapTap:map,onAutoTap:()=>game?.chapterTwoToggleAuto?.(),alwaysVisible:true,holdDelay:260,toggleMapButton:true});
+ const menu=target=>{stopGame();snapshot=null;if(target==='formation')formationOrigin='chapterTwoField';else if(target==='equipment')navigationOrigin='chapterTwoField';else inventoryNavigationOrigin='chapterTwoField';go(target);};
+ document.getElementById('pauseParty').onclick=()=>menu('formation');document.getElementById('fieldEquipment').onclick=()=>menu('equipment');document.getElementById('pauseItems').onclick=()=>{inventoryCategory='consumable';menu('inventory');};
+ const homeButton=document.getElementById('returnHome');homeButton.innerHTML='<i>'+pixelIcon('rest')+'</i>拠点へ';homeButton.onclick=()=>{stopGame();parent.postMessage({type:'practice-close450'},new URL(document.baseURI).origin);};
+ document.getElementById('toggleExplorePartyHud').onclick=()=>{save.state.settings.explorePartyHudCollapsed=!save.state.settings.explorePartyHudCollapsed;render();};
+ document.querySelectorAll('[data-explore-monster]').forEach(b=>b.onclick=()=>{equipmentTarget=b.dataset.exploreMonster;menu('equipment');});
+}
+
 function recoverChapterTwoSpring418(spring,now=performance.now()){
  if(!game?.chapterTwo||!chapterTwoCommit(()=>{fullyRecoverParty();return{ok:true}}).ok)return false;
  // Refresh only the vitals: rebuilding the field loses the path and contact latch.
@@ -7578,9 +7626,9 @@ document.addEventListener("visibilitychange",()=>{
 }
 
 function drawChapterTwoFieldLabels(){
- const c=game.ctx,tile=TILE*game.camera.z,r=chapterTwoState(save.state).run;
+ const c=game.ctx,tile=TILE*game.camera.z,r=game.preview634?chapterThreePreviewRun634:chapterTwoState(save.state).run;
  c.save();c.textAlign='center';c.textBaseline='middle';c.font=`900 ${Math.max(10,Math.min(18,tile*.23))}px serif`;c.lineWidth=3;c.strokeStyle='#08090b';
- for(const o of game.chapterTwoObjects??[]){const point=game.camera.world((o.x+.5)*TILE,(o.y+1.3)*TILE),locked=o.type==='door'&&o.targetSectionId==='forest-5'&&chapterTwoObjective(r).seals<2,label=locked?`${chapterTwoArea(r).gate}を2つ揃える`:o.label;c.fillStyle=locked?'#ec9aa8':o.type==='spring'?'#a6eef1':'#f2dda7';c.strokeText(label,point.x,point.y);c.fillText(label,point.x,point.y)}c.restore();
+ for(const o of game.chapterTwoObjects??[]){const point=game.camera.world((o.x+.5)*TILE,(o.y+1.3)*TILE),locked=!game.preview634&&o.type==='door'&&o.targetSectionId==='forest-5'&&chapterTwoObjective(r).seals<2,label=locked?`${chapterTwoArea(r).gate}を2つ揃える`:o.label;c.fillStyle=locked?'#ec9aa8':o.type==='spring'?'#a6eef1':'#f2dda7';c.strokeText(label,point.x,point.y);c.fillText(label,point.x,point.y)}c.restore();
 }
 
 // Each timeout owns one modal; manual dismissal/navigation invalidates it.
@@ -7702,11 +7750,13 @@ async function challengePlayer450(playerId,button){
  }catch(error){showToast(error?.message??'対戦情報を取得できませんでした')}
  finally{if(button.isConnected){button.disabled=false;if(label)label.textContent='対戦する'}}
 }
-function startPracticeChild450(){
+function startPracticeChild450({fromField=false}={}){
  const boot=globalThis.__practiceBoot450;normalizeEquipmentState();
+ if(boot.preview634&&!chapterThreeUnlocked632(save.state))throw Error('第2章の完結が必要です');
  const members=(save.state.party??[]).map(id=>save.state.monsters.find(m=>m.id===id)).filter(Boolean);
  if(!members.length||!duelReady450(boot.opponent.party))throw Error('模擬戦の編成情報が不足しています');
- for(const m of members){m.currentHp=calculatedStats(m).hp;m.currentMp=maxMp(m);m.ailments=[];}
+ if(!fromField)for(const m of members){m.currentHp=calculatedStats(m).hp;m.currentMp=maxMp(m);m.ailments=[];}
+ if(boot.preview634&&!fromField){chapterThreePreviewRun634=createChapterThreePreviewRun634();save.state.settings.minimapVisible=true;screen='chapterTwoField';render();globalThis.__practiceReady450=true;return;}
  const enemies=boot.opponent.party.map((m,i)=>{
   const d=normalizeDuel450(m.duel),definition=magicCircleById(d.circleId),circle=definition&&definition.id!=='none'?{...definition,level:d.circleLevel,levelEffect:magicCircleLevelEffect(definition,d.circleLevel)}:null;
   const e=makeDuelEnemy450(m,i,{species:SPECIES[m.speciesId],circle});registerDuelSkills450(e);return e;
@@ -7717,6 +7767,15 @@ function startPracticeChild450(){
 function finishPractice450(result){
  if(!battle||battle.resultSettled)return;const current=battle;current.resultSettled=true;current.busy=true;
  const report=battleContributionSnapshot(current);audio.setScene(result==='勝利'?'victory':'defeat');
+ if(globalThis.__practiceBoot450?.preview634&&chapterThreePreviewRun634){
+  const run=chapterThreePreviewRun634;settleChapterThreePreview634(run,result);
+  clearPartySynergy();clearBattleCheckpoint({saveNow:false});
+  if(result==='敗北')fullyRecoverParty();
+  document.querySelector('.battle-screen')?.remove();app.classList.remove('battle-active');battle=null;
+  const back=()=>{screen='chapterTwoField';render();};
+  const summary=()=>{app.insertAdjacentHTML('beforeend',Modal('模擬戦・'+result,'<div class="practice-result450"><h2>'+escapeAttribute(result)+'</h2><p>本編のHP・MP・アイテム・報酬・進行には影響しません。</p></div>','探索へ戻る'));const modal=topModal();const finish=()=>{modal.remove();back();};modal._onDismiss=finish;modal.querySelector('[data-modal-primary]').onclick=finish;};
+  const modal=openBattleContributionReport(report,summary,{auto:false});modal.querySelector('[data-modal-primary]').textContent='結果を見る';return;
+ }
  const close=()=>parent.postMessage({type:'practice-close450'},new URL(document.baseURI).origin);
  const summary=()=>{document.querySelector('.battle-screen')?.remove();battle=null;app.insertAdjacentHTML('beforeend',Modal(`模擬戦・${result}`,`<div class="practice-result450"><span>⚔</span><h2>${escapeAttribute(result)}</h2><p>${escapeAttribute(globalThis.__practiceBoot450.opponent.displayName)}との模擬戦</p><small>本編のHP・MP・アイテム・進行に影響はありません。</small></div>`,'ランキングへ戻る'));const modal=topModal();modal._onDismiss=close;modal.querySelector('[data-modal-primary]').onclick=close;modal.querySelector('[data-modal-dismiss]').onclick=close;};
  document.querySelector('.battle-screen')?.remove();app.classList.remove('battle-active');
