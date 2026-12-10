@@ -2,6 +2,17 @@ import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
 
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:"build637-chapter-three-frontier-monsters",
+  kind:"update",
+  icon:"⚔️",
+  label:"アップデート",
+  publishedAt:"2026-12-10",
+  requiresChapterThree:true,
+  title:"第三章・国境守備隊の試作",
+  body:"GM模擬探索の要塞前広場で、専用グラフィックと固有技を持つ3体の敵に挑戦できます。",
+  details:["鉄砦獣ガルドの防御強化、灯晶蛾ルメアの毒と回復、裂風狼ヴェイラの毒への追撃を検証します","敵専用の仮調整で、捕獲・召喚・図鑑・正式な報酬には未追加です","第一章・第二章の進行、戦闘、保存データ、GM認証サーバーは変更していません"]
+ },
+ {
   id:"build636-chapter-three-frontier-scenery",
   kind:"update",
   icon:"🛠️",

@@ -36,6 +36,7 @@ import {motherUnlocked422,motherState422,beginMother422,settleMother422} from '.
 import {chapterThreeUnlocked632,chapterThreeTab632,chapterThreeColumns632,chapterThreeGateMarkup632} from './chapterThree/ChapterThreeGate632.js';
 import {bindChapterThreeGm633,prepareChapterThreePreview633} from './chapterThree/ChapterThreeGm633.js';
 import {CHAPTER_THREE_PREVIEW_PROFILE634,createChapterThreePreviewRun634,moveChapterThreePreview634,settleChapterThreePreview634} from './chapterThree/ChapterThreePreview634.js';
+import {FRONTIER_GUARD_NAME637,prepareFrontierOpponent637} from './chapterThree/FrontierEnemies637.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
 import {prepareTrial415,snapshotTrial415,cleanupTrial415,trialTier415,contextKey415,battleAdaptationDescription415} from './battle/TrialAdaptation415.js';
@@ -1573,7 +1574,7 @@ function renderChapterThreePreview634(){
   if(object.type==='enemy'&&!run.defeated.includes(object.id)){
    run.auto377=false;syncAuto(false);
    if(!explorationPartyMembers().some(m=>m.currentHp>0)){showToast('泉で回復してください。');return;}
-   app.insertAdjacentHTML('beforeend',Modal('検証用スライム部隊','<div class="chapter-two-help"><p>既存の戦闘画面で操作を確認します。勝敗や消費アイテムは本編に反映されません。</p></div>','挑戦する'));
+   app.insertAdjacentHTML('beforeend',Modal(FRONTIER_GUARD_NAME637,'<div class="chapter-two-help"><p>鉄砦獣ガルド・裂風狼ヴェイラ・灯晶蛾ルメアの3体が待ち構えている。</p><p>防御強化、毒、毒への追撃、回復を組み合わせる部隊。支援役を先に倒す、毒を解除するなど、編成に合わせて対策しよう。</p><p>GM用の仮調整戦闘。勝敗・消費アイテムは本編に反映されません。</p></div>','挑戦する'));
    const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=()=>{if(battle||!modal.isConnected)return;modal.remove();stopGame();startPracticeChild450({fromField:true});};
   }
  }});
@@ -7758,11 +7759,13 @@ function startPracticeChild450({fromField=false}={}){
  if(!members.length||!duelReady450(boot.opponent.party))throw Error('模擬戦の編成情報が不足しています');
  if(!fromField)for(const m of members){m.currentHp=calculatedStats(m).hp;m.currentMp=maxMp(m);m.ailments=[];}
  if(boot.preview634&&!fromField){chapterThreePreviewRun634=createChapterThreePreviewRun634();save.state.settings.minimapVisible=true;screen='chapterTwoField';render();globalThis.__practiceReady450=true;return;}
- const enemies=boot.opponent.party.map((m,i)=>{
+ const frontier=Boolean(boot.preview634&&fromField),opponent=frontier?prepareFrontierOpponent637(save.state,{statsFor:calculatedStats,mpFor:maxMp}):boot.opponent;
+ if(!opponent||!duelReady450(opponent.party))throw Error('検証用部隊を準備できませんでした');
+ const enemies=opponent.party.map((m,i)=>{
   const d=normalizeDuel450(m.duel),definition=magicCircleById(d.circleId),circle=definition&&definition.id!=='none'?{...definition,level:d.circleLevel,levelEffect:magicCircleLevelEffect(definition,d.circleLevel)}:null;
-  const e=makeDuelEnemy450(m,i,{species:SPECIES[m.speciesId],circle});registerDuelSkills450(e);return e;
+  const e=makeDuelEnemy450(m,i,{species:SPECIES[m.speciesId],circle});if(frontier){e.frontierId637=m.frontierId637;e.role=m.role;e.race=m.race;}registerDuelSkills450(e);return e;
  });
- startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:`${boot.opponent.displayName}との模擬戦`,specialSubtitle:'AI対戦・報酬なし',auto:false});
+ startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:`${opponent.displayName}との模擬戦`,specialSubtitle:frontier?'GM模擬戦・報酬なし':'AI対戦・報酬なし',auto:false});
  globalThis.__practiceReady450=true;
 }
 function finishPractice450(result){

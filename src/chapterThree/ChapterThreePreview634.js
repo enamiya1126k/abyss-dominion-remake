@@ -1,6 +1,7 @@
 import {generateSectionDungeon} from '../core/DungeonSectionSystem.js?v=3.1.60-build380';
 
 import {frontierScenery636} from './FrontierScenery636.js';
+import {FRONTIER_GUARD_NAME637,FRONTIER_FIELD_ENEMY637} from './FrontierEnemies637.js';
 
 // Temporary prototype content; no entry in the normal monster, drop or summon catalogs.
 // Keep the existing six-section field engine and its internal section IDs.
@@ -11,9 +12,9 @@ export const PREVIEW_AREA634=Object.freeze({name:'境界の荒野（仮）',room
  {id:2,name:'休息の泉',links:{west:1,north:4},hint:'泉と検証用宝箱。'},
  {id:3,name:'西の見張り台',links:{south:1,east:4},hint:'東側への通路がある。'},
  {id:4,name:'東の見張り台',links:{south:2,west:3,north:5},hint:'北の要塞前広場へ。'},
- {id:5,name:'要塞前広場',links:{south:4},hint:'既存戦闘UIの検証部隊。',encounter:'preview-guard634'}
+ {id:5,name:'要塞前広場',links:{south:4},hint:'国境を守る3体の連携部隊。',encounter:'preview-guard634'}
 ].map(r=>Object.freeze({...r,links:Object.freeze(r.links)})))});
-const ENCOUNTERS=Object.freeze({'preview-guard634':Object.freeze({name:'検証用スライム部隊',species:['slime'],vault:false})});
+const ENCOUNTERS=Object.freeze({'preview-guard634':Object.freeze({name:FRONTIER_GUARD_NAME637,species:['slime'],vault:false})});
 export function createChapterThreePreviewRun634({seed=634,now=Date.now()}={}){
  let n=Number(seed)>>>0;
  const random=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};
@@ -26,7 +27,7 @@ export function createChapterThreePreviewRun634({seed=634,now=Date.now()}={}){
   if(!cells.length)throw Error('Preview section has no free cell');
   const p=cells[Math.min(cells.length-1,offset)];reserved.add(p.x+','+p.y);return {...p,sectionId:id(index)};
  };
- const objects={chest:{id:'preview-chest634',...pick(2,18),kind:'box'},spring:{...pick(2,45),active:true,used:false,scale:4.5},guard:{id:'preview-guard634',...pick(5,8),hidden:false,chapterEnemy:{speciesId:'slime',level:1}}};
+ const objects={chest:{id:'preview-chest634',...pick(2,18),kind:'box'},spring:{...pick(2,45),active:true,used:false,scale:4.5},guard:{id:'preview-guard634',...pick(5,8),hidden:false,chapterEnemy:{...FRONTIER_FIELD_ENEMY637}}};
  return {layout,objects,room:0,position:{...layout.sections[0].center},visited:[0],defeated:[],chest:false,completed:false,auto377:false,startedAt:now};
 }
 // Chapter III art is not registered in the ordinary dungeon-theme catalog.
