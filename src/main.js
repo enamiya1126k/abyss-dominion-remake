@@ -34,6 +34,7 @@ import {motherHalo423,drawMotherHalo423} from './primordial/Presentation423.js';
 import {MOTHER_ID422,MOTHER_ROOM422,MOTHER_ENEMY422,tuneMother422} from './primordial/Mother422.js';
 import {motherUnlocked422,motherState422,beginMother422,settleMother422} from './primordial/State422.js';
 import {chapterThreeUnlocked632,chapterThreeTab632,chapterThreeColumns632,chapterThreeGateMarkup632} from './chapterThree/ChapterThreeGate632.js';
+import {bindChapterThreeGm633,prepareChapterThreePreview633} from './chapterThree/ChapterThreeGm633.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
 import {prepareTrial415,snapshotTrial415,cleanupTrial415,trialTier415,contextKey415,battleAdaptationDescription415} from './battle/TrialAdaptation415.js';
@@ -113,7 +114,7 @@ import{CampaignIntelScreen}from"./ui/screens/CampaignIntelScreen.js?v=3.1.14-bui
 import{createCampaignInvasionIntelModel}from"./core/CampaignInvasionIntelSystem.js?v=3.1.42-build362";
 import{StoryArchiveScreen}from"./ui/screens/StoryArchiveScreen.js?v=3.1.81-build401";
 import{FormationScreen}from"./ui/screens/FormationScreen.js?v=3.1.82-build402";
-import{OnlinePartyScreen,ONLINE_STORAGE_KEYS}from"./ui/screens/OnlinePartyScreen.js?v=3.1.91-build411";
+import{OnlinePartyScreen,ONLINE_STORAGE_KEYS,DEFAULT_ONLINE_SERVER_URL}from"./ui/screens/OnlinePartyScreen.js?v=3.1.91-build411";
 import{OnlinePartyController,resetCurrentWeeklyRaidForFullReset}from"./online/OnlinePartyClient.js?v=3.1.86-build406";
 import{reconcileOnlineMotion,onlineMotionSpeed}from"./online/OnlineMovement.js?v=3.1.32-build352";
 import{beginGuestProgressIsolation,finishGuestProgressIsolation,onlineProgressionAllowed,legacyProgressRecoveryCandidate,applyLegacyProgressRecovery,dismissLegacyProgressRecovery,undoLegacyProgressRecovery}from"./online/OnlineProgressIsolation.js?v=3.1.1-build311";
@@ -1465,6 +1466,13 @@ function openChapterTwoDestinations({mode='chapterTwo',area=null}={}){
    if(!chapterThreeUnlocked632(save.state)){tab='chapterTwo';return paint();}
    modal.querySelector('.game-modal-body').innerHTML=`<div class="departure-dialog"><small class="departure-eyebrow">ABYSS DOMINION</small><nav class="departure379-tabs" aria-label="章の選択"${chapterThreeColumns632(save.state)}><button type="button" data-depart-tab="first">第一章</button><button type="button" data-depart-tab="royal">王室</button><button type="button" data-depart-tab="chapterTwo">第二章</button>${chapterThreeTab632(save.state,true)}</nav>${chapterThreeGateMarkup632(save.state)}${departureParty379(party)}</div>`;
    modal.querySelectorAll('[data-depart-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.departTab==='first'){modal.remove();openExploreFloorSelector({chapterOneOnly:true});return}tab=b.dataset.departTab;paint()});
+   bindChapterThreeGm633(modal,{getState:()=>save.state,canLaunch:()=>!battle&&!game?.running&&!save.state.activeBattle&&!save.state.player.inRun&&!saveProtectionPaused621&&!save.readOnlyReason621,serverUrl:DEFAULT_ONLINE_SERVER_URL,launch:async scenario=>{
+    if(scenario!=='mirror-battle'||!chapterThreeUnlocked632(save.state)||battle||game?.running||save.state.activeBattle||save.state.player.inRun||saveProtectionPaused621||save.readOnlyReason621)return {ok:false,message:'拠点で再試行してください。'};
+    const prepared=prepareChapterThreePreview633(save.state,{statsFor:calculatedStats,mpFor:maxMp});if(!prepared.ok)return prepared;
+    if(!duelReady450(prepared.opponent.party))return {ok:false,message:'検証用部隊を準備できませんでした。'};
+    const frame=await openPracticeFrame450({state:prepared.state,opponent:prepared.opponent,onClose:()=>{audio.setScene('home')}});
+    return {ok:Boolean(frame),message:frame?'':'すでに模擬戦が開いています。'};
+   }});
    const primary=modal.querySelector('[data-modal-primary]');primary.textContent='閉じる';primary.onclick=()=>modal.remove();
    return;
   }
