@@ -1,5 +1,4 @@
 import {generateSectionDungeon} from '../core/DungeonSectionSystem.js?v=3.1.60-build380';
-import {chapterTwoTheme} from '../chapterTwo/ChapterTwoMap.js?v=3.1.60-build380';
 
 // Temporary prototype content; no entry in the normal monster, drop or summon catalogs.
 // Keep the existing six-section field engine and its internal section IDs.
@@ -28,7 +27,21 @@ export function createChapterThreePreviewRun634({seed=634,now=Date.now()}={}){
  const objects={chest:{id:'preview-chest634',...pick(2,18),kind:'box'},spring:{...pick(2,45),active:true,used:false,scale:4.5},guard:{id:'preview-guard634',...pick(5,8),hidden:false,chapterEnemy:{speciesId:'slime',level:1}}};
  return {layout,objects,room:0,position:{...layout.sections[0].center},visited:[0],defeated:[],chest:false,completed:false,auto377:false,startedAt:now};
 }
-function previewTheme(room){return {...chapterTwoTheme(room,0),name:PREVIEW_AREA634.name};}
+// Chapter III art is not registered in the ordinary dungeon-theme catalog.
+export const FRONTIER_ART635=Object.freeze({
+ wilderness:Object.freeze({accent:'#a6b77a',light:'#d4cf95',floor:'#6e60371a',wall:'#1b1d1238',line:'#b5aa6f56',wallFace:'rgba(24,22,13,.72)',wallRim:'#a5a07588',wallJoint:'#524731',minimapFloor:'#80734e',particle:'dust'}),
+ road:Object.freeze({accent:'#bcb69a',light:'#e3d7b0',floor:'#685a3b16',wall:'#17191932',line:'#b6b09b65',wallFace:'rgba(28,28,23,.72)',wallRim:'#b3a78c88',wallJoint:'#514a3e',minimapFloor:'#88806d',particle:'dust'}),
+ spring:Object.freeze({accent:'#86d0b9',light:'#b9e4cf',floor:'#3b735c1a',wall:'#122a263b',line:'#8ac1ac68',wallFace:'rgba(18,38,33,.72)',wallRim:'#92c0a888',wallJoint:'#3b5548',minimapFloor:'#6e8976',particle:'firefly'}),
+ fortress:Object.freeze({accent:'#d0af79',light:'#f1d4a2',floor:'#956d3f12',wall:'#28180f35',line:'#c0a07970',wallFace:'rgba(41,29,19,.72)',wallRim:'#c8ac8488',wallJoint:'#634b36',minimapFloor:'#9c845e',particle:'dust'})
+});
+export const FRONTIER_ROOM_ART635=Object.freeze(['wilderness','road','spring','road','road','fortress']);
+export function chapterThreeFrontierTheme635(room=0){
+ const index=Number.isInteger(room)&&room>=0&&room<6?room:0,kind=FRONTIER_ROOM_ART635[index],style=FRONTIER_ART635[kind];
+ const asset='assets/ui/chapter-three/frontier-'+kind+'-635.png?v=3.1.314-build635';
+ return {...style,id:'chapter-three-frontier-'+kind,name:PREVIEW_AREA634.name,variant:index,floorAsset:asset,wallAsset:asset,atlasSplit:true,architecture:false,wallDepth:.31,dark:'rgba(8,8,6,.20)',minimapWall:'#27241e',cropOffsetX:0,cropOffsetY:0};
+}
+
+const previewTheme=chapterThreeFrontierTheme635;
 export function chapterThreePreviewWorld634(run){
  const l=run.layout,sectionId=id(run.room);
  return {...l,chapterTwo:true,currentSectionId:sectionId,currentRoomId:sectionId,currentAttribute:l.sections[run.room].attribute,discoveredSections:run.visited.map(id),decorations:[],bosses:[{...run.objects.guard,active:!run.defeated.includes('preview-guard634')}],chests:[{...run.objects.chest,open:run.chest}],hotSpring:{...run.objects.spring},campaignKeys:[],enemies:[],bossDefeated:run.completed,exit:{...l.start,active:false,locked:true},shop:null,theme:previewTheme(run.room)};
