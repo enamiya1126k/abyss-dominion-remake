@@ -53,7 +53,7 @@ export function prepareChapterThreePreview633(source,{statsFor,mpFor}={}){
 }
 // Bind only while the eligible Chapter III tab is displayed. A late network
 // response must not launch a battle after navigation, reset or modal closure.
-export function bindChapterThreeGm633(modal,{getState,canLaunch,serverUrl,launch,authorize=authorizeChapterThreeGm633,launchCity=async eligible=>{const {openCityPreview648}=await import("./CityPreview648.js?v=city648");return openCityPreview648({isEligible:eligible});}}){
+export function bindChapterThreeGm633(modal,{getState,canLaunch,serverUrl,launch,authorize=authorizeChapterThreeGm633,launchCity=async()=>({ok:false,message:'都市探索を準備できませんでした。'})}){
  const form=modal.querySelector('[data-ch3-gm-form]');if(!form)return;
  const input=form.querySelector('[data-ch3-gm-code]'),button=form.querySelector('[data-ch3-gm-submit]'),status=form.querySelector('[data-ch3-gm-status]');
  if(!input||!button||!status)return;
