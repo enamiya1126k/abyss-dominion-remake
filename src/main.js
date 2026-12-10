@@ -7778,7 +7778,7 @@ function startPracticeChild450({fromField=false}={}){
  if(!opponent||!duelReady450(opponent.party))throw Error('検証用部隊を準備できませんでした');
  const enemies=opponent.party.map((m,i)=>{
   const d=normalizeDuel450(m.duel),definition=magicCircleById(d.circleId),circle=definition&&definition.id!=='none'?{...definition,level:d.circleLevel,levelEffect:magicCircleLevelEffect(definition,d.circleLevel)}:null;
-  const e=makeDuelEnemy450(m,i,{species:SPECIES[m.speciesId],circle});if(frontier){e.frontierId637=m.frontierId637;e.role=m.role;e.race=m.race;}registerDuelSkills450(e);return e;
+  const e=makeDuelEnemy450(m,i,{species:SPECIES[m.speciesId],circle});if(frontier){e.id='enemy-frontier-'+i;e.frontierId637=m.frontierId637;e.role=m.role;e.race=m.race;}registerDuelSkills450(e);return e;
  });
  startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:`${opponent.displayName}との模擬戦`,specialSubtitle:frontier?'GM模擬戦・訓練EXPのみ':'AI対戦・報酬なし',auto:false});
  globalThis.__practiceReady450=true;

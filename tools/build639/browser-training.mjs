@@ -182,6 +182,7 @@ try{
     await frame.locator('.game-modal').filter({hasText:'国境守備隊'}).locator('[data-modal-primary]').tap();
     await frame.locator('.battle-screen').waitFor({timeout:30000});
     assert.match(await frame.locator('.battle-screen').textContent(),/国境守備隊/);
+    const ids=await frame.locator('.enemy-combatant').evaluateAll(nodes=>nodes.map(n=>n.id));assert.deepEqual(ids,['enemy-enemy-frontier-0','enemy-enemy-frontier-1','enemy-enemy-frontier-2']);
     const names=await frame.locator('.enemy-card-name').allTextContents();
     for(const name of ['鉄砦獣ガルド','裂風狼ヴェイラ','灯晶蛾ルメア'])assert.ok(names.includes(name),JSON.stringify(names));
     await child.waitForFunction(()=>{
@@ -236,6 +237,22 @@ try{
       await child.waitForFunction(t=>{const actor=document.querySelector('.battle-party .battle-unit.active')?.id,round=document.querySelector('.round-label b')?.textContent;return Boolean(document.querySelector('[data-command="guard"]')&&actor&&(actor!==t.actor||round!==t.round));},turn,{timeout:50000});
      }
      assert.ok(appliedOldPoison&&triggered,'Existing poison and new ally bonus executed in native battle');
+     // Complete the synthetic fight through native auto battle, then inspect its actual settlement and rematch.
+     await frame.locator('#toggleBattleAuto').tap();
+     await frame.locator('.battle-contribution-modal').waitFor({timeout:150000});
+     await frame.locator('.battle-contribution-modal [data-modal-primary]').tap();
+     const victory=frame.locator('.game-modal').filter({hasText:'模擬戦・勝利'});
+     await victory.waitFor({timeout:30000});
+     const training=victory.locator('[data-frontier-training639]');
+     await training.waitFor();assert.match(await training.textContent(),/EXP \+/);assert.match(await training.textContent(),/累計訓練勝利 1回/);
+     await page.screenshot({path:path.join(OUT,label+'-training-victory.png')});
+     await victory.locator('[data-modal-primary]').tap();await frame.locator('.explore-screen').waitFor();
+     await frame.locator('[data-ch2-help]').tap();
+     const rematch=frame.locator('[data-frontier-rematch639]');await rematch.waitFor();
+     await rematch.tap();await frame.locator('.battle-screen').waitFor({timeout:30000});
+     if(await frame.locator('#toggleBattleAuto').getAttribute('aria-pressed')==='true')await frame.locator('#toggleBattleAuto').tap();
+     await frame.locator('[data-command="guard"]').waitFor({timeout:50000});
+
     }else{
     await frame.locator('[data-command="guard"]').tap();
     await child.waitForFunction(()=>['鉄砦の陣','灯晶の胞子','蝕風の牙'].every(name=>[...window.__skillBanners637].some(t=>t.includes(name))),null,{timeout:40000});

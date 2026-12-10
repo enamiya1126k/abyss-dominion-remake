@@ -55,5 +55,6 @@ test('ordinary runtime and original chapter UI remain byte-identical except exac
  for(const p of ['src/main.js','src/core/config.js','src/core/NoticeSystem.js','src/chapterThree/ChapterThreeGate632.js'])assert.equal(undoFrontier639(p,read(p)),old(p),p);
  for(const p of ['src/models/Monster.js','src/data/species.js','src/battle/SkillSystem.js','src/ui/screens/FormationScreen.js','src/ui/screens/BattleScreen.js','src/ui/screens/ExploreScreen.js','src/chapterTwo/ChapterTwoField.js','src/chapterTwo/ChapterTwoScreen.js','src/chapterThree/ChapterThreePreview634.js','src/chapterThree/FrontierAllies638.js','src/services/SaveService.js','online-server/server.js','online-server/src/ChapterThreeGm633.js'])assert.equal(read(p),old(p),p);
  assert.deepEqual(JSON.parse(read('world-raid-offline639-assets.json')),[...JSON.parse(read('world-raid-offline638-assets.json')),'./src/chapterThree/FrontierTraining639.js']);
+ assert.match(read('src/main.js'),/if\(frontier\)\{e\.id='enemy-frontier-'\+i;/);
  assert.match(read('src/core/config.js'),/SAVE_SCHEMA_VERSION=84/);
 });
