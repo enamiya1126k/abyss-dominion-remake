@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import http from 'node:http';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
+import {loadNativeRuntime} from '../build631/native-harness.mjs';
+
+const ROOT=path.resolve(fileURLToPath(new URL('../../',import.meta.url)));
+const OUT=path.join(ROOT,'artifacts/build635-browser');
+await fs.mkdir(OUT,{recursive:true});
+const runtime=await loadNativeRuntime(ROOT);
+const key='abyss-dominion-remake-v001';
+const cases=[
+ {id:'first',floor:1,areas:0,cleared:false,ending:false},
+ {id:'chapter-two',floor:100,areas:2,cleared:false,ending:false},
+ {id:'mother-pending',floor:100,areas:5,cleared:false,ending:false},
+ {id:'mother-won',floor:100,areas:5,cleared:true,ending:false},
+ {id:'complete',floor:100,areas:5,cleared:true,ending:true}
+];
+function fixture(c){
+ const s=structuredClone(runtime.defaultState);
+ s.appVersion='3.1.313';s.player.currentFloor=1;s.player.maxFloor=c.floor;s.player.inRun=false;s.activeBattle=null;
+ s.settings.contextualGuide={disabled:true};s.settings.audioEnabled=false;s.settings.autoBattle=false;
+ s.campaign100.finalUnlocked=c.floor===100;s.campaign100.finalCompleted=c.floor===100;
+ if(c.floor===100){
+  s.chapterTwo376={introComplete:true,epilogueComplete:true,clears:1,serial:0,run:null,areaClears378:Object.fromEntries(Array.from({length:c.areas},(_,i)=>[i,1])),runs378:{},endingComplete378:c.areas===5,alliance380:{presentationAcknowledged396:true},dungeonHint377:false};
+  s.primordial422={phase:c.cleared?'cleared':'ready',cleared:c.cleared,endingRead:c.ending,introRead:true,completionSeen424:c.ending,position:{x:10,y:19},dialogues:{}};
+ }
+ for(let i=0;i<50;i++){
+  const scene=runtime.imports.nextCampaignStoryScene(s);
+  if(!scene)break;
+  runtime.imports.acknowledgeCampaignStoryScene(s,scene.id);
+ }
+ assert.equal(runtime.imports.nextCampaignStoryScene(s),null,'All already-read story scenes in synthetic fixture');
+ assert.equal(runtime.imports.chapterThreeUnlocked632(s),c.ending);
+ return s;
+}
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf'};
+const server=http.createServer(async(req,res)=>{
+ try{const u=new URL(req.url,'http://fixture.local');if(u.pathname==='/favicon.ico'){res.writeHead(204);res.end();return;}
+  const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));
+  if(!file.startsWith(ROOT+path.sep)){res.writeHead(403);res.end();return;}
+  const data=await fs.readFile(file);res.writeHead(200,{'content-type':types[path.extname(file)]??'application/octet-stream','cache-control':'no-store'});res.end(data);
+ }catch{res.writeHead(404);res.end('not found');}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
+
+const report={scope:'Real production boot and reused exploration and battle UI in practice iframe on Chromium with synthetic saves. GM HTTP replies mocked in browser; real server handler exercised by separate HTTP tests. No external server, no user data, no real Safari.',checks:[],failures:[]};
+const fixtureCode='fixture_only_not_a_real_gm_secret_123456',wrongCode='fixture_wrong_code_not_a_real_secret_12345',grant='A'.repeat(43),trusted='https://stumble-mountain-lego.ngrok-free.dev';
+const pick=s=>({player:{gold:s.player.gold,crystals:s.player.crystals,maxFloor:s.player.maxFloor,currentFloor:s.player.currentFloor,inRun:s.player.inRun},monsters:s.monsters,party:s.party,inventory:s.inventory,equipment:s.equipment,chapterTwo376:s.chapterTwo376,primordial422:s.primordial422,activeBattle:s.activeBattle??null,records:s.records});
+let browser;
+try{
+ browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ for(const viewport of [{width:320,height:568},{width:390,height:844}])for(const c of cases.filter(x=>x.id==='mother-won'||x.id==='complete')){
+  const label=viewport.width+'-'+c.id;
+  const context=await browser.newContext({viewport,locale:'ja-JP',timezoneId:'Asia/Tokyo',hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block'});
+  const requests=[],errors=[],artResponses=[];
+  await context.addInitScript(({state,key,origin})=>{
+   for(let proto=navigator;proto;proto=Object.getPrototypeOf(proto)){const descriptor=Object.getOwnPropertyDescriptor(proto,'serviceWorker');if(descriptor?.configurable)delete proto.serviceWorker;}
+   Object.defineProperty(globalThis,'WebSocket',{value:undefined,configurable:true});
+   if(location.origin===origin&&window===window.top){localStorage.setItem(key,JSON.stringify(state));localStorage.setItem('abyss-dominion-online-display-name','検証用冒険者');}
+  },{state:fixture(c),key,origin});
+  await context.route('**/*',async route=>{
+   const req=route.request(),url=req.url();
+   if(url.startsWith(origin+'/'))return route.continue();
+   if(url===trusted+'/chapter-three/gm-auth'||url===trusted+'/chapter-three/gm-preview'){
+    const headers={'access-control-allow-origin':origin,'access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'content-type, ngrok-skip-browser-warning','content-type':'application/json','cache-control':'no-store'};
+    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+    if(req.method()!=='POST')return route.fulfill({status:405,headers,body:'{}'});
+    const data=req.postDataJSON();requests.push({path:new URL(url).pathname,keys:Object.keys(data)});
+    if(url.endsWith('gm-auth'))return route.fulfill({status:data.code===fixtureCode?200:401,headers,body:JSON.stringify(data.code===fixtureCode?{ok:true,token:grant,expiresIn:300}:{ok:false})});
+    return route.fulfill({status:data.token===grant?200:401,headers,body:JSON.stringify(data.token===grant?{ok:true,scope:'chapter-three-isolation-smoke',scenario:'mirror-battle'}:{ok:false})});
+   }
+   return route.abort();
+  });
+  const page=await context.newPage();page.setDefaultTimeout(25000);
+  page.on('response',response=>{if(response.url().includes('/assets/ui/chapter-three/frontier-'))artResponses.push({url:response.url(),status:response.status()});});
+  page.on('pageerror',e=>errors.push(String(e)));page.on('dialog',d=>d.accept());
+  try{
+   await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__abyssBootComplete||window.__abyssRuntimeFailure625);
+   assert.equal(await page.evaluate(()=>window.__abyssRuntimeFailure625??null),null);
+   await page.locator('#openExplore').tap();
+   const modal=page.locator('.departure-modal').last();await modal.waitFor();
+   if(!c.ending){
+    assert.equal(await modal.locator('[data-depart-tab="chapterThree"]').count(),0);assert.equal(await page.locator('[data-ch3-gm-form]').count(),0);assert.equal(requests.length,0);assert.deepEqual(artResponses,[]);
+   }else{
+    await modal.locator('[data-depart-tab="chapterThree"]').tap();
+    const form=modal.locator('[data-ch3-gm-form]'),input=form.locator('[data-ch3-gm-code]'),submit=form.locator('[data-ch3-gm-submit]');
+    assert.equal(await input.getAttribute('type'),'password');
+    const geometry=await form.evaluate(el=>({width:innerWidth,scroll:el.scrollWidth,client:el.clientWidth,right:el.getBoundingClientRect().right}));
+    assert.ok(geometry.scroll<=geometry.client+2&&geometry.right<=geometry.width+2,JSON.stringify(geometry));
+    await page.screenshot({path:path.join(OUT,label+'-form.png')});
+    await input.fill(wrongCode);await submit.tap();await page.waitForFunction(()=>document.querySelector('[data-ch3-gm-status]')?.textContent.includes('一致しません'));
+    assert.equal(await input.inputValue(),'');assert.equal(await page.locator('.practice-frame-shell450').count(),0);assert.equal(requests.length,1);
+    const parentBefore=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+    await input.fill(fixtureCode);await submit.tap();await page.locator('.practice-frame-shell450 iframe').waitFor();
+    const frame=page.frameLocator('.practice-frame-shell450 iframe');
+    await frame.locator('.explore-screen').waitFor({timeout:30000});
+    assert.match(await frame.locator('[data-ch2-help]').textContent(),/国境の入口/);
+    assert.equal(await input.inputValue(),'');
+    const child=page.frames().find(f=>f.parentFrame()===page.mainFrame());
+    assert.ok(child,'Expected isolated child');await child.waitForFunction(()=>window.__practiceReady450===true);
+    const nav=await frame.locator('.explore-nav button').evaluateAll(nodes=>nodes.map(n=>n.id));
+    assert.deepEqual(nav,['pauseParty','fieldEquipment','pauseItems','centerCamera','returnHome']);
+    const verifyArt=async kind=>{
+     const asset='assets/ui/chapter-three/frontier-'+kind+'-635.png';
+     assert.equal(await frame.locator('.explore-screen').getAttribute('data-scenery'),'chapter-three-frontier-'+kind);
+     await child.waitForFunction(asset=>performance.getEntriesByType('resource').some(r=>r.name.includes(asset)),asset,{timeout:20000});
+     assert.ok(artResponses.some(r=>r.url.includes(asset)&&r.status===200),kind+' production renderer loaded original PNG');
+     const dims=await child.evaluate(async asset=>{const image=new Image();image.src=new URL(asset,document.baseURI).href;await image.decode();return [image.naturalWidth,image.naturalHeight];},asset+'?v=3.1.314-build635');
+     assert.deepEqual(dims,[768,384]);
+     await child.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    };
+    await verifyArt('wilderness');
+    await page.screenshot({path:path.join(OUT,label+'-field.png')});
+    await frame.locator('#miniMap').tap();const map=frame.locator('.chapter-two-map-dialog');await map.waitFor();
+    await page.screenshot({path:path.join(OUT,label+'-map.png')});
+    await map.locator('[data-ch2-map-room="1"]').tap();
+    await child.waitForFunction(()=>document.querySelector('[data-ch2-help]')?.textContent.includes('石畳の分岐路'),null,{timeout:40000});
+    await verifyArt('road');await page.screenshot({path:path.join(OUT,label+'-road.png')});
+    await frame.locator('#pauseParty').tap();await frame.locator('#backFormation').tap();
+    await frame.locator('[data-ch2-help]').waitFor();assert.match(await frame.locator('[data-ch2-help]').textContent(),/石畳の分岐路/);
+    await frame.locator('#fieldEquipment').tap();await frame.locator('#backEquipmentHome').tap();
+    await frame.locator('[data-ch2-help]').waitFor();await frame.locator('#pauseItems').tap();await frame.locator('#backInventory').tap();await frame.locator('[data-ch2-help]').waitFor();
+    await frame.locator('#miniMap').tap();await map.waitFor();await map.locator('[data-ch2-map-room="2"]').tap();
+    await child.waitForFunction(()=>document.querySelector('[data-ch2-help]')?.textContent.includes('休息の泉'),null,{timeout:40000});
+    await verifyArt('spring');await page.screenshot({path:path.join(OUT,label+'-spring.png')});
+    await frame.locator('#exploreAutoToggle').tap();
+    await frame.locator('.chapter-two-reward-modal').waitFor({timeout:120000});
+    assert.match(await frame.locator('.chapter-two-reward-modal').textContent(),/検証用宝箱/);
+    await frame.locator('.game-modal').filter({hasText:'検証用スライム部隊'}).waitFor({timeout:120000});
+    await frame.locator('.game-modal').filter({hasText:'検証用スライム部隊'}).locator('[data-modal-primary]').tap();
+    await frame.locator('.battle-screen').waitFor({timeout:30000});
+    assert.match(await frame.locator('.battle-screen').textContent(),/隔離検証部隊/);
+    await frame.locator('[data-command="guard"]').waitFor();
+    await page.screenshot({path:path.join(OUT,label+'-battle.png')});
+    await frame.locator('#escapeBattle').tap();
+    await frame.locator('.battle-contribution-modal').locator('[data-modal-primary]').tap();
+    await frame.locator('.game-modal').filter({hasText:'模擬戦・撤退'}).locator('[data-modal-primary]').tap();
+    await frame.locator('.explore-screen').waitFor();
+    assert.match(await frame.locator('[data-ch2-help]').textContent(),/要塞前広場/);
+    await verifyArt('fortress');await page.screenshot({path:path.join(OUT,label+'-fortress.png')});
+    assert.equal(new Set(artResponses.filter(r=>r.status===200).map(r=>new URL(r.url).pathname)).size,4);
+    await child.evaluate(k=>{localStorage.setItem(k,'child-only-fixture');sessionStorage.setItem('child-only','test');},key);
+    const parentDuring=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);assert.deepEqual(pick(parentDuring),pick(parentBefore));
+    await frame.locator('#returnHome').tap();await page.locator('.practice-frame-shell450').waitFor({state:'detached'});
+    const parentAfter=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+    assert.deepEqual(pick(parentAfter),pick(parentBefore));assert.equal(await page.evaluate(()=>sessionStorage.getItem('child-only')),null);
+    assert.deepEqual(requests,[{path:'/chapter-three/gm-auth',keys:['code']},{path:'/chapter-three/gm-auth',keys:['code']},{path:'/chapter-three/gm-preview',keys:['token']}]);
+   }
+   assert.deepEqual(errors,[]);
+   report.checks.push({label,ok:true});
+  }catch(error){report.failures.push({label,error:String(error.stack??error),pageErrors:errors});await page.screenshot({path:path.join(OUT,'failure-'+label+'.png')}).catch(()=>{});}
+  finally{await context.close();}
+ }
+}catch(error){report.failures.push({error:String(error.stack??error)});}
+finally{await browser?.close();await new Promise(resolve=>server.close(resolve));await fs.writeFile(path.join(OUT,'report.json'),JSON.stringify(report,null,2));}
+console.log(JSON.stringify({passed:report.checks.length,failures:report.failures},null,2));assert.equal(report.failures.length,0);
