@@ -13,10 +13,26 @@ const base=d=>({x:1+d.x*unit,y:1+d.y*unit});
 const worldTheme={id:'city-aurecia649',name:'アウレシア',accent:'#c2af7d',variant:0,minimapWall:'#514636',minimapFloor:'#b3a17e',dark:'#273c2b',light:'#e3cc96',floor:'#aa9570',wall:'#534739'};
 const getDistrict=p=>CITY_DISTRICTS648.find(d=>d.x===clamp(Math.floor((p.x-1)/unit),0,4)&&d.y===clamp(Math.floor((p.y-1)/unit),0,4));
 const gateLocations={north_gate:[36,1],west_gate:[1,36],east_gate:[70,36],south_gate:[36,70],old_road:[70,65]};
-const buildingStyle={church:'church',library:'library',weapon:'forge',armor:'forge',accessory:'shop',exchange:'shop',west_market:'bakery',east_market:'shop',inn:'inn',tavern:'inn',nursery:'farm',memorial:'memorial',residence_w:'house',residence_e:'house'};
+// Authored, asymmetrical town plan. Districts are bookkeeping, not movement rooms.
+const buildings650={
+ church:[16,3,9,7,20,'church'],library:[46,3,9,6,50,'library'],
+ weapon:[2,17,7,6,5,'forge'],armor:[16,18,7,5,19,'armory'],
+ accessory:[45,17,7,6,48,'jeweler'],exchange:[60,19,8,5,64,'exchange'],
+ west_market:[17,30,6,4,20,'bakery'],east_market:[47,29,7,5,50,'shop'],
+ residence_w:[3,46,8,6,7,'house'],inn:[16,44,9,7,20,'inn'],
+ tavern:[45,45,9,5,50,'tavern'],residence_e:[60,46,8,6,64,'house'],
+ nursery:[2,59,9,6,6,'farm'],memorial:[46,58,10,8,51,'memorial']
+};
+const npcLocations650={park:[9,10],church:[22,12],north_gate:[38,4],library:[52,11],cemetery:[65,11],weapon:[10,24],armor:[23,25],north_avenue:[36,21],accessory:[53,24],exchange:[66,26],west_gate:[4,38],west_market:[24,38],plaza:[39,37],east_market:[45,38],east_gate:[67,38],residence_w:[11,53],inn:[25,52],south_avenue:[35,47],tavern:[54,52],residence_e:[59,53],nursery:[11,66],garden:[20,63],south_gate:[38,67],memorial:[55,67],old_road:[65,64]};
+const propLocations650={park:[[5,8],[9,5]],cemetery:[[62,7]],plaza:[[35,32]]};
+function paint(w,x,y,width,height,t){for(let j=y;j<y+height;j++)for(let i=x;i<x+width;i++)if(w.tiles[j]?.[i]===0)w.terrain[j][i]=t;}
+function scenery(w,id,kind,x,y,width=1,height=1,{solid=true,variant=0}={}){
+ if(solid)block(w,x,y,width,height,w.terrain[y][x]);
+ w.buildings.push({id,kind,x,y,w:width,h:height,variant});
+}
 function makeWorld(cols,rows,indoors){
  const tiles=grid(cols,rows,(x,y)=>x===0||y===0||x===cols-1||y===rows-1?1:0);
- const terrain=grid(cols,rows,(x,y)=>tiles[y][x]?'wall':indoors?'wood':((x-1)%unit>=6&&(x-1)%unit<=9||(y-1)%unit>=7&&(y-1)%unit<=10)?'road':'grass');
+ const terrain=grid(cols,rows,(x,y)=>tiles[y][x]?'wall':indoors?'wood':'grass');
  return {cols,rows,tiles,terrain,indoors,buildings:[],objects:[],theme:worldTheme,chapterTwo:true,sectionPortals:[],sections:[],bosses:[],chests:[],campaignKeys:[],enemies:[],decorations:[],exit:{x:0,y:0,active:false,locked:true},hotSpring:{x:0,y:0,active:false,hidden:true},shop:null};
 }
 function block(w,x,y,width,height,terrain){
@@ -25,49 +41,80 @@ function block(w,x,y,width,height,terrain){
 function object(w,entry){if(w.tiles[entry.y]?.[entry.x]!==0)throw Error('Invalid city object '+entry.id);w.objects.push(entry);}
 export function createCityExterior649(){
  const w=makeWorld(CITY_SIZE649,CITY_SIZE649,false);
+ // Broad cross-town avenues, narrower staggered lanes, market courts and parks.
+ for(const [x,y,width,height] of [[33,1,6,70],[1,35,70,6],[2,13,31,3],[39,12,31,3],[5,24,25,3],[41,25,29,3],[11,15,3,20],[27,15,3,20],[56,15,3,20],[13,41,3,17],[27,40,3,15],[56,40,3,18],[3,54,30,3],[39,54,30,3],[12,57,3,12],[25,56,3,14],[42,57,3,12],[57,58,3,11],[59,64,12,3]])paint(w,x,y,width,height,'road');
+ paint(w,29,28,15,15,'plaza');paint(w,15,34,13,7,'market');paint(w,44,34,14,7,'market');
+ paint(w,15,10,12,3,'stone');paint(w,45,9,12,3,'stone');paint(w,44,66,14,3,'stone');
+ for(const [x,y,width,height] of [[2,2,12,10],[58,2,12,9],[16,59,10,10]])paint(w,x,y,width,height,'garden');
  for(const d of CITY_DISTRICTS648){
   const b=base(d),data=CITY_DETAIL648[d.id],inside=CITY_INTERIORS648[d.id];
-  if(d.id==='plaza'){
-   for(let y=b.y+2;y<b.y+12;y++)for(let x=b.x+1;x<b.x+13;x++)w.terrain[y][x]='plaza';
-  }
   if(inside){
-   const building={id:d.id,label:inside.name,kind:buildingStyle[d.id]??'house',x:b.x+1,y:b.y+1,w:6,h:5};
-   block(w,building.x,building.y,building.w,building.h,'foundation');
-   const door={id:'door:'+d.id,type:'door',district:d.id,label:inside.name,x:b.x+4,y:b.y+6};
-   building.door=door;w.buildings.push(building);w.terrain[door.y][door.x]='road';object(w,door);
+   const [x,y,bw,bh,doorX,kind]=buildings650[d.id],building={id:d.id,label:inside.name,kind,x,y,w:bw,h:bh};
+   block(w,x,y,bw,bh,'foundation');
+   const door={id:'door:'+d.id,type:'door',district:d.id,label:inside.name,x:doorX,y:y+bh};
+   building.door=door;w.buildings.push(building);paint(w,door.x-1,door.y,3,2,'stone');object(w,door);
   }
-  const npc={id:'npc:'+d.id,type:'npc',district:d.id,label:data.npc[0],text:data.npc[1],x:b.x+10,y:b.y+8,kind:/魔物/.test(data.npc[0])?'monster':'human',variant:d.x+d.y*5};
-  object(w,npc);
+  const [nx,ny]=npcLocations650[d.id];
+  object(w,{id:'npc:'+d.id,type:'npc',district:d.id,label:data.npc[0],text:data.npc[1],x:nx,y:ny,kind:/魔物/.test(data.npc[0])?'monster':'human',variant:d.x+d.y*5});
   for(const [i,[id,label,description]] of (data.objects??[]).entries()){
-   const p={x:b.x+2+i*3,y:b.y+11};
-   object(w,{...p,id:'prop:'+d.id+':'+id,type:'inspect',key:id,district:d.id,label,text:description,kind:id});
-  }
-  if(['park','garden','cemetery'].includes(d.id)){
-   for(const [i,xy] of [[2,2],[5,3],[11,4]].entries()){
-    const [dx,dy]=xy,x=b.x+dx,y=b.y+dy;
-    block(w,x,y,1,1,'grass');w.buildings.push({id:'tree:'+d.id+':'+i,kind:'tree',x,y,w:1,h:1});
-   }
+   const [x,y]=propLocations650[d.id]?.[i]??[b.x+2+i*3,b.y+11];
+   object(w,{x,y,id:'prop:'+d.id+':'+id,type:'inspect',key:id,district:d.id,label,text:description,kind:id});
   }
   const route=CITY_ROUTES648.find(r=>r.gate===d.id);
-  if(route){
-   const [x,y]=gateLocations[d.id];object(w,{id:'gate:'+route.id,type:'gate',district:d.id,label:route.guardian.name,text:route.guardian.trial,x,y,kind:'guardian'});
-  }
+  if(route){const [x,y]=gateLocations[d.id];object(w,{id:'gate:'+route.id,type:'gate',district:d.id,label:route.guardian.name,text:route.guardian.trial,x,y,kind:'guardian'});}
  }
- const plaza=base(districts.get('plaza'));w.start={x:plaza.x+7,y:plaza.y+8};return w;
+ // Hand-placed greenery, market awnings and public furniture; never obscure a door.
+ for(const [i,[x,y]] of [[3,3],[7,3],[11,4],[3,10],[12,9],[18,60],[23,60],[17,67],[24,67],[60,3],[68,4],[68,9],[41,29],[30,41],[42,42],[31,46],[40,48],[29,4],[42,6],[4,29],[67,30],[4,42],[68,42]].entries())scenery(w,'tree:'+i,'tree',x,y,1,1,{variant:i%4});
+ for(const [i,[x,y]] of [[5,6],[10,7],[19,62],[22,66],[30,29],[42,29],[30,42],[42,40],[26,11],[45,12],[4,57],[10,57]].entries())scenery(w,'flowers:'+i,'flowers',x,y,2,1,{variant:i%3});
+ for(const [i,[x,y]] of [[8,9],[21,61],[31,33],[40,40],[62,9],[26,37]].entries())scenery(w,'bench:'+i,'bench',x,y,2,1);
+ for(const [i,[x,y]] of [[30,34],[41,34],[30,40],[41,41],[13,33],[58,33],[32,12],[39,53],[32,55],[39,12],[15,41],[55,41]].entries())scenery(w,'lamp:'+i,'lamp',x,y,1,1);
+ for(const [i,[x,y]] of [[15,36],[22,35],[44,35],[55,35],[25,39],[46,39]].entries())scenery(w,'stall:'+i,'stall',x,y,2,1,{variant:i%3});
+ for(const [i,[x,y]] of [[59,5],[63,4],[66,6]].entries())scenery(w,'grave:'+i,'gravestone',x,y,1,1);
+ scenery(w,'fountain-basin','basin',34,30,3,2); // the front water rim (35,32) is the inspection point
+ for(const [i,[x,y]] of [[32,1],[39,1],[1,34],[1,41],[70,34],[70,41],[32,70],[39,70],[70,63],[70,67]].entries())scenery(w,'gatepost:'+i,'gatepost',x,y,1,1);
+ for(const o of w.objects)if(w.tiles[o.y]?.[o.x]!==0)throw Error('Scenery blocks '+o.id);
+ w.start={x:36,y:37};return w;
 }
-export function createCityInterior649(id){
- const data=CITY_INTERIORS648[id];if(!data)throw Error('Unknown city building');
- const w=makeWorld(19,16,true);w.interiorId=id;w.start={x:9,y:12};
- const exit={id:'exit:'+id,type:'exit',district:id,label:'街へ戻る',x:9,y:14};object(w,exit);
- const counters=[{x:2,y:2,w:5,h:2},{x:12,y:2,w:5,h:2}];
- for(const [i,b] of counters.entries()){block(w,b.x,b.y,b.w,b.h,'wood');w.buildings.push({...b,id:'furniture:'+i,kind:id==='church'?'altar':id==='library'?'shelf':'counter'});}
- object(w,{id:'npc:inside:'+id,type:'npc',district:id,label:data.npc[0],text:data.npc[1],x:9,y:5,kind:/魔物/.test(data.npc[0])?'monster':'human',variant:3});
- for(const [i,[pid,label,description]] of (data.objects??[]).entries())object(w,{id:'prop:inside:'+id+':'+pid,type:'inspect',district:id,key:pid,label,text:description,x:4+i*10,y:5,kind:pid});
+const interiors650={
+ church:{size:[23,21],floor:'stone',fixtures:[[9,2,5,2,'altar'],[3,7,6,1,'pew'],[14,7,6,1,'pew'],[3,10,6,1,'pew'],[14,10,6,1,'pew'],[3,13,6,1,'pew'],[14,13,6,1,'pew']],npc:[11,6],props:[[11,4],[17,4]],carpet:[10,5,3,14]},
+ library:{size:[23,18],floor:'wood',fixtures:[[2,2,6,2,'shelf'],[15,2,6,2,'shelf'],[2,7,4,2,'shelf'],[17,7,4,2,'shelf'],[8,9,7,2,'table']],npc:[11,6],props:[[5,4],[18,4]]},
+ weapon:{size:[19,16],floor:'stone',fixtures:[[2,2,5,3,'forge'],[12,2,5,2,'weaponrack'],[2,8,5,2,'counter'],[13,9,4,2,'crates']],npc:[9,6],props:[[5,5]]},
+ armor:{size:[19,17],floor:'wood',fixtures:[[2,2,5,2,'armorrack'],[12,2,5,2,'armorrack'],[2,8,5,2,'counter']],npc:[9,5],props:[[14,4]]},
+ accessory:{size:[19,16],floor:'stone',fixtures:[[2,3,5,2,'jewelcase'],[12,3,5,2,'jewelcase'],[6,8,7,1,'counter']],npc:[9,6],props:[[14,5]],carpet:[8,9,3,5]},
+ exchange:{size:[19,16],floor:'wood',fixtures:[[3,3,13,2,'counter'],[2,7,3,2,'crates'],[14,7,3,2,'crates']],npc:[9,5],props:[[15,5]]},
+ west_market:{size:[19,16],floor:'wood',fixtures:[[2,2,4,3,'oven'],[12,2,5,2,'shelf'],[5,7,9,2,'counter']],npc:[9,5],props:[[4,5]]},
+ east_market:{size:[19,16],floor:'wood',fixtures:[[2,2,5,2,'shelf'],[12,2,5,3,'crates'],[3,8,5,2,'counter']],npc:[9,5],props:[[14,5]]},
+ residence_w:{size:[17,16],floor:'wood',fixtures:[[2,2,3,4,'bed'],[11,2,4,2,'shelf'],[5,7,5,2,'table']],npc:[11,7],props:[],carpet:[6,10,5,3]},
+ residence_e:{size:[18,17],floor:'wood',fixtures:[[2,2,4,3,'bed'],[11,2,5,2,'shelf'],[3,8,5,2,'table'],[13,8,2,2,'flowers']],npc:[10,6],props:[]},
+ inn:{size:[21,18],floor:'wood',fixtures:[[2,2,4,3,'bed'],[15,2,4,3,'bed'],[2,8,6,2,'counter'],[13,9,5,2,'table']],npc:[8,6],props:[[4,7]]},
+ tavern:{size:[21,18],floor:'wood',fixtures:[[2,2,7,2,'counter'],[14,2,5,2,'barrels'],[3,8,5,2,'table'],[13,8,5,2,'table'],[4,12,4,2,'table']],npc:[10,5],props:[[16,5]]},
+ nursery:{size:[21,19],floor:'garden',fixtures:[[2,2,5,2,'crates'],[14,2,5,2,'shelf'],[3,7,4,3,'pen'],[14,8,4,3,'pen']],npc:[10,5],props:[[10,9]]},
+ memorial:{size:[23,20],floor:'stone',fixtures:[[2,8,5,2,'shelf'],[16,8,5,2,'shelf'],[2,3,5,2,'shelf'],[16,3,5,2,'shelf']],npc:[11,10],props:[[5,11],[11,3]],carpet:[10,11,3,7]}
+};
+function revealArchive650(w){
+ if(w.interiorId!=='memorial'||w.archiveOpen)return;
+ w.archiveOpen=true;w.tiles[6][11]=0;w.terrain[6][11]='stone';
+ const row=CITY_INTERIORS648.memorial.objects.find(o=>o[0]==='record');
+ object(w,{id:'prop:inside:memorial:record',type:'inspect',district:'memorial',key:'record',label:row[1],text:row[2],x:11,y:3,kind:'record'});
+}
+export function createCityInterior649(id,{archiveOpen=false}={}){
+ const data=CITY_INTERIORS648[id],layout=interiors650[id];if(!data||!layout)throw Error('Unknown city building');
+ const [cols,rows]=layout.size,w=makeWorld(cols,rows,true);w.interiorId=id;w.start={x:Math.floor(cols/2),y:rows-4};
+ paint(w,1,1,cols-2,rows-2,layout.floor);
+ if(layout.carpet)paint(w,...layout.carpet,'carpet');
+ const exit={id:'exit:'+id,type:'exit',district:id,label:'街へ戻る',x:Math.floor(cols/2),y:rows-2};object(w,exit);
+ for(const [i,[x,y,bw,bh,kind]] of layout.fixtures.entries())scenery(w,'furniture:'+i,kind,x,y,bw,bh,{variant:i%3});
+ const [nx,ny]=layout.npc;object(w,{id:'npc:inside:'+id,type:'npc',district:id,label:data.npc[0],text:data.npc[1],x:nx,y:ny,kind:/魔物/.test(data.npc[0])?'monster':'human',variant:3});
+ for(const [i,[pid,label,description]] of (data.objects??[]).entries()){
+  if(id==='memorial'&&pid==='record')continue;
+  const [x,y]=layout.props[i];object(w,{id:'prop:inside:'+id+':'+pid,type:'inspect',district:id,key:pid,label,text:description,x,y,kind:pid});
+ }
+ if(id==='memorial'){block(w,1,6,cols-2,1,'wall');w.archiveOpen=false;if(archiveOpen)revealArchive650(w);}
  return w;
 }
 export function createCityRun649(){
  const world=createCityExterior649();
- return {room:0,startedAt:Date.now(),position:{...world.start},world,exterior:world,interiorId:null,visited:[getDistrict(world.start).id],entered:[],clues:[],defeated:[],quest:'unseen',auto377:false,returnPoint:null};
+ return {room:0,startedAt:Date.now(),position:{...world.start},world,exterior:world,interiorId:null,visited:[getDistrict(world.start).id],entered:[],clues:[],defeated:[],quest:'unseen',archiveOpen:false,auto377:false,returnPoint:null};
 }
 export function cityDistrict649(run){return run.interiorId?CITY_INTERIORS648[run.interiorId].name:getDistrict(run.position)?.name??'アウレシア';}
 export function cityRememberPosition649(run,p){
@@ -93,7 +140,7 @@ export function cityInteract649(run,requested){
  if(!o||!same(run.position,o))return {ok:false};
  if(o.type==='door'){
   if(run.interiorId)return {ok:false};
-  run.returnPoint={x:o.x,y:o.y+1};run.interiorId=o.district;run.world=createCityInterior649(o.district);run.room=1;run.position={...run.world.start};
+  run.returnPoint={x:o.x,y:o.y+1};run.interiorId=o.district;run.world=createCityInterior649(o.district,{archiveOpen:run.archiveOpen});run.room=1;run.position={...run.world.start};
   if(!run.entered.includes(o.district))run.entered.push(o.district);
   return {ok:true,transition:true};
  }
@@ -117,6 +164,7 @@ export function cityInteract649(run,requested){
    else if(run.quest==='found')text='首飾りはすでに拾っている。';
    else{run.quest='found';text+=' 首飾りを拾った。持ち主を探そう。'}
   }
+  if(run.interiorId==='memorial'&&o.key==='portrait'&&!run.archiveOpen){run.archiveOpen=true;revealArchive650(run.world);text+=' 額縁がわずかに動く。奥の壁が静かに開いた。';}
   if(['stone','grave','altar','painting','chronicle','shelf','portrait','record'].includes(o.key)&&!run.clues.includes(o.id))run.clues.push(o.id);
   return {ok:true,title:o.label,text};
  }
