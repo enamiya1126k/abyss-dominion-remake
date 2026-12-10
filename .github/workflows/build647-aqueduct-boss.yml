@@ -1,0 +1,25 @@
+name: Build647 aqueduct boss foundation
+on:
+  push:
+    branches: [build647-aqueduct-boss]
+permissions:
+  contents: read
+jobs:
+  boss-data:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/**
+            /tests/build647-aqueduct-boss.test.mjs
+            /assets/ui/chapter-three/boss-aqueduct-*-647.svg
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          node --check src/chapterThree/AqueductBoss647.js
+          node --test tests/build647-aqueduct-boss.test.mjs

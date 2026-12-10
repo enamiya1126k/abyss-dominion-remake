@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="crispEdges" role="img" aria-label="刻時の加速核">
+<path fill="#252638" d="M54 6h20v14h20v10h12v17h12v34h-12v17H94v10H74v14H54v-14H34V98H22V81H10V47h12V30h12V20h20z"/>
+<path fill="#55516d" d="M58 12h12v14h22v10h10v15h10v26h-10v15H92v10H70v14H58v-14H36V92H26V77H16V51h10V36h10V26h22z"/>
+<path fill="#ae9867" d="M44 26h40v9h13v14h9v30h-9v14H84v9H44v-9H31V79h-9V49h9V35h13z"/>
+<path fill="#d7c48a" d="M44 27h40v5H44zM33 36h11v5H33zM84 36h11v5H84zM24 50h6v28h-6zM98 50h6v28h-6zM44 95h40v5H44z"/>
+<path fill="#353d55" d="M48 37h32v9h11v11h5v14h-5v11H80v9H48v-9H37V71h-5V57h5V46h11z"/>
+<path fill="#8b92b2" d="M49 43h30v8h10v26H79v8H49v-8H39V51h10z"/>
+<path fill="#45465f" d="M54 48h20v8h9v16h-9v8H54v-8h-9V56h9z"/>
+<path fill="#ede0a9" d="M61 49h6v15h15v6H61zM62 42h4v7h-4zM62 80h4v6h-4zM39 62h7v4h-7zM82 62h7v4h-7z"/>
+<path fill="#a6c5c9" d="M59 14h10v10H59zM59 104h10v10H59zM17 58h8v12h-8zM103 58h8v12h-8z"/>
+</svg>
