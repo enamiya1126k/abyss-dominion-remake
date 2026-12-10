@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {chapterThreeUnlocked632,chapterThreeGateMarkup632,chapterThreeTab632} from '../src/chapterThree/ChapterThreeGate632.js';
 import {authorizeChapterThreeGm633,prepareChapterThreePreview633,bindChapterThreeGm633} from '../src/chapterThree/ChapterThreeGm633.js';
-const URL='https://stumble-mountain-lego.ngrok-free.dev',code='fixture_only_not_a_real_gm_secret_123456',token='A'.repeat(43);
+const SERVER_URL='https://stumble-mountain-lego.ngrok-free.dev',code='fixture_only_not_a_real_gm_secret_123456',token='A'.repeat(43);
 const state=(complete=true)=>({player:{inRun:false,gold:42,crystals:7},chapterTwo376:{areaClears378:{4:1}},primordial422:{cleared:true,endingRead:complete},party:['a','b'],monsters:[{id:'a',speciesId:'slime',level:50,currentHp:11,currentMp:2},{id:'b',speciesId:'fairy',level:60,currentHp:22,currentMp:3}],inventory:{potions:3},equipment:[{id:'weapon'}],settings:{autoBattle:true,exploreAutoMode:'on'},activeBattle:null});
 const statsFor=()=>({hp:100,atk:40,matk:30,def:20,mdef:10,spd:5});
 const mpFor=()=>30;
@@ -14,19 +14,19 @@ test('no third-chapter UI or preview preparation before the full Chapter II endi
 });
 test('GM auth sends only the code then the grant, not the player save; no token returned to caller',async()=>{
  const calls=[],fetchImpl=async(url,options)=>{calls.push({url,options});return calls.length===1?reply(200,{ok:true,token}):reply(200,{ok:true,scope:'chapter-three-isolation-smoke',scenario:'mirror-battle'});};
- const r=await authorizeChapterThreeGm633({code,serverUrl:URL,fetchImpl});assert.deepEqual(r,{ok:true,scenario:'mirror-battle'});assert.equal(calls.length,2);
- assert.equal(calls[0].url,URL+'/chapter-three/gm-auth');assert.equal(calls[1].url,URL+'/chapter-three/gm-preview');
+ const r=await authorizeChapterThreeGm633({code,serverUrl:SERVER_URL,fetchImpl});assert.deepEqual(r,{ok:true,scenario:'mirror-battle'});assert.equal(calls.length,2);
+ assert.equal(calls[0].url,SERVER_URL+'/chapter-three/gm-auth');assert.equal(calls[1].url,SERVER_URL+'/chapter-three/gm-preview');
  assert.deepEqual(JSON.parse(calls[0].options.body),{code});assert.deepEqual(JSON.parse(calls[1].options.body),{token});
  for(const c of calls){assert.equal(c.options.method,'POST');assert.equal(c.options.credentials,'omit');assert.equal(c.options.cache,'no-store');assert.equal(c.options.redirect,'error');assert.equal(c.options.referrerPolicy,'no-referrer');assert.equal(c.url.includes(code),false);}
 });
 test('bad credentials, stale servers, rate limits and wrong scenarios fail closed',async()=>{
- let n=0;const invalid=await authorizeChapterThreeGm633({code:'short',serverUrl:URL,fetchImpl:async()=>{n++;}});assert.equal(invalid.reason,'invalid');assert.equal(n,0);
+ let n=0;const invalid=await authorizeChapterThreeGm633({code:'short',serverUrl:SERVER_URL,fetchImpl:async()=>{n++;}});assert.equal(invalid.reason,'invalid');assert.equal(n,0);
  for(const [status,reason] of [[401,'denied'],[429,'limited'],[503,'unavailable'],[403,'unavailable']]){
-  const r=await authorizeChapterThreeGm633({code,serverUrl:URL,fetchImpl:async()=>reply(status,{ok:false})});assert.equal(r.ok,false);assert.equal(r.reason,reason);
+  const r=await authorizeChapterThreeGm633({code,serverUrl:SERVER_URL,fetchImpl:async()=>reply(status,{ok:false})});assert.equal(r.ok,false);assert.equal(r.reason,reason);
  }
  assert.equal((await authorizeChapterThreeGm633({code,serverUrl:'http://example.test',fetchImpl:async()=>{n++;}})).ok,false);
- assert.equal((await authorizeChapterThreeGm633({code,serverUrl:URL,fetchImpl:async()=>({status:200,json:async()=>{throw Error('old HTML');}})})).ok,false);
- let i=0;assert.equal((await authorizeChapterThreeGm633({code,serverUrl:URL,fetchImpl:async()=>++i===1?reply(200,{ok:true,token}):reply(200,{ok:true,scope:'wrong',scenario:'mirror-battle'})})).ok,false);
+ assert.equal((await authorizeChapterThreeGm633({code,serverUrl:SERVER_URL,fetchImpl:async()=>({status:200,json:async()=>{throw Error('old HTML');}})})).ok,false);
+ let i=0;assert.equal((await authorizeChapterThreeGm633({code,serverUrl:SERVER_URL,fetchImpl:async()=>++i===1?reply(200,{ok:true,token}):reply(200,{ok:true,scope:'wrong',scenario:'mirror-battle'})})).ok,false);
 });
 test('preview preparation clones the full save, uses existing monsters only, and keeps real state untouched',()=>{
  const source=state(),before=structuredClone(source),r=prepareChapterThreePreview633(source,{statsFor,mpFor});
@@ -42,7 +42,7 @@ function fakeForm(s,authorize,launch){
  const input={value:code},button={disabled:false},status={textContent:''};let submit;
  const form={isConnected:true,querySelector:sel=>({'[data-ch3-gm-code]':input,'[data-ch3-gm-submit]':button,'[data-ch3-gm-status]':status})[sel],addEventListener:(type,fn)=>{assert.equal(type,'submit');submit=fn;}};
  const modal={isConnected:true,querySelector:()=>form};
- bindChapterThreeGm633(modal,{getState:()=>s,canLaunch:()=>true,serverUrl:URL,authorize,launch});
+ bindChapterThreeGm633(modal,{getState:()=>s,canLaunch:()=>true,serverUrl:SERVER_URL,authorize,launch});
  return {form,modal,input,button,status,submit:()=>submit({preventDefault(){}})};
 }
 test('closing the form during authorization, changing progression, or wrong code never launches',async()=>{

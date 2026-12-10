@@ -1,0 +1,41 @@
+name: Build633 GM practice browser verification
+on:
+  push:
+    branches: [build633-chapter-three-gm]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/**
+            /index.html
+            /assets/ui/**
+            /assets/icons/**
+            /assets/fonts/**
+            /fonts/**
+            /assets/magic-circles/**
+            /assets/monsters/001_slime/**
+            /tools/build631/native-harness.mjs
+            /tools/build633/**
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y fonts-noto-cjk
+      - name: Verify real GM practice frame and parent save isolation
+        run: node --experimental-vm-modules tools/build633/browser-gm.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build633-browser
+          path: artifacts/build633-browser/
+          if-no-files-found: warn
+          retention-days: 14

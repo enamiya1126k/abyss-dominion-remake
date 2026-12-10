@@ -60,7 +60,8 @@ export function bindChapterThreeGm633(modal,{getState,canLaunch,serverUrl,launch
  let busy=false;
  form.addEventListener('submit',async event=>{
   event.preventDefault();if(busy)return;
-  const eligible=()=>modal.isConnected&&form.isConnected&&chapterThreeUnlocked632(getState())&&canLaunch();
+  const initialState=getState();
+  const eligible=()=>modal.isConnected&&form.isConnected&&getState()===initialState&&chapterThreeUnlocked632(initialState)&&canLaunch();
   if(!eligible()){input.value='';status.textContent=messages.busy;return;}
   const code=input.value;input.value='';busy=true;button.disabled=true;status.textContent='GM認証中…';
   const controller=new AbortController();
