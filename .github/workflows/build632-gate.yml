@@ -17,6 +17,7 @@ jobs:
             /src/**
             /index.html
             /world-raid-offline631-assets.json
+            /world-raid-offline631-sw.js
             /world-raid-offline632-assets.json
             /world-raid-offline632-sw.js
             /tests/build632-*.test.mjs
