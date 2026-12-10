@@ -44,8 +44,8 @@ export function moveChapterThreePreview634(run,direction){
 }
 function objective(run){
  const next=[1,3,4,2,5].find(n=>!run.visited.includes(n));
- const targetRoom=next??(!run.chest?2:!run.defeated.includes('preview-guard634')?5:null);
- return {title:targetRoom==null?'探索検証完了':next!=null?'全6区画を探索する':!run.chest?'検証用宝箱を開く':'検証部隊に挑戦',detail:'GM用の試験マップ。宝箱・戦闘・進行は本編に反映されません。',seals:2,targetRoom};
+ const targetRoom=run.visited.includes(2)&&!run.chest?2:next??(!run.chest?2:!run.defeated.includes('preview-guard634')?5:null);
+ return {title:targetRoom==null?'探索検証完了':targetRoom===2&&run.visited.includes(2)&&!run.chest?'検証用宝箱を開く':next!=null?'全6区画を探索する':!run.chest?'検証用宝箱を開く':'検証部隊に挑戦',detail:'GM用の試験マップ。宝箱・戦闘・進行は本編に反映されません。',seals:2,targetRoom};
 }
 export function settleChapterThreePreview634(run,result){
  if(result==='勝利'&&!run.defeated.includes('preview-guard634'))run.defeated.push('preview-guard634');
@@ -53,7 +53,7 @@ export function settleChapterThreePreview634(run,result){
  run.auto377=false;
 }
 export const CHAPTER_THREE_PREVIEW_PROFILE634=Object.freeze({
- chapterLabel:'第3章・GM',run:state=>null,area:()=>PREVIEW_AREA634,
+ chapterLabel:'第3章・GM',area:()=>PREVIEW_AREA634,
  rooms:()=>PREVIEW_AREA634.rooms,encounters:ENCOUNTERS,world:chapterThreePreviewWorld634,theme:previewTheme,
  objective,progress:run=>Math.round((run.visited.length+Number(run.chest)+Number(run.defeated.length>0))/8*100),
  autoTarget:(run,objects,targetRoom)=>{
