@@ -293,6 +293,12 @@ function inspectArt658(q,o){
   return true;
  }
  if(['painting','portrait','notice','rates','record'].includes(k)){fill(q,3,2,18,20,'#4c3628');fill(q,4,3,16,18,'#bd9e6c');fill(q,6,5,12,14,k==='record'?'#675450':'#a69980');if(k==='portrait'||k==='painting'){fill(q,10,7,4,5,'#cdb594');poly(q,[[7,17],[9,12],[15,12],[18,17]],'#625165');}else if(k==='record'){poly(q,[[7,7],[17,7],[17,17],[12,14],[7,17]],'#794b54');fill(q,11,8,2,5,'#c5ac70');}else for(let j=8;j<18;j+=3)fill(q,8,j,8-(j%2),1,'#75624d');return true;}
+ if(k==='prayer_record'){
+  fill(q,2,17,20,5,'#655d55');fill(q,4,15,16,3,'#c9bca4');
+  poly(q,[[5,7],[19,7],[21,15],[3,15]],'#d8c9a1');fill(q,5,7,14,1,'#f3e2b8');fill(q,11,8,1,6,'#9a835e');
+  for(let j=9;j<=13;j+=2){fill(q,6,j,4,1,'#74614d');fill(q,13,j,5,1,'#74614d');}
+  return true;
+ }
  if(['chronicle','guestbook','shelf'].includes(k)){woodTop658(q,2,12,20,10);book658(q,7,8,k==='guestbook'?'#7a5050':'#5d6b62');return true;}
  if(k==='cargo'){woodTop658(q,4,9,16,13);line(q,6,11,18,20,'#503729');line(q,18,11,6,20,'#b39465');fill(q,10,13,4,3,'#d2bf92');return true;}
  if(k==='altar'){fill(q,4,16,16,6,'#797267');fill(q,5,14,14,3,'#c6bba3');poly(q,[[12,3],[16,8],[14,12],[18,14],[6,14],[10,12],[8,8]],'#d0c7b4');return true;}
