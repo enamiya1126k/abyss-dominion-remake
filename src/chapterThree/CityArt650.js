@@ -1,4 +1,4 @@
-// Original pixel-art atlas generated in memory. No remote images or shared assets.
+// Chapter III city-only textures and bounded raster ground cache.
 // Geometry uses the same collision footprints as CityWorld649.
 const P=16;
 const terrainCache=new Map(),spriteCache=new Map();
@@ -7,7 +7,7 @@ const TERRAIN_CACHE_LIMIT658=512,SPRITE_CACHE_LIMIT658=96;
 function cacheRead658(cache,key){if(!cache.has(key))return undefined;const value=cache.get(key);cache.delete(key);cache.set(key,value);return value;}
 function cacheWrite658(cache,key,value,limit){cache.delete(key);cache.set(key,value);while(cache.size>limit)cache.delete(cache.keys().next().value);}
 const color={grass:['#566943','#65794b','#788957','#829361'],garden:['#4f6743','#617e49','#758c56','#93a66c'],road:['#867a65','#a2967d','#b5aa90','#c5b99c'],plaza:['#9b8b70','#b1a084','#c3b396','#d0c3a6'],market:['#8f8068','#aa997c','#bdac91','#c7b69a'],stone:['#817b6c','#9d9788','#b2ac9a','#c2bba9'],wood:['#71553e','#927050','#a9815c','#bc9970'],foundation:['#524b3e','#655b49','#746653','#938269'],wall:['#514a40','#655c4d','#827566','#a0927e'],carpet:['#68443c','#84574c','#a37055','#c0a36f']};
-const roofs={church:['#354c56','#53717a','#789099'],library:['#593f37','#84584a','#a4775f'],forge:['#42454a','#626569','#85837b'],armory:['#475058','#667782','#8c979c'],jeweler:['#55445c','#776382','#9f829f'],exchange:['#57634d','#76816a','#a0a47a'],bakery:['#7c473b','#a7624e','#c58b6b'],shop:['#5b5246','#8b6b50','#b08d66'],inn:['#634a38','#8a6547','#b18760'],tavern:['#59443b','#79584b','#a57960'],farm:['#526044','#738052','#9a9c63'],memorial:['#454f55','#69777d','#929da0'],house:['#6d4f3e','#987154','#be9673'],guidehall:['#3e5963','#577f89','#8da5a4'],guardhall:['#59413a','#826051','#b48f73']};
+const roofs={church:['#354c56','#53717a','#789099'],library:['#593f37','#84584a','#a4775f'],forge:['#42454a','#626569','#85837b'],armory:['#475058','#667782','#8c979c'],jeweler:['#55445c','#776382','#9f829f'],exchange:['#57634d','#76816a','#a0a47a'],bakery:['#803e2b','#b85c3d','#df9460'],shop:['#6d4230','#a6663b','#d39c64'],inn:['#35516d','#4c7396','#86a6bf'],tavern:['#703b32','#a44d3b','#cc8260'],farm:['#526044','#738052','#9a9c63'],memorial:['#454f55','#69777d','#929da0'],house:['#703f2b','#ab5b36','#d68c52'],guidehall:['#3e5963','#577f89','#8da5a4'],guardhall:['#59413a','#826051','#b48f73']};
 const names={forge:'weapon',armory:'armor',jeweler:'jewel',exchange:'coin',bakery:'bread',shop:'crate',inn:'bed',tavern:'mug',farm:'leaf',memorial:'book',library:'book',church:'cross',guidehall:'book',guardhall:'armor'};
 const interior=new Set(['counter','shelf','altar','pew','table','bed','weaponrack','armorrack','jewelcase','crates','barrels','oven','pen','forge']);
 function canvas(w,h){const a=document.createElement('canvas');a.width=w;a.height=h;return a;}
@@ -57,7 +57,8 @@ const roomPalettes658=Object.freeze({
  nursery:{garden:['#354d37','#56774c','#75935d','#9bb078']},
  memorial:{stone:['#343d45','#626b71','#90999d','#b9b9a7'],carpet:['#34313d','#534450','#88716c','#bca677']}
 });
-export function cityArtPalette658(terrain,room=null){return roomPalettes658[room]?.[terrain]??color[terrain]??color.grass;}
+const outdoorPalette667=Object.freeze({grass:['#386030','#598a3d','#6d9c45','#91b35b'],garden:['#345a34','#578343','#719e4b','#9eb763'],road:['#a39276','#c7b69a','#d2c4a9','#e1d2b6'],plaza:['#a8997c','#cfc0a1','#d9cbb0','#e9dbbd'],market:['#9e8b70','#c5b394','#d1c0a0','#e0cbaa'],stone:['#8d8171','#b7ae9b','#c6bdaa','#dfd4bc']});
+export function cityArtPalette658(terrain,room=null){return roomPalettes658[room]?.[terrain]??(!room?outdoorPalette667[terrain]:null)??color[terrain]??color.grass;}
 export function cityTile650(c,t,x,y,s,wx,wy,room=null){
  const variant=Math.floor(rnd(wx,wy)*24),phase=((wx%4)+4)%4,key=[t,room??'outside',variant,phase,wy%2].join(':');
  let a=cacheRead658(terrainCache,key);
@@ -65,7 +66,7 @@ export function cityTile650(c,t,x,y,s,wx,wy,room=null){
   const n=TILE_PIXELS658;a=canvas(n,n);const q=a.getContext('2d'),p=cityArtPalette658(t,room);
   fill(q,0,0,n,n,p[1]);
   if(['road','plaza','market','stone','wall','foundation'].includes(t)){
-   const row=t==='plaza'?8:t==='wall'?8:8,brick=t==='stone'&&room?16:t==='plaza'?16:12;
+   const row=8,brick=!room&&['road','plaza','market'].includes(t)?16:t==='stone'&&room?16:t==='plaza'?16:12;
    for(let yy=0;yy<n;yy+=row){
     const offset=((Math.floor((wy*n+yy)/row)%2)*Math.floor(brick/2)+phase*n)%brick;
     for(let xx=-offset;xx<n;xx+=brick){
@@ -96,11 +97,47 @@ export function cityTile650(c,t,x,y,s,wx,wy,room=null){
  }
  c.imageSmoothingEnabled=false;c.drawImage(a,Math.floor(x),Math.floor(y),Math.ceil(s)+1,Math.ceil(s)+1);
 }
+
+// Build667: composite reusable static ground images in 8x8 chunks.
+// Keep native world geometry authoritative. High resolution is bounded to
+// 32 chunks; zoomed-out views use at most 81 smaller chunks.
+const GROUND_CHUNK667=8;
+export function createCityGround667(){return {world:null,source:0,revision:'',chunks:new Map()};}
+export function drawCityGround667(c,w,p,s,{minX,minY,maxX,maxY},cache){
+ const size=GROUND_CHUNK667,x0=Math.floor(minX/size),y0=Math.floor(minY/size),x1=Math.floor(maxX/size),y1=Math.floor(maxY/size);
+ const visible=(x1-x0+1)*(y1-y0+1),source=s>=24&&visible<=32?32:16,limit=source===32?32:81;
+ const revision=String(Boolean(w.archiveOpen))+':'+String(Boolean(w.prayerOpen665));
+ if(cache.world!==w||cache.source!==source||cache.revision!==revision){
+  cache.chunks.clear();cache.world=w;cache.source=source;cache.revision=revision;
+ }
+ const grass=t=>t==='grass'||t==='garden',paving=t=>t==='road'||t==='plaza'||t==='market'||t==='stone';
+ for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){
+  const wx=cx*size,wy=cy*size,cols=Math.min(size,w.cols-wx),rows=Math.min(size,w.rows-wy),key=cx+':'+cy;
+  if(cols<=0||rows<=0)continue;
+  let a=cacheRead658(cache.chunks,key);
+  if(!a){
+   a=canvas(cols*source,rows*source);const q=a.getContext('2d');q.imageSmoothingEnabled=false;
+   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)cityTile650(q,w.terrain[wy+y][wx+x],x*source,y*source,source,wx+x,wy+y,w.interiorId??null);
+   if(!w.indoors)for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const tx=wx+x,ty=wy+y;if(!grass(w.terrain[ty]?.[tx]))continue;
+    const px=x*source,py=y*source,th=Math.max(1,Math.floor(source/16)),edge='#b2a082',shade='#786c55';
+    if(paving(w.terrain[ty-1]?.[tx])){fill(q,px,py,source,th,edge);fill(q,px,py+th,source,1,shade);}
+    if(paving(w.terrain[ty+1]?.[tx]))fill(q,px,py+source-th,source,th,edge);
+    if(paving(w.terrain[ty]?.[tx-1]))fill(q,px,py,th,source,edge);
+    if(paving(w.terrain[ty]?.[tx+1]))fill(q,px+source-th,py,th,source,edge);
+   }
+   cacheWrite658(cache.chunks,key,a,limit);
+  }
+  const start=p(wx,wy),end=p(wx+cols,wy+rows),dx=Math.floor(start.x),dy=Math.floor(start.y),dw=Math.floor(end.x)-dx,dh=Math.floor(end.y)-dy;
+  if(dw>0&&dh>0){c.imageSmoothingEnabled=false;c.drawImage(a,dx,dy,dw,dh);}
+ }
+}
+
 function tree(q,w,h,variant){
  const cx=w/2,base=42;fill(q,cx-5,base-3,13,4,'#2e3f2e88');fill(q,cx-2,base-15,5,15,'#6d4e34');fill(q,cx-1,base-15,1,14,'#b28b58');
- const colors=['#304a34','#45643c','#587b45','#73914d','#90a65f'];
+ const colors=['#244c2d','#366633','#568b3a','#79a847','#a8c965'];
  for(let i=0;i<38;i++){const a=rnd(i,variant)*Math.PI*2,r=Math.sqrt(rnd(i+99,variant))*13,xx=Math.round(cx+Math.cos(a)*r),yy=Math.round(base-21+Math.sin(a)*r*.78);fill(q,xx-3,yy-3,6,6,colors[Math.min(4,Math.floor((1-r/16)*3+rnd(i,variant+3)*2))]);}
- for(let i=0;i<18;i++){const xx=cx-10+Math.floor(rnd(i,variant+5)*20),yy=base-30+Math.floor(rnd(i+50,variant)*17);fill(q,xx,yy,2,1,'#9baa6b');}
+ for(let i=0;i<18;i++){const xx=cx-10+Math.floor(rnd(i,variant+5)*20),yy=base-30+Math.floor(rnd(i+50,variant)*17);fill(q,xx,yy,2,1,'#b4d47a');}
 }
 function house(q,b,w,h,pad){
  const x=pad,y=pad+10,bw=b.w*P,bh=b.h*P,front=y+bh-25,colors=roofs[b.kind]??roofs.house;
@@ -113,7 +150,7 @@ function house(q,b,w,h,pad){
  fill(q,x-3,front-2,bw+6,3,'#44372e');fill(q,x-2,front-3,bw+4,1,colors[2]);
  const door=pad+(b.door.x-b.x)*P;
  fill(q,door+1,front+6,14,18,'#483c32');fill(q,door+3,front+7,10,16,'#805b3e');fill(q,door+7,front+7,1,16,'#b18a59');fill(q,door+11,front+15,2,2,'#d6b968');fill(q,door,front+23,16,2,'#d0b99a');
- for(let xx=x+9;xx<x+bw-8;xx+=23){if(Math.abs(xx-(door+8))<15)continue;fill(q,xx-1,front+5,13,13,'#57493b');fill(q,xx+1,front+6,9,9,b.kind==='church'?'#738da3':'#9dabb0');fill(q,xx+5,front+6,1,9,'#52493f');fill(q,xx+1,front+10,9,1,'#52493f');fill(q,xx-2,front+18,15,2,'#cfbba1');}
+ for(let xx=x+9;xx<x+bw-8;xx+=23){if(Math.abs(xx-(door+8))<15)continue;fill(q,xx-1,front+5,13,13,'#57493b');fill(q,xx+1,front+6,9,9,b.kind==='church'?'#738da3':'#e4b972');fill(q,xx+5,front+6,1,9,'#52493f');fill(q,xx+1,front+10,9,1,'#52493f');fill(q,xx-2,front+18,15,2,'#cfbba1');}
  if(['house','inn','tavern','farm','bakery'].includes(b.kind)){const chimney=x+bw-20;stone(q,chimney,y+10,11,17,5);fill(q,chimney-1,y+8,13,3,'#54463a');}
  if(b.kind==='church'){
   const mid=x+bw/2;stone(q,mid-12,y-12,24,29,11);poly(q,[[mid-15,y-12],[mid,y-28],[mid+15,y-12]],colors[0]);fill(q,mid-1,y-35,3,10,'#ddc791');fill(q,mid-5,y-32,11,2,'#ddc791');fill(q,mid-4,y-8,8,12,'#342e35');fill(q,mid-2,y-6,4,8,'#b68b62');
@@ -228,7 +265,7 @@ function scenery(q,b,w,h,pad){
  }
  if(b.kind==='stall'){
   fill(q,x+1,y+2,bw-2,bh-1,'#725235');woodTop658(q,x+1,y+4,bw-2,Math.max(7,bh-6),b.variant??0);
-  const cloth=['#92564b','#607b73','#766387'][b.variant??0],light=['#c58670','#9bad99','#aa94ba'][b.variant??0];
+  const cloth=['#af453b','#3a8391','#76579d'][b.variant??0],light=['#e69072','#81b6bf','#bca0d1'][b.variant??0];
   for(let i=0;i<bw;i+=5){fill(q,x+i,y-9,Math.min(5,bw-i),10,i%10===0?cloth:'#cabb99');fine658(q,x+i,y-8,Math.min(4,bw-i),.5,i%10===0?light:'#e0d1aa');}
   fill(q,x,y+1,bw,2,'#594637');fill(q,x+2,y-7,2,bh+5,'#705538');fill(q,x+bw-4,y-7,2,bh+5,'#705538');
   for(let i=5;i<bw-4;i+=8){fill(q,x+i,y+5,6,5,'#765538');fill(q,x+i+1,y+6,4,3,['#bc9f62','#b67657','#8a9d64'][Math.floor(i/8)%3]);fine658(q,x+i+2,y+6,2,.5,'#ded0a5');}
@@ -236,8 +273,8 @@ function scenery(q,b,w,h,pad){
  }
  if(b.kind==='basin'){
   const cy=y+bh*.49,cx=x+bw/2;const ellipse=(rx,ry,dy,k)=>{q.fillStyle=k;q.beginPath();q.ellipse(cx,cy+dy,Math.max(1,rx),Math.max(1,ry),0,0,Math.PI*2);q.fill();};
-  ellipse(bw/2-1,bh/2-1,2,'#4b4c43');ellipse(bw/2-2,bh/2-2,0,'#bcb2a0');ellipse(bw/2-5,bh/2-5,0,'#686f68');ellipse(bw/2-7,bh/2-7,0,'#4b7881');
-  for(let i=0;i<9;i++){const xx=cx-bw*.27+rnd(i,6)*bw*.54,yy=cy-bh*.2+rnd(i+20,5)*bh*.4;fine658(q,xx,yy,2+rnd(i,10)*3,.5,'#92bdba');}
+  ellipse(bw/2-1,bh/2-1,2,'#4b4c43');ellipse(bw/2-2,bh/2-2,0,'#bcb2a0');ellipse(bw/2-5,bh/2-5,0,'#686f68');ellipse(bw/2-7,bh/2-7,0,'#377da5');
+  for(let i=0;i<9;i++){const xx=cx-bw*.27+rnd(i,6)*bw*.54,yy=cy-bh*.2+rnd(i+20,5)*bh*.4;fine658(q,xx,yy,2+rnd(i,10)*3,.5,'#a9dded');}
   ellipse(5,3,-1,'#a19b8e');fill(q,cx-2,cy-11,4,10,'#c1b9a4');fill(q,cx-4,cy-12,8,2,'#d4c8ae');fine658(q,cx-1,cy-10,.5,8,'#eee3c5');fine658(q,cx+3,cy-8,.5,9,'#b2d1cb');return;
  }
  if(b.kind==='gatepost'||b.kind==='gravestone'){
