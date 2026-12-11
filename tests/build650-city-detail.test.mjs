@@ -184,3 +184,24 @@ test('Build662 training caps at Lv10, prorates final step, rejects unknown skill
  state.player.crystals=1;const v=cityTrainingQuote662(state,run,boot,req);assert.ok(cityTrainingApply662(state,run,boot,req,v.signature).ok);assert.equal(cityTrainingQuote662(state,run,boot,req).reason,'max');
  state.monsters[0]=source.monsters[0];assert.equal(cityTrainingQuote662(state,run,boot,req).ok,false);
 });
+
+test('Build663 bakery delivery: physical contact, no sequence skipping, reporting exactly once, fresh-run reset and independent quests',()=>{
+ const run=createCityRun649();
+ const touch=id=>{const o=run.world.objects.find(o=>o.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));const result=cityInteract649(run,o);assert.ok(result.ok);return result;};
+ const enter=id=>{if(run.interiorId)touch('exit:'+run.interiorId);assert.ok(touch('door:'+id).transition);};
+ const board=()=>{enter('north_avenue');return touch('prop:inside:north_avenue:notice').text;};
+ assert.match(board(),/焼きたての届け物：未発見/);assert.equal(run.delivery663,'unseen');
+ enter('residence_e');touch('npc:inside:residence_e');assert.equal(run.delivery663,'unseen');
+ enter('west_market');const owner=run.world.objects.find(o=>o.id==='npc:inside:west_market');
+ assert.equal(cityInteract649(run,owner).ok,false);assert.equal(run.delivery663,'unseen');
+ touch('prop:inside:west_market:oven');assert.equal(run.delivery663,'unseen');
+ assert.match(touch(owner.id).text,/依頼開始/);assert.equal(run.delivery663,'carrying');
+ assert.doesNotMatch(touch(owner.id).text,/依頼完了/);assert.equal(run.delivery663,'carrying');
+ assert.match(board(),/配達中・東住宅街の民家/);
+ enter('residence_e');assert.match(touch('npc:inside:residence_e').text,/依頼更新/);assert.equal(run.delivery663,'delivered');
+ assert.doesNotMatch(touch('npc:inside:residence_e').text,/依頼更新/);assert.match(board(),/報告待ち/);
+ enter('west_market');assert.match(touch(owner.id).text,/依頼完了/);assert.equal(run.delivery663,'complete');
+ assert.doesNotMatch(touch(owner.id).text,/依頼完了/);assert.match(board(),/焼きたての届け物：完了/);
+ assert.equal(run.quest,'unseen');assert.equal(run.archiveOpen,false);assert.deepEqual(run.clues,[]);
+ assert.equal(createCityRun649().delivery663,'unseen');
+});

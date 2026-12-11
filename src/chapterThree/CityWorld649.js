@@ -142,7 +142,7 @@ export function createCityInterior649(id,{archiveOpen=false}={}){
 }
 export function createCityRun649(){
  const world=createCityExterior649();
- return {room:0,startedAt:Date.now(),position:{...world.start},world,exterior:world,interiorId:null,visited:[getDistrict(world.start).id],entered:[],clues:[],defeated:[],quest:'unseen',archiveOpen:false,residentTalks659:{},auto377:false,returnPoint:null};
+ return {room:0,startedAt:Date.now(),position:{...world.start},world,exterior:world,interiorId:null,visited:[getDistrict(world.start).id],entered:[],clues:[],defeated:[],quest:'unseen',delivery663:'unseen',archiveOpen:false,residentTalks659:{},auto377:false,returnPoint:null};
 }
 export function cityDistrict649(run){return run.interiorId?CITY_INTERIORS648[run.interiorId].name:getDistrict(run.position)?.name??'アウレシア';}
 export function cityRememberPosition649(run,p){
@@ -163,6 +163,35 @@ export function cityTarget649(run,goal){
  const b=w.buildings.find(b=>b.door&&goal.x>=b.x&&goal.x<b.x+b.w&&goal.y>=b.y&&goal.y<b.y+b.h);
  return b?.door??null;
 }
+// A small errand entirely inside the GM city run. Never grant persistent items or currency.
+function deliveryDialogue663(run,o,text){
+ if(run.interiorId==='west_market'&&o.id==='npc:inside:west_market'){
+  switch(run.delivery663){
+   case 'carrying':return '東住宅街の民家に焼きたてのパンを届けてくれ。家の中にいる住民に渡せば大丈夫だ。';
+   case 'delivered':
+    run.delivery663='complete';
+    return '届けてくれたのか！ ありがとう。あの家とはずいぶん長い付き合いでね。人間も魔物も、同じ窯のパンを食べる仲間さ。\n【依頼完了】焼きたての届け物';
+   case 'complete':return '今日もいい香りだろう？ 今度は君たちの分も焼いておくよ。';
+   default:
+    run.delivery663='carrying';
+    return text+'\n東住宅街の民家へパンを届けたいんだが、窯から離れられなくてね。家の中の住民に渡してくれないか？\n【依頼開始】焼きたての届け物';
+  }
+ }
+ if(run.interiorId==='residence_e'&&o.id==='npc:inside:residence_e'){
+  if(run.delivery663==='carrying'){
+   run.delivery663='delivered';
+   return 'まあ、あのパン屋さんのパン！ いつも届けてくれるんです。お礼を伝えてくださいね。\n【依頼更新】パン屋の職人に報告しよう。';
+  }
+  if(run.delivery663==='delivered'||run.delivery663==='complete')return 'おいしいパンをありがとう。子供も喜んでいますよ。';
+  return text+' 西商店街のパン屋さんは、子供の頃からの友達なんです。';
+ }
+ return text;
+}
+export function cityQuestJournal663(run){
+ const necklace=({unseen:'未発見',accepted:'探索中・公園を調べる',found:'発見済み・持ち主に返す',complete:'完了'})[run.quest]??'未発見';
+ const delivery=({unseen:'未発見・西商店街のパン屋',carrying:'配達中・東住宅街の民家',delivered:'報告待ち・西商店街のパン屋',complete:'完了'})[run.delivery663]??'未発見';
+ return '【街の依頼記録】\n落とし物の首飾り：'+necklace+'\n焼きたての届け物：'+delivery;
+}
 export function cityInteract649(run,requested){
  const o=run.world.objects.find(o=>o.id===requested?.id);
  if(!o||!same(run.position,o))return {ok:false};
@@ -179,7 +208,7 @@ export function cityInteract649(run,requested){
  const workshop661=['weapon','armor','accessory'].includes(run.interiorId)&&((o.type==='npc'&&o.id==='npc:inside:'+run.interiorId)||(o.type==='inspect'&&o.key===({weapon:'forge',armor:'armor_rack',accessory:'display'})[run.interiorId]))?run.interiorId:null;
  const service662=['exchange','nursery'].includes(run.interiorId)&&((o.type==='npc'&&o.id==='npc:inside:'+run.interiorId)||(o.type==='inspect'&&o.key===({exchange:'rates',nursery:'training'})[run.interiorId]))?run.interiorId:null;
  if(o.type==='npc'){
-  let text=residentDialogue659(run,o);
+  let text=deliveryDialogue663(run,o,residentDialogue659(run,o));
   if(!run.interiorId&&o.id==='npc:residence_w'){
    if(run.quest==='found'){run.quest='complete';text='まあ、私の首飾り！ ありがとう。本当に大切なものだったの。'}
    else if(run.quest==='complete')text='この間は本当にありがとうね。';
@@ -189,6 +218,7 @@ export function cityInteract649(run,requested){
  }
  if(o.type==='inspect'){
   let text=o.text;
+  if(run.interiorId==='north_avenue'&&o.id==='prop:inside:north_avenue:notice')text+='\n'+cityQuestJournal663(run);
   if(o.key==='root'){
    if(run.quest==='complete')text='木の根元には、もう何も落ちていない。';
    else if(run.quest==='found')text='首飾りはすでに拾っている。';

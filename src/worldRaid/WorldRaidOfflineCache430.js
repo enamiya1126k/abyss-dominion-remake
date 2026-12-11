@@ -3,7 +3,7 @@ import {monsterVisual} from '../ui/MonsterVisual.js';
 import {raidSpriteBase} from '../core/RaidPresentation.js';
 let pendingPreparation621=null;
 const supported621=()=>typeof navigator!=='undefined'&&Boolean(navigator.serviceWorker)&&typeof MessageChannel!=='undefined';
-const OFFLINE_BUILD622=662;
+const OFFLINE_BUILD622=663;
 const FAILURE_STAGES622=new Set(['registration','worker-message','worker-timeout','manifest-fetch','manifest-http','manifest-json','manifest-validate','manifest-normalize','cache-open','marker-delete','asset-match','asset-fetch','asset-http','asset-put','marker-put','marker-read','marker-json','preparation']);
 function diagnosticPath622(value,baseUrl){
  if(typeof value!=='string'||!value.trim()||typeof URL==='undefined')return '';
@@ -43,7 +43,7 @@ function timeout621(promise,ms,error,onTimeout){
 async function registration621(){
  try{
   const registration=await timeout621(navigator.serviceWorker.ready,8000,failure622('registration',{name:'TimeoutError',message:'Service worker readiness timed out'},{message:'オフライン保存の準備ができません。画面を再読み込みしてください。'}));
-  if(!registration.active?.scriptURL?.endsWith('/world-raid-offline662-sw.js'))throw failure622('registration',{name:'WorkerVersionError',message:'Active offline worker does not match Build 662'},{path:registration.active?.scriptURL});
+  if(!registration.active?.scriptURL?.endsWith('/world-raid-offline663-sw.js'))throw failure622('registration',{name:'WorkerVersionError',message:'Active offline worker does not match Build 663'},{path:registration.active?.scriptURL});
   return registration;
  }catch(error){throw error?.offlineFailure622?error:failure622('registration',error);}
 }
@@ -68,7 +68,7 @@ export async function offlineCacheState621(){
 async function prepare621(){
  if(!supported621())return {reload:false};
  const registration=await registration621(),abort=typeof AbortController!=='undefined'?new AbortController():null;
- const manifest='./world-raid-offline662-assets.json';
+ const manifest='./world-raid-offline663-assets.json';
  const urls=await timeout621((async()=>{
   let stage='manifest-fetch',status=null;
   try{
