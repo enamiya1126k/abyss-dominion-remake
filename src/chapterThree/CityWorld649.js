@@ -124,7 +124,13 @@ function revealArchive650(w){
  const row=CITY_INTERIORS648.memorial.objects.find(o=>o[0]==='record');
  object(w,{id:'prop:inside:memorial:record',type:'inspect',district:'memorial',key:'record',label:row[1],text:row[2],x:11,y:3,kind:'record'});
 }
-export function createCityInterior649(id,{archiveOpen=false}={}){
+// The church contains a sealed alcove; only this local city run can open it.
+function revealPrayer665(w){
+ if(w.interiorId!=='church'||w.prayerOpen665)return;
+ w.prayerOpen665=true;w.tiles[4][18]=0;w.terrain[4][18]='stone';
+ object(w,{id:'prop:inside:church:prayer_record',type:'inspect',district:'church',key:'prayer_record',label:'古い祈りの記録',text:'古い紙に、人間と魔物の名が並んでいる。異なる文字で、同じ言葉が繰り返されている。\n「どうか、明日を迎えられますように。」',x:20,y:2,kind:'prayer_record'});
+}
+export function createCityInterior649(id,{archiveOpen=false,prayerOpen665=false}={}){
  const data=CITY_INTERIORS648[id],layout=interiors650[id];if(!data||!layout)throw Error('Unknown city building');
  const [cols,rows]=layout.size,w=makeWorld(cols,rows,true);w.interiorId=id;w.start={x:Math.floor(cols/2),y:rows-4};
  paint(w,1,1,cols-2,rows-2,layout.floor);
@@ -137,12 +143,17 @@ export function createCityInterior649(id,{archiveOpen=false}={}){
   const [x,y]=layout.props[i];object(w,{id:'prop:inside:'+id+':'+pid,type:'inspect',district:id,key:pid,label,text:description,x,y,kind:pid});
  }
  if(id==='memorial'){block(w,1,6,cols-2,1,'wall');w.archiveOpen=false;if(archiveOpen)revealArchive650(w);}
+ if(id==='church'){
+  block(w,18,1,4,1,'wall');block(w,18,5,4,1,'wall');
+  block(w,18,2,1,3,'wall');block(w,21,2,1,3,'wall');
+  w.prayerOpen665=false;if(prayerOpen665)revealPrayer665(w);
+ }
  addResidents659(w,CITY_RESIDENTS659.indoor.filter(r=>r.district===id));
  return w;
 }
 export function createCityRun649(){
  const world=createCityExterior649();
- return {room:0,startedAt:Date.now(),position:{...world.start},world,exterior:world,interiorId:null,visited:[getDistrict(world.start).id],entered:[],clues:[],defeated:[],quest:'unseen',delivery663:'unseen',rumor664:'unseen',archiveOpen:false,residentTalks659:{},auto377:false,returnPoint:null};
+ return {room:0,startedAt:Date.now(),position:{...world.start},world,exterior:world,interiorId:null,visited:[getDistrict(world.start).id],entered:[],clues:[],defeated:[],quest:'unseen',delivery663:'unseen',rumor664:'unseen',history665:'unseen',archiveOpen:false,residentTalks659:{},auto377:false,returnPoint:null};
 }
 export function cityDistrict649(run){return run.interiorId?CITY_INTERIORS648[run.interiorId].name:getDistrict(run.position)?.name??'アウレシア';}
 export function cityRememberPosition649(run,p){
@@ -211,18 +222,59 @@ function rumorDialogue664(run,o,text){
  if(run.interiorId==='inn'&&o.id==='npc:inside:inn'&&run.rumor664==='heard')return text+'\n港の船乗りの記録なら宿帳に残っていますよ。';
  return text;
 }
+// Evidence is gathered by actual inspection, in any order. Do not change existing lore flags.
+const historyClues665=Object.freeze([
+ ['prop:inside:church:altar','教会の母神像の台座'],
+ ['prop:inside:church:painting','教会の古い祭壇画'],
+ ['prop:inside:library:chronicle','図書館の古い年代記'],
+ ['prop:inside:memorial:record','旧記念館の奥の軍旗']
+]);
+const missingHistory665=run=>historyClues665.filter(([id])=>!run.clues.includes(id));
+function historyDialogue665(run,o,text){
+ if(o.id==='npc:inside:church'&&run.interiorId==='church'){
+  if(run.history665==='complete')return text+'\nあの祈りを忘れないでください。昔の人々も、明日を願っていたのですね。';
+  if(run.history665==='opened')return text+'\n祭壇画の右手に、小さな保管室が開いています。中の記録をご覧ください。';
+  if(run.history665==='authorized')return text+'\n母神像の台座をもう一度調べてください。';
+  const missing=missingHistory665(run),first=run.history665==='unseen';
+  if(!missing.length){
+   run.history665='authorized';
+   return text+'\nその四つの史料を照らし合わせると、台座の窪みに合う印の形が分かります。私が持つ古い印をお貸ししましょう。台座を調べてください。\n【史料照合完了】';
+  }
+  run.history665='researching';
+  return text+'\n教会に封じられた古い記録があります。四つの史料を調べて、私に話してください。\n'+(first?'【調査開始】封じられた祈り\n':'')+'未確認：'+missing.map(([,name])=>name).join('、');
+ }
+ if(o.id==='npc:inside:library'&&run.interiorId==='library'&&run.history665==='researching')
+  return text+'\n同じ出来事でも、立場によって書き方が異なります。年代記に残る印にも注目してみてください。';
+ if(o.id==='prop:inside:church:altar'&&run.interiorId==='church'){
+  if(run.history665==='authorized'){
+   revealPrayer665(run.world);run.history665='opened';
+   return text+'\n司祭から借りた印が窪みに合った。祭壇画の右側の壁が静かに開いた。\n【隠し区画発見】';
+  }
+  if(run.history665==='opened'||run.history665==='complete')return text+'\n台座の仕掛けは解除されている。';
+ }
+ if(o.id==='prop:inside:church:prayer_record'&&run.interiorId==='church'&&run.world.prayerOpen665){
+  if(run.history665==='opened'){run.history665='complete';return text+'\n【調査完了】封じられた祈り';}
+  return text;
+ }
+ if(run.history665==='researching'&&historyClues665.some(([id])=>id===o.id)){
+  const remaining=missingHistory665(run).length;
+  return text+'\n史料の確認：'+(historyClues665.length-remaining)+' / '+historyClues665.length+(remaining?'':'　教会の司祭に報告しよう。');
+ }
+ return text;
+}
 export function cityQuestJournal663(run){
  const necklace=({unseen:'未発見',accepted:'探索中・公園を調べる',found:'発見済み・持ち主に返す',complete:'完了'})[run.quest]??'未発見';
  const delivery=({unseen:'未発見・西商店街のパン屋',carrying:'配達中・東住宅街の民家',delivered:'報告待ち・西商店街のパン屋',complete:'完了'})[run.delivery663]??'未発見';
  const rumor=({unseen:'未発見・酒場',heard:'調査中・宿屋の宿帳',verified:'報告待ち・酒場',complete:'完了'})[run.rumor664]??'未発見';
- return '【街の依頼記録】\n落とし物の首飾り：'+necklace+'\n焼きたての届け物：'+delivery+'\n港からの噂：'+rumor;
+ const history=({researching:'史料調査 '+(historyClues665.length-missingHistory665(run).length)+'/4',authorized:'教会の台座を調べる',opened:'教会の隠し区画を調べる',complete:'完了'})[run.history665];
+ return '【街の依頼記録】\n落とし物の首飾り：'+necklace+'\n焼きたての届け物：'+delivery+'\n港からの噂：'+rumor+(history?'\n封じられた祈り：'+history:'');
 }
 export function cityInteract649(run,requested){
  const o=run.world.objects.find(o=>o.id===requested?.id);
  if(!o||!same(run.position,o))return {ok:false};
  if(o.type==='door'){
   if(run.interiorId)return {ok:false};
-  run.returnPoint={x:o.x,y:o.y+1};run.interiorId=o.district;run.world=createCityInterior649(o.district,{archiveOpen:run.archiveOpen});run.room=1;run.position={...run.world.start};
+  run.returnPoint={x:o.x,y:o.y+1};run.interiorId=o.district;run.world=createCityInterior649(o.district,{archiveOpen:run.archiveOpen,prayerOpen665:['opened','complete'].includes(run.history665)});run.room=1;run.position={...run.world.start};
   if(!run.entered.includes(o.district))run.entered.push(o.district);
   return {ok:true,transition:true};
  }
@@ -233,7 +285,7 @@ export function cityInteract649(run,requested){
  const workshop661=['weapon','armor','accessory'].includes(run.interiorId)&&((o.type==='npc'&&o.id==='npc:inside:'+run.interiorId)||(o.type==='inspect'&&o.key===({weapon:'forge',armor:'armor_rack',accessory:'display'})[run.interiorId]))?run.interiorId:null;
  const service662=['exchange','nursery','east_market'].includes(run.interiorId)&&((o.type==='npc'&&o.id==='npc:inside:'+run.interiorId)||(o.type==='inspect'&&o.key===({exchange:'rates',nursery:'training',east_market:'cargo'})[run.interiorId]))?run.interiorId:null;
  if(o.type==='npc'){
-  let text=rumorDialogue664(run,o,deliveryDialogue663(run,o,residentDialogue659(run,o)));
+  let text=historyDialogue665(run,o,rumorDialogue664(run,o,deliveryDialogue663(run,o,residentDialogue659(run,o))));
   if(!run.interiorId&&o.id==='npc:residence_w'){
    if(run.quest==='found'){run.quest='complete';text='まあ、私の首飾り！ ありがとう。本当に大切なものだったの。'}
    else if(run.quest==='complete')text='この間は本当にありがとうね。';
@@ -251,6 +303,7 @@ export function cityInteract649(run,requested){
   }
   if(run.interiorId==='memorial'&&o.key==='portrait'&&!run.archiveOpen){run.archiveOpen=true;revealArchive650(run.world);text+=' 額縁がわずかに動く。奥の壁が静かに開いた。';}
   if(['stone','grave','altar','painting','chronicle','shelf','portrait','record'].includes(o.key)&&!run.clues.includes(o.id))run.clues.push(o.id);
+  text=historyDialogue665(run,o,text);
   return {ok:true,title:o.label,text,...(workshop661?{workshop661}:{}),...(service662?{service662}:{})};
  }
  if(o.type==='gate')return {ok:true,title:o.label,text:o.text+'。街道の先は現在開発中。'};
