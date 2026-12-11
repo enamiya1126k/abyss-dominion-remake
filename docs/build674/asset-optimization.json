@@ -1,0 +1,3696 @@
+{
+  "build": 674,
+  "applied": true,
+  "roots": [
+    "assets/monsters",
+    "assets/ui",
+    "assets/online"
+  ],
+  "png_count": 3352,
+  "eligible": 1385,
+  "before_bytes": 571151012,
+  "after_bytes": 566947256,
+  "saved_bytes": 4203756,
+  "changed_count": 509,
+  "statuses": {
+    "unchanged": 876,
+    "optimized": 509
+  },
+  "below_threshold": 1967,
+  "changes": [
+    {
+      "path": "assets/ui/explore/biomes/poison-atlas.png",
+      "before": 3182605,
+      "after": 3147066,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/ui/home-town-bg.png",
+      "before": 3166304,
+      "after": 2911996,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/primordial/home-dawn424.png",
+      "before": 2949042,
+      "after": 2812275,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/campaign/royal-hall-360.png",
+      "before": 2908729,
+      "after": 2733013,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/primordial/sanctum422.png",
+      "before": 2702366,
+      "after": 2530696,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/explore/biomes/void-atlas.png",
+      "before": 2680535,
+      "after": 2640465,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/ui/explore/biomes/magma-atlas.png",
+      "before": 2674991,
+      "after": 2604508,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/ui/battle/boss-throne.png",
+      "before": 2590851,
+      "after": 2569740,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/ui/trials/abyss-corridor-room.png",
+      "before": 2532770,
+      "after": 2518198,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/battle/poison-stratum.png",
+      "before": 2504951,
+      "after": 2485864,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/battle/fire-stratum.png",
+      "before": 2351118,
+      "after": 2334450,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/battle/abyss-reality.png",
+      "before": 2308185,
+      "after": 2284199,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/battle/abyss-battle-arena.png",
+      "before": 2087876,
+      "after": 2046315,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/trials/abyss-corridor-portal.png",
+      "before": 2062248,
+      "after": 2006781,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/build439/growth-medallion.png",
+      "before": 2033336,
+      "after": 1947100,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/ch2_383_velg/sheet.png",
+      "before": 1953234,
+      "after": 1940644,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/primordial/ionea422.png",
+      "before": 1907196,
+      "after": 1897286,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/explore/dungeon-wall.png",
+      "before": 1891562,
+      "after": 1824451,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/ch2_383_balk/sheet.png",
+      "before": 1773802,
+      "after": 1764356,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/ch2_383_ordia/sheet.png",
+      "before": 1667327,
+      "after": 1658869,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/explore/dungeon-floor.png",
+      "before": 1639695,
+      "after": 1538041,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/ui/build629/hero-castle.png",
+      "before": 1555975,
+      "after": 1226862,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/raid/spark-core368-idle3.png",
+      "before": 1335149,
+      "after": 1324036,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/online/raid/spark-core368-walk1.png",
+      "before": 1197897,
+      "after": 1181042,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/online/raid/spark-core368-idle2.png",
+      "before": 1188117,
+      "after": 1178894,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/online/raid/spark-core368-walk2.png",
+      "before": 1166768,
+      "after": 1149150,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/online/raid/spark-core368-damage.png",
+      "before": 1143301,
+      "after": 1128649,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/online/raid/spark-core368-idle1.png",
+      "before": 1051566,
+      "after": 1034408,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/ui/equipment/endgame-ten-atlas.png",
+      "before": 973573,
+      "after": 966340,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/online/raid/spark-core368-attack.png",
+      "before": 945951,
+      "after": 940613,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/items/equipment-lock404.png",
+      "before": 901751,
+      "after": 852371,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/ui/explore/dungeon-props-atlas.png",
+      "before": 893438,
+      "after": 885079,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/ui/equipment/endgame-abyss-atlas.png",
+      "before": 668118,
+      "after": 662602,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_250_rotbloom_life_weaver/attack.png",
+      "before": 507726,
+      "after": 504283,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/ten_water/attack.png",
+      "before": 497911,
+      "after": 413837,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_060_ashen_seal_lord/attack.png",
+      "before": 496915,
+      "after": 490710,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/online/raid/vajra-fang368.png",
+      "before": 490608,
+      "after": 486701,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_290_storm_crown_dragon/attack.png",
+      "before": 484730,
+      "after": 481480,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_260_charged_seal_lord/attack.png",
+      "before": 473450,
+      "after": 469935,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_180_icicle_funeral_warden/attack.png",
+      "before": 464861,
+      "after": 459643,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_220_mycelium_mirror_thaumaturge/attack.png",
+      "before": 451833,
+      "after": 447580,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/235_stormfang_behemoth/damage.png",
+      "before": 446545,
+      "after": 444189,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_190_zero_crown_dragon/idle2.png",
+      "before": 440885,
+      "after": 436537,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_080_ashen_funeral_bell_warden/attack.png",
+      "before": 436703,
+      "after": 432264,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/236_thunder_crown_dragon/damage.png",
+      "before": 434854,
+      "after": 432359,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_160_thinice_seal_lord/attack.png",
+      "before": 434590,
+      "after": 430118,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_270_violet_fang_twin_general/attack.png",
+      "before": 432878,
+      "after": 425709,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/ten_space/attack.png",
+      "before": 432604,
+      "after": 382351,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_070_ashen_twin_fang_general/attack.png",
+      "before": 431758,
+      "after": 427089,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/239_frozen_mirror_knight/damage.png",
+      "before": 431443,
+      "after": 429032,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/ten_fire/attack.png",
+      "before": 425545,
+      "after": 368063,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_190_zero_crown_dragon/damage.png",
+      "before": 425485,
+      "after": 421627,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_260_charged_seal_lord/damage.png",
+      "before": 423363,
+      "after": 421244,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/abyss_extinction/attack.png",
+      "before": 416305,
+      "after": 336505,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_170_frostfang_twin_general/damage.png",
+      "before": 413520,
+      "after": 407704,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_290_storm_crown_dragon/idle1.png",
+      "before": 412638,
+      "after": 409840,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/236_thunder_crown_dragon/idle1.png",
+      "before": 411405,
+      "after": 408821,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_290_storm_crown_dragon/damage.png",
+      "before": 411268,
+      "after": 406563,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/235_stormfang_behemoth/idle1.png",
+      "before": 410936,
+      "after": 408561,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_250_rotbloom_life_weaver/walk1.png",
+      "before": 406245,
+      "after": 402589,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/ten_time/attack.png",
+      "before": 404579,
+      "after": 360813,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_040_ashen_gale_marquis/attack.png",
+      "before": 402605,
+      "after": 396829,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_290_storm_crown_dragon/idle2.png",
+      "before": 401390,
+      "after": 397031,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/234_volt_veil_arcanist/idle3.png",
+      "before": 401158,
+      "after": 398592,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_260_charged_seal_lord/idle3.png",
+      "before": 400577,
+      "after": 397820,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_190_zero_crown_dragon/idle3.png",
+      "before": 400149,
+      "after": 396257,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_270_violet_fang_twin_general/damage.png",
+      "before": 398789,
+      "after": 390729,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_050_ashen_life_weaver/attack.png",
+      "before": 397757,
+      "after": 387943,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_240_miasma_gale_marquis/damage.png",
+      "before": 396358,
+      "after": 389846,
+      "status": "optimized",
+      "method": "optipng-verified"
+    },
+    {
+      "path": "assets/monsters/floor_boss_160_thinice_seal_lord/idle3.png",
+      "before": 391405,
+      "after": 388666,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_260_charged_seal_lord/idle1.png",
+      "before": 390731,
+      "after": 388730,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_180_icicle_funeral_warden/idle2.png",
+      "before": 387927,
+      "after": 385399,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_320_moss_mirror_thaumaturge/idle1.png",
+      "before": 387448,
+      "after": 384616,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_170_frostfang_twin_general/walk1.png",
+      "before": 387291,
+      "after": 384910,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_170_frostfang_twin_general/idle2.png",
+      "before": 386521,
+      "after": 384164,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_180_icicle_funeral_warden/walk1.png",
+      "before": 386492,
+      "after": 384175,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_180_icicle_funeral_warden/walk2.png",
+      "before": 383080,
+      "after": 380132,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_250_rotbloom_life_weaver/damage.png",
+      "before": 382196,
+      "after": 379076,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_160_thinice_seal_lord/idle2.png",
+      "before": 381376,
+      "after": 378183,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/abyss_pride/attack.png",
+      "before": 381223,
+      "after": 378686,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_280_thunderbell_funeral_warden/walk2.png",
+      "before": 381014,
+      "after": 379029,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_170_frostfang_twin_general/walk2.png",
+      "before": 377284,
+      "after": 375190,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/235_stormfang_behemoth/idle2.png",
+      "before": 374812,
+      "after": 372789,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/239_frozen_mirror_knight/walk1.png",
+      "before": 373634,
+      "after": 370356,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_230_brood_fortress_duke/walk2.png",
+      "before": 373449,
+      "after": 370901,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_170_frostfang_twin_general/idle1.png",
+      "before": 373439,
+      "after": 371539,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/235_stormfang_behemoth/walk2.png",
+      "before": 371026,
+      "after": 368779,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/235_stormfang_behemoth/walk1.png",
+      "before": 370761,
+      "after": 368306,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_280_thunderbell_funeral_warden/idle1.png",
+      "before": 369992,
+      "after": 367889,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_250_rotbloom_life_weaver/idle1.png",
+      "before": 367328,
+      "after": 364425,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_290_storm_crown_dragon/walk1.png",
+      "before": 366666,
+      "after": 362848,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_160_thinice_seal_lord/idle1.png",
+      "before": 365420,
+      "after": 362455,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_150_crater_life_weaver/attack.png",
+      "before": 363528,
+      "after": 361588,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/234_volt_veil_arcanist/damage.png",
+      "before": 363132,
+      "after": 360270,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/239_frozen_mirror_knight/idle3.png",
+      "before": 362410,
+      "after": 359938,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_070_ashen_twin_fang_general/damage.png",
+      "before": 359483,
+      "after": 356997,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_070_ashen_twin_fang_general/idle2.png",
+      "before": 359344,
+      "after": 357360,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_230_brood_fortress_duke/idle2.png",
+      "before": 359146,
+      "after": 356707,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/236_thunder_crown_dragon/walk1.png",
+      "before": 358580,
+      "after": 356137,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_320_moss_mirror_thaumaturge/idle3.png",
+      "before": 358160,
+      "after": 355692,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_050_ashen_life_weaver/idle2.png",
+      "before": 355920,
+      "after": 353534,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_150_crater_life_weaver/idle1.png",
+      "before": 355187,
+      "after": 352978,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_280_thunderbell_funeral_warden/damage.png",
+      "before": 354454,
+      "after": 352532,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_210_sporesteel_sword_king/idle1.png",
+      "before": 354125,
+      "after": 351796,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_180_icicle_funeral_warden/idle3.png",
+      "before": 353885,
+      "after": 352033,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_070_ashen_twin_fang_general/idle1.png",
+      "before": 352302,
+      "after": 350164,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_280_thunderbell_funeral_warden/idle2.png",
+      "before": 351468,
+      "after": 349394,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/234_volt_veil_arcanist/walk1.png",
+      "before": 351114,
+      "after": 348050,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_230_brood_fortress_duke/idle1.png",
+      "before": 350899,
+      "after": 348693,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/236_thunder_crown_dragon/idle2.png",
+      "before": 350841,
+      "after": 347937,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_190_zero_crown_dragon/walk2.png",
+      "before": 350415,
+      "after": 347635,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_160_thinice_seal_lord/walk1.png",
+      "before": 349934,
+      "after": 346935,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_080_ashen_funeral_bell_warden/idle2.png",
+      "before": 348727,
+      "after": 346977,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_070_ashen_twin_fang_general/walk2.png",
+      "before": 346586,
+      "after": 344163,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_210_sporesteel_sword_king/idle2.png",
+      "before": 346385,
+      "after": 343881,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/234_volt_veil_arcanist/idle1.png",
+      "before": 344601,
+      "after": 341770,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_160_thinice_seal_lord/damage.png",
+      "before": 344117,
+      "after": 342374,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_190_zero_crown_dragon/walk1.png",
+      "before": 343553,
+      "after": 341657,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_210_sporesteel_sword_king/walk2.png",
+      "before": 343383,
+      "after": 340616,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_040_ashen_gale_marquis/idle1.png",
+      "before": 342536,
+      "after": 340540,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/239_frozen_mirror_knight/walk2.png",
+      "before": 342114,
+      "after": 338803,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_070_ashen_twin_fang_general/idle3.png",
+      "before": 341757,
+      "after": 339673,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_040_ashen_gale_marquis/idle3.png",
+      "before": 341172,
+      "after": 338906,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_050_ashen_life_weaver/walk1.png",
+      "before": 340840,
+      "after": 338596,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_070_ashen_twin_fang_general/walk1.png",
+      "before": 339068,
+      "after": 336659,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_050_ashen_life_weaver/damage.png",
+      "before": 338882,
+      "after": 336677,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_040_ashen_gale_marquis/damage.png",
+      "before": 338493,
+      "after": 336083,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/239_frozen_mirror_knight/idle2.png",
+      "before": 338435,
+      "after": 335567,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_030_ashen_fortress_duke/idle1.png",
+      "before": 337682,
+      "after": 334986,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/ten_dark/idle1.png",
+      "before": 337381,
+      "after": 335167,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/239_frozen_mirror_knight/idle1.png",
+      "before": 337354,
+      "after": 335168,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_040_ashen_gale_marquis/idle2.png",
+      "before": 336492,
+      "after": 333894,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_240_miasma_gale_marquis/idle3.png",
+      "before": 336474,
+      "after": 333427,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_050_ashen_life_weaver/idle1.png",
+      "before": 336114,
+      "after": 334392,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_160_thinice_seal_lord/walk2.png",
+      "before": 335866,
+      "after": 333279,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_250_rotbloom_life_weaver/idle2.png",
+      "before": 335394,
+      "after": 332796,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_260_charged_seal_lord/idle2.png",
+      "before": 334830,
+      "after": 332971,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_260_charged_seal_lord/walk2.png",
+      "before": 334785,
+      "after": 332809,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/ten_dark/idle3.png",
+      "before": 334138,
+      "after": 332041,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_060_ashen_seal_lord/damage.png",
+      "before": 333949,
+      "after": 331936,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_190_zero_crown_dragon/idle1.png",
+      "before": 333241,
+      "after": 330967,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_210_sporesteel_sword_king/walk1.png",
+      "before": 332801,
+      "after": 330635,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/ten_dark/walk1.png",
+      "before": 332728,
+      "after": 330698,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_270_violet_fang_twin_general/idle2.png",
+      "before": 332461,
+      "after": 330193,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_220_mycelium_mirror_thaumaturge/walk2.png",
+      "before": 332407,
+      "after": 327642,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/236_thunder_crown_dragon/walk2.png",
+      "before": 330496,
+      "after": 328024,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/build629/hero-frame.png",
+      "before": 328820,
+      "after": 307769,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_230_brood_fortress_duke/idle3.png",
+      "before": 328815,
+      "after": 326908,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_220_mycelium_mirror_thaumaturge/walk1.png",
+      "before": 328733,
+      "after": 324561,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_230_brood_fortress_duke/down.png",
+      "before": 328707,
+      "after": 326620,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_290_storm_crown_dragon/walk2.png",
+      "before": 327652,
+      "after": 324699,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_080_ashen_funeral_bell_warden/damage.png",
+      "before": 327585,
+      "after": 325578,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_180_icicle_funeral_warden/idle1.png",
+      "before": 326989,
+      "after": 324853,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_320_moss_mirror_thaumaturge/idle2.png",
+      "before": 326676,
+      "after": 323212,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/ten_dark/idle2.png",
+      "before": 326666,
+      "after": 324773,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_080_ashen_funeral_bell_warden/walk2.png",
+      "before": 325912,
+      "after": 324080,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_220_mycelium_mirror_thaumaturge/idle1.png",
+      "before": 325684,
+      "after": 322765,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_310_ancient_gate_sword_king/idle1.png",
+      "before": 323882,
+      "after": 322077,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_210_sporesteel_sword_king/idle3.png",
+      "before": 323255,
+      "after": 321417,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_150_crater_life_weaver/idle2.png",
+      "before": 322841,
+      "after": 320904,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_220_mycelium_mirror_thaumaturge/idle2.png",
+      "before": 322408,
+      "after": 319755,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_250_rotbloom_life_weaver/idle3.png",
+      "before": 322272,
+      "after": 319027,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_240_miasma_gale_marquis/idle1.png",
+      "before": 321834,
+      "after": 319220,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_120_rift_mirror_thaumaturge/damage.png",
+      "before": 321296,
+      "after": 319586,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_120_rift_mirror_thaumaturge/walk1.png",
+      "before": 320232,
+      "after": 318408,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_050_ashen_life_weaver/walk2.png",
+      "before": 320073,
+      "after": 317170,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_050_ashen_life_weaver/idle3.png",
+      "before": 319963,
+      "after": 318018,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_270_violet_fang_twin_general/idle3.png",
+      "before": 318662,
+      "after": 316413,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_150_crater_life_weaver/idle3.png",
+      "before": 318418,
+      "after": 316647,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_120_rift_mirror_thaumaturge/walk2.png",
+      "before": 318261,
+      "after": 316258,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_060_ashen_seal_lord/walk2.png",
+      "before": 317435,
+      "after": 315681,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_230_brood_fortress_duke/damage.png",
+      "before": 316978,
+      "after": 314565,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_080_ashen_funeral_bell_warden/walk1.png",
+      "before": 316346,
+      "after": 314604,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_060_ashen_seal_lord/walk1.png",
+      "before": 315166,
+      "after": 313263,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_130_flamevein_fortress_duke/attack.png",
+      "before": 314534,
+      "after": 312895,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_020_ashen_mirror_thaumaturge/attack.png",
+      "before": 313567,
+      "after": 310758,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_220_mycelium_mirror_thaumaturge/damage.png",
+      "before": 312375,
+      "after": 308683,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_030_ashen_fortress_duke/idle2.png",
+      "before": 311431,
+      "after": 307735,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_080_ashen_funeral_bell_warden/idle3.png",
+      "before": 310890,
+      "after": 309158,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/abyss_extinction/idle3.png",
+      "before": 310425,
+      "after": 308265,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/abyss_greed/idle3.png",
+      "before": 309581,
+      "after": 307841,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/234_volt_veil_arcanist/idle2.png",
+      "before": 309450,
+      "after": 307195,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_270_violet_fang_twin_general/idle1.png",
+      "before": 309385,
+      "after": 306801,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_030_ashen_fortress_duke/idle3.png",
+      "before": 308920,
+      "after": 307032,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_140_molten_gale_marquis/idle1.png",
+      "before": 308526,
+      "after": 305893,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_130_flamevein_fortress_duke/walk2.png",
+      "before": 308491,
+      "after": 306833,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_150_crater_life_weaver/walk1.png",
+      "before": 308127,
+      "after": 306519,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_140_molten_gale_marquis/idle2.png",
+      "before": 307648,
+      "after": 305103,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/ten_dark/attack.png",
+      "before": 305204,
+      "after": 303603,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/abyss_extinction/idle2.png",
+      "before": 303738,
+      "after": 301300,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_190_zero_crown_dragon/down.png",
+      "before": 302163,
+      "after": 300072,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/abyss_extinction/walk1.png",
+      "before": 302130,
+      "after": 299360,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_290_storm_crown_dragon/idle3.png",
+      "before": 301933,
+      "after": 300236,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_310_ancient_gate_sword_king/idle3.png",
+      "before": 300325,
+      "after": 298575,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_140_molten_gale_marquis/damage.png",
+      "before": 300059,
+      "after": 297513,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_320_moss_mirror_thaumaturge/walk1.png",
+      "before": 299042,
+      "after": 295994,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_030_ashen_fortress_duke/walk1.png",
+      "before": 298511,
+      "after": 295441,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/abyss_extinction/idle1.png",
+      "before": 298100,
+      "after": 295451,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_270_violet_fang_twin_general/walk2.png",
+      "before": 297792,
+      "after": 295267,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/abyss_extinction/walk2.png",
+      "before": 297421,
+      "after": 295004,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_130_flamevein_fortress_duke/walk1.png",
+      "before": 296551,
+      "after": 294975,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/chapter-three/frontier-wilderness-635.png",
+      "before": 295456,
+      "after": 23069,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/chapter-three/frontier-fortress-635.png",
+      "before": 295447,
+      "after": 25986,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/chapter-three/frontier-road-635.png",
+      "before": 295447,
+      "after": 26830,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/chapter-three/frontier-spring-635.png",
+      "before": 295447,
+      "after": 27293,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_130_flamevein_fortress_duke/idle1.png",
+      "before": 295314,
+      "after": 293641,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_140_molten_gale_marquis/attack.png",
+      "before": 291250,
+      "after": 289163,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_270_violet_fang_twin_general/walk1.png",
+      "before": 291211,
+      "after": 289172,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_010_ashen_sword_king/attack.png",
+      "before": 291086,
+      "after": 288389,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_030_ashen_fortress_duke/walk2.png",
+      "before": 290732,
+      "after": 286903,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_150_crater_life_weaver/damage.png",
+      "before": 289878,
+      "after": 288067,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/234_volt_veil_arcanist/walk2.png",
+      "before": 284139,
+      "after": 282077,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/ten_wind/attack.png",
+      "before": 283796,
+      "after": 282349,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_110_basalt_sword_king/idle1.png",
+      "before": 282282,
+      "after": 280867,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_320_moss_mirror_thaumaturge/walk2.png",
+      "before": 280521,
+      "after": 278747,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_240_miasma_gale_marquis/idle2.png",
+      "before": 277960,
+      "after": 274828,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/ten_wind/walk1.png",
+      "before": 277944,
+      "after": 276497,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_040_ashen_gale_marquis/walk1.png",
+      "before": 276907,
+      "after": 274683,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_140_molten_gale_marquis/idle3.png",
+      "before": 276559,
+      "after": 274091,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_110_basalt_sword_king/idle3.png",
+      "before": 275628,
+      "after": 273856,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/ten_dark/walk2.png",
+      "before": 274740,
+      "after": 273298,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_280_thunderbell_funeral_warden/down.png",
+      "before": 274320,
+      "after": 272680,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/abyss_extinction/damage.png",
+      "before": 273565,
+      "after": 271884,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_260_charged_seal_lord/down.png",
+      "before": 273242,
+      "after": 271717,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_240_miasma_gale_marquis/walk1.png",
+      "before": 272458,
+      "after": 270821,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_250_rotbloom_life_weaver/down.png",
+      "before": 271481,
+      "after": 267858,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_320_moss_mirror_thaumaturge/down.png",
+      "before": 265388,
+      "after": 263118,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_110_basalt_sword_king/idle2.png",
+      "before": 263449,
+      "after": 262104,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/234_volt_veil_arcanist/down.png",
+      "before": 262959,
+      "after": 260394,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_110_basalt_sword_king/walk1.png",
+      "before": 262605,
+      "after": 261105,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_110_basalt_sword_king/walk2.png",
+      "before": 262587,
+      "after": 261080,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/abyss_greed/attack.png",
+      "before": 261330,
+      "after": 259765,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_150_crater_life_weaver/walk2.png",
+      "before": 259501,
+      "after": 257891,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/abyss_greed/walk1.png",
+      "before": 258666,
+      "after": 257250,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_070_ashen_twin_fang_general/down.png",
+      "before": 257661,
+      "after": 256226,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/ten_wind/damage.png",
+      "before": 257265,
+      "after": 255572,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/ten_wind/idle1.png",
+      "before": 256462,
+      "after": 255168,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_240_miasma_gale_marquis/walk2.png",
+      "before": 256344,
+      "after": 254792,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_090_ashen_crown_dragon/walk2.png",
+      "before": 255503,
+      "after": 254193,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_110_basalt_sword_king/attack.png",
+      "before": 255186,
+      "after": 253784,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_080_ashen_funeral_bell_warden/down.png",
+      "before": 254177,
+      "after": 252494,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/236_thunder_crown_dragon/down.png",
+      "before": 251326,
+      "after": 249371,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_020_ashen_mirror_thaumaturge/idle3.png",
+      "before": 250813,
+      "after": 247399,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_290_storm_crown_dragon/down.png",
+      "before": 248490,
+      "after": 246330,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_240_miasma_gale_marquis/down.png",
+      "before": 247212,
+      "after": 244497,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_210_sporesteel_sword_king/down.png",
+      "before": 247191,
+      "after": 245773,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_140_molten_gale_marquis/walk1.png",
+      "before": 246700,
+      "after": 244843,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_040_ashen_gale_marquis/walk2.png",
+      "before": 245023,
+      "after": 242411,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_030_ashen_fortress_duke/down.png",
+      "before": 243410,
+      "after": 239769,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_310_ancient_gate_sword_king/down.png",
+      "before": 242642,
+      "after": 240904,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/ten_dark/down.png",
+      "before": 242256,
+      "after": 240855,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_020_ashen_mirror_thaumaturge/idle1.png",
+      "before": 242147,
+      "after": 239239,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_110_basalt_sword_king/down.png",
+      "before": 237695,
+      "after": 236501,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_020_ashen_mirror_thaumaturge/walk1.png",
+      "before": 235583,
+      "after": 232181,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/239_frozen_mirror_knight/down.png",
+      "before": 232569,
+      "after": 230795,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/myth_yori/walk2.png",
+      "before": 229678,
+      "after": 228482,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_140_molten_gale_marquis/walk2.png",
+      "before": 228862,
+      "after": 226935,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/235_stormfang_behemoth/down.png",
+      "before": 228423,
+      "after": 226806,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/224_bechi/damage.png",
+      "before": 224105,
+      "after": 222378,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_010_ashen_sword_king/damage.png",
+      "before": 222627,
+      "after": 220153,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_020_ashen_mirror_thaumaturge/damage.png",
+      "before": 218068,
+      "after": 215545,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_270_violet_fang_twin_general/down.png",
+      "before": 217736,
+      "after": 216528,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/ten_light/attack.png",
+      "before": 216882,
+      "after": 214175,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/224_bechi/idle2.png",
+      "before": 214219,
+      "after": 212570,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/224_bechi/idle1.png",
+      "before": 210254,
+      "after": 208605,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/abyss_extinction/down.png",
+      "before": 210126,
+      "after": 208829,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/181_crimson_phoenix_ignifer/damage.png",
+      "before": 209661,
+      "after": 208181,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_150_crater_life_weaver/down.png",
+      "before": 207240,
+      "after": 206204,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/229_eris/idle2.png",
+      "before": 206560,
+      "after": 205016,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_020_ashen_mirror_thaumaturge/walk2.png",
+      "before": 206268,
+      "after": 204824,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/ten_light/damage.png",
+      "before": 205828,
+      "after": 204248,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_120_rift_mirror_thaumaturge/down.png",
+      "before": 205214,
+      "after": 204019,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/225_kiara/attack.png",
+      "before": 198794,
+      "after": 197619,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/224_bechi/idle3.png",
+      "before": 197091,
+      "after": 195531,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/ten_light/idle2.png",
+      "before": 196754,
+      "after": 195175,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_060_ashen_seal_lord/down.png",
+      "before": 195879,
+      "after": 194873,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_010_ashen_sword_king/idle1.png",
+      "before": 195722,
+      "after": 194190,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_010_ashen_sword_king/idle2.png",
+      "before": 194891,
+      "after": 193539,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/ten_light/idle3.png",
+      "before": 194678,
+      "after": 192985,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_010_ashen_sword_king/idle3.png",
+      "before": 191760,
+      "after": 190411,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_220_mycelium_mirror_thaumaturge/down.png",
+      "before": 189836,
+      "after": 188201,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_010_ashen_sword_king/walk2.png",
+      "before": 187898,
+      "after": 186433,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_140_molten_gale_marquis/down.png",
+      "before": 187304,
+      "after": 186184,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_010_ashen_sword_king/walk1.png",
+      "before": 186019,
+      "after": 184336,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_050_ashen_life_weaver/down.png",
+      "before": 177690,
+      "after": 176542,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/abyss_pride/down.png",
+      "before": 176472,
+      "after": 174923,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/227_milim/idle3.png",
+      "before": 175221,
+      "after": 173846,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_890_heavenly_blossom_crown_dragon/idle3.png",
+      "before": 173838,
+      "after": 171739,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_860_wind_poem_crane_archivist/attack.png",
+      "before": 170756,
+      "after": 168955,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/abyss_sloth/damage.png",
+      "before": 168449,
+      "after": 166695,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_890_heavenly_blossom_crown_dragon/idle1.png",
+      "before": 168367,
+      "after": 166491,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_890_heavenly_blossom_crown_dragon/idle2.png",
+      "before": 165911,
+      "after": 163890,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_890_heavenly_blossom_crown_dragon/attack.png",
+      "before": 165865,
+      "after": 163921,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/coop/otherworld-merchant.png",
+      "before": 164942,
+      "after": 164028,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_020_ashen_mirror_thaumaturge/down.png",
+      "before": 164115,
+      "after": 162784,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_990_terminal_star_crown_dragon/attack.png",
+      "before": 163011,
+      "after": 161965,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/227_milim/damage.png",
+      "before": 157172,
+      "after": 155690,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/229_eris/down.png",
+      "before": 156236,
+      "after": 155060,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_910_sacred_curtain_sword_king/attack.png",
+      "before": 151922,
+      "after": 151024,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_010_ashen_sword_king/down.png",
+      "before": 151179,
+      "after": 150231,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/224_bechi/down.png",
+      "before": 150296,
+      "after": 149152,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_890_heavenly_blossom_crown_dragon/walk1.png",
+      "before": 150114,
+      "after": 148037,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_890_heavenly_blossom_crown_dragon/damage.png",
+      "before": 150066,
+      "after": 148105,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_880_star_bell_lotus_spirit/attack.png",
+      "before": 149705,
+      "after": 147877,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_850_rose_garden_life_snail/attack.png",
+      "before": 149109,
+      "after": 147283,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_990_terminal_star_crown_dragon/idle3.png",
+      "before": 149045,
+      "after": 148014,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/226_roxy/attack.png",
+      "before": 145876,
+      "after": 144172,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_950_heavenly_canticle_swan/idle3.png",
+      "before": 144263,
+      "after": 143042,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_950_heavenly_canticle_swan/attack.png",
+      "before": 139965,
+      "after": 139127,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_880_star_bell_lotus_spirit/idle2.png",
+      "before": 139777,
+      "after": 137808,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_860_wind_poem_crane_archivist/idle2.png",
+      "before": 139698,
+      "after": 137622,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_890_heavenly_blossom_crown_dragon/walk2.png",
+      "before": 136620,
+      "after": 134848,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_880_star_bell_lotus_spirit/walk2.png",
+      "before": 135473,
+      "after": 133671,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_880_star_bell_lotus_spirit/idle1.png",
+      "before": 135230,
+      "after": 133295,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_880_star_bell_lotus_spirit/walk1.png",
+      "before": 134652,
+      "after": 132648,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_850_rose_garden_life_snail/walk1.png",
+      "before": 134263,
+      "after": 132090,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_870_twin_blossom_celestial_fox/attack.png",
+      "before": 133781,
+      "after": 132172,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_850_rose_garden_life_snail/idle2.png",
+      "before": 133639,
+      "after": 131331,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_880_star_bell_lotus_spirit/idle3.png",
+      "before": 132679,
+      "after": 130987,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/238_aurora_mantis/attack.png",
+      "before": 131721,
+      "after": 131023,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_850_rose_garden_life_snail/walk2.png",
+      "before": 131583,
+      "after": 129143,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_860_wind_poem_crane_archivist/idle1.png",
+      "before": 131457,
+      "after": 129517,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_850_rose_garden_life_snail/damage.png",
+      "before": 131006,
+      "after": 129009,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_850_rose_garden_life_snail/idle1.png",
+      "before": 128769,
+      "after": 126649,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/238_aurora_mantis/damage.png",
+      "before": 127933,
+      "after": 126945,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_850_rose_garden_life_snail/idle3.png",
+      "before": 126828,
+      "after": 124485,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_910_sacred_curtain_sword_king/damage.png",
+      "before": 126003,
+      "after": 124952,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_860_wind_poem_crane_archivist/damage.png",
+      "before": 125865,
+      "after": 124051,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_860_wind_poem_crane_archivist/walk2.png",
+      "before": 125656,
+      "after": 123787,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/233_storm_quill_boar/idle3.png",
+      "before": 125455,
+      "after": 124713,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_860_wind_poem_crane_archivist/idle3.png",
+      "before": 125336,
+      "after": 123741,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_950_heavenly_canticle_swan/damage.png",
+      "before": 124861,
+      "after": 123808,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_860_wind_poem_crane_archivist/walk1.png",
+      "before": 123157,
+      "after": 121298,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_950_heavenly_canticle_swan/idle1.png",
+      "before": 123122,
+      "after": 122114,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_880_star_bell_lotus_spirit/damage.png",
+      "before": 121872,
+      "after": 120309,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/238_aurora_mantis/idle1.png",
+      "before": 120744,
+      "after": 119567,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_910_sacred_curtain_sword_king/idle3.png",
+      "before": 120316,
+      "after": 119433,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/238_aurora_mantis/idle2.png",
+      "before": 118884,
+      "after": 117556,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_870_twin_blossom_celestial_fox/idle2.png",
+      "before": 116453,
+      "after": 114592,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_950_heavenly_canticle_swan/walk1.png",
+      "before": 116302,
+      "after": 115479,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/238_aurora_mantis/idle3.png",
+      "before": 116009,
+      "after": 114702,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_870_twin_blossom_celestial_fox/idle1.png",
+      "before": 115493,
+      "after": 113875,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/238_aurora_mantis/walk1.png",
+      "before": 113861,
+      "after": 112497,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/232_thunder_shell_beetle/idle3.png",
+      "before": 113125,
+      "after": 112487,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/232_thunder_shell_beetle/damage.png",
+      "before": 112483,
+      "after": 111755,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_960_moon_curtain_stage_director/idle1.png",
+      "before": 112430,
+      "after": 111856,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_870_twin_blossom_celestial_fox/idle3.png",
+      "before": 111350,
+      "after": 109617,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_850_rose_garden_life_snail/down.png",
+      "before": 110637,
+      "after": 109218,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_960_moon_curtain_stage_director/walk2.png",
+      "before": 110625,
+      "after": 109999,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/233_storm_quill_boar/damage.png",
+      "before": 110114,
+      "after": 109556,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/238_aurora_mantis/walk2.png",
+      "before": 109755,
+      "after": 108391,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_980_nocturne_orchestra_manta/down.png",
+      "before": 109183,
+      "after": 108609,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_910_sacred_curtain_sword_king/walk2.png",
+      "before": 107026,
+      "after": 106077,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/233_storm_quill_boar/idle1.png",
+      "before": 106399,
+      "after": 105573,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_960_moon_curtain_stage_director/walk1.png",
+      "before": 106322,
+      "after": 105726,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_870_twin_blossom_celestial_fox/walk2.png",
+      "before": 106162,
+      "after": 104295,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_910_sacred_curtain_sword_king/walk1.png",
+      "before": 106092,
+      "after": 105259,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_870_twin_blossom_celestial_fox/damage.png",
+      "before": 105344,
+      "after": 103505,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_890_heavenly_blossom_crown_dragon/down.png",
+      "before": 105153,
+      "after": 103181,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_950_heavenly_canticle_swan/walk2.png",
+      "before": 104941,
+      "after": 104093,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_910_sacred_curtain_sword_king/idle1.png",
+      "before": 104527,
+      "after": 103476,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_870_twin_blossom_celestial_fox/walk1.png",
+      "before": 104306,
+      "after": 102458,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_910_sacred_curtain_sword_king/idle2.png",
+      "before": 103546,
+      "after": 102733,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_950_heavenly_canticle_swan/idle2.png",
+      "before": 102880,
+      "after": 102004,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/coop/chest-gold.png",
+      "before": 102244,
+      "after": 101651,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/233_storm_quill_boar/attack.png",
+      "before": 101071,
+      "after": 100345,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/home-ui-icons.png",
+      "before": 100708,
+      "after": 100062,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_990_terminal_star_crown_dragon/walk2.png",
+      "before": 100445,
+      "after": 99876,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_940_prismatic_clockwork_hummingbird/idle3.png",
+      "before": 96788,
+      "after": 96060,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/coop/chest-silver.png",
+      "before": 96160,
+      "after": 95503,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/233_storm_quill_boar/walk1.png",
+      "before": 95128,
+      "after": 94428,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_930_golden_organ_cathedral_whale/attack.png",
+      "before": 91099,
+      "after": 90547,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/233_storm_quill_boar/walk2.png",
+      "before": 91017,
+      "after": 90051,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/232_thunder_shell_beetle/idle2.png",
+      "before": 90113,
+      "after": 89330,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/232_thunder_shell_beetle/walk1.png",
+      "before": 85976,
+      "after": 85244,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/232_thunder_shell_beetle/idle1.png",
+      "before": 85627,
+      "after": 84961,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/214_stapler_crab/idle1.png",
+      "before": 85600,
+      "after": 84985,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_860_wind_poem_crane_archivist/down.png",
+      "before": 85404,
+      "after": 84418,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_870_twin_blossom_celestial_fox/down.png",
+      "before": 84045,
+      "after": 82868,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_930_golden_organ_cathedral_whale/walk1.png",
+      "before": 83523,
+      "after": 83084,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/232_thunder_shell_beetle/down.png",
+      "before": 82371,
+      "after": 81697,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/214_stapler_crab/idle2.png",
+      "before": 81061,
+      "after": 80487,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/232_thunder_shell_beetle/walk2.png",
+      "before": 79480,
+      "after": 78737,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/trials/abyss-ten-emblem.png",
+      "before": 79209,
+      "after": 78712,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/214_stapler_crab/walk2.png",
+      "before": 78493,
+      "after": 77927,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/coop/chest-black-iron.png",
+      "before": 76361,
+      "after": 75807,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/219_scissor_mantis/attack.png",
+      "before": 75987,
+      "after": 75283,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/216_gluepot_mimic/damage.png",
+      "before": 74878,
+      "after": 74236,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/coop/key-combined.png",
+      "before": 73749,
+      "after": 72897,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/233_storm_quill_boar/idle2.png",
+      "before": 73703,
+      "after": 72863,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_880_star_bell_lotus_spirit/down.png",
+      "before": 73329,
+      "after": 72766,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/221_chalkboard_dragon/walk2.png",
+      "before": 73258,
+      "after": 72517,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/215_compass_beetle/walk2.png",
+      "before": 73077,
+      "after": 72347,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/214_stapler_crab/idle3.png",
+      "before": 72296,
+      "after": 71570,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/238_aurora_mantis/down.png",
+      "before": 72264,
+      "after": 71278,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/222_forbidden_paper_cutter/damage.png",
+      "before": 71048,
+      "after": 70362,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/explore/empty-water-basin.png",
+      "before": 70615,
+      "after": 69842,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/221_chalkboard_dragon/attack.png",
+      "before": 70574,
+      "after": 69797,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/219_scissor_mantis/idle2.png",
+      "before": 69528,
+      "after": 68852,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/217_fountain_pen_mage/damage.png",
+      "before": 69119,
+      "after": 68595,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/214_stapler_crab/damage.png",
+      "before": 69087,
+      "after": 68428,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_950_heavenly_canticle_swan/down.png",
+      "before": 69039,
+      "after": 68399,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/222_forbidden_paper_cutter/walk2.png",
+      "before": 68442,
+      "after": 67782,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/trials/corridor-emblem.png",
+      "before": 67981,
+      "after": 67472,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/220_pencilcase_parade/walk1.png",
+      "before": 67888,
+      "after": 67422,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/220_pencilcase_parade/idle2.png",
+      "before": 67677,
+      "after": 67168,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_910_sacred_curtain_sword_king/down.png",
+      "before": 67648,
+      "after": 66907,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/220_pencilcase_parade/idle1.png",
+      "before": 67269,
+      "after": 66877,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/219_scissor_mantis/idle1.png",
+      "before": 66827,
+      "after": 66251,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_930_golden_organ_cathedral_whale/down.png",
+      "before": 66639,
+      "after": 66033,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/219_scissor_mantis/idle3.png",
+      "before": 65834,
+      "after": 65161,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/220_pencilcase_parade/idle3.png",
+      "before": 65588,
+      "after": 65099,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/214_stapler_crab/walk1.png",
+      "before": 65540,
+      "after": 65075,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/222_forbidden_paper_cutter/walk1.png",
+      "before": 64092,
+      "after": 63498,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/221_chalkboard_dragon/idle1.png",
+      "before": 63796,
+      "after": 63243,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/215_compass_beetle/damage.png",
+      "before": 63474,
+      "after": 62783,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/220_pencilcase_parade/damage.png",
+      "before": 62687,
+      "after": 62123,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/221_chalkboard_dragon/damage.png",
+      "before": 62051,
+      "after": 61398,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/219_scissor_mantis/walk2.png",
+      "before": 60705,
+      "after": 60111,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/233_storm_quill_boar/down.png",
+      "before": 60467,
+      "after": 59604,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/219_scissor_mantis/damage.png",
+      "before": 60264,
+      "after": 59841,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/217_fountain_pen_mage/attack.png",
+      "before": 59515,
+      "after": 58832,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/215_compass_beetle/walk1.png",
+      "before": 59099,
+      "after": 58692,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/217_fountain_pen_mage/walk2.png",
+      "before": 58443,
+      "after": 57727,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/coop/switch-activated.png",
+      "before": 58104,
+      "after": 57729,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/221_chalkboard_dragon/idle3.png",
+      "before": 57856,
+      "after": 57228,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/222_forbidden_paper_cutter/idle1.png",
+      "before": 56822,
+      "after": 56276,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/217_fountain_pen_mage/down.png",
+      "before": 56708,
+      "after": 56348,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/222_forbidden_paper_cutter/idle3.png",
+      "before": 56268,
+      "after": 55662,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/221_chalkboard_dragon/idle2.png",
+      "before": 55808,
+      "after": 55189,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/222_forbidden_paper_cutter/idle2.png",
+      "before": 55759,
+      "after": 55132,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/floor_boss_940_prismatic_clockwork_hummingbird/down.png",
+      "before": 55235,
+      "after": 54814,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/coop/switch-charging.png",
+      "before": 54224,
+      "after": 53846,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/215_compass_beetle/idle1.png",
+      "before": 52932,
+      "after": 52416,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/220_pencilcase_parade/attack.png",
+      "before": 52397,
+      "after": 52072,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/215_compass_beetle/idle2.png",
+      "before": 52225,
+      "after": 51700,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/explore/dungeon-stairs-arch.png",
+      "before": 50176,
+      "after": 49848,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/coop/switch-pressed.png",
+      "before": 49881,
+      "after": 49469,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/coop/switch-idle.png",
+      "before": 49547,
+      "after": 49167,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/219_scissor_mantis/walk1.png",
+      "before": 48780,
+      "after": 48374,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/217_fountain_pen_mage/walk1.png",
+      "before": 48112,
+      "after": 47667,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/221_chalkboard_dragon/walk1.png",
+      "before": 47983,
+      "after": 47399,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/221_chalkboard_dragon/down.png",
+      "before": 44645,
+      "after": 44297,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/215_compass_beetle/idle3.png",
+      "before": 44225,
+      "after": 43722,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/217_fountain_pen_mage/idle2.png",
+      "before": 43252,
+      "after": 42740,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/217_fountain_pen_mage/idle1.png",
+      "before": 43179,
+      "after": 42658,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/222_forbidden_paper_cutter/down.png",
+      "before": 40795,
+      "after": 40502,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/217_fountain_pen_mage/idle3.png",
+      "before": 40251,
+      "after": 39758,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/coop/key-fragment-violet.png",
+      "before": 37397,
+      "after": 36731,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/coop/key-fragment-cyan.png",
+      "before": 36896,
+      "after": 36312,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/v2/home-foliage-right.png",
+      "before": 33144,
+      "after": 32179,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/231_static_hopper/attack.png",
+      "before": 31024,
+      "after": 30718,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/v2/home-water-3.png",
+      "before": 29146,
+      "after": 28400,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/v2/home-water-2.png",
+      "before": 28670,
+      "after": 27914,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/v2/home-water-1.png",
+      "before": 28506,
+      "after": 27846,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/231_static_hopper/damage.png",
+      "before": 28368,
+      "after": 28084,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/231_static_hopper/idle3.png",
+      "before": 28297,
+      "after": 27985,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/coop/chests/silver-closed.png",
+      "before": 26687,
+      "after": 26338,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/237_frost_mole/damage.png",
+      "before": 26326,
+      "after": 26008,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/231_static_hopper/idle1.png",
+      "before": 25063,
+      "after": 24698,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/212_pushpin_roller/idle2.png",
+      "before": 24852,
+      "after": 24574,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/237_frost_mole/idle1.png",
+      "before": 24470,
+      "after": 24208,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/211_eraser_slime/idle2.png",
+      "before": 24308,
+      "after": 23985,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/231_static_hopper/walk1.png",
+      "before": 23590,
+      "after": 23242,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/231_static_hopper/walk2.png",
+      "before": 23519,
+      "after": 23109,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/coop/chests/abyss-closed.png",
+      "before": 23473,
+      "after": 22760,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/237_frost_mole/walk2.png",
+      "before": 23206,
+      "after": 22811,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/237_frost_mole/walk1.png",
+      "before": 23099,
+      "after": 22744,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/211_eraser_slime/idle1.png",
+      "before": 23075,
+      "after": 22806,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/coop/chests/silver-open.png",
+      "before": 22962,
+      "after": 22278,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/237_frost_mole/idle3.png",
+      "before": 22690,
+      "after": 22347,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/237_frost_mole/idle2.png",
+      "before": 22599,
+      "after": 22246,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/240_ember_gecko/damage.png",
+      "before": 22348,
+      "after": 22091,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/211_eraser_slime/damage.png",
+      "before": 22044,
+      "after": 21737,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/211_eraser_slime/attack.png",
+      "before": 21984,
+      "after": 21618,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/231_static_hopper/idle2.png",
+      "before": 21767,
+      "after": 21378,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/v2/home-panel-frame.png",
+      "before": 21690,
+      "after": 21393,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/equipment/floor-boss/030/armor.png",
+      "before": 20763,
+      "after": 20479,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/coop/chests/abyss-open.png",
+      "before": 20664,
+      "after": 20216,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/240_ember_gecko/idle3.png",
+      "before": 20587,
+      "after": 20313,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/212_pushpin_roller/idle3.png",
+      "before": 20570,
+      "after": 20240,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/237_frost_mole/down.png",
+      "before": 19690,
+      "after": 19327,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/211_eraser_slime/idle3.png",
+      "before": 19438,
+      "after": 19062,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/equipment/floor-boss/050/armor.png",
+      "before": 19265,
+      "after": 18946,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/240_ember_gecko/walk1.png",
+      "before": 19095,
+      "after": 18816,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/212_pushpin_roller/attack.png",
+      "before": 19073,
+      "after": 18788,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/equipment/floor-boss/010/armor.png",
+      "before": 19010,
+      "after": 18619,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/212_pushpin_roller/damage.png",
+      "before": 18776,
+      "after": 18444,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/240_ember_gecko/idle1.png",
+      "before": 18715,
+      "after": 18455,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/online/coop/chests/black-iron-closed.png",
+      "before": 18646,
+      "after": 14406,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/218_correction_ghost/walk2.png",
+      "before": 17943,
+      "after": 17676,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/209_first_monster/attack.png",
+      "before": 17862,
+      "after": 17569,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/equipment/floor-boss/060/armor.png",
+      "before": 17463,
+      "after": 17034,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/equipment/floor-boss/020/armor.png",
+      "before": 17405,
+      "after": 17072,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/218_correction_ghost/damage.png",
+      "before": 16921,
+      "after": 16608,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/equipment/floor-boss/180/armor.png",
+      "before": 16889,
+      "after": 16505,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/chapter-three/prop-watchtower-636.png",
+      "before": 16696,
+      "after": 886,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/chapter-three/prop-fortress-gate-636.png",
+      "before": 16672,
+      "after": 846,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/chapter-three/prop-banner-636.png",
+      "before": 16668,
+      "after": 396,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/chapter-three/monster-gardo-637.png",
+      "before": 16664,
+      "after": 816,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/chapter-three/monster-veira-637.png",
+      "before": 16664,
+      "after": 761,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/chapter-three/monster-lumea-637.png",
+      "before": 16660,
+      "after": 994,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/chapter-three/prop-waystone-636.png",
+      "before": 16656,
+      "after": 403,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/chapter-three/prop-broken-wall-636.png",
+      "before": 16652,
+      "after": 851,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/chapter-three/prop-supply-crates-636.png",
+      "before": 16640,
+      "after": 430,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/218_correction_ghost/attack.png",
+      "before": 16592,
+      "after": 16268,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/ui/equipment/floor-boss/040/armor.png",
+      "before": 16541,
+      "after": 16209,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/205_void_archon/idle3.png",
+      "before": 16502,
+      "after": 16193,
+      "status": "optimized",
+      "method": "zlib-exact"
+    },
+    {
+      "path": "assets/monsters/231_static_hopper/down.png",
+      "before": 16452,
+      "after": 16028,
+      "status": "optimized",
+      "method": "zlib-exact"
+    }
+  ],
+  "webp_sample": [
+    {
+      "path": "assets/monsters/ch2_386_lumina/sheet.png",
+      "png": 2395134,
+      "webp": 1852264,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/monsters/234_volt_veil_arcanist/idle3.png",
+      "png": 398592,
+      "webp": 332104,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/monsters/floor_boss_150_crater_life_weaver/idle1.png",
+      "png": 352978,
+      "webp": 290024,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/monsters/floor_boss_430_golden_chapel_fortress_duke/walk1.png",
+      "png": 296433,
+      "webp": 234128,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/monsters/floor_boss_890_heavenly_blossom_crown_dragon/idle2.png",
+      "png": 163890,
+      "webp": 120026,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/monsters/231_static_hopper/down.png",
+      "png": 16028,
+      "webp": 13290,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/ui/chapter-two/sanctum-378.png",
+      "png": 3276272,
+      "webp": 2507228,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/ui/explore/biomes/jungle-atlas.png",
+      "png": 2801581,
+      "webp": 2189898,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/ui/build439/growth-medallion.png",
+      "png": 1947100,
+      "webp": 1420168,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/ui/equipment/mythic/hide-accessory-2.png",
+      "png": 322710,
+      "webp": 235880,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/ui/items/equipment-armor.png",
+      "png": 22606,
+      "webp": 16204,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/ui/equipment/floor-boss/040/armor.png",
+      "png": 16209,
+      "webp": 12510,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/online/raid-abyss-amalgam.png",
+      "png": 3198910,
+      "webp": 2455178,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/online/raid/spark-core368-down.png",
+      "png": 1593420,
+      "webp": 1241218,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/online/raid/spark-core368-attack.png",
+      "png": 940613,
+      "webp": 755896,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/online/raid/juvenile-amalga-walk2.png",
+      "png": 214534,
+      "webp": 164426,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/online/coop/switch-pressed.png",
+      "png": 49469,
+      "webp": 36124,
+      "rgba_equal": true
+    },
+    {
+      "path": "assets/online/coop/merchant/talk.png",
+      "png": 17065,
+      "webp": 13226,
+      "rgba_equal": true
+    }
+  ],
+  "note": "Same PNG paths; identical non-IDAT chunks and filtered scanlines or verified decoded pixels. WebP measurement only."
+}
