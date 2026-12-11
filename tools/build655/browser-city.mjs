@@ -160,8 +160,12 @@ try{
     await walkTo(await getObject('resident659:elma'));assert.match(await dialogue.textContent(),/案内人 エルマ/);assert.match(await dialogue.textContent(),/ようこそ/);await shot('resident659-first');await dismissDialogue();
     await walkTo(await getObject('resident659:elma'));assert.match(await dialogue.textContent(),/東西の商店街/);await dismissDialogue();
     await walkTo(await getObject('door:church'));assert.equal((await read()).interior,'church');await shot('church');
+    await walkTo(await getObject('npc:inside:church'));await dismissDialogue();
+    assert.ok(!(await read()).objects.some(o=>o.id==='prop:inside:church:prayer_record'));
     await walkTo(await getObject('prop:inside:church:altar'));await dismissDialogue();assert.ok((await read()).clues.some(s=>s.endsWith(':altar')));
+    await walkTo(await getObject('prop:inside:church:painting'));await dismissDialogue();
     await walkTo(await getObject('exit:church'));assert.equal((await read()).interior,null);
+    await walkTo(await getObject('door:library'));await walkTo(await getObject('prop:inside:library:chronicle'));await dismissDialogue();await walkTo(await getObject('exit:library'));
     const workshop=frame.locator('[data-city-workshop661]');
     await walkTo(await getObject('door:weapon'));await walkTo(await getObject('npc:inside:weapon'),workshop);
     assert.match(await workshop.textContent(),/武器屋・刻印工房/);assert.ok(await child.evaluate(()=>document.querySelector('.explore-nav').inert));
@@ -192,6 +196,10 @@ try{
     await walkTo(await getObject('prop:inside:memorial:portrait'));await dismissDialogue();assert.equal((await read()).archiveOpen,true);await shot('memorial-open');
     await walkTo(await getObject('prop:inside:memorial:record'));await dismissDialogue();assert.ok((await read()).clues.some(s=>s.endsWith(':record')));
     await walkTo(await getObject('exit:memorial'));assert.equal((await read()).interior,null);
+    await walkTo(await getObject('door:church'));await walkTo(await getObject('npc:inside:church'));await dismissDialogue();
+    await walkTo(await getObject('prop:inside:church:altar'));await dismissDialogue();
+    await shot('church-room-open');await walkTo(await getObject('prop:inside:church:prayer_record'));assert.match(await dialogue.textContent(),/古い祈りの記録/);await dismissDialogue();
+    await shot('church-room-record');await walkTo(await getObject('exit:church'));assert.equal((await read()).interior,null);
     const beforeMenu=(await read()).position;
     for(const [button,back] of [['pauseParty','backFormation'],['fieldEquipment','backEquipmentHome'],['pauseItems','backInventory']]){
      await frame.locator('#'+button).tap();await frame.locator('#'+back).tap();await child.waitForFunction(()=>window.__cityObserve651?.());assert.deepEqual((await read()).position,beforeMenu);
