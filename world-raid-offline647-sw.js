@@ -111,6 +111,7 @@ self.addEventListener('message',event=>{
 self.addEventListener('fetch',event=>{
  const r=event.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return;
  if(isOnlineOnlyImage623(u))return;
+ if(u.pathname===new URL('gm-aurecia.html',base).pathname||u.pathname===new URL('gm-aurecia-654.html',base).pathname||/\.gm-aurecia\d+\.js$/.test(u.pathname))return;
  if(r.headers.has('range')||r.destination==='audio'||r.destination==='video'||isMedia(u))return;
  if(r.mode==='navigate'){event.respondWith((async()=>{let cache;try{cache=await caches.open(CACHE);}catch{}const index=new URL('index.html',base).href;try{const response=await fetch(r);if(response.status===200&&cache)event.waitUntil(cache.put(index,response.clone()).catch(()=>{}));return response;}catch{return await cache?.match(index)||Response.error();}})());return;}
  if(!/\.(?:js|css|png|webp|gif|jpe?g|svg|woff2?)$/.test(u.pathname))return;
