@@ -65,14 +65,14 @@ try{
  for(const spec of [{width:320,height:568,ending:false},{width:390,height:844,ending:false},{width:320,height:568,ending:true},{width:390,height:844,ending:true}]){
   const c=cases.find(c=>c.id===(spec.ending?'complete':'mother-won')),label=spec.width+'-'+c.id;
   const context=await browser.newContext({viewport:{width:spec.width,height:spec.height},deviceScaleFactor:2,locale:'ja-JP',timezoneId:'Asia/Tokyo',hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block'});
-  const requests=[],errors=[],trace=[];let childRef=null;
+  const requests=[],errors=[],trace=[],cityAssetRequests=[];let childRef=null;
   await context.addInitScript(({state,key,origin})=>{
    for(let proto=navigator;proto;proto=Object.getPrototypeOf(proto)){const descriptor=Object.getOwnPropertyDescriptor(proto,'serviceWorker');if(descriptor?.configurable)delete proto.serviceWorker;}
    Object.defineProperty(globalThis,'WebSocket',{value:undefined,configurable:true});
-   const nativeDraw=CanvasRenderingContext2D.prototype.drawImage;window.__cityDraw651={tiles:0,sprites:0};
+   const nativeDraw=CanvasRenderingContext2D.prototype.drawImage;window.__cityDraw651={tiles:0,sprites:0,generated:{}};
    CanvasRenderingContext2D.prototype.drawImage=function(source,...args){
     const result=nativeDraw.call(this,source,...args);
-    if(this.canvas.id==='gameCanvas'){if(source instanceof HTMLCanvasElement)window.__cityDraw651.tiles++;if(source instanceof HTMLImageElement&&source.naturalWidth>0)window.__cityDraw651.sprites++;}
+    if(this.canvas.id==='gameCanvas'){if(source instanceof HTMLCanvasElement)window.__cityDraw651.tiles++;if(source instanceof HTMLImageElement&&source.naturalWidth>0){window.__cityDraw651.sprites++;const name=new URL(source.src,location.href).pathname.match(/\/assets\/chapter-three\/aurecia667\/(cottage|inn|tree|fountain)\.webp$/)?.[1];if(name)window.__cityDraw651.generated[name]=(window.__cityDraw651.generated[name]??0)+1;}}
     return result;
    };
    if(location.origin===origin&&window===window.top){localStorage.setItem(key,JSON.stringify(state));localStorage.setItem('abyss-dominion-online-display-name','検証用冒険者');}
@@ -91,15 +91,18 @@ try{
    return route.abort();
   });
   const page=await context.newPage();page.setDefaultTimeout(25000);page.on('pageerror',e=>errors.push(String(e)));page.on('dialog',d=>d.accept());
+  page.on('request',req=>{if(new URL(req.url()).pathname.includes('/assets/chapter-three/aurecia667/'))cityAssetRequests.push(req.url());});
   const shot=async suffix=>page.screenshot({path:path.join(OUT,label+'-'+suffix+'.png')});
   try{
    await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__abyssBootComplete||window.__abyssRuntimeFailure625);
    assert.equal(await page.evaluate(()=>window.__abyssRuntimeFailure625??null),null);
    await page.locator('#openExplore').tap();const modal=page.locator('.departure-modal').last();await modal.waitFor();
+   assert.equal(cityAssetRequests.length,0,'GM-only images must not load in ordinary home or departure UI');
    if(!c.ending){assert.equal(await modal.locator('[data-depart-tab="chapterThree"]').count(),0);assert.equal(requests.length,0);report.checks.push({label,result:'pass: no Chapter III entry before Chapter II ending'});continue;}
    await modal.locator('[data-depart-tab="chapterThree"]').tap();const input=modal.locator('[data-ch3-gm-code]'),submit=modal.locator('[data-ch3-city-submit]');
    assert.ok(await submit.isVisible());assert.equal(await input.getAttribute('type'),'password');
    await input.fill(wrongCode);await submit.tap();await page.waitForFunction(()=>document.querySelector('[data-ch3-gm-status]')?.textContent.includes('一致しません'));assert.equal(await page.locator('.practice-frame-shell450').count(),0);
+   assert.equal(cityAssetRequests.length,0,'Wrong GM code must not load city images');
    const parentBefore=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
    await input.fill(fixtureCode);await submit.tap();await page.locator('.practice-frame-shell450 iframe').waitFor();
    const frame=page.frameLocator('.practice-frame-shell450 iframe'),child=page.frames().find(f=>f.parentFrame()===page.mainFrame());assert.ok(child);childRef=child;
@@ -122,6 +125,20 @@ try{
    assert.deepEqual(await frame.locator('.explore-nav button').evaluateAll(nodes=>nodes.map(n=>n.id)),['pauseParty','fieldEquipment','pauseItems','centerCamera','returnHome']);
    assert.equal(await frame.locator('[data-city648-dialog]').count(),0);
    await child.waitForFunction(()=>window.__cityDraw651.tiles>10&&window.__cityDraw651.sprites>0,null,{timeout:20000});
+   // Require actual HTMLImageElement draws, not just a successful procedural fallback.
+   await child.waitForFunction(()=>window.__cityDraw651.generated.tree>0&&window.__cityDraw651.generated.fountain>0,null,{timeout:20000});
+   const decodedArt=await child.evaluate(async()=>{
+    const names=['cottage','inn','tree','fountain'];
+    return Promise.all(names.map(async name=>{
+     const img=new Image();img.src=new URL('./assets/chapter-three/aurecia667/'+name+'.webp',document.baseURI).href;await img.decode();
+     const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+     const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+     const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data;let transparent=0,visible=0;
+     for(let i=3;i<rgba.length;i+=4){if(rgba[i]===0)transparent++;if(rgba[i]>128)visible++;}
+     return {name,width:img.naturalWidth,height:img.naturalHeight,transparent:transparent>0,visible:visible>0};
+    }));
+   });
+   assert.deepEqual(decodedArt,[{name:'cottage',width:144,height:136,transparent:true,visible:true},{name:'inn',width:160,height:134,transparent:true,visible:true},{name:'tree',width:72,height:73,transparent:true,visible:true},{name:'fountain',width:96,height:88,transparent:true,visible:true}]);
    const read=()=>child.evaluate(()=>window.__cityObserve651());
    const getObject=async id=>{const v=(await read()).objects.find(o=>o.id===id);assert.ok(v,'missing '+id);return v};
    const dismiss=async()=>{const m=frame.locator('.game-modal').last();await m.waitFor();await m.locator('[data-modal-primary]').tap();await m.waitFor({state:'detached'});};
@@ -213,7 +230,7 @@ try{
    await frame.locator('#returnHome').tap();await page.locator('.practice-frame-shell450').waitFor({state:'detached'});
    assert.deepEqual(pick(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)),pick(parentBefore));
    assert.deepEqual(requests,[],'local GM code must not contact the server');assert.deepEqual(errors,[]);
-   report.checks.push({label,result:'pass',requests:requests.length,scope:spec.width===390?'full city loop + menus + save isolation':'arrival + NPC + save isolation'});
+   report.checks.push({label,result:'pass',requests:requests.length,scope:spec.width===390?'full city loop + menus + save isolation':'arrival + NPC + save isolation',generatedArt:decodedArt});
   }catch(error){const lastState=await childRef?.evaluate(()=>window.__cityObserve651?.()).catch(()=>null);report.failures.push({label,error:String(error),pageErrors:errors,lastState:lastState?{position:lastState.position,moving:lastState.moving,interior:lastState.interior,archiveOpen:lastState.archiveOpen}:null,trace:trace.slice(-8),pointers:await childRef?.evaluate(()=>window.__cityPointerTrace652??[]).catch(()=>[])??[]});await shot('failure').catch(()=>{});}
   finally{await context.close();}
  }
