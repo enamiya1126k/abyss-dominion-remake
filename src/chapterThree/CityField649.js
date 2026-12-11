@@ -42,7 +42,7 @@ export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,upd
  const busy=()=>blocked()||g.paused||disposed;
  function fit(resetZoom=false){
   const screen=canvas.closest('.explore-screen'),stage=canvas.closest('.explore-stage'),nav=screen?.querySelector('.explore-nav');
-  const height=Math.max(1,Math.floor(window.innerHeight))+'px';if(screen&&screen.style.getPropertyValue('height')!==height)screen.style.setProperty('height',height,'important');
+  const viewportHeight=Math.max(1,Math.floor(window.innerHeight))+'px';if(screen&&screen.style.getPropertyValue('height')!==viewportHeight)screen.style.setProperty('height',viewportHeight,'important');
   if(stage){const inset=cityNavInset653(stage.clientHeight,canvas.getBoundingClientRect().top,nav?.getBoundingClientRect().top,window.innerHeight)+'px';
    if(canvas.style.getPropertyValue('--city-nav-inset653')!==inset)canvas.style.setProperty('--city-nav-inset653',inset);}
   const rect=canvas.getBoundingClientRect(),{width,height,ratio}=cityCanvasSize652(rect,globalThis.devicePixelRatio);
