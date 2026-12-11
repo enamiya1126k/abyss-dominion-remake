@@ -1,4 +1,4 @@
-import {cityTile650,cityBuilding650,cityProp650} from './CityArt650.js?v=city650';
+import {createCityGround667,drawCityGround667,cityBuilding650,cityProp650} from './CityArt650.js?v=city650';
 import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649} from './CityWorld649.js?v=city649';
 
 export {openCityWorkshop661} from './CityWorkshop661.js';
@@ -114,7 +114,7 @@ export function openCityDialogue657(g,{title,text}={}){
 // Keep the game's Entity, Camera, tap/pan/pinch input, pathfinder and party renderer.
 // Only the town's terrain, interaction rules and room transitions differ.
 export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,updateTrail,drawParty,TILE,run,onResult,onPosition,blocked=()=>false}){
- g.chapterTwo=true;g.world=run.world;g.player=new Entity(run.position.x,run.position.y);g.canvas=canvas;g.ctx=canvas.getContext('2d');g.camera=new Camera(canvas);g.running=true;g.paused=false;g.partyTrail=[];
+ g.chapterTwo=true;g.cityGround667=createCityGround667();g.world=run.world;g.player=new Entity(run.position.x,run.position.y);g.canvas=canvas;g.ctx=canvas.getContext('2d');g.camera=new Camera(canvas);g.running=true;g.paused=false;g.partyTrail=[];
  const strip=document.createElement('style');strip.dataset.cityControlStrip652='';strip.textContent=CITY_CONTROL_STRIP652;canvas.closest('.explore-stage')?.append(strip);
  let frame=0,disposed=false,last=performance.now(),lastPaint=0,target=null,fitted=false;
  const busy=()=>blocked()||g.paused||disposed;
@@ -177,7 +177,7 @@ export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,upd
  }
  g.centerChapterTwo=()=>{g.camera.reset(g.player.rx*TILE,g.player.ry*TILE);fit(true);};
  g.saveChapterTwo=persist;
- g.disposeChapterTwo=()=>{if(disposed)return;g.cityDialogue657?.close(false);g.cityWorkshop661?.close(false);g.cityService662?.close(false);disposed=true;cancelAnimationFrame(frame);observer?.disconnect();window.removeEventListener('resize',resized);strip.remove();g.movableControlsResizeObserver?.disconnect();document.removeEventListener('keydown',keyboard);canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=null;persist();};
+ g.disposeChapterTwo=()=>{if(disposed)return;g.cityDialogue657?.close(false);g.cityWorkshop661?.close(false);g.cityService662?.close(false);disposed=true;g.cityGround667?.chunks.clear();cancelAnimationFrame(frame);observer?.disconnect();window.removeEventListener('resize',resized);strip.remove();g.movableControlsResizeObserver?.disconnect();document.removeEventListener('keydown',keyboard);canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=null;persist();};
  frame=requestAnimationFrame(tick);return g;
 }
 
@@ -213,9 +213,7 @@ export function drawCityField649(g,{TILE,drawParty}){
  const c=g.ctx,w=g.world,s=TILE*g.camera.z,p=(x,y)=>g.camera.world(x*TILE,y*TILE);
  c.imageSmoothingEnabled=false;rect(c,0,0,g.canvas.width,g.canvas.height,'#33382d');
  const top=g.camera.screen(0,0),bottom=g.camera.screen(g.canvas.width,g.canvas.height),minX=Math.max(0,Math.floor(top.x/TILE)-2),minY=Math.max(0,Math.floor(top.y/TILE)-2),maxX=Math.min(w.cols-1,Math.ceil(bottom.x/TILE)+2),maxY=Math.min(w.rows-1,Math.ceil(bottom.y/TILE)+2);
- for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
-  const t=w.terrain[y][x],a=p(x,y);cityTile650(c,t,a.x,a.y,s,x,y,w.interiorId??null);
- }
+ drawCityGround667(c,w,p,s,{minX,minY,maxX,maxY},g.cityGround667??(g.cityGround667=createCityGround667()));
  const visible=o=>o.x+(o.w??1)>=minX-2&&o.x<=maxX+2&&o.y+(o.h??1)>=minY-2&&o.y<=maxY+2;
  const scene=[];
  for(const b of w.buildings)if(visible(b))scene.push({y:b.y+b.h,order:10,draw:()=>cityBuilding650(c,b,p(b.x,b.y),s)});

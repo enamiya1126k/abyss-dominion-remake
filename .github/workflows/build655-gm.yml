@@ -9,6 +9,13 @@ on:
       - 'tests/build655-gm-integration.test.mjs'
       - 'tools/build655/**'
       - '.github/workflows/build655-gm.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/chapterThree/**'
+      - 'tests/build650-city-detail.test.mjs'
+      - 'index.html'
+      - '.github/workflows/build655-gm.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -51,6 +58,7 @@ jobs:
           sparse-checkout: |
             /src/**
             /index.html
+            /assets/chapter-three/aurecia667/**
             /assets/ui/**
             /assets/icons/**
             /assets/fonts/**
