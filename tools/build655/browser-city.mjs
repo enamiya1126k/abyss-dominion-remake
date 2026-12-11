@@ -72,7 +72,7 @@ try{
    const nativeDraw=CanvasRenderingContext2D.prototype.drawImage;window.__cityDraw651={tiles:0,sprites:0,generated:{}};
    CanvasRenderingContext2D.prototype.drawImage=function(source,...args){
     const result=nativeDraw.call(this,source,...args);
-    if(this.canvas.id==='gameCanvas'){if(source instanceof HTMLCanvasElement)window.__cityDraw651.tiles++;if(source instanceof HTMLImageElement&&source.naturalWidth>0){window.__cityDraw651.sprites++;const name=new URL(source.src,location.href).pathname.match(/\/assets\/chapter-three\/aurecia667\/(cottage|inn|tree|fountain)\.webp$/)?.[1];if(name)window.__cityDraw651.generated[name]=(window.__cityDraw651.generated[name]??0)+1;}}
+    if(this.canvas.id==='gameCanvas'){if(source instanceof HTMLCanvasElement)window.__cityDraw651.tiles++;if(source instanceof HTMLImageElement&&source.naturalWidth>0){window.__cityDraw651.sprites++;const name=new URL(source.src,location.href).pathname.match(/\/assets\/chapter-three\/aurecia(?:667|668)\/(cottage|inn|tree|fountain|forge|armory|jeweler|church|library|tavern)\.webp$/)?.[1];if(name)window.__cityDraw651.generated[name]=(window.__cityDraw651.generated[name]??0)+1;}}
     return result;
    };
    if(location.origin===origin&&window===window.top){localStorage.setItem(key,JSON.stringify(state));localStorage.setItem('abyss-dominion-online-display-name','検証用冒険者');}
@@ -91,7 +91,7 @@ try{
    return route.abort();
   });
   const page=await context.newPage();page.setDefaultTimeout(25000);page.on('pageerror',e=>errors.push(String(e)));page.on('dialog',d=>d.accept());
-  page.on('request',req=>{if(new URL(req.url()).pathname.includes('/assets/chapter-three/aurecia667/'))cityAssetRequests.push(req.url());});
+  page.on('request',req=>{if(/\/assets\/chapter-three\/aurecia(?:667|668)\//.test(new URL(req.url()).pathname))cityAssetRequests.push(req.url());});
   const shot=async suffix=>page.screenshot({path:path.join(OUT,label+'-'+suffix+'.png')});
   try{
    await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__abyssBootComplete||window.__abyssRuntimeFailure625);
@@ -128,9 +128,9 @@ try{
    // Require actual HTMLImageElement draws, not just a successful procedural fallback.
    await child.waitForFunction(()=>window.__cityDraw651.generated.tree>0&&window.__cityDraw651.generated.fountain>0,null,{timeout:20000});
    const decodedArt=await child.evaluate(async()=>{
-    const names=['cottage','inn','tree','fountain'];
+    const names=['cottage','inn','tree','fountain','forge','armory','jeweler','church','library','tavern'];
     return Promise.all(names.map(async name=>{
-     const img=new Image();img.src=new URL('./assets/chapter-three/aurecia667/'+name+'.webp',document.baseURI).href;await img.decode();
+     const img=new Image();img.src=new URL('./assets/chapter-three/'+(['cottage','inn','tree','fountain'].includes(name)?'aurecia667':'aurecia668')+'/'+name+'.webp',document.baseURI).href;await img.decode();
      const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
      const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
      const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data;let transparent=0,visible=0;
@@ -138,7 +138,7 @@ try{
      return {name,width:img.naturalWidth,height:img.naturalHeight,transparent:transparent>0,visible:visible>0};
     }));
    });
-   assert.deepEqual(decodedArt,[{name:'cottage',width:144,height:136,transparent:true,visible:true},{name:'inn',width:160,height:134,transparent:true,visible:true},{name:'tree',width:72,height:73,transparent:true,visible:true},{name:'fountain',width:96,height:88,transparent:true,visible:true}]);
+   assert.deepEqual(decodedArt,[{"name":"cottage","width":144,"height":136,"transparent":true,"visible":true},{"name":"inn","width":160,"height":134,"transparent":true,"visible":true},{"name":"tree","width":72,"height":73,"transparent":true,"visible":true},{"name":"fountain","width":96,"height":88,"transparent":true,"visible":true},{"name":"forge","width":160,"height":148,"transparent":true,"visible":true},{"name":"armory","width":160,"height":156,"transparent":true,"visible":true},{"name":"jeweler","width":160,"height":153,"transparent":true,"visible":true},{"name":"church","width":151,"height":160,"transparent":true,"visible":true},{"name":"library","width":160,"height":134,"transparent":true,"visible":true},{"name":"tavern","width":160,"height":155,"transparent":true,"visible":true}]);
    const read=()=>child.evaluate(()=>window.__cityObserve651());
    const getObject=async id=>{const v=(await read()).objects.find(o=>o.id===id);assert.ok(v,'missing '+id);return v};
    const dismiss=async()=>{const m=frame.locator('.game-modal').last();await m.waitFor();await m.locator('[data-modal-primary]').tap();await m.waitFor({state:'detached'});};
@@ -180,7 +180,7 @@ try{
     await walkTo(await getObject('discovery666:plaza_bowl'));assert.match(await dialogue.textContent(),/すでに受け取っている/);await dismissDialogue();
     assert.ok(!(await read()).objects.some(o=>o.id==='discovery666:garden_cache'));
     await walkTo(await getObject('resident659:puru'));await dismissDialogue();await shot('plaza-discovery666');
-    await walkTo(await getObject('door:church'));assert.equal((await read()).interior,'church');await shot('church');
+    await walkTo(await getObject('door:church'));assert.equal((await read()).interior,'church');assert.ok(await child.evaluate(()=>window.__cityDraw651.generated.church>0),'Church must use the generated facade during approach');await shot('church');
     await walkTo(await getObject('npc:inside:church'));await dismissDialogue();
     assert.ok(!(await read()).objects.some(o=>o.id==='prop:inside:church:prayer_record'));
     await walkTo(await getObject('prop:inside:church:altar'));await dismissDialogue();assert.ok((await read()).clues.some(s=>s.endsWith(':altar')));
