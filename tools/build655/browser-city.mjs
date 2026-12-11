@@ -69,12 +69,14 @@ try{
   await context.addInitScript(({state,key,origin})=>{
    for(let proto=navigator;proto;proto=Object.getPrototypeOf(proto)){const descriptor=Object.getOwnPropertyDescriptor(proto,'serviceWorker');if(descriptor?.configurable)delete proto.serviceWorker;}
    Object.defineProperty(globalThis,'WebSocket',{value:undefined,configurable:true});
-   const nativeDraw=CanvasRenderingContext2D.prototype.drawImage;window.__cityDraw651={tiles:0,sprites:0,generated:{},atlas:{}};
+   const nativeDraw=CanvasRenderingContext2D.prototype.drawImage;window.__cityDraw651={tiles:0,sprites:0,generated:{},atlas:{},outdoor:{}};
    CanvasRenderingContext2D.prototype.drawImage=function(source,...args){
     const result=nativeDraw.call(this,source,...args);
     if(args.length===8&&source instanceof HTMLImageElement&&source.naturalWidth>0){
      const name=new URL(source.src,location.href).pathname.match(/\/assets\/chapter-three\/aurecia669\/(terrain|furniture-a|furniture-b)\.webp$/)?.[1];
      if(name&&(name==='terrain'||this.canvas.id==='gameCanvas'))window.__cityDraw651.atlas[name]=(window.__cityDraw651.atlas[name]??0)+1;
+     const outdoor=new URL(source.src,location.href).pathname.match(/\/assets\/chapter-three\/aurecia670\/(outdoor-[abc])\.webp$/)?.[1];
+     if(outdoor&&this.canvas.id==='gameCanvas'){const key=outdoor+':'+args.slice(0,4).join(',');window.__cityDraw651.outdoor[key]=(window.__cityDraw651.outdoor[key]??0)+1;}
     }
     if(this.canvas.id==='gameCanvas'){if(source instanceof HTMLCanvasElement)window.__cityDraw651.tiles++;if(source instanceof HTMLImageElement&&source.naturalWidth>0){window.__cityDraw651.sprites++;const name=new URL(source.src,location.href).pathname.match(/\/assets\/chapter-three\/aurecia(?:667|668)\/(cottage|inn|tree|fountain|forge|armory|jeweler|church|library|tavern)\.webp$/)?.[1];if(name)window.__cityDraw651.generated[name]=(window.__cityDraw651.generated[name]??0)+1;}}
     return result;
@@ -95,7 +97,7 @@ try{
    return route.abort();
   });
   const page=await context.newPage();page.setDefaultTimeout(25000);page.on('pageerror',e=>errors.push(String(e)));page.on('dialog',d=>d.accept());
-  page.on('request',req=>{if(/\/assets\/chapter-three\/aurecia(?:667|668|669)\//.test(new URL(req.url()).pathname))cityAssetRequests.push(req.url());});
+  page.on('request',req=>{if(/\/assets\/chapter-three\/aurecia(?:667|668|669|670)\//.test(new URL(req.url()).pathname))cityAssetRequests.push(req.url());});
   const shot=async suffix=>page.screenshot({path:path.join(OUT,label+'-'+suffix+'.png')});
   try{
    await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__abyssBootComplete||window.__abyssRuntimeFailure625);
@@ -153,6 +155,25 @@ try{
     return {name,width:c.width,height:c.height,transparent:transparent>0,visible:visible>0};
    })));
    assert.deepEqual(decodedAtlas,[{name:'terrain',width:240,height:80,transparent:false,visible:true},{name:'furniture-a',width:240,height:80,transparent:true,visible:true},{name:'furniture-b',width:240,height:80,transparent:true,visible:true}]);
+   const decodedOutdoor=await child.evaluate(async()=>{
+    const cells=[
+     ['outdoor-a',[[2,5,108,105],[114,6,108,104],[226,5,108,105]]],
+     ['outdoor-b',[[2,9,108,101],[115,2,105,108],[226,13,108,97]]],
+     ['outdoor-c',[[2,3,108,107],[137,2,61,108],[226,15,108,95]]]
+    ];
+    return Promise.all(cells.map(async([name,rects])=>{
+     const img=new Image();img.src=new URL('./assets/chapter-three/aurecia670/'+name+'.webp',document.baseURI).href;await img.decode();
+     const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+     const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+     return {name,width:canvas.width,height:canvas.height,visibleCells:rects.map(rect=>{
+      const rgba=ctx.getImageData(...rect).data;let transparent=0,visible=0;
+      for(let i=3;i<rgba.length;i+=4){if(rgba[i]===0)transparent++;if(rgba[i]>128)visible++;}
+      return transparent>0&&visible>0;
+     })};
+    }));
+   });
+   assert.deepEqual(decodedOutdoor,['outdoor-a','outdoor-b','outdoor-c'].map(name=>({name,width:336,height:112,visibleCells:[true,true,true]})));
+   await child.waitForFunction(()=>window.__cityDraw651.outdoor['outdoor-c:137,2,61,108']>0,null,{timeout:20000});
    const read=()=>child.evaluate(()=>window.__cityObserve651());
    const getObject=async id=>{const v=(await read()).objects.find(o=>o.id===id);assert.ok(v,'missing '+id);return v};
    const dismiss=async()=>{const m=frame.locator('.game-modal').last();await m.waitFor();await m.locator('[data-modal-primary]').tap();await m.waitFor({state:'detached'});};
@@ -212,7 +233,7 @@ try{
     await workshop.getByRole('button',{name:'工房を閉じる'}).tap();await workshop.waitFor({state:'detached'});await child.waitForFunction(()=>window.__cityObserve651()?.interior==='weapon');
     await walkTo(await getObject('exit:weapon'));assert.equal((await read()).interior,null);
     const service=frame.locator('[data-city-service662]');
-    await walkTo(await getObject('door:exchange'));await walkTo(await getObject('npc:inside:exchange'),service);
+    await walkTo(await getObject('door:exchange'));assert.ok(await child.evaluate(()=>window.__cityDraw651.outdoor['outdoor-a:2,5,108,105']>0),'Exchange must use the generated facade during approach');await walkTo(await getObject('npc:inside:exchange'),service);
     assert.match(await service.textContent(),/通貨交換/);await service.locator('[data-city-service-secondary662]').fill('2');
     assert.match(await service.locator('[data-city-service-summary662]').textContent(),/2,000,000 G/);
     await service.locator('[data-city-service-confirm662]').tap();await service.locator('[data-city-service-pay662]').tap();assert.match(await service.locator('[data-city-service-status662]').textContent(),/両替が完了/);
@@ -224,7 +245,7 @@ try{
     await service.locator('[data-city-service-confirm662]').tap();await service.getByRole('button',{name:'確認を取り消す'}).tap();assert.equal(await service.locator('[data-city-service-pay662]').isVisible(),false);
     await service.locator('[data-city-service-confirm662]').tap();await service.locator('[data-city-service-pay662]').tap();assert.match(await service.locator('[data-city-service-status662]').textContent(),/深淵の鍵 を 2 個購入/);
     await shot('supplies');await service.getByRole('button',{name:'施設を閉じる'}).tap();await service.waitFor({state:'detached'});await child.waitForFunction(()=>window.__cityObserve651()?.interior==='east_market');await walkTo(await getObject('exit:east_market'));
-    await walkTo(await getObject('door:nursery'));await walkTo(await getObject('npc:inside:nursery'),service);assert.match(await service.textContent(),/技能訓練/);
+    await walkTo(await getObject('door:nursery'));assert.ok(await child.evaluate(()=>window.__cityDraw651.outdoor['outdoor-b:2,9,108,101']>0),'Nursery must use the generated facade during approach');await walkTo(await getObject('npc:inside:nursery'),service);assert.match(await service.textContent(),/技能訓練/);
     assert.match(await service.locator('[data-city-service-summary662]').textContent(),/EXP ＋100/);await service.locator('[data-city-service-confirm662]').tap();await service.locator('[data-city-service-pay662]').tap();assert.match(await service.locator('[data-city-service-status662]').textContent(),/熟練EXP ＋100/);
     await shot('nursery');await service.getByRole('button',{name:'施設を閉じる'}).tap();await service.waitFor({state:'detached'});await child.waitForFunction(()=>window.__cityObserve651()?.interior==='nursery');await walkTo(await getObject('exit:nursery'));
     await walkTo(await getObject('door:memorial'));assert.equal((await read()).interior,'memorial');assert.equal((await read()).archiveOpen,false);await shot('memorial-before');
@@ -244,7 +265,7 @@ try{
    await frame.locator('#returnHome').tap();await page.locator('.practice-frame-shell450').waitFor({state:'detached'});
    assert.deepEqual(pick(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)),pick(parentBefore));
    assert.deepEqual(requests,[],'local GM code must not contact the server');assert.deepEqual(errors,[]);
-   report.checks.push({label,result:'pass',requests:requests.length,scope:spec.width===390?'full city loop + menus + save isolation':'arrival + NPC + save isolation',generatedArt:decodedArt,atlas:decodedAtlas});
+   report.checks.push({label,result:'pass',requests:requests.length,scope:spec.width===390?'full city loop + menus + save isolation':'arrival + NPC + save isolation',generatedArt:decodedArt,atlas:decodedAtlas,outdoor:decodedOutdoor});
   }catch(error){const lastState=await childRef?.evaluate(()=>window.__cityObserve651?.()).catch(()=>null);report.failures.push({label,error:String(error),pageErrors:errors,lastState:lastState?{position:lastState.position,moving:lastState.moving,interior:lastState.interior,archiveOpen:lastState.archiveOpen}:null,trace:trace.slice(-8),pointers:await childRef?.evaluate(()=>window.__cityPointerTrace652??[]).catch(()=>[])??[]});await shot('failure').catch(()=>{});}
   finally{await context.close();}
  }
