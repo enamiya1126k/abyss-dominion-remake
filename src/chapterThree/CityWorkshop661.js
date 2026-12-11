@@ -67,8 +67,9 @@ export function openCityWorkshop661(g,{state,run,boot,slot,onClose=()=>{}}={}){
  const current=el('div',undefined,'margin:9px 0;padding:7px;border:1px solid #80694466;font-size:12px;'),cost=el('div',undefined,'white-space:pre-line;font-size:12px;margin:8px 0;'),status=el('p',undefined,'font-size:12px;min-height:1.4em;margin:5px 0;color:#e3c58e;');
  current.dataset.cityWorkshopSlots661='';cost.dataset.cityWorkshopCost661='';status.dataset.cityWorkshopStatus661='';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const confirm=el('button','加工内容を確認','display:block;width:100%;min-height:44px;font-size:15px;margin:6px 0 0;');confirm.type='button';confirm.dataset.cityWorkshopConfirm661='';
+ const pay=el('button','確定して資産を支払う','display:none;width:100%;min-height:44px;font-size:15px;margin:6px 0 0;');pay.type='button';pay.hidden=true;pay.dataset.cityWorkshopPay661='';
  const cancel=el('button','確認を取り消す','display:none;width:100%;min-height:42px;margin:5px 0 0;');cancel.type='button';cancel.hidden=true;
- panel.append(title,exit,desc,notice,equipmentLabel,current,affixLabel,cost,status,confirm,cancel);
+ panel.append(title,exit,desc,notice,equipmentLabel,current,affixLabel,cost,status,confirm,pay,cancel);
  const inertNodes=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
  let closed=false,changed=false,pending=null;
  const pick=()=>({slot,itemId:equipment.value,affixId:affix.value});
@@ -79,7 +80,7 @@ export function openCityWorkshop661(g,{state,run,boot,slot,onClose=()=>{}}={}){
   for(const i of list)option(equipment,i.id,String(i.name??i.id)+' ['+String(i.rarity??'')+'] Lv.'+String(i.level??1)+' / '+i.affixes.length+'/4枠');
   if(list.some(i=>i.id===keep))equipment.value=keep;else {const first=list.find(i=>i.affixes.length<4);if(first)equipment.value=first.id;}
  }
- function reset(){pending=null;confirm.textContent='加工内容を確認';cancel.hidden=true;cancel.style.display='none';equipment.disabled=equipment.options.length<=1;affix.disabled=affix.options.length<=1;}
+ function reset(){pending=null;confirm.textContent='加工内容を確認';pay.hidden=true;pay.style.display='none';cancel.hidden=true;cancel.style.display='none';equipment.disabled=equipment.options.length<=1;affix.disabled=affix.options.length<=1;}
  function renderQuote(){
   const q=cityWorkshopQuote661(state,run,boot,pick());cost.textContent='';confirm.disabled=!q.ok||!q.affordable;
   if(!q.ok){status.textContent=q.message;return;}
@@ -105,10 +106,14 @@ export function openCityWorkshop661(g,{state,run,boot,slot,onClose=()=>{}}={}){
  for(const [n] of inertNodes)n.inert=true;g.cityWorkshop661={close};
  equipment.addEventListener('change',refreshOptions);affix.addEventListener('change',()=>{reset();renderQuote();});
  confirm.addEventListener('click',()=>{
-  if(closed)return;
+  if(closed||pending)return;
   const q=cityWorkshopQuote661(state,run,boot,pick());if(!q.ok||!q.affordable){reset();renderQuote();return;}
-  if(!pending){pending=q.signature;confirm.textContent='確定して資産を支払う';cancel.hidden=false;cancel.style.display='block';equipment.disabled=true;affix.disabled=true;status.textContent='この内容で追加しますか？　確認中は資産を消費しません。';return;}
-  const result=cityWorkshopApply661(state,run,boot,pick(),pending);if(result.ok)changed=true;
+  pending=q.signature;confirm.disabled=true;confirm.textContent='内容を確認しました';pay.hidden=false;pay.style.display='block';cancel.hidden=false;cancel.style.display='block';equipment.disabled=true;affix.disabled=true;status.textContent='この内容で追加しますか？　確認中は資産を消費しません。';
+ });
+ pay.addEventListener('click',()=>{
+  if(closed||!pending)return;
+  const signature=pending;pending=null;
+  const result=cityWorkshopApply661(state,run,boot,pick(),signature);if(result.ok)changed=true;
   const keep=equipment.value;refreshEquipment(keep);refreshOptions();status.textContent=result.message;
  });
  cancel.addEventListener('click',()=>{reset();renderQuote();});exit.addEventListener('click',()=>close());doc.addEventListener('keydown',key);
