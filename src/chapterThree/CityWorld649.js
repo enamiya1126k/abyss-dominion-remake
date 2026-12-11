@@ -1,4 +1,4 @@
-import {CITY_DISTRICTS648,CITY_DETAIL648,CITY_INTERIORS648,CITY_ROUTES648} from './CitySession648.js?v=city648';
+import {CITY_DISTRICTS648,CITY_DETAIL648,CITY_INTERIORS648,CITY_ROUTES648,CITY_RESIDENTS659} from './CitySession648.js?v=city648';
 
 export const CITY_SIZE649=72;
 const unit=14;
@@ -39,6 +39,30 @@ function block(w,x,y,width,height,terrain){
  for(let j=y;j<y+height;j++)for(let i=x;i<x+width;i++){w.tiles[j][i]=1;if(terrain)w.terrain[j][i]=terrain;}
 }
 function object(w,entry){if(w.tiles[entry.y]?.[entry.x]!==0)throw Error('Invalid city object '+entry.id);w.objects.push(entry);}
+
+// Additional townspeople never change collision tiles or player save data.
+const outdoorRoles659={park:'farmer',church:'priest',north_gate:'guard',library:'scholar',cemetery:'elder',weapon:'smith',armor:'smith',north_avenue:'traveler',accessory:'merchant',exchange:'merchant',west_gate:'guard',west_market:'merchant',plaza:'resident',east_market:'merchant',east_gate:'guard',residence_w:'elder',inn:'traveler',south_avenue:'worker',tavern:'tavern',residence_e:'resident',nursery:'farmer',garden:'farmer',south_gate:'guard',memorial:'scholar',old_road:'traveler'};
+const indoorRoles659={church:'priest',library:'scholar',weapon:'smith',armor:'smith',accessory:'merchant',exchange:'merchant',west_market:'baker',east_market:'merchant',residence_w:'resident',residence_e:'resident',inn:'tavern',tavern:'tavern',nursery:'farmer',memorial:'scholar'};
+function residentLook659(district,label,inside=false,variant=0){
+ const monster=/魔物/.test(label),species=monster?(['horned','beast','lizard'][variant%3]):'human';
+ return {species659:species,role659:(inside?indoorRoles659:outdoorRoles659)[district]??'resident',look659:variant+(inside?31:0)};
+}
+function addResidents659(w,rows){
+ for(const r of rows){
+  if(w.tiles[r.y]?.[r.x]!==0||w.objects.some(o=>o.x===r.x&&Math.abs(o.y-r.y)<=1)||w.objects.some(o=>(o.type==='door'||o.type==='exit')&&o.x===r.x&&o.y+1===r.y))throw Error('Invalid resident placement '+r.id);
+  if(w.start&&same(w.start,r))throw Error('Resident at player spawn '+r.id);
+  object(w,{id:'resident659:'+r.id,type:'npc',district:r.district,label:r.label,text:r.first,x:r.x,y:r.y,kind:r.species==='human'?'human':'monster',variant:r.variant,species659:r.species,role659:r.role,look659:r.variant,resident659:r.id,repeat659:r.repeat,...(r.afterQuest?{afterQuest659:r.afterQuest}:{}),...(r.afterArchive?{afterArchive659:r.afterArchive}:{})});
+ }
+}
+function residentDialogue659(run,o){
+ if(!o.resident659)return o.text;
+ const talks=run.residentTalks659??(run.residentTalks659={}),count=Math.max(0,Number(talks[o.resident659])||0);
+ talks[o.resident659]=Math.min(100000,count+1);
+ if(run.quest==='complete'&&o.afterQuest659)return o.afterQuest659;
+ if(run.archiveOpen&&o.afterArchive659)return o.afterArchive659;
+ return count===0?o.text:o.repeat659;
+}
+
 export function createCityExterior649(){
  const w=makeWorld(CITY_SIZE649,CITY_SIZE649,false);
  // Broad cross-town avenues, narrower staggered lanes, market courts and parks.
@@ -55,7 +79,7 @@ export function createCityExterior649(){
    building.door=door;w.buildings.push(building);paint(w,door.x-1,door.y,3,2,'stone');object(w,door);
   }
   const [nx,ny]=npcLocations650[d.id];
-  object(w,{id:'npc:'+d.id,type:'npc',district:d.id,label:data.npc[0],text:data.npc[1],x:nx,y:ny,kind:/魔物/.test(data.npc[0])?'monster':'human',variant:d.x+d.y*5});
+  object(w,{id:'npc:'+d.id,type:'npc',district:d.id,label:data.npc[0],text:data.npc[1],x:nx,y:ny,kind:/魔物/.test(data.npc[0])?'monster':'human',variant:d.x+d.y*5,...residentLook659(d.id,data.npc[0],false,d.x+d.y*5)});
   for(const [i,[id,label,description]] of (data.objects??[]).entries()){
    const [x,y]=propLocations650[d.id]?.[i]??[b.x+2+i*3,b.y+11];
    object(w,{x,y,id:'prop:'+d.id+':'+id,type:'inspect',key:id,district:d.id,label,text:description,kind:id});
@@ -73,7 +97,7 @@ export function createCityExterior649(){
  scenery(w,'fountain-basin','basin',34,30,3,2); // the front water rim (35,32) is the inspection point
  for(const [i,[x,y]] of [[32,1],[39,1],[1,34],[1,41],[70,34],[70,41],[32,70],[39,70],[70,63],[70,67]].entries())scenery(w,'gatepost:'+i,'gatepost',x,y,1,1);
  for(const o of w.objects)if(w.tiles[o.y]?.[o.x]!==0)throw Error('Scenery blocks '+o.id);
- w.start={x:36,y:37};return w;
+ w.start={x:36,y:37};addResidents659(w,CITY_RESIDENTS659.outdoor);return w;
 }
 const interiors650={
  church:{size:[23,21],floor:'stone',fixtures:[[9,2,5,2,'altar'],[3,7,6,1,'pew'],[14,7,6,1,'pew'],[3,10,6,1,'pew'],[14,10,6,1,'pew'],[3,13,6,1,'pew'],[14,13,6,1,'pew']],npc:[11,6],props:[[11,4],[17,4]],carpet:[10,5,3,14]},
@@ -104,17 +128,18 @@ export function createCityInterior649(id,{archiveOpen=false}={}){
  if(layout.carpet)paint(w,...layout.carpet,'carpet');
  const exit={id:'exit:'+id,type:'exit',district:id,label:'街へ戻る',x:Math.floor(cols/2),y:rows-2};object(w,exit);
  for(const [i,[x,y,bw,bh,kind]] of layout.fixtures.entries())scenery(w,'furniture:'+i,kind,x,y,bw,bh,{variant:i%3});
- const [nx,ny]=layout.npc;object(w,{id:'npc:inside:'+id,type:'npc',district:id,label:data.npc[0],text:data.npc[1],x:nx,y:ny,kind:/魔物/.test(data.npc[0])?'monster':'human',variant:3});
+ const [nx,ny]=layout.npc;object(w,{id:'npc:inside:'+id,type:'npc',district:id,label:data.npc[0],text:data.npc[1],x:nx,y:ny,kind:/魔物/.test(data.npc[0])?'monster':'human',variant:3,...residentLook659(id,data.npc[0],true,interiorIds.indexOf(id))});
  for(const [i,[pid,label,description]] of (data.objects??[]).entries()){
   if(id==='memorial'&&pid==='record')continue;
   const [x,y]=layout.props[i];object(w,{id:'prop:inside:'+id+':'+pid,type:'inspect',district:id,key:pid,label,text:description,x,y,kind:pid});
  }
  if(id==='memorial'){block(w,1,6,cols-2,1,'wall');w.archiveOpen=false;if(archiveOpen)revealArchive650(w);}
+ addResidents659(w,CITY_RESIDENTS659.indoor.filter(r=>r.district===id));
  return w;
 }
 export function createCityRun649(){
  const world=createCityExterior649();
- return {room:0,startedAt:Date.now(),position:{...world.start},world,exterior:world,interiorId:null,visited:[getDistrict(world.start).id],entered:[],clues:[],defeated:[],quest:'unseen',archiveOpen:false,auto377:false,returnPoint:null};
+ return {room:0,startedAt:Date.now(),position:{...world.start},world,exterior:world,interiorId:null,visited:[getDistrict(world.start).id],entered:[],clues:[],defeated:[],quest:'unseen',archiveOpen:false,residentTalks659:{},auto377:false,returnPoint:null};
 }
 export function cityDistrict649(run){return run.interiorId?CITY_INTERIORS648[run.interiorId].name:getDistrict(run.position)?.name??'アウレシア';}
 export function cityRememberPosition649(run,p){
@@ -149,8 +174,8 @@ export function cityInteract649(run,requested){
   run.world=run.exterior;run.interiorId=null;run.room=0;run.position={...run.returnPoint};run.returnPoint=null;return {ok:true,transition:true};
  }
  if(o.type==='npc'){
-  let text=o.text;
-  if(!run.interiorId&&o.district==='residence_w'){
+  let text=residentDialogue659(run,o);
+  if(!run.interiorId&&o.id==='npc:residence_w'){
    if(run.quest==='found'){run.quest='complete';text='まあ、私の首飾り！ ありがとう。本当に大切なものだったの。'}
    else if(run.quest==='complete')text='この間は本当にありがとうね。';
    else run.quest='accepted';
