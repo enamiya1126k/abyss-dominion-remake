@@ -24,7 +24,9 @@ jobs:
           sparse-checkout: |
             /src/**
             /index.html
-            /world-raid-offline655-assets.json
+            /world-raid-offline65*-assets.json
+            /world-raid-offline66*-assets.json
+            /world-raid-offline67*-assets.json
             /world-raid-offline632-assets.json
             /world-raid-offline633-assets.json
             /tests/build633-gm-preview.test.mjs
