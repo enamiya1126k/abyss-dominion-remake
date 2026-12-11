@@ -282,3 +282,28 @@ test('Build665 evidence collected before meeting priest still works and does not
  assert.match(touch('prop:inside:church:altar').text,/隠し区画発見/);
  assert.equal(run.clues.filter(id=>id==='prop:inside:church:altar').length,1);
 });
+
+test('Build666 exterior discoveries: six visible objects, physical contact, independent log, and one-time cache reveal',()=>{
+ const {run,enter}=fixture662(),world=run.world;
+ const touch=id=>{const o=run.world.objects.find(o=>o.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));const v=cityInteract649(run,o);assert.ok(v.ok);return v;};
+ const id=k=>'discovery666:'+k,cache=id('garden_cache'),otto='resident659:otto';
+ const book=()=>{enter('north_avenue');const v=touch('prop:inside:north_avenue:guestbook').text;touch('exit:north_avenue');return v;};
+ assert.equal(world.objects.filter(o=>o.discovery666).length,6);assert.ok(!world.objects.some(o=>o.id===cache));
+ const seen=flood(world,world.start,true);for(const o of world.objects.filter(o=>o.discovery666)){assert.ok(seen.has(o.x+','+o.y));assert.equal(cityTarget649(run,{x:o.x,y:o.y}).id,o.id);}
+ assert.match(book(),/街の発見記録.*0 \/ 7/);
+ assert.equal(cityInteract649(run,{id:id('park_box')}).ok,false);
+ assert.match(touch(id('park_box')).text,/若葉の木札/);assert.doesNotMatch(touch(id('park_box')).text,/発見記録/);assert.equal(run.discoveries666.length,1);
+ assert.match(touch('resident659:lino').text,/若葉の木札/);
+ touch(id('paving'));assert.match(touch(otto).text,/仕事の証/);assert.equal(run.cacheRevealed666,false);
+ touch(id('plaza_bowl'));assert.match(touch('resident659:puru').text,/水の木札/);touch(otto);assert.equal(run.cacheRevealed666,false);
+ assert.match(touch(id('garden_tag')).text,/石工オット/);assert.match(book(),/旅人の木札：3 \/ 3/);
+ assert.match(touch(otto).text,/新しい発見/);assert.ok(run.cacheRevealed666);assert.equal(world.objects.filter(o=>o.id===cache).length,1);
+ assert.doesNotMatch(touch(otto).text,/新しい発見/);assert.equal(world.objects.filter(o=>o.id===cache).length,1);
+ assert.ok(flood(world,world.start,true).has('22,64'));assert.equal(cityInteract649(run,{id:cache}).ok,false);
+ assert.match(touch(cache).text,/アウレシアの記念章/);assert.doesNotMatch(touch(cache).text,/発見記録/);
+ touch(id('offering'));assert.match(touch('resident659:garm').text,/同じように手を合わせる/);
+ touch(id('road_sign'));assert.match(touch('resident659:vein').text,/旅人が迷わない/);
+ assert.match(book(),/街の発見記録.*7 \/ 7/);assert.match(touch(otto).text,/記念章を見つけた/);
+ assert.equal(new Set(run.discoveries666).size,7);assert.equal(run.quest,'unseen');assert.equal(run.delivery663,'unseen');assert.equal(run.rumor664,'unseen');assert.equal(run.history665,'unseen');assert.deepEqual(run.clues,[]);
+ const fresh=createCityRun649();assert.deepEqual(fresh.discoveries666,[]);assert.equal(fresh.cacheRevealed666,false);assert.ok(!fresh.world.objects.some(o=>o.id===cache));
+});
