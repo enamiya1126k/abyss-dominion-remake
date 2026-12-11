@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {cityWorkshopQuote661,cityWorkshopApply661,cityWorkshopOptions661,cityWorkshopAllowed661} from '../src/chapterThree/CityWorkshop661.js';
 import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659} from '../src/chapterThree/CityArt650.js';
 import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649} from '../src/chapterThree/CityWorld649.js';
 const flood=(w,start,excludeDoors=false)=>{
@@ -100,4 +101,43 @@ test('Build660 guidance and guard halls: native door entry, both inspections, re
   const exit=room.objects.find(o=>o.type==='exit');assert.ok(cityRememberPosition649(run,exit));assert.ok(cityInteract649(run,exit).transition);assert.equal(run.world,outside);assert.equal(cityContact649(run,run.position),null);
  }
  assert.equal(run.quest,'unseen');assert.equal(run.archiveOpen,false);assert.deepEqual(run.clues,[]);assert.deepEqual(run.entered,['north_avenue','south_avenue']);assert.deepEqual(createCityRun649().entered,[]);
+});
+
+const fixture661=()=>{
+ const source={player:{gold:50000000,crystals:500},inventory:{abyssKeys:100},chapterTwo376:{areaClears378:{4:1}},primordial422:{cleared:true,endingRead:true},equipment:[
+  {id:'sword',name:'試験剣',slot:'weapon',rarity:'R',affixes:[{id:'atkPct',value:5,quality:'good',locked:true}]},
+  {id:'shield',name:'試験盾',slot:'armor',rarity:'R',affixes:[]},
+  {id:'ring',name:'試験指輪',slot:'accessory',rarity:'R',affixes:[{id:'hpPct',value:4,quality:'normal',locked:false}]}
+ ]};
+ const state=structuredClone(source),boot={state:source,preview634:true,city649:true},run=createCityRun649();
+ const enter=slot=>{if(run.interiorId){const e=run.world.objects.find(o=>o.type==='exit');cityRememberPosition649(run,e);cityInteract649(run,e);}const door=run.world.objects.find(o=>o.id==='door:'+slot);assert.ok(cityRememberPosition649(run,door));assert.ok(cityInteract649(run,door).transition);};
+ return {source,state,boot,run,enter};
+};
+test('Build661 three workshops use native physical contact; other residents retain dialogue',()=>{
+ const {run,enter}=fixture661();for(const slot of ['weapon','armor','accessory']){enter(slot);const npc=run.world.objects.find(o=>o.id==='npc:inside:'+slot),prop=run.world.objects.find(o=>o.type==='inspect');
+ for(const o of [npc,prop]){assert.equal(cityInteract649(run,o).ok,false);assert.ok(cityRememberPosition649(run,o));assert.equal(cityInteract649(run,o).workshop661,slot);}
+ for(const o of run.world.objects.filter(o=>o.resident659)){assert.ok(cityRememberPosition649(run,o));assert.equal(cityInteract649(run,o).workshop661,undefined);}}
+ enter('inn');const npc=run.world.objects.find(o=>o.type==='npc');cityRememberPosition649(run,npc);assert.equal(cityInteract649(run,npc).workshop661,undefined);
+});
+test('Build661 selected affix is appended once, exact three-currency debit, original untouched',()=>{
+ const {source,state,boot,run,enter}=fixture661(),before=structuredClone(source);enter('weapon');const req={slot:'weapon',itemId:'sword',affixId:'critRate'},q=cityWorkshopQuote661(state,run,boot,req),first=state.equipment[0].affixes[0];
+ assert.ok(q.ok&&q.affordable);assert.deepEqual(q.cost,{gold:2000000,crystals:20,abyssKeys:3});assert.equal(q.after,2);assert.deepEqual(state,source);assert.ok(cityWorkshopApply661(state,run,boot,req,q.signature).ok);
+ assert.equal(state.equipment[0].affixes[0],first);assert.deepEqual(state.equipment[0].affixes[1],{id:'critRate',value:1,quality:'normal',locked:false});
+ assert.equal(state.player.gold,48000000);assert.equal(state.player.crystals,480);assert.equal(state.inventory.abyssKeys,97);assert.equal(cityWorkshopApply661(state,run,boot,req,q.signature).ok,false);assert.deepEqual(source,before);
+});
+test('Build661 4 slots, duplicate/legendary/foreign effects, missing funds and accessory policy',()=>{
+ const {state,boot,run,enter}=fixture661();enter('weapon');
+ for(const id of ['atkPct','execution','captureRate','bad'])assert.equal(cityWorkshopQuote661(state,run,boot,{slot:'weapon',itemId:'sword',affixId:id}).ok,false);
+ for(const id of ['critRate','critDamage','bossDamage']){const req={slot:'weapon',itemId:'sword',affixId:id},q=cityWorkshopQuote661(state,run,boot,req);assert.ok(q.ok&&q.affordable);assert.ok(cityWorkshopApply661(state,run,boot,req,q.signature).ok);}
+ assert.equal(state.equipment[0].affixes.length,4);assert.equal(cityWorkshopQuote661(state,run,boot,{slot:'weapon',itemId:'sword',affixId:'normalDamage'}).reason,'full');
+ enter('armor');const req={slot:'armor',itemId:'shield',affixId:'defPct'};
+ for(const k of ['gold','crystals','abyssKeys']){const obj=k==='abyssKeys'?state.inventory:state.player,old=obj[k];obj[k]=0;const snapshot=structuredClone(state),q=cityWorkshopQuote661(state,run,boot,req);assert.ok(q.ok&&!q.affordable);assert.equal(cityWorkshopApply661(state,run,boot,req,q.signature).reason,'funds');assert.deepEqual(state,snapshot);obj[k]=old;}
+ enter('accessory');const options=cityWorkshopOptions661(state,run,boot,'accessory','ring');assert.ok(options.some(a=>a.id==='captureRate'));assert.ok(!options.some(a=>a.id==='treasureSense'));assert.ok(!options.some(a=>a.id==='bossDamage'));
+ const ar={slot:'accessory',itemId:'ring',affixId:'spdPct'},aq=cityWorkshopQuote661(state,run,boot,ar);assert.ok(cityWorkshopApply661(state,run,boot,ar,aq.signature).ok);
+});
+test('Build661 rejects live state, non-GM, shared item and stale confirmation',()=>{
+ const {source,state,boot,run,enter}=fixture661();enter('armor');const req={slot:'armor',itemId:'shield',affixId:'hpPct'};
+ assert.equal(cityWorkshopAllowed661(source,run,boot,'armor'),false);assert.equal(cityWorkshopQuote661(state,run,{...boot,city649:false},req).ok,false);assert.equal(cityWorkshopQuote661(state,run,boot,{...req,slot:'weapon'}).ok,false);
+ const q=cityWorkshopQuote661(state,run,boot,req);assert.ok(q.ok);state.player.gold++;const snapshot=structuredClone(state);assert.equal(cityWorkshopApply661(state,run,boot,req,q.signature).reason,'stale');assert.deepEqual(state,snapshot);
+ state.equipment[1]=source.equipment[1];assert.equal(cityWorkshopQuote661(state,run,boot,req).ok,false);
 });
