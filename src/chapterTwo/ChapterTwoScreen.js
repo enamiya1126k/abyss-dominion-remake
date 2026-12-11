@@ -8,7 +8,7 @@ export function ChapterTwoScreen(state,profile=null){
  const p=profile?null:chapterTwoState(state),r=profile?profile.run:p?.run;if(!r)return '';
  const area=profile?profile.area(r):chapterTwoArea(r),room=(profile?profile.rooms(r):chapterTwoRooms(r))[r.room],objective=profile?profile.objective(r):chapterTwoObjective(r),theme=profile?profile.theme(r.room):chapterTwoTheme(r.room,r.area);
  return ExploreScreen(state,{chapterTwo:true,className:'chapter-two-explore',floor:100,title:`${profile?.chapterLabel??'第二章'}・${area.name}`,run:r,scenery:theme,currentAttribute:'nature',
- commandInfoHtml:`<button type="button" class="explore-biome-card chapter-two-objective" data-ch2-help><div><small>現在の目的</small><b>${objective.title}</b><small>${room.name}・発見 ${r.visited.length}/6区画</small><i><em style="width:${profile?profile.progress(r):r.completed?100:objective.seals*40}%"></em></i></div></button>`,
+ commandInfoHtml:`<button type="button" class="explore-biome-card chapter-two-objective" data-ch2-help><div><small>現在の目的</small><b>${objective.title}</b><small>${room.name}・発見 ${r.visited.length}/${profile?.districtCount??6}区画</small><i><em style="width:${profile?profile.progress(r):r.completed?100:objective.seals*40}%"></em></i></div></button>`,
  stageInfoHtml:'',
  autoToggleHtml:`<button type="button" id="exploreAutoToggle" class="explore-auto-toggle ${r.auto377?'active':''}" aria-pressed="${!!r.auto377}">${pixelIcon('formation')}<span><b>自動</b><small>${r.auto377?'ON':'OFF'}</small></span></button>`,
  stageToolsHtml:`<button type="button" id="miniMapToggle" class="minimap-toggle">${pixelIcon('event')}<b>マップ</b></button>`,

@@ -1,9 +1,9 @@
 import {practiceDocument483} from './PracticeBoot483.js';
 
-export async function openPracticeFrame450({state,opponent,onClose=()=>{},preview634=false}){
+export async function openPracticeFrame450({state,opponent,onClose=()=>{},preview634=false,city649=false}){
  if(document.querySelector('.practice-frame-shell450'))return;
  // Clone before opening the overlay: invalid input must never strand the parent.
- const snapshot=structuredClone(preview634?{state,opponent,preview634:true}:{state,opponent});
+ const snapshot=structuredClone(preview634?{state,opponent,preview634:true,...(city649?{city649:true}:{})}:{state,opponent});
  const base=new URL('./',document.baseURI).href;
  const styles=[...document.querySelectorAll('link[rel="stylesheet"],style')].map(e=>e.outerHTML).join('\n');
  const map=document.querySelector('script[type="importmap"]')?.textContent??'{"imports":{}}';
@@ -12,6 +12,13 @@ export async function openPracticeFrame450({state,opponent,onClose=()=>{},previe
  const html=practiceDocument483({base,styles,map,entry});
  const shell=document.createElement('section');shell.className='practice-frame-shell450';shell.setAttribute('role','dialog');shell.setAttribute('aria-label',preview634?'第3章・GM模擬探索':`${opponent.displayName}との模擬戦`);
  const close=document.createElement('button');close.className='practice-frame-close450';close.textContent=preview634?'GM模擬探索を終了':'模擬戦を終了';
+ // City GM controls occupy their own strip rather than covering the game HUD.
+ if(preview634&&city649){
+  shell.style.boxSizing='border-box';shell.style.paddingTop='calc(max(6px, env(safe-area-inset-top)) + 30px)';
+  close.style.height='26px';close.style.boxSizing='border-box';close.style.padding='3px 9px';
+  const label=document.createElement('span');label.textContent='CHAPTER III / GM都市探索';label.style.cssText='position:absolute;left:10px;top:max(10px,calc(env(safe-area-inset-top) + 4px));color:#d6c49c;font:700 10px/18px serif;pointer-events:none';shell.append(label);
+ }
+ 
  const previousOverflow=document.body.style.overflow,previousFocus=document.activeElement;
  let closed=false,frame=null;
  const finish=()=>{if(closed)return;closed=true;document.body.style.overflow=previousOverflow;window.removeEventListener('message',receive);shell.remove();previousFocus?.focus?.({preventScroll:true});onClose();};

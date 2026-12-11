@@ -19,6 +19,8 @@ export async function authorizeChapterThreeGm633({code,serverUrl,fetchImpl=globa
    const response=await fetchImpl(origin+path,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal,headers:{'content-type':'application/json','ngrok-skip-browser-warning':'true'},body:JSON.stringify(body)});
    if(response.status===401)return failure('denied');
    if(response.status===429)return failure('limited');
+   if(response.status===503)return {...failure('unavailable'),message:'GM認証が有効になっていません。運営PCで06_START_GM_ONLINEを起動してください。'};
+   if(response.status===403)return {...failure('unavailable'),message:'このゲームURLはGM認証サーバーで許可されていません。運営用のURLを確認してください。'};
    if(response.status!==200)return failure('unavailable');
    const value=await response.json();
    return value?.ok===true?value:failure('unavailable');
@@ -34,6 +36,22 @@ export async function authorizeChapterThreeGm633({code,serverUrl,fetchImpl=globa
  }catch{return failure('unavailable');}
  finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
 }
+// Local lock for the isolated developer trial; does not grant any server privilege.
+const GM_PREVIEW_DIGEST655='5f867ceafc8e5e30d89bd66eba0a6efa8dac54673b8c2dfe48a06accc9dbce90';
+export function createLocalChapterThreeVerifier655(expectedDigest=GM_PREVIEW_DIGEST655){
+ return async ({code,signal}={})=>{
+  if(signal?.aborted)return failure('unavailable');
+  if(typeof code!=='string'||!codePattern.test(code))return failure('invalid');
+  try{
+   if(!globalThis.crypto?.subtle)return {...failure('unavailable'),message:'HTTPSのゲーム画面でお試しください。'};
+   const bytes=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(code));
+   if(signal?.aborted)return failure('unavailable');
+   const digest=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+   return digest===expectedDigest?{ok:true,scenario:'mirror-battle'}:failure('denied');
+  }catch{return {...failure('unavailable'),message:'GMコードの照合に失敗しました。ゲームを再読み込みしてください。'};}
+ };
+}
+export const authorizeLocalChapterThreeGm655=createLocalChapterThreeVerifier655();
 const bounded=(n,min,max)=>Math.max(min,Math.min(max,Number.isFinite(Number(n))?Math.floor(Number(n)):min));
 // Isolated verification fight only: use existing slime art and battle engine.
 // The player's live state is read, never modified, and never sent to the server.
@@ -53,17 +71,20 @@ export function prepareChapterThreePreview633(source,{statsFor,mpFor}={}){
 }
 // Bind only while the eligible Chapter III tab is displayed. A late network
 // response must not launch a battle after navigation, reset or modal closure.
-export function bindChapterThreeGm633(modal,{getState,canLaunch,serverUrl,launch,authorize=authorizeChapterThreeGm633}){
+export function bindChapterThreeGm633(modal,{getState,canLaunch,serverUrl,launch,authorize=authorizeChapterThreeGm633,launchCity=async()=>({ok:false,message:'都市探索を準備できませんでした。'})}){
  const form=modal.querySelector('[data-ch3-gm-form]');if(!form)return;
  const input=form.querySelector('[data-ch3-gm-code]'),button=form.querySelector('[data-ch3-gm-submit]'),status=form.querySelector('[data-ch3-gm-status]');
  if(!input||!button||!status)return;
+ const cityButton=form.querySelector('[data-ch3-city-submit]');
  let busy=false;
  form.addEventListener('submit',async event=>{
   event.preventDefault();if(busy)return;
+  // The city is the primary action (including keyboard implicit submit).
+  const cityRequested=Boolean(cityButton&&event.submitter!==button);
   const initialState=getState();
   const eligible=()=>modal.isConnected&&form.isConnected&&getState()===initialState&&chapterThreeUnlocked632(initialState)&&canLaunch();
   if(!eligible()){input.value='';status.textContent=messages.busy;return;}
-  const code=input.value;input.value='';busy=true;button.disabled=true;status.textContent='GM認証中…';
+  const code=input.value.trim();input.value='';busy=true;button.disabled=true;if(cityButton)cityButton.disabled=true;status.textContent='GM認証中…';
   const controller=new AbortController();
   let observer=null;
   if(typeof MutationObserver==='function'){
@@ -75,9 +96,9 @@ export function bindChapterThreeGm633(modal,{getState,canLaunch,serverUrl,launch
    if(!modal.isConnected||!form.isConnected)return;
    if(!result.ok){status.textContent=result.message??messages.unavailable;return;}
    if(!eligible()){status.textContent=messages.busy;return;}
-   const opened=await launch(result.scenario);
-   if(form.isConnected)status.textContent=opened?.ok?'GM模擬探索を開始しました。':opened?.message??messages.busy;
-  }catch{if(form.isConnected)status.textContent=messages.unavailable;}
-  finally{observer?.disconnect();busy=false;if(form.isConnected)button.disabled=false;}
+   const opened=cityRequested?await launchCity(eligible):await launch(result.scenario);
+   if(form.isConnected)status.textContent=opened?.ok?(cityRequested?'GM都市探索を開始しました。':'GM模擬探索を開始しました。'):opened?.message??messages.busy;
+  }catch{if(form.isConnected)status.textContent='GM試遊を開始できませんでした。再読み込みしてお試しください。';}
+  finally{observer?.disconnect();busy=false;if(form.isConnected){button.disabled=false;if(cityButton)cityButton.disabled=false;}}
  });
 }
