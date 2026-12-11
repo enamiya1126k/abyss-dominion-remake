@@ -109,7 +109,7 @@ export function createCityGround667(){return {world:null,source:0,revision:'',ch
  export function cityGroundTerrain668(w,x,y){
   const t=w.terrain[y]?.[x];
   if(t!=='foundation'||w.indoors||w.interiorId)return t;
-  return w.buildings?.some(b=>b.door&&cityGeneratedSprite667(b)&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)?'grass':t;
+  return w.buildings?.some(b=>b.door&&(cityGeneratedSprite667(b)||cityOutdoorAtlasSpec670(b))&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)?'grass':t;
  }
 
 // Build669: three 240x80 WebP atlas strips containing nine generated assets.
@@ -425,8 +425,55 @@ function facade658(q,b,pad){
   c.imageSmoothingEnabled=false;c.drawImage(img,r.x,r.y,r.w,r.h);return true;
  }
 
+// Build670: remaining seven facades and public decorations, three 336x112
+// transparent WebP strips. All source rectangles are measured after cropping.
+// Existing world geometry remains the sole authority for movement and entry.
+export const CITY_OUTDOOR_ATLASES670=Object.freeze(['outdoor-a','outdoor-b','outdoor-c']);
+const CITY_OUTDOOR_SPECS670=Object.freeze(Object.fromEntries(Object.entries({
+ exchange:['outdoor-a',2,5,108,105],
+ bakery:['outdoor-a',114,6,108,104],
+ shop:['outdoor-a',226,5,108,105],
+ farm:['outdoor-b',2,9,108,101],
+ memorial:['outdoor-b',115,2,105,108],
+ guidehall:['outdoor-b',226,13,108,97],
+ guardhall:['outdoor-c',2,3,108,107],
+ lamp:['outdoor-c',137,2,61,108],
+ stall:['outdoor-c',226,15,108,95]
+}).map(([kind,[atlas,...rect]])=>[kind,Object.freeze({atlas,rect:Object.freeze(rect)})])));
+const cityOutdoorImages670=new Map();
+export function cityOutdoorAtlasSpec670(b){
+ if(!b||b.room658||!Object.hasOwn(CITY_OUTDOOR_SPECS670,b.kind))return null;
+ if(b.kind==='lamp'||b.kind==='stall')return b.door?null:CITY_OUTDOOR_SPECS670[b.kind];
+ return b.door?CITY_OUTDOOR_SPECS670[b.kind]:null;
+}
+function cityOutdoorImage670(atlas){
+ if(typeof Image!=='function'||!CITY_OUTDOOR_ATLASES670.includes(atlas))return null;
+ if(!cityOutdoorImages670.has(atlas)){
+  const image=new Image();image.decoding='async';cityOutdoorImages670.set(atlas,image);
+  image.src=new URL('../../assets/chapter-three/aurecia670/'+atlas+'.webp',import.meta.url).href;
+ }
+ const image=cityOutdoorImages670.get(atlas);
+ return image.complete&&image.naturalWidth===336&&image.naturalHeight===112?image:null;
+}
+export function cityOutdoorRect670(b,p,s){
+ const spec=cityOutdoorAtlasSpec670(b);if(!spec)return null;
+ const [, ,iw,ih]=spec.rect;
+ if(b.door)return cityGeneratedRect667(b,p,s,b.kind,iw,ih);
+ const w=(b.kind==='lamp'?.92:b.w)*s,h=w*ih/iw;
+ return {x:p.x+b.w*s/2-w/2,y:p.y+b.h*s-h,w,h};
+}
+function drawCityOutdoorAtlas670(c,b,p,s){
+ const spec=cityOutdoorAtlasSpec670(b);if(!spec)return false;
+ const image=cityOutdoorImage670(spec.atlas);if(!image)return false;
+ const r=cityOutdoorRect670(b,p,s);
+ c.save();c.fillStyle='rgba(31,29,19,.22)';c.beginPath();
+ c.ellipse(r.x+r.w/2,r.y+r.h-s*.09,r.w*.45,s*(b.door?.28:.15),0,0,Math.PI*2);c.fill();c.restore();
+ c.imageSmoothingEnabled=false;c.drawImage(image,...spec.rect,r.x,r.y,r.w,r.h);
+ return true;
+}
+
 export function cityBuilding650(c,b,p,s){
- if(drawCityGenerated667(c,b,p,s)||drawCityFurniture669(c,b,p,s))return;
+ if(drawCityOutdoorAtlas670(c,b,p,s)||drawCityGenerated667(c,b,p,s)||drawCityFurniture669(c,b,p,s))return;
  const key=[b.id,b.kind,b.w,b.h,b.variant??0,b.x,b.y,b.door?.x,b.room658??'out'].join(':');let a=cacheRead658(spriteCache,key);
  const pad=16,top=40,w=b.w*P+pad*2,h=b.h*P+top+pad;
  if(!a){a=canvas(w*2,h*2);const q=a.getContext('2d');q.imageSmoothingEnabled=false;q.save();q.scale(2,2);q.translate(0,top-pad-12);
