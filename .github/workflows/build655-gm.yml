@@ -58,6 +58,7 @@ jobs:
           sparse-checkout: |
             /src/**
             /index.html
+            /assets/chapter-three/aurecia667/**
             /assets/ui/**
             /assets/icons/**
             /assets/fonts/**

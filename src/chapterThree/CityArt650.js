@@ -307,7 +307,44 @@ function facade658(q,b,pad){
  if(kind==='tavern'||kind==='inn'||kind==='house'){for(let xx=x+1;xx<x+bw;xx+=32){fill(q,xx,front,2,21,'#6c4c35');fine658(q,xx+.5,front+2,.5,17,'#b58a56');}}
  if(kind==='jeweler'){const sx=x+bw*.5;poly(q,[[sx-5,front-9],[sx-3,front-12],[sx+3,front-12],[sx+5,front-9],[sx,front-4]],'#ad8cba');fine658(q,sx-2,front-11,3,.5,'#f3d7e4');}
 }
+
+ // Build667 generated art: four compressed, transparent, city-only WebP sprites.
+ // They are loaded on first town draw, never at the title or earlier chapters.
+ const generatedCityImages667=new Map();
+ export function cityGeneratedSprite667(b){
+  if(b.room658)return null;
+  if(b.door&&b.kind==='house')return 'cottage';
+  if(b.door&&b.kind==='inn')return 'inn';
+  if(b.kind==='tree')return 'tree';
+  if(b.kind==='basin')return 'fountain';
+  return null;
+ }
+ function cityGeneratedImage667(name){
+  if(typeof Image!=='function')return null;
+  if(!generatedCityImages667.has(name)){
+   const img=new Image();img.decoding='async';generatedCityImages667.set(name,img);
+   img.src=new URL('../../assets/chapter-three/aurecia667/'+name+'.webp',import.meta.url).href;
+  }
+  const img=generatedCityImages667.get(name);
+  return img.complete&&img.naturalWidth>0&&img.naturalHeight>0?img:null;
+ }
+ export function cityGeneratedRect667(b,p,s,name,width,height){
+  const scale=name==='tree'?[1.72,1.88,1.96,1.79][Math.abs(b.variant??0)%4]:name==='fountain'?b.w*1.03:b.w;
+  const dw=scale*s,dh=dw*height/width;
+  // Foot anchors follow the original collision footprint and actual door tile.
+  const center=p.x+(b.door?b.door.x-b.x+.5:b.w/2)*s;
+  const bottom=p.y+(name==='tree'?.94:name==='fountain'?b.h:b.h+.12)*s;
+  return {x:center-dw/2,y:bottom-dh,w:dw,h:dh};
+ }
+ function drawCityGenerated667(c,b,p,s){
+  const name=cityGeneratedSprite667(b);if(!name)return false;
+  const img=cityGeneratedImage667(name);if(!img)return false;
+  const r=cityGeneratedRect667(b,p,s,name,img.naturalWidth,img.naturalHeight);
+  c.imageSmoothingEnabled=false;c.drawImage(img,r.x,r.y,r.w,r.h);return true;
+ }
+
 export function cityBuilding650(c,b,p,s){
+ if(drawCityGenerated667(c,b,p,s))return;
  const key=[b.id,b.kind,b.w,b.h,b.variant??0,b.x,b.y,b.door?.x,b.room658??'out'].join(':');let a=cacheRead658(spriteCache,key);
  const pad=16,top=40,w=b.w*P+pad*2,h=b.h*P+top+pad;
  if(!a){a=canvas(w*2,h*2);const q=a.getContext('2d');q.imageSmoothingEnabled=false;q.save();q.scale(2,2);q.translate(0,top-pad-12);

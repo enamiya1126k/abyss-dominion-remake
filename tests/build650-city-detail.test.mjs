@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cityExchangeQuote662,cityExchangeApply662,cityTrainingOptions662,cityTrainingQuote662,cityTrainingApply662,citySupplyQuote664,citySupplyApply664} from '../src/chapterThree/CityServices662.js';
 import {cityWorkshopQuote661,cityWorkshopApply661,cityWorkshopOptions661,cityWorkshopAllowed661} from '../src/chapterThree/CityWorkshop661.js';
-import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667} from '../src/chapterThree/CityArt650.js';
+import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667} from '../src/chapterThree/CityArt650.js';
 import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649} from '../src/chapterThree/CityWorld649.js';
 const flood=(w,start,excludeDoors=false)=>{
  const seen=new Set([start.x+','+start.y]),queue=[start],doors=new Set(excludeDoors?w.objects.filter(o=>o.type==='door'||o.type==='exit').map(o=>o.x+','+o.y):[]);
@@ -325,4 +325,19 @@ test('Build667: chunk reuse, overview memory limit and room-change invalidation'
   room.archiveOpen=true;room.terrain[6][11]='stone';drawCityGround667(c,room,p,32,area,cache);
   assert.notEqual([...cache.chunks.values()][0],old);assert.ok(cache.chunks.size<=32);
  }finally{if(before===undefined)delete globalThis.document;else globalThis.document=before;}
+});
+
+test('Build667: generated sprites use original door and foot anchors, only four exterior asset types',()=>{
+ const w=createCityRun649().world,by=id=>w.buildings.find(b=>b.id===id);
+ const house=by('residence_w'),inn=by('inn'),tree=by('tree:0'),basin=by('fountain-basin');
+ assert.equal(cityGeneratedSprite667(house),'cottage');assert.equal(cityGeneratedSprite667(inn),'inn');
+ assert.equal(cityGeneratedSprite667(tree),'tree');assert.equal(cityGeneratedSprite667(basin),'fountain');
+ assert.equal(cityGeneratedSprite667({...house,room658:'inn'}),null);assert.equal(cityGeneratedSprite667(by('weapon')),null);
+ for(const [b,name,iw,ih] of [[house,'cottage',144,136],[inn,'inn',160,134],[tree,'tree',72,73],[basin,'fountain',96,88]]){
+  const s=32,p={x:b.x*s,y:b.y*s},r=cityGeneratedRect667(b,p,s,name,iw,ih);
+  assert.ok(Object.values(r).every(Number.isFinite));assert.ok(r.w>0&&r.h>0);
+  if(b.door){assert.ok(Math.abs(r.x+r.w/2-(b.door.x+.5)*s)<.001);assert.ok(r.y+r.h>=b.door.y*s&&r.y+r.h<(b.door.y+1)*s);}
+  else assert.ok(Math.abs(r.x+r.w/2-(b.x+b.w/2)*s)<.001);
+  assert.ok(Math.abs(r.w/r.h-iw/ih)<.001);
+ }
 });
