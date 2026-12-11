@@ -247,3 +247,38 @@ test('Build664 harbor rumor: inn clue only after tavern lead, no repeated comple
  enter('north_avenue');assert.match(touch('prop:inside:north_avenue:notice').text,/港からの噂：完了/);
  assert.equal(run.quest,'unseen');assert.equal(run.delivery663,'unseen');assert.equal(run.archiveOpen,false);assert.deepEqual(run.clues,[]);assert.equal(createCityRun649().rumor664,'unseen');
 });
+
+test('Build665 sealed chapel: four distinct evidence items, priest permission, physical reveal and re-entry',()=>{
+ const {run,enter}=fixture662();
+ const touch=id=>{const o=run.world.objects.find(o=>o.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));const v=cityInteract649(run,o);assert.ok(v.ok);return v;};
+ const record='prop:inside:church:prayer_record',altar='prop:inside:church:altar',painting='prop:inside:church:painting',priest='npc:inside:church';
+ const board=()=>{enter('north_avenue');return touch('prop:inside:north_avenue:notice').text;};
+ assert.doesNotMatch(board(),/封じられた祈り/);
+ enter('church');assert.equal(run.world.tiles[4][18],1);assert.ok(!flood(run.world,run.world.start).has('20,2'));assert.ok(!run.world.objects.some(o=>o.id===record));
+ assert.equal(cityInteract649(run,{id:record}).ok,false);
+ assert.match(touch(priest).text,/調査開始/);assert.equal(run.history665,'researching');
+ assert.match(touch(altar).text,/1 \/ 4/);assert.match(touch(altar).text,/1 \/ 4/);assert.match(touch(painting).text,/2 \/ 4/);
+ assert.equal(run.world.tiles[4][18],1);assert.doesNotMatch(touch(priest).text,/史料照合完了/);
+ enter('library');touch('prop:inside:library:shelf');assert.match(touch('prop:inside:library:chronicle').text,/3 \/ 4/);
+ assert.match(board(),/封じられた祈り：史料調査 3\/4/);
+ enter('memorial');touch('prop:inside:memorial:portrait');assert.match(touch('prop:inside:memorial:record').text,/4 \/ 4/);
+ enter('church');touch(altar);assert.equal(run.world.tiles[4][18],1);
+ assert.match(touch(priest).text,/史料照合完了/);assert.equal(run.history665,'authorized');
+ assert.match(touch(altar).text,/隠し区画発見/);assert.equal(run.history665,'opened');assert.equal(run.world.tiles[4][18],0);
+ const secret=run.world.objects.find(o=>o.id===record);assert.ok(secret);assert.ok(flood(run.world,run.world.start).has(secret.x+','+secret.y));assert.equal(cityInteract649(run,secret).ok,false);
+ touch(altar);assert.equal(run.world.objects.filter(o=>o.id===record).length,1);
+ enter('library');enter('church');assert.equal(run.world.tiles[4][18],0);assert.match(touch(record).text,/調査完了/);assert.equal(run.history665,'complete');assert.doesNotMatch(touch(record).text,/調査完了/);
+ assert.match(board(),/封じられた祈り：完了/);enter('church');assert.equal(run.world.objects.filter(o=>o.id===record).length,1);
+ assert.equal(run.quest,'unseen');assert.equal(run.delivery663,'unseen');assert.equal(run.rumor664,'unseen');
+ assert.equal(createCityRun649().history665,'unseen');assert.equal(createCityInterior649('church').tiles[4][18],1);
+});
+test('Build665 evidence collected before meeting priest still works and does not duplicate clues',()=>{
+ const {run,enter}=fixture662();
+ const touch=id=>{const o=run.world.objects.find(o=>o.id===id);assert.ok(o);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ enter('memorial');touch('prop:inside:memorial:portrait');touch('prop:inside:memorial:record');
+ enter('library');touch('prop:inside:library:chronicle');
+ enter('church');touch('prop:inside:church:painting');touch('prop:inside:church:altar');assert.equal(run.history665,'unseen');
+ assert.match(touch('npc:inside:church').text,/史料照合完了/);assert.equal(run.history665,'authorized');
+ assert.match(touch('prop:inside:church:altar').text,/隠し区画発見/);
+ assert.equal(run.clues.filter(id=>id==='prop:inside:church:altar').length,1);
+});
