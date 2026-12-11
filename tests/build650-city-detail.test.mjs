@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cityExchangeQuote662,cityExchangeApply662,cityTrainingOptions662,cityTrainingQuote662,cityTrainingApply662,citySupplyQuote664,citySupplyApply664} from '../src/chapterThree/CityServices662.js';
 import {cityWorkshopQuote661,cityWorkshopApply661,cityWorkshopOptions661,cityWorkshopAllowed661} from '../src/chapterThree/CityWorkshop661.js';
-import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667,cityGeneratedAssetPath668,cityGroundTerrain668,cityTextureRect669,cityGroundRevision669,cityFurnitureSpec669,cityFurnitureLayout669,CITY_ATLAS_ASSETS669} from '../src/chapterThree/CityArt650.js';
+import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667,cityGeneratedAssetPath668,cityGroundTerrain668,cityTextureRect669,cityGroundRevision669,cityFurnitureSpec669,cityFurnitureLayout669,CITY_ATLAS_ASSETS669,CITY_OUTDOOR_ATLASES670,cityOutdoorAtlasSpec670,cityOutdoorRect670} from '../src/chapterThree/CityArt650.js';
 import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649} from '../src/chapterThree/CityWorld649.js';
 const flood=(w,start,excludeDoors=false)=>{
  const seen=new Set([start.x+','+start.y]),queue=[start],doors=new Set(excludeDoors?w.objects.filter(o=>o.type==='door'||o.type==='exit').map(o=>o.x+','+o.y):[]);
@@ -359,7 +359,7 @@ test('Build668: six new exterior sprites use verified asset dimensions and retai
   assert.equal(world.tiles[b.y][b.x],1);
   assert.equal(world.tiles[b.door.y][b.door.x],0);
  }
- const fallback=by('exchange');assert.equal(cityGroundTerrain668(world,fallback.x,fallback.y),'foundation');
+ const newFacade=by('exchange');assert.equal(cityGroundTerrain668(world,newFacade.x,newFacade.y),'grass');
  assert.equal(cityGeneratedAssetPath668('cottage'),'../../assets/chapter-three/aurecia667/cottage.webp');
  assert.equal(cityGroundTerrain668({terrain:[['foundation']],indoors:true,buildings:[]},0,0),'foundation');
 });
@@ -392,4 +392,34 @@ test('Build669: generated furniture retains existing room footprints and all six
   }
  }
  assert.deepEqual([...seen].sort(),['altar','bed','counter','crates','shelf','table']);
+});
+
+test('Build670: all sixteen facility entrances have generated exteriors, with nine new atlas cells',()=>{
+ const world=createCityRun649().world,facades=world.buildings.filter(b=>b.door);
+ assert.equal(facades.length,16);
+ assert.deepEqual(CITY_OUTDOOR_ATLASES670,['outdoor-a','outdoor-b','outdoor-c']);
+ assert.ok(facades.every(b=>cityGeneratedSprite667(b)||cityOutdoorAtlasSpec670(b)));
+ const added=facades.filter(b=>cityOutdoorAtlasSpec670(b));
+ assert.deepEqual(added.map(b=>b.kind).sort(),['bakery','exchange','farm','guardhall','guidehall','memorial','shop']);
+ const specs=new Set(),seen=new Set();
+ for(const b of world.buildings){
+  const spec=cityOutdoorAtlasSpec670(b);if(!spec)continue;seen.add(b.kind);
+  const [x,y,w,h]=spec.rect;assert.ok([x,y,w,h].every(Number.isFinite));assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=336&&y+h<=112);
+  specs.add(spec.atlas+':'+spec.rect.join(','));
+  const s=32,p={x:b.x*s,y:b.y*s},r=cityOutdoorRect670(b,p,s);
+  assert.ok(Object.values(r).every(Number.isFinite));assert.ok(r.w>0&&r.h>0);assert.ok(Math.abs(r.w/r.h-w/h)<.001);
+  if(b.door){
+   assert.ok(Math.abs(r.x+r.w/2-(b.door.x+.5)*s)<.001);
+   assert.ok(r.y+r.h>=b.door.y*s&&r.y+r.h<(b.door.y+1)*s);
+   assert.equal(cityGroundTerrain668(world,b.x,b.y),'grass');assert.equal(world.terrain[b.y][b.x],'foundation');assert.equal(world.tiles[b.y][b.x],1);assert.equal(world.tiles[b.door.y][b.door.x],0);
+  }else{
+   assert.ok(Math.abs(r.x+r.w/2-(b.x+b.w/2)*s)<.001);assert.ok(Math.abs(r.y+r.h-(b.y+b.h)*s)<.001);
+  }
+ }
+ assert.equal(specs.size,9);assert.equal(seen.size,9);
+ for(const door of world.objects.filter(o=>o.type==='door')){
+  const inside=createCityInterior649(door.district);for(const b of inside.buildings)assert.equal(cityOutdoorAtlasSpec670(b),null);
+ }
+ assert.equal(cityOutdoorAtlasSpec670({kind:'shop'}),null);
+ assert.equal(cityOutdoorRect670({kind:'tree'},{x:0,y:0},32),null);
 });
