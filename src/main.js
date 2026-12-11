@@ -1567,6 +1567,7 @@ function renderChapterThreeCity649(){
  if(!globalThis.__practiceBoot450?.preview634||!globalThis.__practiceBoot450?.city649||!chapterThreeUnlocked632(save.state)||!chapterThreeCityRun649||!chapterThreeCityModules649)return;
  stopGame();
  const run=chapterThreeCityRun649,{worldModule,fieldModule}=chapterThreeCityModules649,profile=worldModule.cityProfile649(run);
+ if(!run.layoutInitialized657){save.state.settings.explorePartyHudCollapsed=true;run.layoutInitialized657=true;}
  app.innerHTML=ChapterTwoScreen(save.state,profile);
  fieldModule.installCityLayout657(app.querySelector('.explore-screen'));
  const openInfo=(title,content)=>{
