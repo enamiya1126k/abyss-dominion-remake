@@ -31,7 +31,7 @@ export function cityExchangeApply662(s,r,b,request,signature){
 }
 // Temporary GM stock and prices. Only copied inventory can receive supplies.
 export const CITY_SUPPLIES664=Object.freeze({
- potions:Object.freeze({name:'回復薬',price:50000,limit:30}),
+ potions:Object.freeze({name:'薬草',price:50000,limit:30}),
  captureCrystals:Object.freeze({name:'捕獲結晶',price:250000,limit:20}),
  abyssKeys:Object.freeze({name:'深淵の鍵',price:2000000,limit:10})
 });
