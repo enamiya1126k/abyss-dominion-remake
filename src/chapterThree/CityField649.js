@@ -116,7 +116,7 @@ export function openCityDialogue657(g,{title,text}={}){
 export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,updateTrail,drawParty,TILE,run,onResult,onPosition,blocked=()=>false}){
  g.chapterTwo=true;g.cityGround667=createCityGround667();g.world=run.world;g.player=new Entity(run.position.x,run.position.y);g.canvas=canvas;g.ctx=canvas.getContext('2d');g.camera=new Camera(canvas);g.running=true;g.paused=false;g.partyTrail=[];
  const strip=document.createElement('style');strip.dataset.cityControlStrip652='';strip.textContent=CITY_CONTROL_STRIP652;canvas.closest('.explore-stage')?.append(strip);
- let frame=0,disposed=false,last=performance.now(),lastPaint=0,target=null,fitted=false;
+ let frame=0,disposed=false,last=performance.now(),lastPaint=null,target=null,fitted=false;
  const busy=()=>blocked()||g.paused||disposed;
  function fit(resetZoom=false){
   const screen=canvas.closest('.explore-screen'),stage=canvas.closest('.explore-stage'),nav=screen?.querySelector('.explore-nav');
@@ -171,20 +171,35 @@ export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,upd
     if(door)contact(door);
     else if(target&&g.player.x===target.x&&g.player.y===target.y)contact(target);
    }
-   if(!disposed&&now-lastPaint>=1000/30){drawCityField649(g,{TILE,drawParty});lastPaint=now;}
+   if(!disposed){const paint=cityPaintClock673(lastPaint,now);if(paint!==null){drawCityField649(g,{TILE,drawParty});lastPaint=paint;}}
   }
   if(!disposed)frame=requestAnimationFrame(tick);
  }
  g.centerChapterTwo=()=>{g.camera.reset(g.player.rx*TILE,g.player.ry*TILE);fit(true);};
  g.saveChapterTwo=persist;
- g.disposeChapterTwo=()=>{if(disposed)return;g.cityDialogue657?.close(false);g.cityWorkshop661?.close(false);g.cityService662?.close(false);disposed=true;g.cityGround667?.chunks.clear();cancelAnimationFrame(frame);observer?.disconnect();window.removeEventListener('resize',resized);strip.remove();g.movableControlsResizeObserver?.disconnect();document.removeEventListener('keydown',keyboard);canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=null;persist();};
+ g.disposeChapterTwo=()=>{if(disposed)return;g.cityDialogue657?.close(false);g.cityWorkshop661?.close(false);g.cityService662?.close(false);disposed=true;g.cityGround667?.chunks.clear();g.cityScene673=null;g.cityLabels673?.clear();cancelAnimationFrame(frame);observer?.disconnect();window.removeEventListener('resize',resized);strip.remove();g.movableControlsResizeObserver?.disconnect();document.removeEventListener('keydown',keyboard);canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=null;persist();};
  frame=requestAnimationFrame(tick);return g;
 }
 
 // Temporary original town art; native monster sprites are drawn by the existing game.
 function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h));}
 function polygon(c,points,color){c.fillStyle=color;c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();}
-function label(c,text,x,y,s){c.save();c.font='bold '+Math.max(10,Math.min(18,s*.24))+'px serif';c.textAlign='center';c.textBaseline='middle';c.strokeStyle='#242018';c.lineWidth=3;c.strokeText(text,x,y);c.fillStyle='#fff3d5';c.fillText(text,x,y);c.restore();}
+// Cache rasterized nearby labels, rather than stroking the same Japanese text
+// every frame. Half-pixel font buckets keep zoom changes visually smooth.
+const CITY_LABEL_LIMIT673=64;
+function label(c,text,x,y,s,cache){
+ const size=Math.round(Math.max(10,Math.min(18,s*.24))*2)/2,key=size+':'+text;
+ let a=cache.get(key);
+ if(a){cache.delete(key);cache.set(key,a);}
+ else{
+  a=document.createElement('canvas');let q=a.getContext('2d');
+  const font='bold '+size+'px serif';q.font=font;
+  a.width=Math.max(1,Math.ceil(q.measureText(text).width)+8);a.height=Math.ceil(size*1.55)+8;q=a.getContext('2d');
+  q.font=font;q.textAlign='center';q.textBaseline='middle';q.strokeStyle='#242018';q.lineWidth=3;q.strokeText(text,a.width/2,a.height/2);q.fillStyle='#fff3d5';q.fillText(text,a.width/2,a.height/2);
+  cache.set(key,a);while(cache.size>CITY_LABEL_LIMIT673)cache.delete(cache.keys().next().value);
+ }
+ c.drawImage(a,Math.round(x-a.width/2),Math.round(y-a.height/2));
+}
 function prop(c,o,p,s){
  const x=p.x,y=p.y;
  if(o.type==='door'||o.type==='exit'){
@@ -209,21 +224,58 @@ function prop(c,o,p,s){
  if(['painting','portrait','record','chronicle','shelf','notice'].includes(o.kind)){rect(c,x+s*.17,y-s*.08,s*.66,s*.83,'#59442f');rect(c,x+s*.24,y,s*.52,s*.65,'#c5af86');rect(c,x+s*.36,y+s*.1,s*.26,s*.31,'#746b63');return;}
  rect(c,x+s*.12,y+s*.22,s*.76,s*.62,'#97794f');rect(c,x+s*.2,y+s*.3,s*.6,s*.43,'#b29a6d');rect(c,x+s*.45,y+s*.21,s*.07,s*.61,'#6a5339');
 }
+// Build673: camera motion usually changes pixels, not the visible tile bounds.
+// Reuse the pre-sorted static scene until the bounds, room or object arrays
+// change. Native city residents/fixtures have fixed coordinates; discoveries
+// append objects, which invalidates this cache automatically.
+const sceneOrder673=(a,b)=>a.y-b.y||a.order-b.order;
+export function citySceneCache673(){return {world:null,buildings:null,objects:null,bcount:0,ocount:0,bounds:'',entries:[],labels:[],rebuilds:0};}
+export function cityVisibleScene673(cache,w,{minX,minY,maxX,maxY}){
+ const key=[minX,minY,maxX,maxY].join(':');
+ if(cache.world===w&&cache.buildings===w.buildings&&cache.objects===w.objects&&cache.bcount===w.buildings.length&&cache.ocount===w.objects.length&&cache.bounds===key)return cache;
+ const visible=o=>o.x+(o.w??1)>=minX-2&&o.x<=maxX+2&&o.y+(o.h??1)>=minY-2&&o.y<=maxY+2;
+ const entries=[],labels=[];
+ for(const b of w.buildings)if(visible(b))entries.push({y:b.y+b.h,order:10,kind:'building',entity:b});
+ for(const o of w.objects)if(visible(o)){
+  entries.push({y:o.y+.8,order:20,kind:'object',entity:o});
+  if(['door','exit','npc','gate'].includes(o.type))labels.push(o);
+ }
+ entries.sort(sceneOrder673);
+ Object.assign(cache,{world:w,buildings:w.buildings,objects:w.objects,bcount:w.buildings.length,ocount:w.objects.length,bounds:key,entries,labels,rebuilds:cache.rebuilds+1});
+ return cache;
+}
+export function cityDrawOrdered673(entries,party,drawStatic){
+ const moving=party.slice().sort(sceneOrder673);let i=0,j=0;
+ while(i<entries.length||j<moving.length){
+  if(j===moving.length||(i<entries.length&&sceneOrder673(entries[i],moving[j])<=0))drawStatic(entries[i++]);
+  else moving[j++].draw();
+ }
+}
+// Keep the existing 30 fps render target without dropping to an irregular
+// cadence on 60 Hz displays due to sub-millisecond rAF rounding.
+export function cityPaintClock673(last,now){
+ const interval=1000/30;
+ if(last===null||now<last||now-last>=interval*2)return now;
+ return now-last+.35>=interval?last+interval:null;
+}
+
 export function drawCityField649(g,{TILE,drawParty}){
  const c=g.ctx,w=g.world,s=TILE*g.camera.z,p=(x,y)=>g.camera.world(x*TILE,y*TILE);
  c.imageSmoothingEnabled=false;rect(c,0,0,g.canvas.width,g.canvas.height,'#33382d');
  const top=g.camera.screen(0,0),bottom=g.camera.screen(g.canvas.width,g.canvas.height),minX=Math.max(0,Math.floor(top.x/TILE)-2),minY=Math.max(0,Math.floor(top.y/TILE)-2),maxX=Math.min(w.cols-1,Math.ceil(bottom.x/TILE)+2),maxY=Math.min(w.rows-1,Math.ceil(bottom.y/TILE)+2);
  drawCityGround667(c,w,p,s,{minX,minY,maxX,maxY},g.cityGround667??(g.cityGround667=createCityGround667()));
- const visible=o=>o.x+(o.w??1)>=minX-2&&o.x<=maxX+2&&o.y+(o.h??1)>=minY-2&&o.y<=maxY+2;
- const scene=[];
- for(const b of w.buildings)if(visible(b))scene.push({y:b.y+b.h,order:10,draw:()=>cityBuilding650(c,b,p(b.x,b.y),s)});
- for(const o of w.objects)if(visible(o))scene.push({y:o.y+.8,order:20,draw:()=>{const a=p(o.x,o.y);if(!cityProp650(c,o,a,s))prop(c,o,a,s)}});
- scene.push(...drawParty());scene.sort((a,b)=>a.y-b.y||a.order-b.order).forEach(o=>o.draw());
+ const scene=cityVisibleScene673(g.cityScene673??(g.cityScene673=citySceneCache673()),w,{minX,minY,maxX,maxY});
+ cityDrawOrdered673(scene.entries,drawParty(),entry=>{
+  const o=entry.entity,a=p(o.x,o.y);
+  if(entry.kind==='building')cityBuilding650(c,o,a,s);
+  else if(!cityProp650(c,o,a,s))prop(c,o,a,s);
+ });
  // Only nearby public signs and residents are named. Hidden clues have no marker.
- for(const o of w.objects){if(!['door','exit','npc','gate'].includes(o.type)||!visible(o)||Math.hypot(o.x-g.player.rx,o.y-g.player.ry)>5.5)continue;const a=p(o.x,o.y);label(c,o.label,a.x+s*.5,a.y+(o.type==='door'||o.type==='exit'?.9:o.species659==='slime'?-.32:o.role659==='child'&&o.species659==='human'?-.60:-.96)*s,s);}
+ const labels=g.cityLabels673??(g.cityLabels673=new Map());
+ for(const o of scene.labels){const dx=o.x-g.player.rx,dy=o.y-g.player.ry;if(dx*dx+dy*dy>30.25)continue;const a=p(o.x,o.y);label(c,o.label,a.x+s*.5,a.y+(o.type==='door'||o.type==='exit'?.9:o.species659==='slime'?-.32:o.role659==='child'&&o.species659==='human'?-.60:-.96)*s,s,labels);}
  const mini=document.getElementById('miniMap');
  if(mini&&!mini.hidden&&g.miniPaint!==false){const mc=mini.getContext('2d'),m=Math.min(mini.width/w.cols,mini.height/w.rows),ox=(mini.width-w.cols*m)/2,oy=(mini.height-w.rows*m)/2;
-  if(!g.cityMiniLayer||g.cityMiniLayer.width!==mini.width||g.cityMiniLayer.height!==mini.height){const layer=document.createElement('canvas');layer.width=mini.width;layer.height=mini.height;const lc=layer.getContext('2d');rect(lc,0,0,layer.width,layer.height,'#26382a');for(let y=0;y<w.rows;y++)for(let x=0;x<w.cols;x++)rect(lc,ox+x*m,oy+y*m,m,m,w.tiles[y][x]?'#544d40':w.terrain[y][x]==='grass'?'#63784a':'#b3a17e');g.cityMiniLayer=layer;}
+  if(!g.cityMiniLayer||g.cityMiniWorld673!==w||g.cityMiniLayer.width!==mini.width||g.cityMiniLayer.height!==mini.height){g.cityMiniWorld673=w;const layer=document.createElement('canvas');layer.width=mini.width;layer.height=mini.height;const lc=layer.getContext('2d');rect(lc,0,0,layer.width,layer.height,'#26382a');for(let y=0;y<w.rows;y++)for(let x=0;x<w.cols;x++)rect(lc,ox+x*m,oy+y*m,m,m,w.tiles[y][x]?'#544d40':w.terrain[y][x]==='grass'?'#63784a':'#b3a17e');g.cityMiniLayer=layer;}
   mc.drawImage(g.cityMiniLayer,0,0);rect(mc,ox+g.player.rx*m,oy+g.player.ry*m,Math.max(3,m),Math.max(3,m),'#7bffad');
  }
 }

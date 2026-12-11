@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {cityCanvasSize652,cityNavInset653,cityCanvasClip657,splitCityDialogue657,openCityDialogue657,installCityLayout657} from '../src/chapterThree/CityField649.js';
+import {cityCanvasSize652,cityNavInset653,cityCanvasClip657,splitCityDialogue657,openCityDialogue657,installCityLayout657,citySceneCache673,cityVisibleScene673,cityDrawOrdered673,cityPaintClock673} from '../src/chapterThree/CityField649.js';
 import {createCityExterior649,createCityRun649,cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityMapMarkup649} from '../src/chapterThree/CityWorld649.js';
 const reach=(w,start)=>{
  const seen=new Set([start.x+','+start.y]),q=[start];
@@ -96,4 +96,28 @@ test('reduced-motion dialogue displays immediately; escape and disposal are idem
  assert.equal(stage.children[0].children[1].children[0].textContent,'全文表示');
  const close=g.cityDialogue657.close;doc.handlers.keydown({key:'Escape',preventDefault(){},stopPropagation(){}});close(false);assert.equal(g.paused,false);assert.equal(stage.children.length,0);
  assert.equal(openCityDialogue657({...g,city649:false},{text:'invalid'}),false);
+});
+
+test('Build673: cached scene retains native culling and stable depth ordering; appended discoveries invalidate cache',()=>{
+ const w=createCityRun649().world,cache=citySceneCache673(),bounds={minX:22,minY:22,maxX:47,maxY:48};
+ const visible=o=>o.x+(o.w??1)>=bounds.minX-2&&o.x<=bounds.maxX+2&&o.y+(o.h??1)>=bounds.minY-2&&o.y<=bounds.maxY+2;
+ const expected=[...w.buildings.filter(visible).map(o=>({y:o.y+o.h,order:10,id:o.id})),...w.objects.filter(visible).map(o=>({y:o.y+.8,order:20,id:o.id}))].sort((a,b)=>a.y-b.y||a.order-b.order);
+ const scene=cityVisibleScene673(cache,w,bounds);
+ assert.deepEqual(scene.entries.map(e=>({y:e.y,order:e.order,id:e.entity.id})),expected);
+ const entries=scene.entries;
+ for(let i=0;i<120;i++)assert.equal(cityVisibleScene673(cache,w,bounds).entries,entries);
+ assert.equal(cache.rebuilds,1);
+ const order=[],moving=[{y:35.8,order:80,draw:()=>order.push('party-a')},{y:30,order:81,draw:()=>order.push('party-b')}];
+ cityDrawOrdered673(entries,moving,e=>order.push(e.entity.id));
+ const reference=[...expected,{y:35.8,order:80,id:'party-a'},{y:30,order:81,id:'party-b'}].sort((a,b)=>a.y-b.y||a.order-b.order).map(e=>e.id);
+ assert.deepEqual(order,reference);
+ const newProp={id:'test-discovery673',type:'inspect',x:35,y:35};w.objects.push(newProp);
+ assert.ok(cityVisibleScene673(cache,w,bounds).entries.some(e=>e.entity===newProp));assert.equal(cache.rebuilds,2);
+ const shifted={...bounds,minX:23};cityVisibleScene673(cache,w,shifted);assert.equal(cache.rebuilds,3);
+});
+test('Build673: stable 30fps cadence at 60Hz and safe reset after tab suspension',()=>{
+ let clock=null,count=0;
+ for(let i=0;i<120;i++){const next=cityPaintClock673(clock,i*1000/60);if(next!==null){clock=next;count++;}}
+ assert.equal(count,60);assert.equal(cityPaintClock673(clock,100000),100000);
+ assert.equal(cityPaintClock673(100000,100001),null);
 });
