@@ -293,6 +293,28 @@ function inspectArt658(q,o){
   return true;
  }
  if(['painting','portrait','notice','rates','record'].includes(k)){fill(q,3,2,18,20,'#4c3628');fill(q,4,3,16,18,'#bd9e6c');fill(q,6,5,12,14,k==='record'?'#675450':'#a69980');if(k==='portrait'||k==='painting'){fill(q,10,7,4,5,'#cdb594');poly(q,[[7,17],[9,12],[15,12],[18,17]],'#625165');}else if(k==='record'){poly(q,[[7,7],[17,7],[17,17],[12,14],[7,17]],'#794b54');fill(q,11,8,2,5,'#c5ac70');}else for(let j=8;j<18;j+=3)fill(q,8,j,8-(j%2),1,'#75624d');return true;}
+ if(k==='park_box'||k==='garden_cache'){
+  const stone=k==='garden_cache';
+  fill(q,4,17,16,5,'#403a3044');fill(q,4,12,16,8,stone?'#77786b':'#745036');
+  fill(q,3,10,18,4,stone?'#a3a396':'#b98a52');fill(q,5,10,14,1,stone?'#d4d3bd':'#dbb681');
+  fill(q,6,15,12,1,stone?'#535a51':'#4e3829');fill(q,11,14,2,3,'#c7aa65');return true;
+ }
+ if(k==='plaza_bowl'){
+  poly(q,[[4,14],[20,14],[17,20],[7,20]],'#797a72');fill(q,4,14,16,2,'#bebdb0');fill(q,8,15,8,1,'#64898d');return true;
+ }
+ if(k==='garden_tag'||k==='road_sign'){
+  const road=k==='road_sign';fill(q,11,road?7:11,2,road?15:11,'#78583b');
+  fill(q,road?3:6,road?5:9,road?18:12,road?7:6,road?'#9f825f':'#bb9861');
+  fill(q,road?4:7,road?5:9,road?16:10,1,'#d6b98b');fill(q,9,road?8:11,6,1,'#67503b');return true;
+ }
+ if(k==='paving'){
+  poly(q,[[3,15],[12,12],[20,15],[12,20]],'#a7a397');line(q,8,14,14,18,'#77766d');fill(q,8,15,2,1,'#6c665b');fill(q,14,15,2,1,'#6c665b');return true;
+ }
+ if(k==='offering'){
+  fill(q,5,18,14,4,'#89877a');fill(q,4,16,16,2,'#b5b0a0');fill(q,8,13,8,4,'#6b8054');
+  for(const [x,y,color] of [[7,12,'#efe5ce'],[12,10,'#ae90ba'],[16,13,'#e0d8c1']]){fill(q,x,y,4,3,color);fill(q,x+1,y-1,2,5,color);}
+  return true;
+ }
  if(k==='prayer_record'){
   fill(q,2,17,20,5,'#655d55');fill(q,4,15,16,3,'#c9bca4');
   poly(q,[[5,7],[19,7],[21,15],[3,15]],'#d8c9a1');fill(q,5,7,14,1,'#f3e2b8');fill(q,11,8,1,6,'#9a835e');
