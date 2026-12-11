@@ -157,6 +157,8 @@ try{
    const during=await read();assert.ok(await child.evaluate(()=>document.querySelector('.explore-nav').inert));await page.keyboard.press('ArrowLeft');assert.deepEqual((await read()).position,during.position);
    await shot('npc');await dismissDialogue();assert.ok(!(await child.evaluate(()=>document.querySelector('.explore-nav').inert)));
    if(spec.width===390){
+    await walkTo(await getObject('resident659:elma'));assert.match(await dialogue.textContent(),/案内人 エルマ/);assert.match(await dialogue.textContent(),/ようこそ/);await shot('resident659-first');await dismissDialogue();
+    await walkTo(await getObject('resident659:elma'));assert.match(await dialogue.textContent(),/東西の商店街/);await dismissDialogue();
     await walkTo(await getObject('door:church'));assert.equal((await read()).interior,'church');await shot('church');
     await walkTo(await getObject('prop:inside:church:altar'));await dismissDialogue();assert.ok((await read()).clues.some(s=>s.endsWith(':altar')));
     await walkTo(await getObject('exit:church'));assert.equal((await read()).interior,null);
