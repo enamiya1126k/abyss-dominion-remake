@@ -621,7 +621,48 @@ function residentShape659(q,a){
  }else if(role==='elder'){fill(q,20,14,1,14,'#92734c');fill(q,18,13,3,2,'#aa8c59');}
  if(child){fill(q,7,14,10,1,light);}
 }
+// Build671: sixteen generated NPC silhouettes in four 144×44 WebP strips.
+// Role/species come from the existing resident profile; interaction geometry,
+// identity, dialogue and quest state remain untouched.
+export const CITY_NPC_ATLASES671=Object.freeze(['npc-0','npc-1','npc-2','npc-3']);
+const CITY_NPC_ROLES671=Object.freeze({
+ guard:0,smith:1,merchant:2,scholar:3,priest:4,farmer:5,traveler:6,elder:7,
+ resident:8,child:9,tavern:10,baker:11,worker:1,sailor:6,musician:8
+});
+const CITY_NPC_SPECIES671=Object.freeze({beast:12,horned:13,lizard:14,slime:15});
+const cityNPCImages671=new Map();
+export function cityNPCSpec671(o){
+ if(!o||!['npc','gate'].includes(o.type))return null;
+ const appearance=npcAppearance659(o);
+ const index=Object.hasOwn(CITY_NPC_SPECIES671,appearance.species)?CITY_NPC_SPECIES671[appearance.species]:CITY_NPC_ROLES671[appearance.role]??8;
+ return {index,atlas:CITY_NPC_ATLASES671[Math.floor(index/4)],rect:[(index%4)*36,0,36,44],species:appearance.species,role:appearance.role};
+}
+function cityNPCImage671(name){
+ if(typeof Image!=='function'||!CITY_NPC_ATLASES671.includes(name))return null;
+ if(!cityNPCImages671.has(name)){
+  const img=new Image();img.decoding='async';cityNPCImages671.set(name,img);
+  img.src=new URL('../../assets/chapter-three/aurecia671/'+name+'.webp',import.meta.url).href;
+ }
+ const img=cityNPCImages671.get(name);
+ return img.complete&&img.naturalWidth===144&&img.naturalHeight===44?img:null;
+}
+export function cityNPCRect671(o,p,s){
+ const spec=cityNPCSpec671(o);if(!spec||!(s>0))return null;
+ const factor=spec.role==='child'&&spec.species==='human'?.82:1;
+ const w=s*1.43*factor,h=w*44/36;
+ return {x:p.x+s*.5-w/2,y:p.y+s*.97-h,w,h};
+}
+function drawCityNPC671(c,o,p,s){
+ const spec=cityNPCSpec671(o);if(!spec)return false;
+ const img=cityNPCImage671(spec.atlas);if(!img)return false;
+ const r=cityNPCRect671(o,p,s);
+ c.save();c.fillStyle='rgba(24,21,19,.20)';c.beginPath();c.ellipse(p.x+s*.5,p.y+s*.88,s*.34,s*.105,0,0,Math.PI*2);c.fill();c.restore();
+ c.imageSmoothingEnabled=false;c.drawImage(img,...spec.rect,r.x,r.y,r.w,r.h);
+ return true;
+}
+
 export function cityProp650(c,o,p,s){
+ if(drawCityNPC671(c,o,p,s))return true;
  if(o.type==='door'||o.type==='exit')return false;
  if(o.type==='inspect'){
   const key='inspect658:'+o.kind;let a=cacheRead658(spriteCache,key);if(a===false)return false;

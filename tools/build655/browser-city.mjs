@@ -69,7 +69,7 @@ try{
   await context.addInitScript(({state,key,origin})=>{
    for(let proto=navigator;proto;proto=Object.getPrototypeOf(proto)){const descriptor=Object.getOwnPropertyDescriptor(proto,'serviceWorker');if(descriptor?.configurable)delete proto.serviceWorker;}
    Object.defineProperty(globalThis,'WebSocket',{value:undefined,configurable:true});
-   const nativeDraw=CanvasRenderingContext2D.prototype.drawImage;window.__cityDraw651={tiles:0,sprites:0,generated:{},atlas:{},outdoor:{}};
+   const nativeDraw=CanvasRenderingContext2D.prototype.drawImage;window.__cityDraw651={tiles:0,sprites:0,generated:{},atlas:{},outdoor:{},npc:{}};
    CanvasRenderingContext2D.prototype.drawImage=function(source,...args){
     const result=nativeDraw.call(this,source,...args);
     if(args.length===8&&source instanceof HTMLImageElement&&source.naturalWidth>0){
@@ -77,6 +77,8 @@ try{
      if(name&&(name==='terrain'||this.canvas.id==='gameCanvas'))window.__cityDraw651.atlas[name]=(window.__cityDraw651.atlas[name]??0)+1;
      const outdoor=new URL(source.src,location.href).pathname.match(/\/assets\/chapter-three\/aurecia670\/(outdoor-[abc])\.webp$/)?.[1];
      if(outdoor&&this.canvas.id==='gameCanvas'){const key=outdoor+':'+args.slice(0,4).join(',');window.__cityDraw651.outdoor[key]=(window.__cityDraw651.outdoor[key]??0)+1;}
+     const npc=new URL(source.src,location.href).pathname.match(/\/assets\/chapter-three\/aurecia671\/(npc-[0-3])\.webp$/)?.[1];
+     if(npc&&this.canvas.id==='gameCanvas'){const key=npc+':'+args.slice(0,4).join(',');window.__cityDraw651.npc[key]=(window.__cityDraw651.npc[key]??0)+1;}
     }
     if(this.canvas.id==='gameCanvas'){if(source instanceof HTMLCanvasElement)window.__cityDraw651.tiles++;if(source instanceof HTMLImageElement&&source.naturalWidth>0){window.__cityDraw651.sprites++;const name=new URL(source.src,location.href).pathname.match(/\/assets\/chapter-three\/aurecia(?:667|668)\/(cottage|inn|tree|fountain|forge|armory|jeweler|church|library|tavern)\.webp$/)?.[1];if(name)window.__cityDraw651.generated[name]=(window.__cityDraw651.generated[name]??0)+1;}}
     return result;
@@ -97,7 +99,7 @@ try{
    return route.abort();
   });
   const page=await context.newPage();page.setDefaultTimeout(25000);page.on('pageerror',e=>errors.push(String(e)));page.on('dialog',d=>d.accept());
-  page.on('request',req=>{if(/\/assets\/chapter-three\/aurecia(?:667|668|669|670)\//.test(new URL(req.url()).pathname))cityAssetRequests.push(req.url());});
+  page.on('request',req=>{if(/\/assets\/chapter-three\/aurecia(?:667|668|669|670|671)\//.test(new URL(req.url()).pathname))cityAssetRequests.push(req.url());});
   const shot=async suffix=>page.screenshot({path:path.join(OUT,label+'-'+suffix+'.png')});
   try{
    await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__abyssBootComplete||window.__abyssRuntimeFailure625);
@@ -174,6 +176,20 @@ try{
    });
    assert.deepEqual(decodedOutdoor,['outdoor-a','outdoor-b','outdoor-c'].map(name=>({name,width:336,height:112,visibleCells:[true,true,true]})));
    await child.waitForFunction(()=>window.__cityDraw651.outdoor['outdoor-c:137,2,61,108']>0,null,{timeout:20000});
+   const decodedNPC=await child.evaluate(async()=>{
+    return Promise.all(['npc-0','npc-1','npc-2','npc-3'].map(async name=>{
+     const img=new Image();img.src=new URL('./assets/chapter-three/aurecia671/'+name+'.webp',document.baseURI).href;await img.decode();
+     const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+     const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+     return {name,width:canvas.width,height:canvas.height,cells:[0,1,2,3].map(i=>{
+      const rgba=ctx.getImageData(i*36,0,36,44).data;let transparent=0,visible=0;
+      for(let k=3;k<rgba.length;k+=4){if(rgba[k]===0)transparent++;if(rgba[k]>128)visible++;}
+      return transparent>0&&visible>0;
+     })};
+    }));
+   });
+   assert.deepEqual(decodedNPC,['npc-0','npc-1','npc-2','npc-3'].map(name=>({name,width:144,height:44,cells:[true,true,true,true]})));
+   await child.waitForFunction(()=>Object.keys(window.__cityDraw651.npc).length>0,null,{timeout:20000});
    const read=()=>child.evaluate(()=>window.__cityObserve651());
    const getObject=async id=>{const v=(await read()).objects.find(o=>o.id===id);assert.ok(v,'missing '+id);return v};
    const dismiss=async()=>{const m=frame.locator('.game-modal').last();await m.waitFor();await m.locator('[data-modal-primary]').tap();await m.waitFor({state:'detached'});};
@@ -265,7 +281,7 @@ try{
    await frame.locator('#returnHome').tap();await page.locator('.practice-frame-shell450').waitFor({state:'detached'});
    assert.deepEqual(pick(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)),pick(parentBefore));
    assert.deepEqual(requests,[],'local GM code must not contact the server');assert.deepEqual(errors,[]);
-   report.checks.push({label,result:'pass',requests:requests.length,scope:spec.width===390?'full city loop + menus + save isolation':'arrival + NPC + save isolation',generatedArt:decodedArt,atlas:decodedAtlas,outdoor:decodedOutdoor});
+   report.checks.push({label,result:'pass',requests:requests.length,scope:spec.width===390?'full city loop + menus + save isolation':'arrival + NPC + save isolation',generatedArt:decodedArt,atlas:decodedAtlas,outdoor:decodedOutdoor,npc:decodedNPC});
   }catch(error){const lastState=await childRef?.evaluate(()=>window.__cityObserve651?.()).catch(()=>null);report.failures.push({label,error:String(error),pageErrors:errors,lastState:lastState?{position:lastState.position,moving:lastState.moving,interior:lastState.interior,archiveOpen:lastState.archiveOpen}:null,trace:trace.slice(-8),pointers:await childRef?.evaluate(()=>window.__cityPointerTrace652??[]).catch(()=>[])??[]});await shot('failure').catch(()=>{});}
   finally{await context.close();}
  }

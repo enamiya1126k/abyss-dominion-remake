@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cityExchangeQuote662,cityExchangeApply662,cityTrainingOptions662,cityTrainingQuote662,cityTrainingApply662,citySupplyQuote664,citySupplyApply664} from '../src/chapterThree/CityServices662.js';
 import {cityWorkshopQuote661,cityWorkshopApply661,cityWorkshopOptions661,cityWorkshopAllowed661} from '../src/chapterThree/CityWorkshop661.js';
-import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667,cityGeneratedAssetPath668,cityGroundTerrain668,cityTextureRect669,cityGroundRevision669,cityFurnitureSpec669,cityFurnitureLayout669,CITY_ATLAS_ASSETS669,CITY_OUTDOOR_ATLASES670,cityOutdoorAtlasSpec670,cityOutdoorRect670} from '../src/chapterThree/CityArt650.js';
+import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667,cityGeneratedAssetPath668,cityGroundTerrain668,cityTextureRect669,cityGroundRevision669,cityFurnitureSpec669,cityFurnitureLayout669,CITY_ATLAS_ASSETS669,CITY_OUTDOOR_ATLASES670,cityOutdoorAtlasSpec670,cityOutdoorRect670,CITY_NPC_ATLASES671,cityNPCSpec671,cityNPCRect671} from '../src/chapterThree/CityArt650.js';
 import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649} from '../src/chapterThree/CityWorld649.js';
 const flood=(w,start,excludeDoors=false)=>{
  const seen=new Set([start.x+','+start.y]),queue=[start],doors=new Set(excludeDoors?w.objects.filter(o=>o.type==='door'||o.type==='exit').map(o=>o.x+','+o.y):[]);
@@ -422,4 +422,27 @@ test('Build670: all sixteen facility entrances have generated exteriors, with ni
  }
  assert.equal(cityOutdoorAtlasSpec670({kind:'shop'}),null);
  assert.equal(cityOutdoorRect670({kind:'tree'},{x:0,y:0},32),null);
+});
+
+test('Build671: all residents and gates receive a bounded generated sprite without changing their world coordinates',()=>{
+ const outside=createCityRun649().world,worlds=[outside,...outside.objects.filter(o=>o.type==='door').map(o=>createCityInterior649(o.district))];
+ const original=worlds.flatMap(w=>w.objects).filter(o=>o.type==='npc'||o.type==='gate'),seen=new Set();
+ assert.equal(original.filter(o=>o.type==='npc').length,83);
+ assert.deepEqual(CITY_NPC_ATLASES671,['npc-0','npc-1','npc-2','npc-3']);
+ for(const o of original){
+  const before=JSON.stringify(o),spec=cityNPCSpec671(o),appearance=npcAppearance659(o);
+  assert.ok(spec);assert.equal(spec.species,appearance.species);assert.equal(spec.role,appearance.role);
+  assert.ok(spec.index>=0&&spec.index<16);seen.add(spec.index);
+  const [x,y,w,h]=spec.rect;assert.ok(x>=0&&y>=0&&x+w<=144&&y+h<=44);assert.equal(w,36);assert.equal(h,44);
+  const p={x:o.x*32,y:o.y*32},r=cityNPCRect671(o,p,32);
+  assert.ok(Object.values(r).every(Number.isFinite));assert.ok(r.w>0&&r.h>0);
+  assert.ok(Math.abs(r.x+r.w/2-(p.x+16))<.001);assert.ok(Math.abs(r.y+r.h-(p.y+32*.97))<.001);
+  assert.equal(JSON.stringify(o),before);
+ }
+ assert.ok(seen.size>=10);
+ const roles=['guard','smith','merchant','scholar','priest','farmer','traveler','elder','resident','child','tavern','baker'];
+ for(const [i,role] of roles.entries())assert.equal(cityNPCSpec671({type:'npc',species659:'human',role659:role}).index,i);
+ for(const [i,species] of ['beast','horned','lizard','slime'].entries())assert.equal(cityNPCSpec671({type:'npc',species659:species,role659:'merchant'}).index,12+i);
+ assert.equal(cityNPCSpec671({type:'inspect',kind:'slime'}),null);assert.equal(cityNPCRect671({type:'door'}, {x:0,y:0},32),null);
+ assert.equal(cityNPCSpec671({type:'gate',kind:'guardian'}).index,0);
 });
