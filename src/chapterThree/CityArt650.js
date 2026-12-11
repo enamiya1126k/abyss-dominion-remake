@@ -296,6 +296,98 @@ function inspectArt658(q,o){
  if(k==='altar'){fill(q,4,16,16,6,'#797267');fill(q,5,14,14,3,'#c6bba3');poly(q,[[12,3],[16,8],[14,12],[18,14],[6,14],[10,12],[8,8]],'#d0c7b4');return true;}
  return false;
 }
+
+// Build659: city-only resident portraits. All sprites use the original foot
+// position and 1.48 x 1.97 tile bounds. No combat-species registration.
+const residentColors659=Object.freeze({
+ resident:['#746586','#9c8ca3','#493f62'],farmer:['#576d47','#899363','#394d36'],
+ priest:['#8d795e','#c2aa7a','#584b54'],scholar:['#4e657b','#7d9aa9','#344456'],
+ guard:['#536570','#8a9ca1','#303d49'],smith:['#745247','#b28864','#49352d'],
+ merchant:['#6e536d','#a88aa0','#49384e'],traveler:['#79664a','#b29a68','#4f4939'],
+ elder:['#71675e','#a29a80','#4c4a40'],musician:['#875c66','#bc8c86','#563f55'],
+ child:['#64808b','#99bac1','#3b5966'],worker:['#7a6044','#ab8d5c','#493e2e'],
+ sailor:['#4d697b','#91b3bd','#34495d'],tavern:['#865c4c','#c19472','#563b38'],
+ baker:['#9b7752','#e3d2ae','#5f5145']
+});
+export function npcAppearance659(o){
+ const n=Math.abs(Math.floor(Number(o.look659??o.variant??0)||0)),role=o.type==='gate'?'guard':Object.hasOwn(residentColors659,o.role659)?o.role659:'resident';
+ const species=['human','beast','horned','lizard','slime'].includes(o.species659)?o.species659:o.kind==='monster'?'horned':'human';
+ const clothes=residentColors659[role],hair=['#352b28','#70503a','#9e7650','#514047','#aaa393','#3c3738'][n%6];
+ const skin=species==='lizard'?['#87935d','#75957f','#b09e67'][n%3]:species==='horned'?['#ad9f79','#9e8e87','#8d9c8d'][n%3]:species==='beast'?['#bb986f','#998a7f','#c6b597'][n%3]:['#e2b998','#d0a582','#c59a76','#e8c5a4'][n%4];
+ return {n,role,species,coat:clothes[0],light:clothes[1],dark:clothes[2],hair,skin};
+}
+function residentShape659(q,a){
+ const {n,role,species,coat,light,dark,hair,skin}=a;
+ if(species==='slime'){
+  const tones=n%2===0?['#345d74','#689cbd','#a6d4d6']:['#38685c','#74a590','#bbd6ac'];
+  poly(q,[[3,26],[2,22],[4,17],[8,13],[12,11],[16,14],[20,18],[22,23],[20,27],[16,29],[7,29]],tones[0]);
+  poly(q,[[4,25],[4,21],[7,17],[12,13],[16,16],[20,21],[20,25],[17,27],[7,27]],tones[1]);
+  poly(q,[[6,20],[8,16],[12,15],[14,17],[10,18],[8,22]],tones[2]);fine658(q,9,17,2,1,'#e4f2dc');
+  fill(q,7,22,2,2,'#2e3743');fill(q,15,22,2,2,'#2e3743');fine658(q,7.5,22,.5,.5,'#f0eacb');fine658(q,15.5,22,.5,.5,'#f0eacb');fill(q,10,25,4,1,'#365c5d');return;
+ }
+ const child=role==='child',elder=role==='elder',robe=role==='priest'||role==='scholar';
+ if(child){q.translate(2.2,6);q.scale(.82,.82);}
+ // Tails sit behind the coat, not in the hitbox.
+ if(species==='beast'||species==='lizard'){
+  poly(q,[[15,20],[20,18],[22,15],[23,18],[21,23],[17,25]],hair);poly(q,[[17,21],[20,19],[22,17],[20,22],[18,23]],species==='lizard'?skin:'#c2a481');
+  if(species==='beast')fill(q,21,17,2,3,'#d0c3a9');
+ }
+ // Boots, overlapping coat, light-facing cloth folds.
+ fill(q,6,25,5,4,'#302e30');fill(q,13,25,5,4,'#302e30');fill(q,6,27,5,2,'#59463b');fill(q,13,27,5,2,'#59463b');fine658(q,7,27,3,.5,'#a28b6c');fine658(q,14,27,3,.5,'#a28b6c');
+ if(robe){poly(q,[[7,13],[17,13],[19,24],[17,28],[7,28],[5,24]],dark);poly(q,[[8,14],[16,14],[17,26],[7,26]],coat);fine658(q,8,25,8,1,light);}
+ else{poly(q,[[7,13],[17,13],[19,18],[17,23],[17,26],[7,26],[7,23],[5,18]],dark);fill(q,8,14,8,10,coat);fill(q,9,24,6,2,dark);}
+ fill(q,5,15,3,8,dark);fill(q,6,15,2,6,coat);fill(q,16,15,3,8,dark);fill(q,16,15,2,6,coat);
+ fill(q,5,21,3,3,skin);fill(q,16,21,3,3,skin);fine658(q,6,21,1,.5,'#f0d0a5');fine658(q,16,21,1,.5,'#f0d0a5');
+ poly(q,[[8,14],[12,17],[16,14],[15,16],[12,19],[9,16]],light);fine658(q,9,19,1,4,light);fill(q,8,21,8,2,'#504235');fill(q,11,21,2,2,'#d7b679');fine658(q,11.5,21,.5,.5,'#f0d6a5');
+ // Face and hairstyle. Each type has a distinct silhouette.
+ poly(q,[[7,5],[9,3],[15,3],[17,5],[17,11],[15,14],[9,14],[7,11]],'#4a3830');fill(q,8,6,8,6,skin);fill(q,9,11,6,3,skin);
+ fill(q,7,9,1,2,skin);fill(q,16,9,1,2,skin);fine658(q,9,7,3,.5,'#f1cfac');fine658(q,10,12,4,.5,'#9f7868');
+ if(species==='beast'){
+  poly(q,[[5,2],[9,4],[9,8],[6,7]],hair);poly(q,[[19,2],[15,4],[15,8],[18,7]],hair);fill(q,6,4,1,2,'#c5a58b');fill(q,17,4,1,2,'#c5a58b');
+  fill(q,9,10,6,3,'#dfc7a1');fill(q,11,10,2,1,'#523c34');fine658(q,11,12,2,.5,'#6f5146');
+ }else if(species==='horned'){
+  poly(q,[[7,7],[5,4],[5,1],[7,3],[9,5]],'#c8b58e');poly(q,[[17,7],[19,4],[19,1],[17,3],[15,5]],'#c8b58e');fine658(q,6,3,.5,2,'#e8d6b0');fine658(q,17.5,3,.5,2,'#e8d6b0');
+  fill(q,8,5,8,2,hair);
+ }else if(species==='lizard'){
+  fill(q,8,5,8,2,skin);fill(q,9,10,7,3,skin);fill(q,10,12,5,1,'#a3ac79');fine658(q,11,10,3,.5,'#c6c893');
+  for(let i=0;i<3;i++)fine658(q,10+i*1.5,4,.5,1,'#c4c491');fine658(q,10,11,.5,.5,'#3a493b');fine658(q,15,11,.5,.5,'#3a493b');
+ }else{
+  fill(q,7,4,10,3,elder?'#a5a29a':hair);
+  if(n%3===0){fill(q,7,6,2,5,hair);fill(q,15,6,2,5,hair);fine658(q,8,4,6,.5,'#a58d75');}
+  else if(n%3===1){fill(q,7,5,3,4,hair);fill(q,10,5,5,2,hair);fill(q,15,6,2,3,hair);}
+  else{fill(q,7,6,2,8,hair);fill(q,15,5,2,8,hair);fine658(q,8,7,.5,6,'#c8ac8c');}
+ }
+ fill(q,9,9,1,1,'#322e32');fill(q,14,9,1,1,'#322e32');fine658(q,9,9,.5,.5,'#faf0d3');fine658(q,14,9,.5,.5,'#faf0d3');
+ if(elder){fine658(q,9,8,2,.5,'#ded2b6');fine658(q,13,8,2,.5,'#ded2b6');fill(q,10,12,4,2,'#bdb4a3');}
+ // Occupations have readable costume details rather than just recolors.
+ if(role==='guard'){
+  if(species==='human'){fill(q,7,3,10,5,'#798992');fill(q,6,6,12,2,'#46525c');fill(q,9,3,6,1,'#c3cac5');}
+  fill(q,7,15,10,5,'#86969b');fine658(q,8,15,8,.5,'#d0d7d1');fill(q,9,17,6,2,'#56616b');fill(q,11,14,2,4,'#c8ae76');
+  fill(q,20,4,1,24,'#a88a60');poly(q,[[18,4],[20.5,0],[23,4],[21,5],[20,7]],'#bac6c8');fine658(q,20.5,1,.5,4,'#e6e9d4');
+ }else if(role==='smith'||role==='baker'||role==='tavern'){
+  fill(q,9,16,6,9,role==='baker'?'#d4c5a7':role==='tavern'?'#dbc5a2':'#544235');fine658(q,9,16,6,.5,'#e4cea6');fill(q,8,15,1,4,light);fill(q,15,15,1,4,light);fine658(q,10,22,4,.5,'#927459');
+  if(role==='baker'&&species==='human'){poly(q,[[6,5],[6,2],[8,1],[10,2],[13,1],[16,2],[18,4],[17,6]],'#ddd3bd');fill(q,7,5,10,2,'#b7a88e');}
+  if(role==='smith'){fill(q,18,19,2,6,'#ad8959');fill(q,17,18,5,3,'#81898b');fine658(q,17.5,18,4,.5,'#c6ceca');}
+  if(role==='tavern'){mug658(q,18,20);}
+ }else if(role==='scholar'){
+  fill(q,7,8,5,3,'#7d6248');fill(q,12,8,5,3,'#7d6248');fine658(q,8,9,3,.5,'#d0c2a3');fine658(q,13,9,3,.5,'#d0c2a3');book658(q,14,21,'#775753');
+ }else if(role==='priest'){
+  if(species==='human'){poly(q,[[6,8],[7,3],[12,1],[17,3],[18,8],[15,6],[9,6]],light);fill(q,8,5,8,1,dark);}
+  fill(q,10,15,4,10,light);fill(q,11,17,2,5,'#d8b477');fine658(q,10,18,4,.5,'#f0d7a2');
+ }else if(role==='merchant'){poly(q,[[6,20],[8,18],[11,20],[10,26],[6,26]],'#a78353');fill(q,7,20,3,1,'#d4b075');fine658(q,14,15,2,2,'#d2a46a');}
+ else if(role==='farmer'||role==='worker'){
+  if(species==='human'){fill(q,7,3,10,3,'#a38759');fill(q,5,5,14,2,'#c0a475');fine658(q,7,3,8,.5,'#e0c18c');}
+  fill(q,6,19,4,7,'#795b3b');fine658(q,6,19,4,.5,'#b49567');
+  if(role==='farmer'){fill(q,7,17,1,3,'#68844e');fill(q,8,16,2,2,'#a2ae6f');fine658(q,9,16,1,.5,'#cfb277');}
+ }else if(role==='traveler'){poly(q,[[5,15],[7,14],[8,20],[7,26],[4,25],[3,19]],'#836341');fine658(q,5,16,.5,8,'#c3a16d');poly(q,[[8,14],[12,17],[16,14],[12,20]],light);}
+ else if(role==='sailor'){
+  fill(q,7,3,10,3,'#c0c8c3');fill(q,6,5,12,2,'#465b6a');fill(q,9,16,6,1,'#d5dcd5');fill(q,9,19,6,1,'#d5dcd5');
+ }else if(role==='musician'){
+  poly(q,[[15,20],[17,17],[21,18],[23,22],[21,26],[16,26],[14,24]],'#a77649');fill(q,17,20,4,4,'#d1a66b');line(q,18,22,22,14,'#5a4232');fine658(q,20,17,.5,5,'#e7d4a6');
+  if(species==='human'){fill(q,7,4,10,3,dark);fill(q,6,6,12,1,light);poly(q,[[15,5],[17,0],[19,1],[17,5]],'#c9a77d');}
+ }else if(role==='elder'){fill(q,20,14,1,14,'#92734c');fill(q,18,13,3,2,'#aa8c59');}
+ if(child){fill(q,7,14,10,1,light);}
+}
 export function cityProp650(c,o,p,s){
  if(o.type==='door'||o.type==='exit')return false;
  if(o.type==='inspect'){
@@ -304,12 +396,7 @@ export function cityProp650(c,o,p,s){
   c.imageSmoothingEnabled=false;c.drawImage(a,p.x-s*.24,p.y-s*.52,s*1.48,s*1.48);return true;
  }
  if(!['npc','gate'].includes(o.type))return false;
- const key='npc:'+o.kind+':'+(o.variant??0)+':'+o.type;let a=cacheRead658(spriteCache,key);
- if(!a){a=canvas(24,32);const q=a.getContext('2d'),v=o.variant??0,coat=['#85574a','#6b8272','#766780','#a18456','#536b85'][v%5],skin=o.kind==='monster'?'#b1b18a':'#ddb28b';
-  fill(q,5,28,14,2,'#312b2355');fill(q,7,24,4,5,'#443c33');fill(q,13,24,4,5,'#443c33');fill(q,6,14,12,11,'#4e423b');fill(q,7,14,10,10,coat);fill(q,5,15,3,8,coat);fill(q,16,15,3,8,coat);fill(q,9,21,6,2,'#c2a67b');fill(q,8,6,9,8,skin);fill(q,7,4,11,4,'#5a493e');fill(q,7,7,2,5,'#5a493e');fill(q,10,10,1,1,'#42362f');fill(q,15,10,1,1,'#42362f');fill(q,10,13,5,1,'#b08166');
-  if(o.kind==='monster'){fill(q,5,3,3,6,'#a09a72');fill(q,17,3,3,6,'#a09a72');fill(q,8,14,8,2,'#899267');}
-  if(o.type==='gate'){fill(q,4,7,16,3,'#b5a68a');fill(q,19,2,2,25,'#a88c59');fill(q,17,0,6,4,'#ddd1ac');}
-  cacheWrite658(spriteCache,key,a,SPRITE_CACHE_LIMIT658);
- }
+ const appearance=npcAppearance659(o),key=['npc659',appearance.species,appearance.role,appearance.n].join(':');let a=cacheRead658(spriteCache,key);
+ if(!a){a=canvas(48,64);const q=a.getContext('2d');q.imageSmoothingEnabled=false;q.scale(2,2);fill(q,4,28,16,2,'#302a2755');q.save();residentShape659(q,appearance);q.restore();cacheWrite658(spriteCache,key,a,SPRITE_CACHE_LIMIT658);}
  c.imageSmoothingEnabled=false;c.drawImage(a,p.x-s*.24,p.y-s*.91,s*1.48,s*1.97);return true;
 }
