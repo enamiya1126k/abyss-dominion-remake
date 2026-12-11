@@ -175,11 +175,91 @@ function drawCityFurniture669(c,b,p,s){
  return true;
 }
 
+// Build672: generated decorations, specialist fixtures, wall panels and full rugs.
+export const CITY_DETAIL_ATLASES672=Object.freeze(['detail-0','detail-1','detail-2','detail-3']);
+const CITY_DETAIL_SPECS672=Object.freeze(Object.fromEntries(Object.entries({
+ flowers:[0,2,17,60,45],bench:[0,66,17,60,45],gravestone:[0,130,2,59,60],gatepost:[0,210,2,27,60],
+ pew:[1,2,16,60,46],forge:[1,68,2,55,60],weaponrack:[1,133,2,53,60],armorrack:[1,199,2,50,60],
+ jewelcase:[2,5,2,54,60],oven:[2,66,2,60,60],pen:[2,130,4,60,58],crates:[2,194,9,60,53],
+ 'stone-wall':[3,0,0,64,64],'red-carpet':[3,64,0,64,64],'blue-carpet':[3,128,0,64,64],'wood-wall':[3,192,0,64,64]
+}).map(([kind,[i,...rect]])=>[kind,Object.freeze({atlas:CITY_DETAIL_ATLASES672[i],rect:Object.freeze(rect)})])));
+const cityDetailImages672=new Map(),cityCarpetBounds672=new WeakMap();
+const CITY_OUTSIDE_DETAILS672=new Set(['flowers','bench','gravestone','gatepost']);
+const CITY_INSIDE_DETAILS672=new Set(['flowers','pew','forge','weaponrack','armorrack','jewelcase','oven','pen','crates','barrels']);
+const CITY_WOOD_WALLS672=new Set(['library','armor','exchange','west_market','east_market','residence_w','residence_e','inn','tavern','nursery','north_avenue']);
+function cityDetailImage672(name){
+ if(typeof Image!=='function'||!CITY_DETAIL_ATLASES672.includes(name))return null;
+ if(!cityDetailImages672.has(name)){
+  const img=new Image();img.decoding='async';cityDetailImages672.set(name,img);
+  img.src=new URL('../../assets/chapter-three/aurecia672/'+name+'.webp',import.meta.url).href;
+ }
+ const img=cityDetailImages672.get(name);
+ return img.complete&&img.naturalWidth===256&&img.naturalHeight===64?img:null;
+}
+export function cityDetailSpec672(b){
+ if(!b||b.door)return null;
+ if(!(b.room658?CITY_INSIDE_DETAILS672:CITY_OUTSIDE_DETAILS672).has(b.kind))return null;
+ // Keep the previous crate artwork for some storage groups, and use the new
+ // artwork for barrels and alternate crate groups rather than removing old art.
+ if(b.room658&&b.kind==='crates'&&b.variant!==1)return null;
+ const kind=b.kind==='barrels'?'crates':b.kind;
+ return CITY_DETAIL_SPECS672[kind]??null;
+}
+export function cityDetailLayout672(b,p,s){
+ const spec=cityDetailSpec672(b);if(!spec||!(s>0)||!(b.w>0)||!(b.h>0))return [];
+ const [, ,iw,ih]=spec.rect;
+ const maxSegment={pew:3.2,weaponrack:2.8,armorrack:2.8,jewelcase:2.8,crates:3.2,barrels:3.2}[b.kind]??b.w;
+ const count=Math.max(1,Math.ceil(b.w/maxSegment)),segment=b.w/count;
+ const maxH=b.kind==='gatepost'?2.1:b.kind==='gravestone'?1.48:b.room658?b.h+1.1:b.h+.28;
+ const maxW=segment*s*.96,dw=Math.min(maxW,maxH*s*iw/ih),dh=dw*ih/iw,bottom=p.y+(b.h-.04)*s;
+ return Array.from({length:count},(_,i)=>({x:p.x+(i+.5)*segment*s-dw/2,y:bottom-dh,w:dw,h:dh}));
+}
+function drawCityDetail672(c,b,p,s){
+ const spec=cityDetailSpec672(b);if(!spec)return false;
+ const img=cityDetailImage672(spec.atlas);if(!img)return false;
+ const rects=cityDetailLayout672(b,p,s);if(!rects.length)return false;
+ c.imageSmoothingEnabled=false;
+ for(const r of rects){
+  c.save();c.fillStyle='rgba(28,23,18,.20)';c.beginPath();c.ellipse(r.x+r.w/2,r.y+r.h-s*.08,r.w*.47,s*.12,0,0,Math.PI*2);c.fill();c.restore();
+  c.drawImage(img,...spec.rect,r.x,r.y,r.w,r.h);
+ }
+ return true;
+}
+// Every current interior uses at most one rectangular carpet zone. Derive
+// its bounds from the native terrain so chunk borders do not repeat the motif.
+function cityCarpetBoundsFor672(w){
+ if(cityCarpetBounds672.has(w))return cityCarpetBounds672.get(w);
+ let left=w.cols,top=w.rows,right=-1,bottom=-1;
+ for(let y=0;y<w.rows;y++)for(let x=0;x<w.cols;x++)if(w.terrain[y]?.[x]==='carpet'){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);}
+ const box=right<left?null:{left,top,width:right-left+1,height:bottom-top+1};
+ cityCarpetBounds672.set(w,box);return box;
+}
+export function cityDetailGroundRect672(w,t,wx,wy){
+ if(!w?.indoors)return null;
+ if(t==='wall'){
+  if(CITY_WOOD_WALLS672.has(w.interiorId))return [...CITY_DETAIL_SPECS672['wood-wall'].rect];
+  return [((wx%2)+2)%2*32,((wy%2)+2)%2*32,32,32];
+ }
+ if(t!=='carpet')return null;
+ const b=cityCarpetBoundsFor672(w);if(!b)return null;
+ const offset=['church','memorial'].includes(w.interiorId)?64:128;
+ const sx=64/b.width,sy=64/b.height;
+ return [offset+(wx-b.left)*sx,(wy-b.top)*sy,sx,sy];
+}
+function drawCityDetailGround672(c,img,w,t,wx,wy,x,y,s){
+ if(!img)return false;
+ const r=cityDetailGroundRect672(w,t,wx,wy);if(!r)return false;
+ c.imageSmoothingEnabled=false;c.drawImage(img,...r,x,y,s,s);
+ if(t==='wall')fill(c,x,y+s*.91,s,Math.max(1,s*.09),'rgba(30,24,18,.38)');
+ return true;
+}
+
 export function drawCityGround667(c,w,p,s,{minX,minY,maxX,maxY},cache){
  const size=GROUND_CHUNK667,x0=Math.floor(minX/size),y0=Math.floor(minY/size),x1=Math.floor(maxX/size),y1=Math.floor(maxY/size);
  const visible=(x1-x0+1)*(y1-y0+1),source=s>=24&&visible<=32?32:16,limit=source===32?32:81;
  const terrainAtlas=cityAtlasImage669('terrain');
- const revision=cityGroundRevision669(w,terrainAtlas);
+ const detailAtlas=w.indoors?cityDetailImage672('detail-3'):null;
+ const revision=cityGroundRevision669(w,terrainAtlas)+':'+Boolean(detailAtlas);
  if(cache.world!==w||cache.source!==source||cache.revision!==revision){
   cache.chunks.clear();cache.world=w;cache.source=source;cache.revision=revision;
  }
@@ -192,7 +272,7 @@ export function drawCityGround667(c,w,p,s,{minX,minY,maxX,maxY},cache){
    a=canvas(cols*source,rows*source);const q=a.getContext('2d');q.imageSmoothingEnabled=false;
    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
     const tx=wx+x,ty=wy+y,t=cityGroundTerrain668(w,tx,ty),room=w.interiorId??null;
-    if(!drawCityTexture669(q,terrainAtlas,t,tx,ty,x*source,y*source,source,room))cityTile650(q,t,x*source,y*source,source,tx,ty,room);
+    if(!drawCityDetailGround672(q,detailAtlas,w,t,tx,ty,x*source,y*source,source)&&!drawCityTexture669(q,terrainAtlas,t,tx,ty,x*source,y*source,source,room))cityTile650(q,t,x*source,y*source,source,tx,ty,room);
    }
    if(!w.indoors)for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
     const tx=wx+x,ty=wy+y;if(!grass(cityGroundTerrain668(w,tx,ty)))continue;
@@ -473,7 +553,7 @@ function drawCityOutdoorAtlas670(c,b,p,s){
 }
 
 export function cityBuilding650(c,b,p,s){
- if(drawCityOutdoorAtlas670(c,b,p,s)||drawCityGenerated667(c,b,p,s)||drawCityFurniture669(c,b,p,s))return;
+ if(drawCityDetail672(c,b,p,s)||drawCityOutdoorAtlas670(c,b,p,s)||drawCityGenerated667(c,b,p,s)||drawCityFurniture669(c,b,p,s))return;
  const key=[b.id,b.kind,b.w,b.h,b.variant??0,b.x,b.y,b.door?.x,b.room658??'out'].join(':');let a=cacheRead658(spriteCache,key);
  const pad=16,top=40,w=b.w*P+pad*2,h=b.h*P+top+pad;
  if(!a){a=canvas(w*2,h*2);const q=a.getContext('2d');q.imageSmoothingEnabled=false;q.save();q.scale(2,2);q.translate(0,top-pad-12);

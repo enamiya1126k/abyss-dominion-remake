@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cityExchangeQuote662,cityExchangeApply662,cityTrainingOptions662,cityTrainingQuote662,cityTrainingApply662,citySupplyQuote664,citySupplyApply664} from '../src/chapterThree/CityServices662.js';
 import {cityWorkshopQuote661,cityWorkshopApply661,cityWorkshopOptions661,cityWorkshopAllowed661} from '../src/chapterThree/CityWorkshop661.js';
-import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667,cityGeneratedAssetPath668,cityGroundTerrain668,cityTextureRect669,cityGroundRevision669,cityFurnitureSpec669,cityFurnitureLayout669,CITY_ATLAS_ASSETS669,CITY_OUTDOOR_ATLASES670,cityOutdoorAtlasSpec670,cityOutdoorRect670,CITY_NPC_ATLASES671,cityNPCSpec671,cityNPCRect671} from '../src/chapterThree/CityArt650.js';
+import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667,cityGeneratedAssetPath668,cityGroundTerrain668,cityTextureRect669,cityGroundRevision669,cityFurnitureSpec669,cityFurnitureLayout669,CITY_ATLAS_ASSETS669,CITY_OUTDOOR_ATLASES670,cityOutdoorAtlasSpec670,cityOutdoorRect670,CITY_NPC_ATLASES671,cityNPCSpec671,cityNPCRect671,CITY_DETAIL_ATLASES672,cityDetailSpec672,cityDetailLayout672,cityDetailGroundRect672} from '../src/chapterThree/CityArt650.js';
 import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649} from '../src/chapterThree/CityWorld649.js';
 const flood=(w,start,excludeDoors=false)=>{
  const seen=new Set([start.x+','+start.y]),queue=[start],doors=new Set(excludeDoors?w.objects.filter(o=>o.type==='door'||o.type==='exit').map(o=>o.x+','+o.y):[]);
@@ -445,4 +445,33 @@ test('Build671: all residents and gates receive a bounded generated sprite witho
  for(const [i,species] of ['beast','horned','lizard','slime'].entries())assert.equal(cityNPCSpec671({type:'npc',species659:species,role659:'merchant'}).index,12+i);
  assert.equal(cityNPCSpec671({type:'inspect',kind:'slime'}),null);assert.equal(cityNPCRect671({type:'door'}, {x:0,y:0},32),null);
  assert.equal(cityNPCSpec671({type:'gate',kind:'guardian'}).index,0);
+});
+
+test('Build672: all town scenery and room fixtures have generated asset coverage; native collision geometry is unchanged',()=>{
+ const outside=createCityRun649().world,worlds=[outside,...outside.objects.filter(o=>o.type==='door').map(o=>createCityInterior649(o.district))];
+ assert.deepEqual(CITY_DETAIL_ATLASES672,['detail-0','detail-1','detail-2','detail-3']);
+ const covered=new Set();
+ for(const w of worlds){
+  const original=JSON.stringify({tiles:w.tiles,terrain:w.terrain,objects:w.objects,buildings:w.buildings});
+  for(const b of w.buildings){
+   const spec=cityDetailSpec672(b);
+   assert.ok(spec||cityOutdoorAtlasSpec670(b)||cityGeneratedSprite667(b)||cityFurnitureSpec669(b),'missing generated asset '+b.kind+' '+(b.room658??'out'));
+   if(!spec)continue;
+   covered.add(b.kind);
+   const [x,y,iw,ih]=spec.rect;assert.ok(x>=0&&y>=0&&iw>0&&ih>0&&x+iw<=256&&y+ih<=64);
+   const p={x:b.x*32,y:b.y*32},rects=cityDetailLayout672(b,p,32);
+   assert.ok(rects.length);
+   for(const r of rects){assert.ok(Object.values(r).every(Number.isFinite));assert.ok(r.w>0&&r.h>0);assert.ok(r.x>=p.x&&r.x+r.w<=p.x+b.w*32+.001);assert.ok(Math.abs(r.y+r.h-(p.y+(b.h-.04)*32))<.001);assert.ok(Math.abs(r.w/r.h-iw/ih)<.001);}
+  }
+  for(let y=0;y<w.rows;y++)for(let x=0;x<w.cols;x++){
+   const t=w.terrain[y][x],rect=cityDetailGroundRect672(w,t,x,y);
+   if(w.indoors&&['carpet','wall'].includes(t)){assert.ok(rect);const [sx,sy,sw,sh]=rect;assert.ok(sx>=0&&sy>=0&&sw>0&&sh>0&&sx+sw<=256+.001&&sy+sh<=64+.001);}else assert.equal(rect,null);
+  }
+  assert.equal(JSON.stringify({tiles:w.tiles,terrain:w.terrain,objects:w.objects,buildings:w.buildings}),original);
+ }
+ for(const k of ['flowers','bench','gravestone','gatepost','pew','forge','weaponrack','armorrack','jewelcase','oven','pen','barrels'])assert.ok(covered.has(k),k);
+ const church=createCityInterior649('church'),a=cityDetailGroundRect672(church,'carpet',10,5),b=cityDetailGroundRect672(church,'carpet',11,5);
+ assert.ok(Math.abs(a[0]+a[2]-b[0])<.001);assert.equal(a[0],64);assert.equal(a[1],0);
+ assert.deepEqual(cityDetailGroundRect672(createCityInterior649('inn'),'wall',0,0),[192,0,64,64]);
+ assert.equal(cityDetailSpec672({kind:'forge',door:{x:1,y:1}}),null);
 });
