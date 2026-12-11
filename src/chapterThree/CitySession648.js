@@ -718,13 +718,13 @@ export const CITY_INTERIORS648=deepFreeze({
     "name": "両替所",
     "npc": [
       "両替商",
-      "GOLDと魔晶石の両替を準備中です。"
+      "GOLDと魔晶石をお取り替えします。買値と売値は掲示板でご確認ください。"
     ],
     "objects": [
       [
         "rates",
         "両替の掲示板",
-        "レートと交換上限は未設定。資産の増減は発生しない。"
+        "魔晶石の購入は1個100万G、売却は1個50万G。試遊中の合計100個まで。"
       ]
     ]
   },
@@ -804,13 +804,13 @@ export const CITY_INTERIORS648=deepFreeze({
     "name": "育て屋",
     "npc": [
       "育て屋の主人",
-      "本来とは違う技能を学ぶこともできるんですよ。今は準備中です。"
+      "まずは今持っている技能を磨きましょう。熟練度の訓練をお引き受けしますよ。"
     ],
     "objects": [
       [
         "training",
         "練習用の庭",
-        "現在は見学のみ。魔物やスキルは預けられない。"
+        "習得済みの固有スキルを訓練し、熟練EXPを増やせる。新しい技能の習得は準備中。"
       ]
     ]
   },
@@ -994,7 +994,7 @@ export const CITY_RESIDENTS659=deepFreeze({
    "role": "scholar",
    "variant": 9,
    "first": "旅人が増えたおかげで、帳簿のページも増えたよ。両替所で働くのは大忙しさ。",
-   "repeat": "通貨の両替はまだ準備中だ。今は見学していってくれ。"
+   "repeat": "両替するなら奥の両替商に声をかけてくれ。"
   },
   {
    "district": "west_gate",
@@ -1262,7 +1262,7 @@ export const CITY_RESIDENTS659=deepFreeze({
    "role": "merchant",
    "variant": 31,
    "first": "遠い街との取引が戻ったら、両替所にももっと人が来るでしょうね。",
-   "repeat": "今は両替の案内を待っています。"
+   "repeat": "買値と売値が違うから、掲示板で確認するといいわ。"
   },
   {
    "district": "west_market",

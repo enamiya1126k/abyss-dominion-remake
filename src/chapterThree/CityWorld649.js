@@ -177,6 +177,7 @@ export function cityInteract649(run,requested){
   run.world=run.exterior;run.interiorId=null;run.room=0;run.position={...run.returnPoint};run.returnPoint=null;return {ok:true,transition:true};
  }
  const workshop661=['weapon','armor','accessory'].includes(run.interiorId)&&((o.type==='npc'&&o.id==='npc:inside:'+run.interiorId)||(o.type==='inspect'&&o.key===({weapon:'forge',armor:'armor_rack',accessory:'display'})[run.interiorId]))?run.interiorId:null;
+ const service662=['exchange','nursery'].includes(run.interiorId)&&((o.type==='npc'&&o.id==='npc:inside:'+run.interiorId)||(o.type==='inspect'&&o.key===({exchange:'rates',nursery:'training'})[run.interiorId]))?run.interiorId:null;
  if(o.type==='npc'){
   let text=residentDialogue659(run,o);
   if(!run.interiorId&&o.id==='npc:residence_w'){
@@ -184,7 +185,7 @@ export function cityInteract649(run,requested){
    else if(run.quest==='complete')text='この間は本当にありがとうね。';
    else run.quest='accepted';
   }
-  return {ok:true,title:o.label,text,...(workshop661?{workshop661}:{})};
+  return {ok:true,title:o.label,text,...(workshop661?{workshop661}:{}),...(service662?{service662}:{})};
  }
  if(o.type==='inspect'){
   let text=o.text;
@@ -195,7 +196,7 @@ export function cityInteract649(run,requested){
   }
   if(run.interiorId==='memorial'&&o.key==='portrait'&&!run.archiveOpen){run.archiveOpen=true;revealArchive650(run.world);text+=' 額縁がわずかに動く。奥の壁が静かに開いた。';}
   if(['stone','grave','altar','painting','chronicle','shelf','portrait','record'].includes(o.key)&&!run.clues.includes(o.id))run.clues.push(o.id);
-  return {ok:true,title:o.label,text,...(workshop661?{workshop661}:{})};
+  return {ok:true,title:o.label,text,...(workshop661?{workshop661}:{}),...(service662?{service662}:{})};
  }
  if(o.type==='gate')return {ok:true,title:o.label,text:o.text+'。街道の先は現在開発中。'};
  return {ok:false};

@@ -1573,7 +1573,7 @@ function renderChapterThreeCity649(){
  const openInfo=(title,content)=>{
   app.insertAdjacentHTML('beforeend',Modal(title,content,'探索へ戻る'));const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=()=>modal.remove();
  };
- const help=()=>openInfo('中央都市アウレシア','<div class="chapter-two-help"><p>地面をタップして歩き、建物の入口に触れると屋内へ移動します。住民や気になる物をタップすると、先頭の魔物が近づいて会話・調査します。</p><p>街は自由に探索できます。武器屋・防具屋・アクセサリー屋では、職人または加工台に触れて追加効果の刻印を試せます。周辺都市への道と商品の売買は未実装です。</p></div>');
+ const help=()=>openInfo('中央都市アウレシア','<div class="chapter-two-help"><p>地面をタップして歩き、建物の入口に触れると屋内へ移動します。住民や気になる物をタップすると、先頭の魔物が近づいて会話・調査します。</p><p>街は自由に探索できます。武器屋・防具屋・アクセサリー屋では、職人または加工台に触れて追加効果の刻印を試せます。両替所ではGOLDと魔晶石を交換し、育て屋では固有スキルの熟練度を訓練できます。周辺都市への道と商品の売買は未実装です。</p></div>');
  const map=()=>{game?.saveChapterTwo?.();openInfo('中央都市アウレシア・マップ',worldModule.cityMapMarkup649(run));};
  const onPosition=()=>{
   const card=document.querySelector('[data-ch2-help]'),small=card?.querySelectorAll('small')?.[1],bar=card?.querySelector('i em');
@@ -1584,6 +1584,7 @@ function renderChapterThreeCity649(){
  fieldModule.mountCityField649(game,{canvas:document.getElementById('gameCanvas'),Entity,Camera,findPath:path,bindInput,updateTrail:updateExplorationPartyTrail,drawParty:explorationPartySceneObjects,TILE,run,onPosition,blocked:()=>Boolean(battle||document.querySelector('.game-modal')),onResult:result=>{
   if(result.transition){render();return;}
   if(result.workshop661&&fieldModule.openCityWorkshop661(game,{state:save.state,run,boot:globalThis.__practiceBoot450,slot:result.workshop661,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
+  if(result.service662&&fieldModule.openCityService662(game,{state:save.state,run,boot:globalThis.__practiceBoot450,service:result.service662,monsterName:displayName,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
   if(result.title)fieldModule.openCityDialogue657(game,{title:result.title,text:result.text});
  }});
  document.getElementById('centerCamera').onclick=()=>game?.centerChapterTwo?.();
