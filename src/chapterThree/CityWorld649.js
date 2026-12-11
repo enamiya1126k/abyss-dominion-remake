@@ -28,7 +28,7 @@ const propLocations650={park:[[5,8],[9,5]],cemetery:[[62,7]],plaza:[[35,32]]};
 function paint(w,x,y,width,height,t){for(let j=y;j<y+height;j++)for(let i=x;i<x+width;i++)if(w.tiles[j]?.[i]===0)w.terrain[j][i]=t;}
 function scenery(w,id,kind,x,y,width=1,height=1,{solid=true,variant=0}={}){
  if(solid)block(w,x,y,width,height,w.terrain[y][x]);
- w.buildings.push({id,kind,x,y,w:width,h:height,variant});
+ w.buildings.push({id,kind,x,y,w:width,h:height,variant,...(w.interiorId?{room658:w.interiorId}:{})});
 }
 function makeWorld(cols,rows,indoors){
  const tiles=grid(cols,rows,(x,y)=>x===0||y===0||x===cols-1||y===rows-1?1:0);
