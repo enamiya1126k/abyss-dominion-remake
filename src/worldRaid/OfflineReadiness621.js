@@ -39,7 +39,7 @@ export function createOfflineReadiness621({version,prepare=prepareOfflineCache43
     return complete(now());
    }catch(error){
     if(disposed)return {...state};clear();
-    const failure=rememberFailure(error?.offlineFailure622??{build:662,at:now(),stage:'preparation',name:error?.name??'Error',message:error?.message??'Preparation failed'});
+    const failure=rememberFailure(error?.offlineFailure622??{build:663,at:now(),stage:'preparation',name:error?.name??'Error',message:error?.message??'Preparation failed'});
     return publish(online()?'error':'waiting',{message:online()?errorText621(error,failure):'接続後にオフライン用データの準備を再開します。'});
    }
   }).finally(()=>{
