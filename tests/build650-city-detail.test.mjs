@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cityExchangeQuote662,cityExchangeApply662,cityTrainingOptions662,cityTrainingQuote662,cityTrainingApply662,citySupplyQuote664,citySupplyApply664} from '../src/chapterThree/CityServices662.js';
 import {cityWorkshopQuote661,cityWorkshopApply661,cityWorkshopOptions661,cityWorkshopAllowed661} from '../src/chapterThree/CityWorkshop661.js';
-import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667} from '../src/chapterThree/CityArt650.js';
+import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667,cityGeneratedAssetPath668,cityGroundTerrain668} from '../src/chapterThree/CityArt650.js';
 import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649} from '../src/chapterThree/CityWorld649.js';
 const flood=(w,start,excludeDoors=false)=>{
  const seen=new Set([start.x+','+start.y]),queue=[start],doors=new Set(excludeDoors?w.objects.filter(o=>o.type==='door'||o.type==='exit').map(o=>o.x+','+o.y):[]);
@@ -327,12 +327,12 @@ test('Build667: chunk reuse, overview memory limit and room-change invalidation'
  }finally{if(before===undefined)delete globalThis.document;else globalThis.document=before;}
 });
 
-test('Build667: generated sprites use original door and foot anchors, only four exterior asset types',()=>{
+test('Build668: generated sprites use original door and foot anchors, ten exterior asset types',()=>{
  const w=createCityRun649().world,by=id=>w.buildings.find(b=>b.id===id);
  const house=by('residence_w'),inn=by('inn'),tree=by('tree:0'),basin=by('fountain-basin');
  assert.equal(cityGeneratedSprite667(house),'cottage');assert.equal(cityGeneratedSprite667(inn),'inn');
  assert.equal(cityGeneratedSprite667(tree),'tree');assert.equal(cityGeneratedSprite667(basin),'fountain');
- assert.equal(cityGeneratedSprite667({...house,room658:'inn'}),null);assert.equal(cityGeneratedSprite667(by('weapon')),null);
+ assert.equal(cityGeneratedSprite667({...house,room658:'inn'}),null);assert.equal(cityGeneratedSprite667(by('exchange')),null);
  for(const [b,name,iw,ih] of [[house,'cottage',144,136],[inn,'inn',160,134],[tree,'tree',72,73],[basin,'fountain',96,88]]){
   const s=32,p={x:b.x*s,y:b.y*s},r=cityGeneratedRect667(b,p,s,name,iw,ih);
   assert.ok(Object.values(r).every(Number.isFinite));assert.ok(r.w>0&&r.h>0);
@@ -340,4 +340,26 @@ test('Build667: generated sprites use original door and foot anchors, only four 
   else assert.ok(Math.abs(r.x+r.w/2-(b.x+b.w/2)*s)<.001);
   assert.ok(Math.abs(r.w/r.h-iw/ih)<.001);
  }
+});
+
+test('Build668: six new exterior sprites use verified asset dimensions and retain original door/ground collision geometry',()=>{
+ const world=createCityRun649().world,by=id=>world.buildings.find(b=>b.id===id);
+ const cases=[['weapon','forge',160,148],['armor','armory',160,156],['accessory','jeweler',160,153],['church','church',151,160],['library','library',160,134],['tavern','tavern',160,155]];
+ for(const [id,name,iw,ih] of cases){
+  const b=by(id);assert.ok(b);assert.equal(cityGeneratedSprite667(b),name);
+  assert.equal(cityGeneratedAssetPath668(name),'../../assets/chapter-three/aurecia668/'+name+'.webp');
+  assert.equal(cityGeneratedSprite667({...b,room658:id}),null);
+  const scale=32,r=cityGeneratedRect667(b,{x:b.x*scale,y:b.y*scale},scale,name,iw,ih);
+  assert.ok(Object.values(r).every(Number.isFinite));assert.ok(r.w>0&&r.h>0);
+  assert.ok(Math.abs(r.x+r.w/2-(b.door.x+.5)*scale)<.001);
+  assert.ok(r.y+r.h>=b.door.y*scale&&r.y+r.h<(b.door.y+1)*scale);
+  assert.equal(world.terrain[b.y][b.x],'foundation');
+  assert.equal(cityGroundTerrain668(world,b.x,b.y),'grass');
+  assert.equal(world.terrain[b.y][b.x],'foundation');
+  assert.equal(world.tiles[b.y][b.x],1);
+  assert.equal(world.tiles[b.door.y][b.door.x],0);
+ }
+ const fallback=by('exchange');assert.equal(cityGroundTerrain668(world,fallback.x,fallback.y),'foundation');
+ assert.equal(cityGeneratedAssetPath668('cottage'),'../../assets/chapter-three/aurecia667/cottage.webp');
+ assert.equal(cityGroundTerrain668({terrain:[['foundation']],indoors:true,buildings:[]},0,0),'foundation');
 });

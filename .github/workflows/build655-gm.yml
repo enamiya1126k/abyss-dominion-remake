@@ -14,6 +14,8 @@ on:
     paths:
       - 'src/chapterThree/**'
       - 'tests/build650-city-detail.test.mjs'
+      - 'tools/build655/**'
+      - 'assets/chapter-three/**'
       - 'index.html'
       - '.github/workflows/build655-gm.yml'
   workflow_dispatch:
@@ -59,6 +61,7 @@ jobs:
             /src/**
             /index.html
             /assets/chapter-three/aurecia667/**
+            /assets/chapter-three/aurecia668/**
             /assets/ui/**
             /assets/icons/**
             /assets/fonts/**

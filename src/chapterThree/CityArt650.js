@@ -103,6 +103,14 @@ export function cityTile650(c,t,x,y,s,wx,wy,room=null){
 // 32 chunks; zoomed-out views use at most 81 smaller chunks.
 const GROUND_CHUNK667=8;
 export function createCityGround667(){return {world:null,source:0,revision:'',chunks:new Map()};}
+// Generated facade images do not fill their rectangular collision footprints.
+ // Paint grass under those footprints instead of showing a floating dark slab.
+ // Keep all w.tiles/w.terrain data, pathfinding, and door positions unchanged.
+ export function cityGroundTerrain668(w,x,y){
+  const t=w.terrain[y]?.[x];
+  if(t!=='foundation'||w.indoors||w.interiorId)return t;
+  return w.buildings?.some(b=>b.door&&cityGeneratedSprite667(b)&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)?'grass':t;
+ }
 export function drawCityGround667(c,w,p,s,{minX,minY,maxX,maxY},cache){
  const size=GROUND_CHUNK667,x0=Math.floor(minX/size),y0=Math.floor(minY/size),x1=Math.floor(maxX/size),y1=Math.floor(maxY/size);
  const visible=(x1-x0+1)*(y1-y0+1),source=s>=24&&visible<=32?32:16,limit=source===32?32:81;
@@ -117,9 +125,9 @@ export function drawCityGround667(c,w,p,s,{minX,minY,maxX,maxY},cache){
   let a=cacheRead658(cache.chunks,key);
   if(!a){
    a=canvas(cols*source,rows*source);const q=a.getContext('2d');q.imageSmoothingEnabled=false;
-   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)cityTile650(q,w.terrain[wy+y][wx+x],x*source,y*source,source,wx+x,wy+y,w.interiorId??null);
+   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)cityTile650(q,cityGroundTerrain668(w,wx+x,wy+y),x*source,y*source,source,wx+x,wy+y,w.interiorId??null);
    if(!w.indoors)for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-    const tx=wx+x,ty=wy+y;if(!grass(w.terrain[ty]?.[tx]))continue;
+    const tx=wx+x,ty=wy+y;if(!grass(cityGroundTerrain668(w,tx,ty)))continue;
     const px=x*source,py=y*source,th=Math.max(1,Math.floor(source/16)),edge='#b2a082',shade='#786c55';
     if(paving(w.terrain[ty-1]?.[tx])){fill(q,px,py,source,th,edge);fill(q,px,py+th,source,1,shade);}
     if(paving(w.terrain[ty+1]?.[tx]))fill(q,px,py+source-th,source,th,edge);
@@ -308,13 +316,16 @@ function facade658(q,b,pad){
  if(kind==='jeweler'){const sx=x+bw*.5;poly(q,[[sx-5,front-9],[sx-3,front-12],[sx+3,front-12],[sx+5,front-9],[sx,front-4]],'#ad8cba');fine658(q,sx-2,front-11,3,.5,'#f3d7e4');}
 }
 
- // Build667 generated art: four compressed, transparent, city-only WebP sprites.
+ // Build668: ten compressed, transparent, city-only WebP sprites (six new facilities).
  // They are loaded on first town draw, never at the title or earlier chapters.
  const generatedCityImages667=new Map();
+ const generatedFacades668=new Set(['forge','armory','jeweler','church','library','tavern']);
+ export function cityGeneratedAssetPath668(name){return '../../assets/chapter-three/'+(generatedFacades668.has(name)?'aurecia668':'aurecia667')+'/'+name+'.webp';}
  export function cityGeneratedSprite667(b){
   if(b.room658)return null;
   if(b.door&&b.kind==='house')return 'cottage';
   if(b.door&&b.kind==='inn')return 'inn';
+  if(b.door&&generatedFacades668.has(b.kind))return b.kind;
   if(b.kind==='tree')return 'tree';
   if(b.kind==='basin')return 'fountain';
   return null;
@@ -323,7 +334,7 @@ function facade658(q,b,pad){
   if(typeof Image!=='function')return null;
   if(!generatedCityImages667.has(name)){
    const img=new Image();img.decoding='async';generatedCityImages667.set(name,img);
-   img.src=new URL('../../assets/chapter-three/aurecia667/'+name+'.webp',import.meta.url).href;
+   img.src=new URL(cityGeneratedAssetPath668(name),import.meta.url).href;
   }
   const img=generatedCityImages667.get(name);
   return img.complete&&img.naturalWidth>0&&img.naturalHeight>0?img:null;
@@ -340,6 +351,9 @@ function facade658(q,b,pad){
   const name=cityGeneratedSprite667(b);if(!name)return false;
   const img=cityGeneratedImage667(name);if(!img)return false;
   const r=cityGeneratedRect667(b,p,s,name,img.naturalWidth,img.naturalHeight);
+  // A low, restrained contact shadow integrates the cutout with the terrain.
+  // It is decorative and never changes the collision map.
+  if(b.door){c.save();c.fillStyle='rgba(36,33,22,.22)';c.beginPath();c.ellipse(r.x+r.w/2,r.y+r.h-s*.16,r.w*.48,s*.30,0,0,Math.PI*2);c.fill();c.restore();}
   c.imageSmoothingEnabled=false;c.drawImage(img,r.x,r.y,r.w,r.h);return true;
  }
 
