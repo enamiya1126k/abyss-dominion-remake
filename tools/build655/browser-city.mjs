@@ -29,7 +29,7 @@ function fixture(c){
   const old=runtime.imports.createMonster('acid_slime',{level:40,nickname:'旧章・酸スライム',equippedSkills:[oldPoison.id],skillLoadoutInitialized:true});
   s.monsters=[old];s.party=[old.id];s.equipment=[];delete s.player.homePartySlots;
  }
- if(c.ending){s.monsters=Array.from({length:4},()=>runtime.imports.createMonster('slime',{level:50}));s.party=s.monsters.map(m=>m.id);s.equipment=[];delete s.player.homePartySlots;}
+ if(c.ending){s.monsters=Array.from({length:4},()=>runtime.imports.createMonster('slime',{level:50}));s.party=s.monsters.map(m=>m.id);const sword=runtime.imports.createEquipment('weapon',{rarity:'R',affixes:[{id:'atkPct',value:5,quality:'normal',locked:false}]});sword.id='city-test-sword';s.equipment=[sword];s.player.gold=50000000;s.player.crystals=500;s.inventory.abyssKeys=100;delete s.player.homePartySlots;}
  s.settings.explorePartyHudCollapsed=true;s.settings.contextualGuide={disabled:true};s.settings.audioEnabled=false;s.settings.autoBattle=false;s.settings.battleSpeed=4;
  s.campaign100.finalUnlocked=c.floor===100;s.campaign100.finalCompleted=c.floor===100;
  if(c.floor===100){
@@ -127,7 +127,7 @@ try{
    const dismiss=async()=>{const m=frame.locator('.game-modal').last();await m.waitFor();await m.locator('[data-modal-primary]').tap();await m.waitFor({state:'detached'});};
    const dialogue=frame.locator('[data-city-dialogue657]');
    const dismissDialogue=async()=>{await dialogue.waitFor();for(let i=0;i<25&&await dialogue.count();i++)await dialogue.locator('[data-city-dialogue-advance657]').tap();assert.equal(await dialogue.count(),0);};
-   const walkTo=async destination=>{
+   const walkTo=async (destination,interaction=dialogue)=>{
     for(let step=0;step<100;step++){
      const v=await child.evaluate(d=>window.__cityObserve651(d),destination);
      assert.ok(v);
@@ -140,7 +140,7 @@ try{
      await page.touchscreen.tap(box.x+tap.x,box.y+tap.y);
      if(tap.final){
       if(['door','exit'].includes(destination.type))await child.waitForFunction(old=>window.__cityObserve651()?.interior!==old,v.interior,{timeout:25000});
-      else if(destination.id)await dialogue.waitFor({timeout:25000});
+      else if(destination.id)await interaction.waitFor({timeout:25000});
       else await child.waitForFunction(p=>{const n=window.__cityObserve651();return n&&!n.moving&&n.position.x===p.x&&n.position.y===p.y},tap.world,{timeout:25000});
       return;
      }
@@ -162,6 +162,16 @@ try{
     await walkTo(await getObject('door:church'));assert.equal((await read()).interior,'church');await shot('church');
     await walkTo(await getObject('prop:inside:church:altar'));await dismissDialogue();assert.ok((await read()).clues.some(s=>s.endsWith(':altar')));
     await walkTo(await getObject('exit:church'));assert.equal((await read()).interior,null);
+    const workshop=frame.locator('[data-city-workshop661]');
+    await walkTo(await getObject('door:weapon'));await walkTo(await getObject('npc:inside:weapon'),workshop);
+    assert.match(await workshop.textContent(),/武器屋・刻印工房/);assert.ok(await child.evaluate(()=>document.querySelector('.explore-nav').inert));
+    await workshop.locator('[data-city-workshop-equipment661]').selectOption('city-test-sword');await workshop.locator('[data-city-workshop-affix661]').selectOption('critRate');
+    assert.match(await workshop.locator('[data-city-workshop-cost661]').textContent(),/2,000,000 G/);
+    const confirm=workshop.locator('[data-city-workshop-confirm661]'),pay=workshop.locator('[data-city-workshop-pay661]');
+    await confirm.tap();assert.equal(await confirm.isDisabled(),true);assert.equal(await pay.isVisible(),true);assert.match(await workshop.locator('[data-city-workshop-slots661]').textContent(),/1\/4/);
+    await pay.tap();assert.match(await workshop.locator('[data-city-workshop-slots661]').textContent(),/2\/4/);assert.match(await workshop.locator('[data-city-workshop-status661]').textContent(),/クリティカル率/);await shot('weapon-workshop');
+    await workshop.getByRole('button',{name:'工房を閉じる'}).tap();await workshop.waitFor({state:'detached'});await child.waitForFunction(()=>window.__cityObserve651()?.interior==='weapon');
+    await walkTo(await getObject('exit:weapon'));assert.equal((await read()).interior,null);
     await walkTo(await getObject('door:memorial'));assert.equal((await read()).interior,'memorial');assert.equal((await read()).archiveOpen,false);await shot('memorial-before');
     await walkTo(await getObject('prop:inside:memorial:portrait'));await dismissDialogue();assert.equal((await read()).archiveOpen,true);await shot('memorial-open');
     await walkTo(await getObject('prop:inside:memorial:record'));await dismissDialogue();assert.ok((await read()).clues.some(s=>s.endsWith(':record')));
