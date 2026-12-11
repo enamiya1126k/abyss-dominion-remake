@@ -5540,6 +5540,8 @@ function drawCampaignHeroField(pursuit){
  c.strokeText(campaignHeroName(pursuit.heroId),point.x+size/2,point.y-size*1.65);c.fillText(campaignHeroName(pursuit.heroId),point.x+size/2,point.y-size*1.65);c.restore();
 }
 function drawExplorationMonster(position,monster,glow=false,scale=1,index=0){
+ // City-only visual scale: preserve the native party sprites and foot anchors.
+ if(game?.city649&&!game.online)scale*=.82;
  const moving=position.moving341??(Boolean(game.player.path?.length)||Math.abs((game.player.rx??game.player.x)-game.player.x)>.01||Math.abs((game.player.ry??game.player.y)-game.player.y)>.01);
  const idleFrames=["idle1","idle2","idle3","idle2"],walkFrames=["walk1","idle1","walk2","idle1"],sequence=moving?walkFrames:idleFrames;
  const maximumHp=Math.max(1,Number(monster?.onlineStats?.hp??monster?.maxHp??calculatedStats(monster)?.hp)||1),currentHp=monster?.currentHp==null?maximumHp:Math.max(0,Number(monster.currentHp)||0),down=currentHp<=0,critical=!down&&currentHp/maximumHp<=.1;
