@@ -142,7 +142,7 @@ export function createCityInterior649(id,{archiveOpen=false}={}){
 }
 export function createCityRun649(){
  const world=createCityExterior649();
- return {room:0,startedAt:Date.now(),position:{...world.start},world,exterior:world,interiorId:null,visited:[getDistrict(world.start).id],entered:[],clues:[],defeated:[],quest:'unseen',delivery663:'unseen',archiveOpen:false,residentTalks659:{},auto377:false,returnPoint:null};
+ return {room:0,startedAt:Date.now(),position:{...world.start},world,exterior:world,interiorId:null,visited:[getDistrict(world.start).id],entered:[],clues:[],defeated:[],quest:'unseen',delivery663:'unseen',rumor664:'unseen',archiveOpen:false,residentTalks659:{},auto377:false,returnPoint:null};
 }
 export function cityDistrict649(run){return run.interiorId?CITY_INTERIORS648[run.interiorId].name:getDistrict(run.position)?.name??'アウレシア';}
 export function cityRememberPosition649(run,p){
@@ -187,10 +187,35 @@ function deliveryDialogue663(run,o,text){
  }
  return text;
 }
+// Local information chain; no combat, rewards, world travel or saved flags.
+function rumorDialogue664(run,o,text){
+ if(run.interiorId==='tavern'&&(o.id==='npc:inside:tavern'||o.id==='prop:inside:tavern:notice')){
+  if(run.rumor664==='verified'){
+   run.rumor664='complete';
+   return text+'\nなるほど、港へ戻った船乗りの証言か。海賊の噂は本当らしいが、蒼海竜が船を襲ったという話には裏付けがないな。\n【情報収集完了】港からの噂';
+  }
+  if(run.rumor664==='complete')return text+'\n海の街へ向かう時は、噂と確かな情報を区別するんだぞ。';
+  if(run.rumor664==='unseen'){
+   run.rumor664='heard';
+   return text+'\n少し前に港から戻った船乗りが宿屋に泊まったらしい。宿帳を調べれば、何か分かるかもしれない。\n【情報収集開始】港からの噂';
+  }
+  return text+'\n宿屋の宿帳を調べてくれ。';
+ }
+ if(run.interiorId==='inn'&&o.id==='prop:inside:inn:guestbook'){
+  if(run.rumor664==='heard'){
+   run.rumor664='verified';
+   return text+'\n港の船乗りが残した記録：「沖で海賊船を見た。蒼海竜が船を襲ったという話は、人づてに聞いただけだ。」\n【情報更新】酒場に戻って伝えよう。';
+  }
+  if(run.rumor664==='verified'||run.rumor664==='complete')return text+'\n船乗りの証言は確認済みだ。';
+ }
+ if(run.interiorId==='inn'&&o.id==='npc:inside:inn'&&run.rumor664==='heard')return text+'\n港の船乗りの記録なら宿帳に残っていますよ。';
+ return text;
+}
 export function cityQuestJournal663(run){
  const necklace=({unseen:'未発見',accepted:'探索中・公園を調べる',found:'発見済み・持ち主に返す',complete:'完了'})[run.quest]??'未発見';
  const delivery=({unseen:'未発見・西商店街のパン屋',carrying:'配達中・東住宅街の民家',delivered:'報告待ち・西商店街のパン屋',complete:'完了'})[run.delivery663]??'未発見';
- return '【街の依頼記録】\n落とし物の首飾り：'+necklace+'\n焼きたての届け物：'+delivery;
+ const rumor=({unseen:'未発見・酒場',heard:'調査中・宿屋の宿帳',verified:'報告待ち・酒場',complete:'完了'})[run.rumor664]??'未発見';
+ return '【街の依頼記録】\n落とし物の首飾り：'+necklace+'\n焼きたての届け物：'+delivery+'\n港からの噂：'+rumor;
 }
 export function cityInteract649(run,requested){
  const o=run.world.objects.find(o=>o.id===requested?.id);
@@ -206,9 +231,9 @@ export function cityInteract649(run,requested){
   run.world=run.exterior;run.interiorId=null;run.room=0;run.position={...run.returnPoint};run.returnPoint=null;return {ok:true,transition:true};
  }
  const workshop661=['weapon','armor','accessory'].includes(run.interiorId)&&((o.type==='npc'&&o.id==='npc:inside:'+run.interiorId)||(o.type==='inspect'&&o.key===({weapon:'forge',armor:'armor_rack',accessory:'display'})[run.interiorId]))?run.interiorId:null;
- const service662=['exchange','nursery'].includes(run.interiorId)&&((o.type==='npc'&&o.id==='npc:inside:'+run.interiorId)||(o.type==='inspect'&&o.key===({exchange:'rates',nursery:'training'})[run.interiorId]))?run.interiorId:null;
+ const service662=['exchange','nursery','east_market'].includes(run.interiorId)&&((o.type==='npc'&&o.id==='npc:inside:'+run.interiorId)||(o.type==='inspect'&&o.key===({exchange:'rates',nursery:'training',east_market:'cargo'})[run.interiorId]))?run.interiorId:null;
  if(o.type==='npc'){
-  let text=deliveryDialogue663(run,o,residentDialogue659(run,o));
+  let text=rumorDialogue664(run,o,deliveryDialogue663(run,o,residentDialogue659(run,o)));
   if(!run.interiorId&&o.id==='npc:residence_w'){
    if(run.quest==='found'){run.quest='complete';text='まあ、私の首飾り！ ありがとう。本当に大切なものだったの。'}
    else if(run.quest==='complete')text='この間は本当にありがとうね。';
@@ -217,7 +242,7 @@ export function cityInteract649(run,requested){
   return {ok:true,title:o.label,text,...(workshop661?{workshop661}:{}),...(service662?{service662}:{})};
  }
  if(o.type==='inspect'){
-  let text=o.text;
+  let text=rumorDialogue664(run,o,o.text);
   if(run.interiorId==='north_avenue'&&o.id==='prop:inside:north_avenue:notice')text+='\n'+cityQuestJournal663(run);
   if(o.key==='root'){
    if(run.quest==='complete')text='木の根元には、もう何も落ちていない。';

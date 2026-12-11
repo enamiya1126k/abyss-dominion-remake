@@ -178,6 +178,13 @@ try{
     assert.match(await service.locator('[data-city-service-summary662]').textContent(),/2,000,000 G/);
     await service.locator('[data-city-service-confirm662]').tap();await service.locator('[data-city-service-pay662]').tap();assert.match(await service.locator('[data-city-service-status662]').textContent(),/両替が完了/);
     await shot('exchange');await service.getByRole('button',{name:'施設を閉じる'}).tap();await service.waitFor({state:'detached'});await child.waitForFunction(()=>window.__cityObserve651()?.interior==='exchange');await walkTo(await getObject('exit:exchange'));
+    await walkTo(await getObject('door:east_market'));await walkTo(await getObject('npc:inside:east_market'),service);
+    assert.match(await service.textContent(),/雑貨屋・旅の道具/);
+    await service.locator('[data-city-service-primary662]').selectOption('abyssKeys');await service.locator('[data-city-service-secondary662]').fill('2');
+    assert.match(await service.locator('[data-city-service-summary662]').textContent(),/4,000,000 G/);
+    await service.locator('[data-city-service-confirm662]').tap();await service.getByRole('button',{name:'確認を取り消す'}).tap();assert.equal(await service.locator('[data-city-service-pay662]').isVisible(),false);
+    await service.locator('[data-city-service-confirm662]').tap();await service.locator('[data-city-service-pay662]').tap();assert.match(await service.locator('[data-city-service-status662]').textContent(),/深淵の鍵 を 2 個購入/);
+    await shot('supplies');await service.getByRole('button',{name:'施設を閉じる'}).tap();await service.waitFor({state:'detached'});await child.waitForFunction(()=>window.__cityObserve651()?.interior==='east_market');await walkTo(await getObject('exit:east_market'));
     await walkTo(await getObject('door:nursery'));await walkTo(await getObject('npc:inside:nursery'),service);assert.match(await service.textContent(),/技能訓練/);
     assert.match(await service.locator('[data-city-service-summary662]').textContent(),/EXP ＋100/);await service.locator('[data-city-service-confirm662]').tap();await service.locator('[data-city-service-pay662]').tap();assert.match(await service.locator('[data-city-service-status662]').textContent(),/熟練EXP ＋100/);
     await shot('nursery');await service.getByRole('button',{name:'施設を閉じる'}).tap();await service.waitFor({state:'detached'});await child.waitForFunction(()=>window.__cityObserve651()?.interior==='nursery');await walkTo(await getObject('exit:nursery'));

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cityExchangeQuote662,cityExchangeApply662,cityTrainingOptions662,cityTrainingQuote662,cityTrainingApply662} from '../src/chapterThree/CityServices662.js';
+import {cityExchangeQuote662,cityExchangeApply662,cityTrainingOptions662,cityTrainingQuote662,cityTrainingApply662,citySupplyQuote664,citySupplyApply664} from '../src/chapterThree/CityServices662.js';
 import {cityWorkshopQuote661,cityWorkshopApply661,cityWorkshopOptions661,cityWorkshopAllowed661} from '../src/chapterThree/CityWorkshop661.js';
 import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659} from '../src/chapterThree/CityArt650.js';
 import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649} from '../src/chapterThree/CityWorld649.js';
@@ -204,4 +204,46 @@ test('Build663 bakery delivery: physical contact, no sequence skipping, reportin
  assert.doesNotMatch(touch(owner.id).text,/依頼完了/);assert.match(board(),/焼きたての届け物：完了/);
  assert.equal(run.quest,'unseen');assert.equal(run.archiveOpen,false);assert.deepEqual(run.clues,[]);
  assert.equal(createCityRun649().delivery663,'unseen');
+});
+
+test('Build664 supplies: physical access, exact purchase, original save untouched, stock shared across visits',()=>{
+ const {source,state,boot,run,enter}=fixture662(),snapshot=structuredClone(source);enter('east_market');
+ for(const id of ['npc:inside:east_market','prop:inside:east_market:cargo']){
+  const o=run.world.objects.find(o=>o.id===id);assert.ok(o);run.position={...run.world.start};assert.equal(cityInteract649(run,o).ok,false);
+  assert.ok(cityRememberPosition649(run,o));assert.equal(cityInteract649(run,o).service662,'east_market');
+ }
+ const req={item:'abyssKeys',quantity:3},q=citySupplyQuote664(state,run,boot,req);
+ assert.ok(q.ok&&q.affordable);assert.equal(q.cost,6000000);assert.equal(q.remaining,10);assert.deepEqual(state,source);
+ assert.ok(citySupplyApply664(state,run,boot,req,q.signature).ok);assert.equal(state.player.gold,494000000);assert.equal(state.inventory.abyssKeys,23);
+ assert.equal(citySupplyApply664(state,run,boot,req,q.signature).reason,'stale');
+ for(const [item,price] of [['potions',50000],['captureCrystals',250000]]){
+  const r={item,quantity:2},v=citySupplyQuote664(state,run,boot,r);assert.equal(v.cost,price*2);assert.ok(citySupplyApply664(state,run,boot,r,v.signature).ok);assert.equal(state.inventory[item],2);
+ }
+ enter('inn');assert.equal(citySupplyQuote664(state,run,boot,req).reason,'locked');enter('east_market');
+ assert.equal(citySupplyQuote664(state,run,boot,{...req,quantity:8}).reason,'limit');
+ const last={...req,quantity:7},l=citySupplyQuote664(state,run,boot,last);assert.ok(citySupplyApply664(state,run,boot,last,l.signature).ok);
+ assert.equal(citySupplyQuote664(state,run,boot,req).reason,'limit');assert.equal(createCityRun649().supplyUsed664,undefined);assert.deepEqual(source,snapshot);
+});
+test('Build664 supplies reject malformed item and quantity, insufficient gold, overflow and shared inventory',()=>{
+ const {source,state,boot,run,enter}=fixture662();enter('east_market');const req={item:'abyssKeys',quantity:1};
+ for(const item of ['gold','constructor','__proto__',null])assert.equal(citySupplyQuote664(state,run,boot,{...req,item}).reason,'item');
+ for(const quantity of [0,-1,1.1,NaN,Infinity,11,'1'])assert.equal(citySupplyQuote664(state,run,boot,{...req,quantity}).reason,'quantity');
+ assert.equal(citySupplyQuote664(source,run,boot,req).reason,'locked');assert.equal(citySupplyQuote664({...state,inventory:source.inventory},run,boot,req).reason,'locked');
+ assert.equal(citySupplyQuote664(state,run,{...boot,preview634:false},req).reason,'locked');
+ state.player.gold=0;const q=citySupplyQuote664(state,run,boot,req),before=structuredClone(state);assert.ok(q.ok&&!q.affordable);
+ assert.equal(citySupplyApply664(state,run,boot,req,q.signature).reason,'funds');assert.deepEqual(state,before);
+ state.inventory.abyssKeys=Number.MAX_SAFE_INTEGER;assert.equal(citySupplyQuote664(state,run,boot,req).reason,'overflow');
+});
+test('Build664 harbor rumor: inn clue only after tavern lead, no repeated completion, isolated journal',()=>{
+ const {run,enter}=fixture662();
+ const touch=id=>{const o=run.world.objects.find(o=>o.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));const result=cityInteract649(run,o);assert.ok(result.ok);return result;};
+ enter('inn');touch('prop:inside:inn:guestbook');assert.equal(run.rumor664,'unseen');
+ enter('tavern');const notice=run.world.objects.find(o=>o.id==='prop:inside:tavern:notice');assert.equal(cityInteract649(run,notice).ok,false);
+ assert.match(touch(notice.id).text,/情報収集開始/);assert.equal(run.rumor664,'heard');assert.doesNotMatch(touch('npc:inside:tavern').text,/情報収集完了/);
+ enter('north_avenue');assert.match(touch('prop:inside:north_avenue:notice').text,/港からの噂：調査中/);
+ enter('inn');assert.match(touch('npc:inside:inn').text,/宿帳/);assert.equal(run.rumor664,'heard');
+ assert.match(touch('prop:inside:inn:guestbook').text,/情報更新/);assert.equal(run.rumor664,'verified');assert.doesNotMatch(touch('prop:inside:inn:guestbook').text,/情報更新/);
+ enter('tavern');assert.match(touch('npc:inside:tavern').text,/情報収集完了/);assert.equal(run.rumor664,'complete');assert.doesNotMatch(touch(notice.id).text,/情報収集完了/);
+ enter('north_avenue');assert.match(touch('prop:inside:north_avenue:notice').text,/港からの噂：完了/);
+ assert.equal(run.quest,'unseen');assert.equal(run.delivery663,'unseen');assert.equal(run.archiveOpen,false);assert.deepEqual(run.clues,[]);assert.equal(createCityRun649().rumor664,'unseen');
 });
