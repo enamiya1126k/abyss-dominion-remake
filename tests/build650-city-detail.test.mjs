@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {cityExchangeQuote662,cityExchangeApply662,cityTrainingOptions662,cityTrainingQuote662,cityTrainingApply662} from '../src/chapterThree/CityServices662.js';
 import {cityWorkshopQuote661,cityWorkshopApply661,cityWorkshopOptions661,cityWorkshopAllowed661} from '../src/chapterThree/CityWorkshop661.js';
 import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659} from '../src/chapterThree/CityArt650.js';
 import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649} from '../src/chapterThree/CityWorld649.js';
@@ -140,4 +141,46 @@ test('Build661 rejects live state, non-GM, shared item and stale confirmation',(
  assert.equal(cityWorkshopAllowed661(source,run,boot,'armor'),false);assert.equal(cityWorkshopQuote661(state,run,{...boot,city649:false},req).ok,false);assert.equal(cityWorkshopQuote661(state,run,boot,{...req,slot:'weapon'}).ok,false);
  const q=cityWorkshopQuote661(state,run,boot,req);assert.ok(q.ok);state.player.gold++;const snapshot=structuredClone(state);assert.equal(cityWorkshopApply661(state,run,boot,req,q.signature).reason,'stale');assert.deepEqual(state,snapshot);
  state.equipment[1]=source.equipment[1];assert.equal(cityWorkshopQuote661(state,run,boot,req).ok,false);
+});
+
+const fixture662=()=>{
+ const source={player:{gold:500000000,crystals:100},inventory:{abyssKeys:20},chapterTwo376:{areaClears378:{4:1}},primordial422:{cleared:true,endingRead:true},monsters:[{id:'slime-test',speciesId:'slime',level:50,rank:1,skillProgress:{},equippedSkills:[]}],equipment:[]};
+ const state=structuredClone(source),boot={state:source,preview634:true,city649:true},run=createCityRun649();
+ const enter=slot=>{if(run.interiorId){const e=run.world.objects.find(o=>o.type==='exit');cityRememberPosition649(run,e);assert.ok(cityInteract649(run,e).transition);}const d=run.world.objects.find(o=>o.id==='door:'+slot);assert.ok(cityRememberPosition649(run,d));assert.ok(cityInteract649(run,d).transition);};
+ return {source,state,boot,run,enter};
+};
+test('Build662 two services use contact at the owner and inspection, other NPCs remain normal',()=>{
+ const {run,enter}=fixture662();
+ for(const slot of ['exchange','nursery']){enter(slot);const npc=run.world.objects.find(o=>o.id==='npc:inside:'+slot),prop=run.world.objects.find(o=>o.type==='inspect');
+ for(const o of [npc,prop]){assert.equal(cityInteract649(run,o).ok,false);assert.ok(cityRememberPosition649(run,o));assert.equal(cityInteract649(run,o).service662,slot);}
+ for(const o of run.world.objects.filter(o=>o.resident659)){assert.ok(cityRememberPosition649(run,o));assert.equal(cityInteract649(run,o).service662,undefined);}}
+});
+test('Build662 exchange spread, exact debits, no duplicate settlement, shared 100 limit and fresh-run reset',()=>{
+ const {source,state,boot,run,enter}=fixture662(),snapshot=structuredClone(source);enter('exchange');
+ const buy={direction:'buy',quantity:10},q=cityExchangeQuote662(state,run,boot,buy);assert.ok(q.ok&&q.affordable);assert.deepEqual(q.after,{gold:490000000,crystals:110});assert.deepEqual(state,source);
+ assert.ok(cityExchangeApply662(state,run,boot,buy,q.signature).ok);assert.equal(cityExchangeApply662(state,run,boot,buy,q.signature).reason,'stale');
+ const sell={direction:'sell',quantity:10},v=cityExchangeQuote662(state,run,boot,sell);assert.ok(cityExchangeApply662(state,run,boot,sell,v.signature).ok);assert.equal(state.player.gold,495000000);assert.equal(state.player.crystals,100);assert.equal(run.exchangeUsed662,20);
+ enter('nursery');enter('exchange');assert.equal(cityExchangeQuote662(state,run,boot,{direction:'buy',quantity:81}).reason,'limit');
+ const last={direction:'buy',quantity:80},l=cityExchangeQuote662(state,run,boot,last);assert.ok(cityExchangeApply662(state,run,boot,last,l.signature).ok);assert.equal(cityExchangeQuote662(state,run,boot,buy).reason,'limit');assert.equal(createCityRun649().exchangeUsed662,undefined);assert.deepEqual(source,snapshot);
+});
+test('Build662 exchange rejects malformed amounts, insufficient funds, overflow and unisolated calls',()=>{
+ const {state,boot,run,enter,source}=fixture662();enter('exchange');const req={direction:'buy',quantity:1};
+ for(const quantity of [0,-1,1.1,NaN,Infinity,101,'1'])assert.equal(cityExchangeQuote662(state,run,boot,{...req,quantity}).ok,false);
+ state.player.gold=0;const q=cityExchangeQuote662(state,run,boot,req),before=structuredClone(state);assert.ok(q.ok&&!q.affordable);assert.equal(cityExchangeApply662(state,run,boot,req,q.signature).reason,'funds');assert.deepEqual(state,before);
+ state.player.gold=Number.MAX_SAFE_INTEGER;assert.equal(cityExchangeQuote662(state,run,boot,{direction:'sell',quantity:1}).reason,'overflow');assert.equal(cityExchangeQuote662(source,run,boot,req).ok,false);assert.equal(cityExchangeQuote662(state,run,{...boot,city649:false},req).ok,false);
+});
+test('Build662 training preserves loadout and use count, obeys existing skill curve and never changes source',()=>{
+ const {source,state,boot,run,enter}=fixture662(),snapshot=structuredClone(source);enter('nursery');
+ const m=state.monsters[0],skills=cityTrainingOptions662(state,run,boot,m.id);assert.ok(skills.length>0);
+ const req={monsterId:m.id,skillId:skills[0].id};m.skillProgress[req.skillId]={level:1,exp:50,uses:7};const q=cityTrainingQuote662(state,run,boot,req);
+ assert.ok(q.ok&&q.affordable);assert.equal(q.amount,100);assert.equal(q.after.level,2);assert.equal(q.after.exp,50);assert.equal(q.after.uses,7);assert.deepEqual(q.cost,{gold:1000000,crystals:5});
+ assert.ok(cityTrainingApply662(state,run,boot,req,q.signature).ok);assert.deepEqual(m.equippedSkills,[]);assert.equal(m.skillProgress[req.skillId].uses,7);assert.equal(state.player.gold,499000000);assert.equal(state.player.crystals,95);assert.equal(cityTrainingApply662(state,run,boot,req,q.signature).reason,'stale');assert.deepEqual(source,snapshot);
+});
+test('Build662 training caps at Lv10, prorates final step, rejects unknown skills and missing funds',()=>{
+ const {source,state,boot,run,enter}=fixture662();enter('nursery');const m=state.monsters[0],id=cityTrainingOptions662(state,run,boot,m.id)[0].id,req={monsterId:m.id,skillId:id};
+ assert.equal(cityTrainingQuote662(state,run,boot,{...req,skillId:'not-a-skill'}).reason,'skill');
+ m.skillProgress[id]={level:9,exp:2225,uses:99};const q=cityTrainingQuote662(state,run,boot,req);assert.equal(q.amount,15);assert.deepEqual(q.cost,{gold:150000,crystals:1});assert.equal(q.after.level,10);assert.equal(q.after.exp,0);
+ state.player.crystals=0;const noFunds=cityTrainingQuote662(state,run,boot,req),before=structuredClone(state);assert.equal(cityTrainingApply662(state,run,boot,req,noFunds.signature).reason,'funds');assert.deepEqual(state,before);
+ state.player.crystals=1;const v=cityTrainingQuote662(state,run,boot,req);assert.ok(cityTrainingApply662(state,run,boot,req,v.signature).ok);assert.equal(cityTrainingQuote662(state,run,boot,req).reason,'max');
+ state.monsters[0]=source.monsters[0];assert.equal(cityTrainingQuote662(state,run,boot,req).ok,false);
 });

@@ -172,6 +172,15 @@ try{
     await pay.tap();assert.match(await workshop.locator('[data-city-workshop-slots661]').textContent(),/2\/4/);assert.match(await workshop.locator('[data-city-workshop-status661]').textContent(),/クリティカル率/);await shot('weapon-workshop');
     await workshop.getByRole('button',{name:'工房を閉じる'}).tap();await workshop.waitFor({state:'detached'});await child.waitForFunction(()=>window.__cityObserve651()?.interior==='weapon');
     await walkTo(await getObject('exit:weapon'));assert.equal((await read()).interior,null);
+    const service=frame.locator('[data-city-service662]');
+    await walkTo(await getObject('door:exchange'));await walkTo(await getObject('npc:inside:exchange'),service);
+    assert.match(await service.textContent(),/通貨交換/);await service.locator('[data-city-service-secondary662]').fill('2');
+    assert.match(await service.locator('[data-city-service-summary662]').textContent(),/2,000,000 G/);
+    await service.locator('[data-city-service-confirm662]').tap();await service.locator('[data-city-service-pay662]').tap();assert.match(await service.locator('[data-city-service-status662]').textContent(),/両替が完了/);
+    await shot('exchange');await service.getByRole('button',{name:'施設を閉じる'}).tap();await service.waitFor({state:'detached'});await child.waitForFunction(()=>window.__cityObserve651()?.interior==='exchange');await walkTo(await getObject('exit:exchange'));
+    await walkTo(await getObject('door:nursery'));await walkTo(await getObject('npc:inside:nursery'),service);assert.match(await service.textContent(),/技能訓練/);
+    assert.match(await service.locator('[data-city-service-summary662]').textContent(),/EXP ＋100/);await service.locator('[data-city-service-confirm662]').tap();await service.locator('[data-city-service-pay662]').tap();assert.match(await service.locator('[data-city-service-status662]').textContent(),/熟練EXP ＋100/);
+    await shot('nursery');await service.getByRole('button',{name:'施設を閉じる'}).tap();await service.waitFor({state:'detached'});await child.waitForFunction(()=>window.__cityObserve651()?.interior==='nursery');await walkTo(await getObject('exit:nursery'));
     await walkTo(await getObject('door:memorial'));assert.equal((await read()).interior,'memorial');assert.equal((await read()).archiveOpen,false);await shot('memorial-before');
     await walkTo(await getObject('prop:inside:memorial:portrait'));await dismissDialogue();assert.equal((await read()).archiveOpen,true);await shot('memorial-open');
     await walkTo(await getObject('prop:inside:memorial:record'));await dismissDialogue();assert.ok((await read()).clues.some(s=>s.endsWith(':record')));
