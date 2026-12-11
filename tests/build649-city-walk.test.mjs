@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {cityCanvasSize652,cityNavInset653} from '../src/chapterThree/CityField649.js';
+import {cityCanvasSize652,cityNavInset653,cityCanvasClip657,splitCityDialogue657,openCityDialogue657,installCityLayout657} from '../src/chapterThree/CityField649.js';
 import {createCityExterior649,createCityRun649,cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityMapMarkup649} from '../src/chapterThree/CityWorld649.js';
 const reach=(w,start)=>{
  const seen=new Set([start.x+','+start.y]),q=[start];
@@ -54,4 +54,46 @@ test('bottom movement area is clipped to navigation and viewport',()=>{
  assert.equal(cityNavInset653(570,273,748,808),71);
  assert.equal(cityNavInset653(400,170,620,700),0);
  assert.equal(cityNavInset653(400,170,620,480),66);
+});
+
+
+test('compact city layout keeps all available height instead of reserving the old toolbar',()=>{
+ assert.equal(cityCanvasClip657(400,120,520,700),0);
+ assert.equal(cityCanvasClip657(400,120,500,700),20);
+ assert.equal(cityCanvasClip657(400,120,520,480),40);
+ const source=fs.readFileSync(new URL('../src/chapterThree/CityField649.js',import.meta.url),'utf8');
+ assert.match(source,/\.city-layout657 #exploreCombatPower\{display:none!important/);
+ assert.match(source,/screen\.querySelector\('#exploreAutoToggle'\)\?\.remove\(\)/);
+ assert.match(source,/cityCanvasClip657\(stage\.clientHeight/);
+});
+test('dialogue paging preserves Japanese content, punctuation and code points',()=>{
+ const s='勇者様！お帰りなさい。そちらのお仲間も、どうぞごゆっくり！'.repeat(4)+'𠮷野の話。';
+ const pages=splitCityDialogue657(s,30);assert.ok(pages.length>1);assert.equal(pages.join(''),s);
+ assert.ok(pages.every(p=>Array.from(p).length<=30));assert.deepEqual(splitCityDialogue657('一行目\n二行目'),['一行目','二行目']);
+});
+function mockCityDialogue657(reduced=false){
+ const node=()=>({children:[],dataset:{},attrs:{},handlers:{},inert:false,isConnected:true,textContent:'',append(...nodes){this.children.push(...nodes);for(const n of nodes)n.parent=this;},setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,fn){this.handlers[k]=fn;},focus(){this.focused=true;},remove(){this.isConnected=false;if(this.parent)this.parent.children=this.parent.children.filter(n=>n!==this);}});
+ const header=node(),stage=node(),nav=node(),screen=node(),focus=node();
+ screen.append(header,stage,nav);nav.inert=true;
+ const doc={activeElement:focus,defaultView:{matchMedia:()=>({matches:reduced})},createElement:node,handlers:{},addEventListener(k,v){this.handlers[k]=v;},removeEventListener(k){delete this.handlers[k];}};
+ stage.ownerDocument=doc;stage.closest=()=>screen;
+ const g={city649:true,running:true,paused:false,canvas:{closest:()=>stage},input:{pts:new Map([['x',1]]),pinch:{},drag:true}};
+ return {g,stage,header,nav,doc,focus};
+}
+test('bottom dialogue stops motion, reveals full text on tap, advances pages, restores UI and cleans up',()=>{
+ const {g,stage,header,nav,doc,focus}=mockCityDialogue657();
+ assert.equal(openCityDialogue657(g,{title:'市民',text:'こんにちは。\n二つ目の台詞。'}),true);
+ const panel=stage.children[0],advance=panel.children[1],body=advance.children[0],hint=advance.children[1];
+ assert.equal(panel.attrs.role,'dialog');assert.equal(g.paused,true);assert.equal(header.inert,true);assert.equal(g.input.pts.size,0);
+ assert.equal(openCityDialogue657(g,{title:'二重'}),false);assert.equal(body.textContent,'こ');
+ advance.handlers.click();assert.equal(body.textContent,'こんにちは。');assert.match(hint.textContent,/次へ/);
+ advance.handlers.click();assert.equal(body.textContent,'二');
+ advance.handlers.click();assert.equal(body.textContent,'二つ目の台詞。');
+ advance.handlers.click();assert.equal(stage.children.length,0);assert.equal(g.paused,false);assert.equal(header.inert,false);assert.equal(nav.inert,true);assert.equal(g.cityDialogue657,undefined);assert.equal(doc.handlers.keydown,undefined);assert.ok(focus.focused);
+});
+test('reduced-motion dialogue displays immediately; escape and disposal are idempotent',()=>{
+ const {g,stage,doc}=mockCityDialogue657(true);assert.equal(openCityDialogue657(g,{title:'記録',text:'全文表示'}),true);
+ assert.equal(stage.children[0].children[1].children[0].textContent,'全文表示');
+ const close=g.cityDialogue657.close;doc.handlers.keydown({key:'Escape',preventDefault(){},stopPropagation(){}});close(false);assert.equal(g.paused,false);assert.equal(stage.children.length,0);
+ assert.equal(openCityDialogue657({...g,city649:false},{text:'invalid'}),false);
 });

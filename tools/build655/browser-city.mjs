@@ -112,17 +112,21 @@ try{
      if(window.__cityPointerTrace652.length>24)window.__cityPointerTrace652.shift();
     },true);
    });
-   // Initial control hit targets must never cover any part of the walking canvas.
+   // Compact controls above the walkable area; no AUTO button or permanent combat-power panel.
    await child.waitForFunction(()=>{
     const c=document.querySelector('#gameCanvas')?.getBoundingClientRect();
-    return c&&c.bottom<=Math.min(window.innerHeight,document.querySelector('.explore-nav').getBoundingClientRect().top)+1&&['miniMapToggle','exploreAutoToggle'].every(id=>document.getElementById(id).getBoundingClientRect().bottom<=c.top+1);
+    return c&&c.bottom<=Math.min(window.innerHeight,document.querySelector('.explore-nav').getBoundingClientRect().top)+1&&['miniMapToggle','toggleExplorePartyHud','resourceHelp'].every(id=>document.getElementById(id).getBoundingClientRect().bottom<=c.top+1);
    });
+   const geometry=await child.evaluate(()=>{const c=document.querySelector('#gameCanvas').getBoundingClientRect();return {ratio:c.height/window.innerHeight,canvasHeight:c.height,viewport:innerHeight,power:getComputedStyle(document.querySelector('#exploreCombatPower')).display,auto:!!document.querySelector('#exploreAutoToggle')};});
+   assert.ok(geometry.ratio>=(spec.width===320?.62:.68),JSON.stringify(geometry));assert.equal(geometry.power,'none');assert.equal(geometry.auto,false);
    assert.deepEqual(await frame.locator('.explore-nav button').evaluateAll(nodes=>nodes.map(n=>n.id)),['pauseParty','fieldEquipment','pauseItems','centerCamera','returnHome']);
    assert.equal(await frame.locator('[data-city648-dialog]').count(),0);
    await child.waitForFunction(()=>window.__cityDraw651.tiles>10&&window.__cityDraw651.sprites>0,null,{timeout:20000});
    const read=()=>child.evaluate(()=>window.__cityObserve651());
    const getObject=async id=>{const v=(await read()).objects.find(o=>o.id===id);assert.ok(v,'missing '+id);return v};
    const dismiss=async()=>{const m=frame.locator('.game-modal').last();await m.waitFor();await m.locator('[data-modal-primary]').tap();await m.waitFor({state:'detached'});};
+   const dialogue=frame.locator('[data-city-dialogue657]');
+   const dismissDialogue=async()=>{await dialogue.waitFor();for(let i=0;i<25&&await dialogue.count();i++)await dialogue.locator('[data-city-dialogue-advance657]').tap();assert.equal(await dialogue.count(),0);};
    const walkTo=async destination=>{
     for(let step=0;step<100;step++){
      const v=await child.evaluate(d=>window.__cityObserve651(d),destination);
@@ -136,7 +140,7 @@ try{
      await page.touchscreen.tap(box.x+tap.x,box.y+tap.y);
      if(tap.final){
       if(['door','exit'].includes(destination.type))await child.waitForFunction(old=>window.__cityObserve651()?.interior!==old,v.interior,{timeout:25000});
-      else if(destination.id)await frame.locator('.game-modal').last().waitFor({timeout:25000});
+      else if(destination.id)await dialogue.waitFor({timeout:25000});
       else await child.waitForFunction(p=>{const n=window.__cityObserve651();return n&&!n.moving&&n.position.x===p.x&&n.position.y===p.y},tap.world,{timeout:25000});
       return;
      }
@@ -149,14 +153,16 @@ try{
    const hud=await child.evaluate(()=>{const a=document.querySelector('.v2-hud-title').getBoundingClientRect(),b=document.querySelector('.v2-hud-resources').getBoundingClientRect();return {titleBottom:a.bottom,resourcesTop:b.top}});
    assert.ok(hud.titleBottom<=hud.resourcesTop+1,JSON.stringify(hud));
    await frame.locator('#miniMapToggle').tap();await frame.locator('.chapter-two-map-dialog').waitFor();await shot('map');await dismiss();
-   await walkTo(await getObject('npc:plaza'));assert.match(await frame.locator('.game-modal').last().textContent(),/勇者/);await shot('npc');await dismiss();
+   await walkTo(await getObject('npc:plaza'));assert.match(await dialogue.textContent(),/勇者/);assert.equal(await frame.locator('.game-modal').count(),0);assert.ok(await canvas.isVisible());
+   const during=await read();assert.ok(await child.evaluate(()=>document.querySelector('.explore-nav').inert));await page.keyboard.press('ArrowLeft');assert.deepEqual((await read()).position,during.position);
+   await shot('npc');await dismissDialogue();assert.ok(!(await child.evaluate(()=>document.querySelector('.explore-nav').inert)));
    if(spec.width===390){
     await walkTo(await getObject('door:church'));assert.equal((await read()).interior,'church');await shot('church');
-    await walkTo(await getObject('prop:inside:church:altar'));await dismiss();assert.ok((await read()).clues.some(s=>s.endsWith(':altar')));
+    await walkTo(await getObject('prop:inside:church:altar'));await dismissDialogue();assert.ok((await read()).clues.some(s=>s.endsWith(':altar')));
     await walkTo(await getObject('exit:church'));assert.equal((await read()).interior,null);
     await walkTo(await getObject('door:memorial'));assert.equal((await read()).interior,'memorial');assert.equal((await read()).archiveOpen,false);await shot('memorial-before');
-    await walkTo(await getObject('prop:inside:memorial:portrait'));await dismiss();assert.equal((await read()).archiveOpen,true);await shot('memorial-open');
-    await walkTo(await getObject('prop:inside:memorial:record'));await dismiss();assert.ok((await read()).clues.some(s=>s.endsWith(':record')));
+    await walkTo(await getObject('prop:inside:memorial:portrait'));await dismissDialogue();assert.equal((await read()).archiveOpen,true);await shot('memorial-open');
+    await walkTo(await getObject('prop:inside:memorial:record'));await dismissDialogue();assert.ok((await read()).clues.some(s=>s.endsWith(':record')));
     await walkTo(await getObject('exit:memorial'));assert.equal((await read()).interior,null);
     const beforeMenu=(await read()).position;
     for(const [button,back] of [['pauseParty','backFormation'],['fieldEquipment','backEquipmentHome'],['pauseItems','backInventory']]){

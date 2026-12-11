@@ -1,29 +1,46 @@
 import {cityTile650,cityBuilding650,cityProp650} from './CityArt650.js?v=city650';
 import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649} from './CityWorld649.js?v=city649';
 
-// Build652: the stage controls retain their original buttons and drag behavior,
- // but their initial hit targets are outside the walking canvas. This prevents
- // a nearby mobile control from stealing a tap on a street.
+// City-only presentation; keep Chapters I/II and the native exploration engine intact.
 const CITY_CONTROL_STRIP652 = `
-#app .explore-screen[data-scenery="city-aurecia649"] {grid-template-rows:auto auto auto minmax(0,1fr) auto!important;min-height:0!important;}
-#app .explore-screen[data-scenery="city-aurecia649"] > .explore-nav {position:relative!important;inset:auto!important;transform:none!important;width:100%!important;z-index:10!important;}
-#app .explore-screen[data-scenery="city-aurecia649"] > .explore-version {pointer-events:none!important;}
-
-#app .explore-screen[data-scenery="city-aurecia649"] .explore-stage #gameCanvas {
- inset:56px 0 auto 0!important; width:100%!important; height:calc(100% - 56px - var(--city-nav-inset653, 0px))!important;
- border:0!important; touch-action:none!important;
-}
-#app .explore-screen[data-scenery="city-aurecia649"] .explore-stage #miniMapToggle,
-#app .explore-screen[data-scenery="city-aurecia649"] .explore-stage #exploreAutoToggle {
- box-sizing:border-box!important; min-height:36px!important; height:36px!important;
- max-height:36px!important; padding:2px 5px!important; display:flex!important;
- align-items:center!important; justify-content:center!important; gap:4px!important;
-}
-#app .explore-screen[data-scenery="city-aurecia649"] .explore-stage #miniMapToggle .home-pixel-icon,
-#app .explore-screen[data-scenery="city-aurecia649"] .explore-stage #exploreAutoToggle .home-pixel-icon {
- width:19px!important; height:19px!important;
-}
-#app .explore-screen[data-scenery="city-aurecia649"] .explore-run-clock {pointer-events:none!important}
+#app .explore-screen.city-layout657[data-scenery="city-aurecia649"]{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto minmax(0,1fr) auto!important;gap:4px!important;min-height:0!important;max-height:none!important;width:100%!important;max-width:none!important;margin:0!important;padding:4px!important;box-sizing:border-box!important;overflow:hidden!important;}
+#app .city-layout657>.v2-screen-hud{grid-row:1!important;position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:2px!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:5px 8px!important;box-sizing:border-box!important;}
+#app .city-layout657 .v2-hud-title{position:static!important;inset:auto!important;transform:none!important;width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0!important;text-align:left!important;}
+#app .city-layout657 .v2-hud-title small{display:none!important;}
+#app .city-layout657 .v2-hud-title h1{font-size:clamp(13px,4vw,17px)!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;margin:0!important;padding:0!important;}
+#app .city-layout657 .v2-hud-resources{position:static!important;inset:auto!important;transform:none!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:2px!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:2px 0!important;}
+#app .city-layout657 .v2-hud-resources>span{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;width:auto!important;height:23px!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;}
+#app .city-layout657 .v2-hud-resources>span i,#app .city-layout657 .v2-hud-resources>span img{width:14px!important;height:14px!important;min-width:0!important;object-fit:contain!important;}
+#app .city-layout657 .v2-hud-resources>span>b{font-size:clamp(9px,2.75vw,12px)!important;line-height:1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+#app .city-layout657>.explore-command-header{grid-row:2!important;display:grid!important;grid-template-columns:minmax(0,1fr) 44px 44px 44px!important;gap:3px!important;align-items:center!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;}
+#app .city-layout657 #exploreCombatPower{display:none!important;}
+#app .city-layout657 [data-ch2-help]{position:static!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;min-width:0!important;min-height:44px!important;height:44px!important;max-height:44px!important;padding:3px 7px!important;margin:0!important;overflow:hidden!important;text-align:left!important;}
+#app .city-layout657 [data-ch2-help]>div{min-width:0!important;width:100%!important;display:block!important;}
+#app .city-layout657 [data-ch2-help] small:first-of-type,#app .city-layout657 [data-ch2-help] b,#app .city-layout657 [data-ch2-help] i{display:none!important;}
+#app .city-layout657 [data-ch2-help] small:last-of-type{display:block!important;font-size:clamp(10px,3.1vw,13px)!important;line-height:1.25!important;color:#ead9b2!important;white-space:normal!important;overflow-wrap:anywhere!important;margin:0!important;}
+#app .city-layout657 .explore-command-header :is(#miniMapToggle,#toggleExplorePartyHud,#resourceHelp){position:static!important;inset:auto!important;transform:none!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:1px!important;box-sizing:border-box!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:2px!important;margin:0!important;font-size:11px!important;line-height:1.1!important;touch-action:manipulation!important;}
+#app .city-layout657 #miniMapToggle{flex-direction:column!important;}
+#app .city-layout657 #miniMapToggle .home-pixel-icon{width:16px!important;height:16px!important;}
+#app .city-layout657 #miniMapToggle b{font-size:10px!important;}
+#app .city-layout657 #toggleExplorePartyHud{flex-direction:column!important;}
+#app .city-layout657 #toggleExplorePartyHud span,#app .city-layout657 #toggleExplorePartyHud b{font-size:10px!important;}
+#app .city-layout657 #resourceHelp{font-size:18px!important;}
+#app .city-layout657>.explore-party-hud{grid-row:3!important;grid-template-rows:auto!important;min-height:0!important;height:auto!important;max-height:27vh!important;margin:0!important;padding:0!important;overflow:auto!important;}
+#app .city-layout657.party-hud-collapsed>.explore-party-hud{display:none!important;}
+#app .city-layout657:not(.party-hud-collapsed)>.explore-party-hud{display:grid!important;}
+#app .city-layout657:not(.party-hud-collapsed) .explore-party-strip{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;min-height:0!important;}
+#app .city-layout657>.explore-stage{grid-row:4!important;position:relative!important;align-self:stretch!important;min-width:0!important;width:100%!important;min-height:0!important;height:100%!important;max-height:none!important;box-sizing:border-box!important;margin:0!important;padding:0!important;overflow:hidden!important;}
+#app .city-layout657 .explore-stage #gameCanvas{position:absolute!important;inset:0 0 auto 0!important;width:100%!important;height:calc(100% - var(--city-nav-inset653, 0px))!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;display:block!important;touch-action:none!important;}
+#app .city-layout657 .explore-stage-tools,#app .city-layout657 .explore-run-clock,#app .city-layout657 #miniMap[hidden],#app .city-layout657 .explore-version{display:none!important;}
+#app .city-layout657>.explore-nav{grid-row:5!important;position:relative!important;inset:auto!important;transform:none!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important;margin:0!important;padding:0!important;z-index:10!important;}
+#app .city-layout657>.explore-nav button{height:48px!important;min-height:44px!important;max-height:52px!important;margin:0!important;padding:2px!important;}
+#app .city-layout657 .city-dialogue657{position:absolute!important;z-index:30!important;left:6px!important;right:6px!important;bottom:6px!important;display:block!important;max-height:calc(100% - 12px);overflow:auto;box-sizing:border-box;padding:12px 12px 9px;background:linear-gradient(145deg,#211b16f7,#100f0efc);border:1px solid #c9aa6b;box-shadow:0 0 0 2px #332a1b,0 5px 18px #0008;color:#f5e9d3;border-radius:4px;touch-action:manipulation;}
+#app .city-layout657 .city-dialogue657:before{content:"";position:absolute;inset:4px;border:1px solid #8d744b66;pointer-events:none;}
+#app .city-layout657 .city-dialogue657-name{position:relative;display:block;padding:0 40px 7px 0;color:#f6d8a0;font-family:serif;font-size:16px;font-weight:700;line-height:1.2;border-bottom:1px solid #947c5266;}
+#app .city-layout657 .city-dialogue657-advance{position:relative!important;display:block!important;width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;margin:0!important;padding:7px 0 0!important;border:0!important;background:none!important;box-shadow:none!important;color:inherit!important;text-align:left!important;touch-action:manipulation!important;}
+#app .city-layout657 .city-dialogue657-body{display:block;min-height:3.4em;font-size:clamp(13px,3.7vw,16px);line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;}
+#app .city-layout657 .city-dialogue657-hint{display:block;margin-top:5px;text-align:right;font-size:10px;color:#d0b88b;}
+#app .city-layout657 .city-dialogue657-close{position:absolute!important;z-index:1!important;right:5px!important;top:5px!important;display:grid!important;place-items:center!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#d8c298!important;font-size:18px!important;}
 `;
 export function cityNavInset653(stageHeight,canvasTop,navTop,viewportBottom){
  const limit=Math.min(Number.isFinite(navTop)?navTop:Infinity,Number.isFinite(viewportBottom)?viewportBottom:Infinity);
@@ -32,6 +49,64 @@ export function cityNavInset653(stageHeight,canvasTop,navTop,viewportBottom){
 export function cityCanvasSize652(rect,dpr=1){
  const ratio=Math.min(2,Math.max(1,Number(dpr)||1));
  return {width:Math.max(1,Math.round(rect.width*ratio)),height:Math.max(1,Math.round(rect.height*ratio)),ratio};
+}
+
+export function cityCanvasClip657(stageHeight,canvasTop,navTop,viewportBottom){
+ const limit=Math.min(Number.isFinite(navTop)?navTop:Infinity,Number.isFinite(viewportBottom)?viewportBottom:Infinity);
+ return Math.max(0,Math.ceil(stageHeight-Math.max(1,limit-canvasTop)));
+}
+export function installCityLayout657(screen){
+ if(!screen||screen.dataset.scenery!=='city-aurecia649')return false;
+ const command=screen.querySelector('.explore-command-header'),map=screen.querySelector('#miniMapToggle'),party=screen.querySelector('#toggleExplorePartyHud'),help=screen.querySelector('#resourceHelp');
+ if(!command||!map||!party||!help)return false;
+ screen.classList.add('city-layout657');
+ const title=screen.querySelector('.v2-hud-title h1');if(title)title.textContent='中央都市アウレシア';
+ const mapText=map.querySelector('b');if(mapText)mapText.textContent='地図';map.setAttribute('aria-label','都市の地図');
+ const partyText=party.querySelector('span');if(partyText)partyText.textContent='部隊';party.setAttribute('aria-label','部隊状況を切り替える');
+ help.setAttribute('aria-label','都市探索の遊び方');
+ command.append(map,party,help);
+ screen.querySelector('#exploreAutoToggle')?.remove();
+ const mini=screen.querySelector('#miniMap');if(mini)mini.hidden=true;
+ return true;
+}
+export function splitCityDialogue657(text,limit=48){
+ const size=Math.max(12,Math.floor(Number(limit)||48)),pages=[];
+ for(const paragraph of String(text??'').split(/\r?\n/)){
+  let rest=Array.from(paragraph.trim());
+  while(rest.length>size){
+   let cut=size;
+   for(let i=size-1;i>=Math.floor(size*.5);i--)if(/[。！？!?、]/.test(rest[i])){cut=i+1;break;}
+   const page=rest.splice(0,cut).join('').trim();if(page)pages.push(page);
+  }
+  if(rest.length)pages.push(rest.join('').trim());
+ }
+ return pages.length?pages:[''];
+}
+export function openCityDialogue657(g,{title,text}={}){
+ const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
+ if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657)return false;
+ const doc=stage.ownerDocument,previousFocus=doc.activeElement,previousPaused=g.paused;
+ const panel=doc.createElement('section'),name=doc.createElement('strong'),advance=doc.createElement('button'),body=doc.createElement('span'),hint=doc.createElement('span'),exit=doc.createElement('button');
+ panel.className='city-dialogue657';panel.dataset.cityDialogue657='';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',String(title??'会話'));
+ name.className='city-dialogue657-name';name.textContent=String(title??'会話');
+ advance.className='city-dialogue657-advance';advance.type='button';advance.dataset.cityDialogueAdvance657='';
+ body.className='city-dialogue657-body';body.dataset.cityDialogueBody657='';
+ hint.className='city-dialogue657-hint';hint.dataset.cityDialogueHint657='';
+ exit.className='city-dialogue657-close';exit.type='button';exit.textContent='×';exit.setAttribute('aria-label','会話を閉じる');
+ advance.append(body,hint);panel.append(name,advance,exit);
+ const pages=splitCityDialogue657(text),inertNodes=Array.from(screen.children).filter(node=>node!==stage).map(node=>[node,node.inert]);
+ const reduced=Boolean(doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+ let page=0,cursor=0,chars=[],timer=null,closed=false;
+ const cancel=()=>{if(timer!==null){clearInterval(timer);timer=null;}};
+ const full=()=>{cancel();cursor=chars.length;body.textContent=chars.join('');hint.textContent=page+1<pages.length?'タップで次へ ▼':'タップで閉じる ▼';};
+ const show=()=>{cancel();chars=Array.from(pages[page]);cursor=0;body.textContent='';advance.setAttribute('aria-label',pages[page]+'。タップで進む');if(reduced||!chars.length){full();return;}hint.textContent='タップで全文表示';body.textContent=chars[0];cursor=1;if(cursor>=chars.length){full();return;}timer=setInterval(()=>{if(closed)return cancel();body.textContent=chars.slice(0,++cursor).join('');if(cursor>=chars.length)full();},24);};
+ const close=(restoreFocus=true)=>{if(closed)return;closed=true;cancel();doc.removeEventListener('keydown',key);panel.remove();for(const [node,was] of inertNodes)node.inert=was;g.paused=previousPaused;if(g.cityDialogue657?.close===close)delete g.cityDialogue657;if(restoreFocus&&previousFocus?.isConnected)previousFocus.focus?.({preventScroll:true});};
+ const next=()=>{if(closed)return;if(cursor<chars.length){full();return;}if(page+1<pages.length){page++;show();return;}close();};
+ const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
+ g.paused=true;g.input?.pts?.clear();if(g.input){g.input.pinch=null;g.input.drag=false;}
+ for(const [node] of inertNodes)node.inert=true;
+ g.cityDialogue657={close};advance.addEventListener('click',next);exit.addEventListener('click',()=>close());doc.addEventListener('keydown',key);
+ stage.append(panel);show();advance.focus?.({preventScroll:true});return true;
 }
 // Keep the game's Entity, Camera, tap/pan/pinch input, pathfinder and party renderer.
 // Only the town's terrain, interaction rules and room transitions differ.
@@ -43,7 +118,7 @@ export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,upd
  function fit(resetZoom=false){
   const screen=canvas.closest('.explore-screen'),stage=canvas.closest('.explore-stage'),nav=screen?.querySelector('.explore-nav');
   const viewportHeight=Math.max(1,Math.floor(window.innerHeight))+'px';if(screen&&screen.style.getPropertyValue('height')!==viewportHeight)screen.style.setProperty('height',viewportHeight,'important');
-  if(stage){const inset=cityNavInset653(stage.clientHeight,canvas.getBoundingClientRect().top,nav?.getBoundingClientRect().top,window.innerHeight)+'px';
+  if(stage){const inset=cityCanvasClip657(stage.clientHeight,canvas.getBoundingClientRect().top,nav?.getBoundingClientRect().top,window.innerHeight)+'px';
    if(canvas.style.getPropertyValue('--city-nav-inset653')!==inset)canvas.style.setProperty('--city-nav-inset653',inset);}
   const rect=canvas.getBoundingClientRect(),{width,height,ratio}=cityCanvasSize652(rect,globalThis.devicePixelRatio);
   if(!resetZoom&&fitted&&canvas.width===width&&canvas.height===height)return;
@@ -52,6 +127,7 @@ export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,upd
   g.camera.z=resetZoom||!fitted?Math.max(.25,Math.min(1.25,width/(TILE*13))):Math.max(.25,Math.min(2.25,oldZoom*width/Math.max(1,oldWidth)));
   fitted=true;g.camera.clamp(g.world);
   const mini=document.getElementById('miniMap');if(mini){const r=mini.getBoundingClientRect();mini.width=Math.max(1,Math.round((r.width||170)*ratio));mini.height=Math.max(1,Math.round((r.height||170)*ratio));}
+  if(g.cityDialogue657)drawCityField649(g,{TILE,drawParty});
  }
  g.camera.reset(g.player.x*TILE,g.player.y*TILE);fit(true);const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>fit()):null;observer?.observe(canvas);const stage=canvas.closest('.explore-stage'),nav=canvas.closest('.explore-screen')?.querySelector('.explore-nav');if(stage)observer?.observe(stage);if(nav)observer?.observe(nav);const resized=()=>fit();window.addEventListener('resize',resized);
  const persist=()=>{if(run.world===g.world)cityRememberPosition649(run,{x:g.player.x,y:g.player.y});};
@@ -98,7 +174,7 @@ export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,upd
  }
  g.centerChapterTwo=()=>{g.camera.reset(g.player.rx*TILE,g.player.ry*TILE);fit(true);};
  g.saveChapterTwo=persist;
- g.disposeChapterTwo=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(frame);observer?.disconnect();window.removeEventListener('resize',resized);strip.remove();g.movableControlsResizeObserver?.disconnect();document.removeEventListener('keydown',keyboard);canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=null;persist();};
+ g.disposeChapterTwo=()=>{if(disposed)return;g.cityDialogue657?.close(false);disposed=true;cancelAnimationFrame(frame);observer?.disconnect();window.removeEventListener('resize',resized);strip.remove();g.movableControlsResizeObserver?.disconnect();document.removeEventListener('keydown',keyboard);canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=null;persist();};
  frame=requestAnimationFrame(tick);return g;
 }
 
