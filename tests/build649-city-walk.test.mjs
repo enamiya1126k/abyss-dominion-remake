@@ -10,7 +10,7 @@ const reach=(w,start)=>{
 };
 test('continuous city: every object reachable; all building footprints solid; physical doorway and return',()=>{
  const run=createCityRun649(),w=run.exterior,reachable=reach(w,w.start);
- assert.equal(w.cols,72);assert.equal(w.rows,72);assert.equal(w.buildings.filter(b=>b.door).length,14);assert.equal(w.objects.filter(o=>o.type==='gate').length,5);
+ assert.equal(w.cols,72);assert.equal(w.rows,72);assert.equal(w.buildings.filter(b=>b.door).length,16);assert.equal(w.objects.filter(o=>o.type==='gate').length,5);
  for(const o of w.objects)assert.ok(reachable.has(o.x+','+o.y),o.id);
  for(const b of w.buildings.filter(b=>b.door)){
   for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)assert.equal(w.tiles[y][x],1);
@@ -20,7 +20,7 @@ test('continuous city: every object reachable; all building footprints solid; ph
   const interior=run.world,seen=reach(interior,interior.start);for(const o of interior.objects)assert.ok(seen.has(o.x+','+o.y),o.id);
   const exit=interior.objects.find(o=>o.type==='exit');assert.equal(cityInteract649(run,exit).ok,false);assert.ok(cityRememberPosition649(run,exit));assert.ok(cityInteract649(run,exit).transition);assert.equal(run.world,w);assert.equal(cityContact649(run,run.position),null);
  }
- assert.equal(run.entered.length,14);
+ assert.equal(run.entered.length,16);
 });
 test('tap targets are local, quest completes once, clues stay in GM run',()=>{
  const r=createCityRun649(),fresh=createCityRun649(),root=r.world.objects.find(o=>o.id==='prop:park:root'),npc=r.world.objects.find(o=>o.id==='npc:residence_w');

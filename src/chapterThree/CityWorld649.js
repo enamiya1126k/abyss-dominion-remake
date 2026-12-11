@@ -21,7 +21,8 @@ const buildings650={
  west_market:[17,30,6,4,20,'bakery'],east_market:[47,29,7,5,50,'shop'],
  residence_w:[3,46,8,6,7,'house'],inn:[16,44,9,7,20,'inn'],
  tavern:[45,45,9,5,50,'tavern'],residence_e:[60,46,8,6,64,'house'],
- nursery:[2,59,9,6,6,'farm'],memorial:[46,58,10,8,51,'memorial']
+ nursery:[2,59,9,6,6,'farm'],memorial:[46,58,10,8,51,'memorial'],
+ north_avenue:[39,17,5,5,41,'guidehall'],south_avenue:[30,49,3,5,31,'guardhall']
 };
 const npcLocations650={park:[9,10],church:[22,12],north_gate:[38,4],library:[52,11],cemetery:[65,11],weapon:[10,24],armor:[23,25],north_avenue:[36,21],accessory:[53,24],exchange:[66,26],west_gate:[4,38],west_market:[24,38],plaza:[39,37],east_market:[45,38],east_gate:[67,38],residence_w:[11,53],inn:[25,52],south_avenue:[35,47],tavern:[54,52],residence_e:[59,53],nursery:[11,66],garden:[20,63],south_gate:[38,67],memorial:[55,67],old_road:[65,64]};
 const propLocations650={park:[[5,8],[9,5]],cemetery:[[62,7]],plaza:[[35,32]]};
@@ -42,7 +43,7 @@ function object(w,entry){if(w.tiles[entry.y]?.[entry.x]!==0)throw Error('Invalid
 
 // Additional townspeople never change collision tiles or player save data.
 const outdoorRoles659={park:'farmer',church:'priest',north_gate:'guard',library:'scholar',cemetery:'elder',weapon:'smith',armor:'smith',north_avenue:'traveler',accessory:'merchant',exchange:'merchant',west_gate:'guard',west_market:'merchant',plaza:'resident',east_market:'merchant',east_gate:'guard',residence_w:'elder',inn:'traveler',south_avenue:'worker',tavern:'tavern',residence_e:'resident',nursery:'farmer',garden:'farmer',south_gate:'guard',memorial:'scholar',old_road:'traveler'};
-const indoorRoles659={church:'priest',library:'scholar',weapon:'smith',armor:'smith',accessory:'merchant',exchange:'merchant',west_market:'baker',east_market:'merchant',residence_w:'resident',residence_e:'resident',inn:'tavern',tavern:'tavern',nursery:'farmer',memorial:'scholar'};
+const indoorRoles659={church:'priest',library:'scholar',weapon:'smith',armor:'smith',accessory:'merchant',exchange:'merchant',west_market:'baker',east_market:'merchant',residence_w:'resident',residence_e:'resident',inn:'tavern',tavern:'tavern',nursery:'farmer',memorial:'scholar',north_avenue:'scholar',south_avenue:'guard'};
 function residentLook659(district,label,inside=false,variant=0){
  const monster=/魔物/.test(label),species=monster?(['horned','beast','lizard'][variant%3]):'human';
  return {species659:species,role659:(inside?indoorRoles659:outdoorRoles659)[district]??'resident',look659:variant+(inside?31:0)};
@@ -113,7 +114,9 @@ const interiors650={
  inn:{size:[21,18],floor:'wood',fixtures:[[2,2,4,3,'bed'],[15,2,4,3,'bed'],[2,8,6,2,'counter'],[13,9,5,2,'table']],npc:[8,6],props:[[4,7]]},
  tavern:{size:[21,18],floor:'wood',fixtures:[[2,2,7,2,'counter'],[14,2,5,2,'barrels'],[3,8,5,2,'table'],[13,8,5,2,'table'],[4,12,4,2,'table']],npc:[10,5],props:[[16,5]]},
  nursery:{size:[21,19],floor:'garden',fixtures:[[2,2,5,2,'crates'],[14,2,5,2,'shelf'],[3,7,4,3,'pen'],[14,8,4,3,'pen']],npc:[10,5],props:[[10,9]]},
- memorial:{size:[23,20],floor:'stone',fixtures:[[2,8,5,2,'shelf'],[16,8,5,2,'shelf'],[2,3,5,2,'shelf'],[16,3,5,2,'shelf']],npc:[11,10],props:[[5,11],[11,3]],carpet:[10,11,3,7]}
+ memorial:{size:[23,20],floor:'stone',fixtures:[[2,8,5,2,'shelf'],[16,8,5,2,'shelf'],[2,3,5,2,'shelf'],[16,3,5,2,'shelf']],npc:[11,10],props:[[5,11],[11,3]],carpet:[10,11,3,7]},
+ north_avenue:{size:[19,16],floor:'wood',fixtures:[[2,2,5,2,'shelf'],[12,2,5,2,'shelf'],[5,7,9,2,'counter'],[13,11,4,2,'table']],npc:[9,5],props:[[4,5],[14,10]],carpet:[8,9,3,4]},
+ south_avenue:{size:[19,16],floor:'stone',fixtures:[[2,2,5,2,'armorrack'],[12,2,5,2,'weaponrack'],[3,8,5,2,'table'],[12,9,4,2,'crates']],npc:[9,5],props:[[4,5],[14,5]],carpet:[8,9,3,4]}
 };
 function revealArchive650(w){
  if(w.interiorId!=='memorial'||w.archiveOpen)return;
