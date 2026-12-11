@@ -1,0 +1,71 @@
+name: Build674 verified lossless PNG optimization
+on:
+  push:
+    branches: [build674-lossless-assets]
+    paths:
+      - 'tools/build674/optimize_png.py'
+      - '.github/workflows/build674-lossless-assets.yml'
+permissions:
+  contents: read
+concurrency:
+  group: build674-lossless-assets
+  cancel-in-progress: false
+jobs:
+  optimize:
+    if: github.repository == 'enamiya1126k/abyss-dominion-remake' && github.ref == 'refs/heads/build674-lossless-assets'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /assets/monsters/**
+            /assets/ui/**
+            /assets/online/**
+            /tools/build674/**
+            /docs/build674/**
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - name: Optional PNG optimizer
+        continue-on-error: true
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y optipng
+      - run: python tools/build674/optimize_png.py --self-test
+      - name: Optimize and verify existing PNG paths
+        run: python tools/build674/optimize_png.py --apply --workers 4 --seconds 1500
+      - name: Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: build674-asset-optimization-report
+          path: docs/build674/asset-optimization.json
+          retention-days: 30
+      - name: Commit only verified PNG changes to the isolated branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/build674-lossless-assets"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          report=json.loads(Path("docs/build674/asset-optimization.json").read_text())
+          expected={r["path"] for r in report["changes"]}
+          actual={p.decode() for p in subprocess.check_output(["git","diff","--name-only","-z"]).split(b"\0") if p}
+          assert actual==expected,(len(actual),len(expected))
+          assert all(p.endswith(".png") and p.startswith(("assets/monsters/","assets/ui/","assets/online/")) for p in actual)
+          assert all(Path(r["path"]).stat().st_size==r["after"]<r["before"] for r in report["changes"])
+          PY
+          git add -u -- assets/monsters assets/ui assets/online
+          git add -- docs/build674/asset-optimization.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Build674: verified lossless PNG compression report'
+          git push origin HEAD:refs/heads/build674-lossless-assets
