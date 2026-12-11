@@ -9,11 +9,11 @@ const flood=(w,start,excludeDoors=false)=>{
 };
 test('curated town scenery never blocks entrances, return positions or outdoor interactions',()=>{
  const r=createCityRun649(),w=r.world,seen=flood(w,w.start),noDoors=flood(w,w.start,true),coords=new Set();
- assert.equal(w.cols,72);assert.equal(w.rows,72);assert.equal(w.buildings.filter(b=>b.door).length,14);
+ assert.equal(w.cols,72);assert.equal(w.rows,72);assert.equal(w.buildings.filter(b=>b.door).length,16);
  for(const o of w.objects){const k=o.x+','+o.y;assert.ok(seen.has(k),o.id);assert.ok(!coords.has(k));coords.add(k);if(o.type!=='door')assert.ok(noDoors.has(k),o.id);}
  for(const b of w.buildings.filter(b=>b.door)){assert.ok(noDoors.has(b.door.x+','+(b.door.y+1)));assert.equal(w.tiles[b.door.y+1][b.door.x],0);for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)assert.equal(w.tiles[y][x],1);}
 });
-test('all 14 interior types have usable paths; archive opens from the portrait and survives re-entry only in this run',()=>{
+test('all 16 interior types have usable paths; archive opens from the portrait and survives re-entry only in this run',()=>{
  const r=createCityRun649(),doors=r.world.objects.filter(o=>o.type==='door');
  for(const door of doors){
   assert.ok(cityRememberPosition649(r,door));assert.ok(cityInteract649(r,door).transition);const w=r.world,seen=flood(w,w.start);for(const o of w.objects)assert.ok(seen.has(o.x+','+o.y),o.id);
@@ -24,7 +24,7 @@ test('all 14 interior types have usable paths; archive opens from the portrait a
   }
   const e=w.objects.find(o=>o.type==='exit');assert.ok(cityRememberPosition649(r,e));assert.ok(cityInteract649(r,e).transition);assert.equal(cityContact649(r,r.position),null);
  }
- assert.equal(r.entered.length,14);const door=doors.find(o=>o.district==='memorial');assert.ok(cityRememberPosition649(r,door));assert.ok(cityInteract649(r,door).transition);assert.ok(r.world.archiveOpen);assert.ok(r.world.objects.some(o=>o.key==='record'));assert.equal(createCityRun649().archiveOpen,false);assert.equal(createCityInterior649('memorial').tiles[6][11],1);
+ assert.equal(r.entered.length,16);const door=doors.find(o=>o.district==='memorial');assert.ok(cityRememberPosition649(r,door));assert.ok(cityInteract649(r,door).transition);assert.ok(r.world.archiveOpen);assert.ok(r.world.objects.some(o=>o.key==='record'));assert.equal(createCityRun649().archiveOpen,false);assert.equal(createCityInterior649('memorial').tiles[6][11],1);
 });
 
 
@@ -68,7 +68,7 @@ test('Build659 residents: 42 new individuals, safe physical placements, all nati
    assert.equal(cityInteract649(run,o).text,o.text);assert.equal(cityInteract649(run,o).text,o.repeat659);assert.equal(run.residentTalks659[o.resident659],2);assert.equal(run.quest,'unseen');assert.equal(run.archiveOpen,false);assert.deepEqual(run.clues,[]);
   }
  }
- assert.equal(added,42);assert.equal(total,81);assert.equal(ids.size,42);assert.equal(species.size,5);assert.ok(roles.size>=13);
+ assert.equal(added,42);assert.equal(total,83);assert.equal(ids.size,42);assert.equal(species.size,5);assert.ok(roles.size>=13);
  assert.deepEqual(createCityRun649().residentTalks659,{});
 });
 test('Build659 new residents never claim the necklace quest; contextual lines change only after existing event completion',()=>{
@@ -87,4 +87,17 @@ test('Build659 visual profiles distinguish five species and occupational silhoue
  assert.equal(new Set(appearances.map(a=>a.species)).size,5);assert.equal(new Set(appearances.map(a=>[a.species,a.role,a.n].join(':'))).size,42);
  assert.ok(new Set(appearances.map(a=>a.coat)).size>=10);
  assert.equal(npcAppearance659({type:'gate',kind:'guardian'}).role,'guard');
+});
+
+
+test('Build660 guidance and guard halls: native door entry, both inspections, return and no economy or quest changes',()=>{
+ const run=createCityRun649(),outside=run.world;
+ for(const [id,name] of [['north_avenue','旅人案内所'],['south_avenue','衛兵詰所']]){
+  const b=outside.buildings.find(b=>b.id===id&&b.door);assert.equal(b.label,name);assert.ok(flood(outside,outside.start,true).has(b.door.x+','+(b.door.y+1)));
+  assert.equal(cityTarget649(run,{x:b.x,y:b.y}).id,b.door.id);assert.equal(cityInteract649(run,b.door).ok,false);assert.ok(cityRememberPosition649(run,b.door));assert.ok(cityInteract649(run,b.door).transition);
+  const room=run.world,seen=flood(room,room.start);assert.equal(room.interiorId,id);assert.equal(room.objects.filter(o=>o.type==='inspect').length,2);
+  for(const o of room.objects.filter(o=>o.type==='npc'||o.type==='inspect')){assert.ok(seen.has(o.x+','+o.y));assert.equal(cityInteract649(run,o).ok,false);assert.ok(cityRememberPosition649(run,o));const result=cityInteract649(run,o);assert.ok(result.ok);assert.ok(result.text.length>10);}
+  const exit=room.objects.find(o=>o.type==='exit');assert.ok(cityRememberPosition649(run,exit));assert.ok(cityInteract649(run,exit).transition);assert.equal(run.world,outside);assert.equal(cityContact649(run,run.position),null);
+ }
+ assert.equal(run.quest,'unseen');assert.equal(run.archiveOpen,false);assert.deepEqual(run.clues,[]);assert.deepEqual(run.entered,['north_avenue','south_avenue']);assert.deepEqual(createCityRun649().entered,[]);
 });

@@ -7,8 +7,8 @@ const TERRAIN_CACHE_LIMIT658=512,SPRITE_CACHE_LIMIT658=96;
 function cacheRead658(cache,key){if(!cache.has(key))return undefined;const value=cache.get(key);cache.delete(key);cache.set(key,value);return value;}
 function cacheWrite658(cache,key,value,limit){cache.delete(key);cache.set(key,value);while(cache.size>limit)cache.delete(cache.keys().next().value);}
 const color={grass:['#566943','#65794b','#788957','#829361'],garden:['#4f6743','#617e49','#758c56','#93a66c'],road:['#867a65','#a2967d','#b5aa90','#c5b99c'],plaza:['#9b8b70','#b1a084','#c3b396','#d0c3a6'],market:['#8f8068','#aa997c','#bdac91','#c7b69a'],stone:['#817b6c','#9d9788','#b2ac9a','#c2bba9'],wood:['#71553e','#927050','#a9815c','#bc9970'],foundation:['#524b3e','#655b49','#746653','#938269'],wall:['#514a40','#655c4d','#827566','#a0927e'],carpet:['#68443c','#84574c','#a37055','#c0a36f']};
-const roofs={church:['#354c56','#53717a','#789099'],library:['#593f37','#84584a','#a4775f'],forge:['#42454a','#626569','#85837b'],armory:['#475058','#667782','#8c979c'],jeweler:['#55445c','#776382','#9f829f'],exchange:['#57634d','#76816a','#a0a47a'],bakery:['#7c473b','#a7624e','#c58b6b'],shop:['#5b5246','#8b6b50','#b08d66'],inn:['#634a38','#8a6547','#b18760'],tavern:['#59443b','#79584b','#a57960'],farm:['#526044','#738052','#9a9c63'],memorial:['#454f55','#69777d','#929da0'],house:['#6d4f3e','#987154','#be9673']};
-const names={forge:'weapon',armory:'armor',jeweler:'jewel',exchange:'coin',bakery:'bread',shop:'crate',inn:'bed',tavern:'mug',farm:'leaf',memorial:'book',library:'book',church:'cross'};
+const roofs={church:['#354c56','#53717a','#789099'],library:['#593f37','#84584a','#a4775f'],forge:['#42454a','#626569','#85837b'],armory:['#475058','#667782','#8c979c'],jeweler:['#55445c','#776382','#9f829f'],exchange:['#57634d','#76816a','#a0a47a'],bakery:['#7c473b','#a7624e','#c58b6b'],shop:['#5b5246','#8b6b50','#b08d66'],inn:['#634a38','#8a6547','#b18760'],tavern:['#59443b','#79584b','#a57960'],farm:['#526044','#738052','#9a9c63'],memorial:['#454f55','#69777d','#929da0'],house:['#6d4f3e','#987154','#be9673'],guidehall:['#3e5963','#577f89','#8da5a4'],guardhall:['#59413a','#826051','#b48f73']};
+const names={forge:'weapon',armory:'armor',jeweler:'jewel',exchange:'coin',bakery:'bread',shop:'crate',inn:'bed',tavern:'mug',farm:'leaf',memorial:'book',library:'book',church:'cross',guidehall:'book',guardhall:'armor'};
 const interior=new Set(['counter','shelf','altar','pew','table','bed','weaponrack','armorrack','jewelcase','crates','barrels','oven','pen','forge']);
 function canvas(w,h){const a=document.createElement('canvas');a.width=w;a.height=h;return a;}
 function rnd(a,b){let n=(Math.imul(a+153,0x45d9f3b)^Math.imul(b+117,0x119de1f3))>>>0;n=Math.imul(n^(n>>>16),0x45d9f3b)>>>0;return ((n^(n>>>16))>>>0)/4294967296;}
@@ -40,6 +40,8 @@ function sign(c,x,y,type){
 // 32px source tiles retain the same world scale. Room palettes are visual only.
 const TILE_PIXELS658=32;
 const roomPalettes658=Object.freeze({
+ north_avenue:{wood:['#344b4b','#687e76','#91a18a','#c4c4a0'],carpet:['#32474d','#4f727c','#88a1a2','#d2c29b']},
+ south_avenue:{stone:['#4b413b','#83776b','#a79b88','#c5b49b'],carpet:['#443333','#764b44','#a77c64','#d5b88c']},
  church:{stone:['#514d56','#8b8990','#a7a2a5','#c9c0ad'],carpet:['#382a49','#653957','#a07866','#cfb77e']},
  library:{wood:['#41372b','#785b40','#a48156','#c5a376']},
  weapon:{stone:['#363c3c','#666c68','#8a8c80','#aaab97']},
