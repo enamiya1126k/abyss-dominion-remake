@@ -64,6 +64,21 @@ function residentDialogue659(run,o){
  return count===0?o.text:o.repeat659;
 }
 
+// Optional city discoveries, never persistent inventory or economy rewards.
+const discoveries666=Object.freeze([
+ {key:'park_box',district:'park',x:5,y:4,label:'小さな木箱',kind:'park_box',name:'若葉の木札',text:'木箱に若葉の印を刻んだ木札が入っている。箱には「旅人へ。ひとつどうぞ」と書かれていた。',token:true},
+ {key:'plaza_bowl',district:'plaza',x:37,y:33,label:'噴水脇の石皿',kind:'plaza_bowl',name:'水滴の木札',text:'水の模様が刻まれた木札が置かれている。街を訪れる旅人のためのものらしい。',token:true},
+ {key:'garden_tag',district:'garden',x:18,y:65,label:'花壇の木札',kind:'garden_tag',name:'花の木札',text:'花壇の札の裏に、小さな花の木札が掛けてある。「お持ち帰り自由」の文字が見える。',token:true},
+ {key:'paving',district:'south_avenue',x:41,y:47,label:'石畳の補修跡',kind:'paving',name:'二人の石工の印',text:'色の異なる石がぴたりと合わさっている。小さな工具の印が二種類、並んで刻まれていた。'},
+ {key:'offering',district:'cemetery',x:67,y:8,label:'墓地の献花台',kind:'offering',name:'二色の花束',text:'白い花と紫の花が一緒に供えられている。名の違う墓に、同じ花束が置かれている。'},
+ {key:'road_sign',district:'old_road',x:61,y:62,label:'古い道標',kind:'road_sign',name:'旅人たちの道標',text:'古い街道の方角が、異なる二つの文字で刻まれている。新しい矢印が街の方向へ描き足されていた。'}
+].map(Object.freeze));
+const cache666=Object.freeze({key:'garden_cache',district:'garden',x:22,y:64,label:'庭園の石箱',kind:'garden_cache',name:'アウレシアの記念章',text:'箱の中には、若葉・水滴・花の印を合わせた小さな記念章と手紙があった。「この街を歩いてくれてありがとう。」'});
+const allDiscoveries666=[...discoveries666,cache666];
+function addDiscovery666(w,d){
+ if(w.objects.some(o=>o.x===d.x&&Math.abs(o.y-d.y)<=1)||w.objects.some(o=>o.type==='door'&&o.x===d.x&&o.y+1===d.y)||same(w.start,d))throw Error('Invalid discovery placement '+d.key);
+ object(w,{id:'discovery666:'+d.key,type:'inspect',district:d.district,key:d.key,label:d.label,text:d.text,kind:d.kind,x:d.x,y:d.y,discovery666:d.key});
+}
 export function createCityExterior649(){
  const w=makeWorld(CITY_SIZE649,CITY_SIZE649,false);
  // Broad cross-town avenues, narrower staggered lanes, market courts and parks.
@@ -98,7 +113,7 @@ export function createCityExterior649(){
  scenery(w,'fountain-basin','basin',34,30,3,2); // the front water rim (35,32) is the inspection point
  for(const [i,[x,y]] of [[32,1],[39,1],[1,34],[1,41],[70,34],[70,41],[32,70],[39,70],[70,63],[70,67]].entries())scenery(w,'gatepost:'+i,'gatepost',x,y,1,1);
  for(const o of w.objects)if(w.tiles[o.y]?.[o.x]!==0)throw Error('Scenery blocks '+o.id);
- w.start={x:36,y:37};addResidents659(w,CITY_RESIDENTS659.outdoor);return w;
+ w.start={x:36,y:37};addResidents659(w,CITY_RESIDENTS659.outdoor);for(const d of discoveries666)addDiscovery666(w,d);return w;
 }
 const interiors650={
  church:{size:[23,21],floor:'stone',fixtures:[[9,2,5,2,'altar'],[3,7,6,1,'pew'],[14,7,6,1,'pew'],[3,10,6,1,'pew'],[14,10,6,1,'pew'],[3,13,6,1,'pew'],[14,13,6,1,'pew']],npc:[11,6],props:[[11,4],[17,4]],carpet:[10,5,3,14]},
@@ -153,7 +168,7 @@ export function createCityInterior649(id,{archiveOpen=false,prayerOpen665=false}
 }
 export function createCityRun649(){
  const world=createCityExterior649();
- return {room:0,startedAt:Date.now(),position:{...world.start},world,exterior:world,interiorId:null,visited:[getDistrict(world.start).id],entered:[],clues:[],defeated:[],quest:'unseen',delivery663:'unseen',rumor664:'unseen',history665:'unseen',archiveOpen:false,residentTalks659:{},auto377:false,returnPoint:null};
+ return {room:0,startedAt:Date.now(),position:{...world.start},world,exterior:world,interiorId:null,visited:[getDistrict(world.start).id],entered:[],clues:[],defeated:[],quest:'unseen',delivery663:'unseen',rumor664:'unseen',history665:'unseen',discoveries666:[],cacheRevealed666:false,archiveOpen:false,residentTalks659:{},auto377:false,returnPoint:null};
 }
 export function cityDistrict649(run){return run.interiorId?CITY_INTERIORS648[run.interiorId].name:getDistrict(run.position)?.name??'アウレシア';}
 export function cityRememberPosition649(run,p){
@@ -269,6 +284,36 @@ export function cityQuestJournal663(run){
  const history=({researching:'史料調査 '+(historyClues665.length-missingHistory665(run).length)+'/4',authorized:'教会の台座を調べる',opened:'教会の隠し区画を調べる',complete:'完了'})[run.history665];
  return '【街の依頼記録】\n落とし物の首飾り：'+necklace+'\n焼きたての届け物：'+delivery+'\n港からの噂：'+rumor+(history?'\n封じられた祈り：'+history:'');
 }
+function foundDiscovery666(run,key){return (run.discoveries666??[]).includes(key);}
+function tokenCount666(run){return discoveries666.filter(d=>d.token&&foundDiscovery666(run,d.key)).length;}
+export function cityDiscoveryJournal666(run){
+ const found=allDiscoveries666.filter(d=>foundDiscovery666(run,d.key));
+ return '【街の発見記録】'+found.length+' / '+allDiscoveries666.length+'\n'+(found.length?found.map(d=>'・'+d.name).join('\n'):'まだ発見はありません。')+'\n旅人の木札：'+tokenCount666(run)+' / 3'+(run.cacheRevealed666&&!foundDiscovery666(run,'garden_cache')?'\n庭園に新しい手掛かりがある。':'');
+}
+function discoveryDialogue666(run,o,text){
+ if(run.interiorId)return text;
+ if(o.id==='resident659:otto'){
+  if(foundDiscovery666(run,'garden_cache'))return text+'\n記念章を見つけたか！ またいつでも街を歩きに来てくれ。';
+  if(tokenCount666(run)===3){
+   if(!run.cacheRevealed666){
+    addDiscovery666(run.exterior,cache666);run.cacheRevealed666=true;
+    return text+'\nおお、三種類の木札を見つけたんだな。街の職人仲間が用意した小さな贈り物がある。南庭園の石箱を調べてみな。\n【新しい発見の手掛かり】';
+   }
+   return text+'\n南庭園の石箱に、旅人への贈り物を用意してあるぞ。';
+  }
+  if(foundDiscovery666(run,'paving'))return text+'\nその石の印は、俺と相棒の仕事の証だ。旅人の木札も二人で作ったんだよ。';
+  if(tokenCount666(run)>0)return text+'\n木札を三種類集めてみてくれ。全部見つけたら俺に声を掛けてな。';
+ }
+ const responses={
+  lino:['park_box','あの若葉の木札、私も色を選んだんですよ。広場や南庭園にも違う木札があります。'],
+  puru:['plaza_bowl','ぷるっ！ 水の木札、見つけたね！ 石工さんが置いてたよ。'],
+  nana:['garden_tag','花の木札は庭を訪ねてくれた人へのお土産です。石工さんが作ったんですよ。'],
+  garm:['offering','この花を選んだのは、人間と魔物の家族だ。どちらにも同じように手を合わせるんだよ。'],
+  vein:['road_sign','古い文字も、旅人が迷わないためのものだ。いつの時代も街は人を迎える場所だったんだな。']
+ };
+ const row=responses[o.resident659];
+ return row&&foundDiscovery666(run,row[0])?text+'\n'+row[1]:text;
+}
 export function cityInteract649(run,requested){
  const o=run.world.objects.find(o=>o.id===requested?.id);
  if(!o||!same(run.position,o))return {ok:false};
@@ -285,7 +330,7 @@ export function cityInteract649(run,requested){
  const workshop661=['weapon','armor','accessory'].includes(run.interiorId)&&((o.type==='npc'&&o.id==='npc:inside:'+run.interiorId)||(o.type==='inspect'&&o.key===({weapon:'forge',armor:'armor_rack',accessory:'display'})[run.interiorId]))?run.interiorId:null;
  const service662=['exchange','nursery','east_market'].includes(run.interiorId)&&((o.type==='npc'&&o.id==='npc:inside:'+run.interiorId)||(o.type==='inspect'&&o.key===({exchange:'rates',nursery:'training',east_market:'cargo'})[run.interiorId]))?run.interiorId:null;
  if(o.type==='npc'){
-  let text=historyDialogue665(run,o,rumorDialogue664(run,o,deliveryDialogue663(run,o,residentDialogue659(run,o))));
+  let text=discoveryDialogue666(run,o,historyDialogue665(run,o,rumorDialogue664(run,o,deliveryDialogue663(run,o,residentDialogue659(run,o)))));
   if(!run.interiorId&&o.id==='npc:residence_w'){
    if(run.quest==='found'){run.quest='complete';text='まあ、私の首飾り！ ありがとう。本当に大切なものだったの。'}
    else if(run.quest==='complete')text='この間は本当にありがとうね。';
@@ -294,8 +339,16 @@ export function cityInteract649(run,requested){
   return {ok:true,title:o.label,text,...(workshop661?{workshop661}:{}),...(service662?{service662}:{})};
  }
  if(o.type==='inspect'){
+  if(o.discovery666&&!run.interiorId){
+   const d=allDiscoveries666.find(d=>d.key===o.discovery666);
+   if(!d||(d===cache666&&!run.cacheRevealed666))return {ok:false};
+   if(foundDiscovery666(run,d.key))return {ok:true,title:o.label,text:d.token?'木札はすでに受け取っている。':d===cache666?'記念章はすでに受け取っている。':o.text};
+   (run.discoveries666??(run.discoveries666=[])).push(d.key);
+   return {ok:true,title:o.label,text:o.text+'\n【発見記録】'+d.name+(d.token&&tokenCount666(run)===3?'\n三種類の木札がそろった。石工オットに話してみよう。':'')};
+  }
   let text=rumorDialogue664(run,o,o.text);
   if(run.interiorId==='north_avenue'&&o.id==='prop:inside:north_avenue:notice')text+='\n'+cityQuestJournal663(run);
+  if(run.interiorId==='north_avenue'&&o.id==='prop:inside:north_avenue:guestbook')text+='\n'+cityDiscoveryJournal666(run);
   if(o.key==='root'){
    if(run.quest==='complete')text='木の根元には、もう何も落ちていない。';
    else if(run.quest==='found')text='首飾りはすでに拾っている。';
