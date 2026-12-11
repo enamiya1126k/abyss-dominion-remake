@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650} from '../src/chapterThree/CityArt650.js';
-import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649} from '../src/chapterThree/CityWorld649.js';
+import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659} from '../src/chapterThree/CityArt650.js';
+import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649} from '../src/chapterThree/CityWorld649.js';
 const flood=(w,start,excludeDoors=false)=>{
  const seen=new Set([start.x+','+start.y]),queue=[start],doors=new Set(excludeDoors?w.objects.filter(o=>o.type==='door'||o.type==='exit').map(o=>o.x+','+o.y):[]);
  for(let i=0;i<queue.length;i++)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=queue[i].x+dx,y=queue[i].y+dy,k=x+','+y;if(w.tiles[y]?.[x]===0&&!seen.has(k)&&!doors.has(k)){seen.add(k);queue.push({x,y})}}
@@ -51,4 +51,40 @@ test('Build658 all city sprites and floor atlases render at higher resolution wi
   }
   assert.ok(tileDrawn);assert.ok(painted>1000);assert.ok(drawn>500);
  }finally{if(before===undefined)delete globalThis.document;else globalThis.document=before;}
+});
+
+
+test('Build659 residents: 42 new individuals, safe physical placements, all native conversation paths and isolated repeat history',()=>{
+ const r=createCityRun649(),w=r.world,worlds=[w,...w.objects.filter(o=>o.type==='door').map(o=>createCityInterior649(o.district))],ids=new Set(),roles=new Set(),species=new Set();
+ let added=0,total=0;
+ for(const world of worlds){
+  const seen=flood(world,world.start,true),coords=new Set();
+  for(const o of world.objects){
+   const k=o.x+','+o.y;assert.ok(!coords.has(k),o.id);coords.add(k);if(o.type==='npc')total++;
+   if(!o.resident659)continue;
+   added++;assert.ok(!ids.has(o.id),o.id);ids.add(o.id);roles.add(o.role659);species.add(o.species659);assert.ok(seen.has(k),o.id);
+   const run=createCityRun649();run.world=world;run.interiorId=world.interiorId??null;run.position={...world.start};
+   assert.equal(cityInteract649(run,o).ok,false);assert.ok(cityRememberPosition649(run,o));assert.equal(cityTarget649(run,{x:o.x,y:o.y-1})?.id,o.id);
+   assert.equal(cityInteract649(run,o).text,o.text);assert.equal(cityInteract649(run,o).text,o.repeat659);assert.equal(run.residentTalks659[o.resident659],2);assert.equal(run.quest,'unseen');assert.equal(run.archiveOpen,false);assert.deepEqual(run.clues,[]);
+  }
+ }
+ assert.equal(added,42);assert.equal(total,81);assert.equal(ids.size,42);assert.equal(species.size,5);assert.ok(roles.size>=13);
+ assert.deepEqual(createCityRun649().residentTalks659,{});
+});
+test('Build659 new residents never claim the necklace quest; contextual lines change only after existing event completion',()=>{
+ const r=createCityRun649(),o=id=>r.world.objects.find(o=>o.id===id),talk=id=>{const a=o(id);assert.ok(cityRememberPosition649(r,a));return cityInteract649(r,a);};
+ const first=talk('resident659:toma');assert.equal(r.quest,'unseen');assert.equal(first.ok,true);
+ talk('npc:residence_w');assert.equal(r.quest,'accepted');talk('prop:park:root');assert.equal(r.quest,'found');
+ talk('resident659:toma');assert.equal(r.quest,'found');talk('npc:residence_w');assert.equal(r.quest,'complete');
+ assert.equal(talk('resident659:toma').text,o('resident659:toma').afterQuest659);
+ const iris=o('resident659:iris');assert.equal(talk(iris.id).text,iris.text);assert.equal(r.archiveOpen,false);
+ r.archiveOpen=true;assert.equal(talk(iris.id).text,iris.afterArchive659);
+ assert.deepEqual(createCityRun649().residentTalks659,{});
+});
+test('Build659 visual profiles distinguish five species and occupational silhouettes',()=>{
+ const r=createCityRun649(),worlds=[r.world,...r.world.objects.filter(o=>o.type==='door').map(o=>createCityInterior649(o.district))];
+ const residents=worlds.flatMap(w=>w.objects.filter(o=>o.resident659)),appearances=residents.map(npcAppearance659);
+ assert.equal(new Set(appearances.map(a=>a.species)).size,5);assert.equal(new Set(appearances.map(a=>[a.species,a.role,a.n].join(':'))).size,42);
+ assert.ok(new Set(appearances.map(a=>a.coat)).size>=10);
+ assert.equal(npcAppearance659({type:'gate',kind:'guardian'}).role,'guard');
 });
