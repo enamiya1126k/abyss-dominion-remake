@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650} from '../src/chapterThree/CityArt650.js';
 import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649} from '../src/chapterThree/CityWorld649.js';
 const flood=(w,start,excludeDoors=false)=>{
  const seen=new Set([start.x+','+start.y]),queue=[start],doors=new Set(excludeDoors?w.objects.filter(o=>o.type==='door'||o.type==='exit').map(o=>o.x+','+o.y):[]);
@@ -24,4 +25,30 @@ test('all 14 interior types have usable paths; archive opens from the portrait a
   const e=w.objects.find(o=>o.type==='exit');assert.ok(cityRememberPosition649(r,e));assert.ok(cityInteract649(r,e).transition);assert.equal(cityContact649(r,r.position),null);
  }
  assert.equal(r.entered.length,14);const door=doors.find(o=>o.district==='memorial');assert.ok(cityRememberPosition649(r,door));assert.ok(cityInteract649(r,door).transition);assert.ok(r.world.archiveOpen);assert.ok(r.world.objects.some(o=>o.key==='record'));assert.equal(createCityRun649().archiveOpen,false);assert.equal(createCityInterior649('memorial').tiles[6][11],1);
+});
+
+
+test('Build658 art profiles distinguish rooms and preserve existing collision geometry',()=>{
+ for(const [a,b,terrain] of [['weapon','church','stone'],['tavern','library','wood'],['accessory','memorial','stone']])assert.notDeepEqual(cityArtPalette658(terrain,a),cityArtPalette658(terrain,b));
+ const r=createCityRun649();assert.equal(r.world.buildings.some(b=>b.room658),false);
+ for(const door of r.world.objects.filter(o=>o.type==='door')){
+  const w=createCityInterior649(door.district);assert.ok(w.buildings.length>0);
+  for(const b of w.buildings){assert.equal(b.room658,door.district);for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)assert.equal(w.tiles[y][x],1);}
+  for(const o of w.objects)assert.ok(flood(w,w.start).has(o.x+','+o.y),o.id);
+ }
+});
+test('Build658 all city sprites and floor atlases render at higher resolution with finite drawing coordinates',()=>{
+ const before=globalThis.document;let tileDrawn=false,painted=0,drawn=0;
+ const valid=(...v)=>assert.ok(v.every(n=>typeof n==='number'&&Number.isFinite(n)));
+ const makeCanvas=()=>{const canvas={width:0,height:0},ctx={fillRect(x,y,w,h){valid(x,y,w,h);assert.ok(w>0&&h>0);painted++;},beginPath(){},moveTo:valid,lineTo:valid,closePath(){},stroke(){},fill(){painted++;},ellipse:valid,save(){},restore(){},translate:valid,scale:valid,drawImage(a,...v){assert.ok(a.width>0&&a.height>0);valid(...v);if(a.width===32&&a.height===32)tileDrawn=true;drawn++;}};canvas.getContext=()=>ctx;return canvas;};
+ globalThis.document={createElement:makeCanvas};
+ try{
+  const c=makeCanvas().getContext('2d'),r=createCityRun649(),worlds=[r.world,...r.world.objects.filter(o=>o.type==='door').map(o=>createCityInterior649(o.district))];
+  for(const w of worlds){
+   for(let y=0;y<w.rows;y+=3)for(let x=0;x<w.cols;x+=3)cityTile650(c,w.terrain[y][x],x*25,y*25,25,x,y,w.interiorId??null);
+   for(const b of w.buildings)cityBuilding650(c,b,{x:b.x*25,y:b.y*25},25);
+   for(const o of w.objects)cityProp650(c,o,{x:o.x*25,y:o.y*25},25);
+  }
+  assert.ok(tileDrawn);assert.ok(painted>1000);assert.ok(drawn>500);
+ }finally{if(before===undefined)delete globalThis.document;else globalThis.document=before;}
 });

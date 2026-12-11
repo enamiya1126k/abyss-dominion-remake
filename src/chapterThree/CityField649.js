@@ -211,7 +211,7 @@ export function drawCityField649(g,{TILE,drawParty}){
  c.imageSmoothingEnabled=false;rect(c,0,0,g.canvas.width,g.canvas.height,'#33382d');
  const top=g.camera.screen(0,0),bottom=g.camera.screen(g.canvas.width,g.canvas.height),minX=Math.max(0,Math.floor(top.x/TILE)-2),minY=Math.max(0,Math.floor(top.y/TILE)-2),maxX=Math.min(w.cols-1,Math.ceil(bottom.x/TILE)+2),maxY=Math.min(w.rows-1,Math.ceil(bottom.y/TILE)+2);
  for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
-  const t=w.terrain[y][x],a=p(x,y);cityTile650(c,t,a.x,a.y,s,x,y);
+  const t=w.terrain[y][x],a=p(x,y);cityTile650(c,t,a.x,a.y,s,x,y,w.interiorId??null);
  }
  const visible=o=>o.x+(o.w??1)>=minX-2&&o.x<=maxX+2&&o.y+(o.h??1)>=minY-2&&o.y<=maxY+2;
  const scene=[];
