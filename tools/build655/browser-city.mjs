@@ -159,6 +159,10 @@ try{
    if(spec.width===390){
     await walkTo(await getObject('resident659:elma'));assert.match(await dialogue.textContent(),/案内人 エルマ/);assert.match(await dialogue.textContent(),/ようこそ/);await shot('resident659-first');await dismissDialogue();
     await walkTo(await getObject('resident659:elma'));assert.match(await dialogue.textContent(),/東西の商店街/);await dismissDialogue();
+    await walkTo(await getObject('discovery666:plaza_bowl'));assert.match(await dialogue.textContent(),/噴水脇の石皿/);await dismissDialogue();
+    await walkTo(await getObject('discovery666:plaza_bowl'));assert.match(await dialogue.textContent(),/すでに受け取っている/);await dismissDialogue();
+    assert.ok(!(await read()).objects.some(o=>o.id==='discovery666:garden_cache'));
+    await walkTo(await getObject('resident659:puru'));await dismissDialogue();await shot('plaza-discovery666');
     await walkTo(await getObject('door:church'));assert.equal((await read()).interior,'church');await shot('church');
     await walkTo(await getObject('npc:inside:church'));await dismissDialogue();
     assert.ok(!(await read()).objects.some(o=>o.id==='prop:inside:church:prayer_record'));
