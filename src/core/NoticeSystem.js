@@ -2,6 +2,10 @@ import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
 
 export const NOTICE_DEFINITIONS=Object.freeze([
  {
+  id:'build655-chapter-three-city-gm',kind:'update',icon:'🛠️',label:'アップデート',publishedAt:'2026-12-11',requiresChapterThree:true,
+  title:'第三章・開発中',body:'第三章は引き続き開発中です。通常の探索はまだ解禁していません。',details:['第一章・第二章の進行、戦闘、報酬、セーブ仕様は変更ありません。']
+ },
+ {
   id:"build647-chapter-three-aqueduct-boss",
   kind:"update",icon:"⚔️",label:"アップデート",publishedAt:"2026-12-10",requiresChapterThree:true,
   title:"第三章・黎明時守アクレイア",
