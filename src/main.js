@@ -1568,7 +1568,7 @@ function renderChapterThreeCity649(){
  stopGame();
  const run=chapterThreeCityRun649,{worldModule,fieldModule}=chapterThreeCityModules649,profile=worldModule.cityProfile649(run);
  app.innerHTML=ChapterTwoScreen(save.state,profile);
- const cityStyle651=document.createElement('style');cityStyle651.textContent="\n#app .explore-screen[data-scenery=\"city-aurecia649\"]>.v2-screen-hud{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:3px!important;height:auto!important;min-height:0!important;padding:5px 8px!important}\n#app .explore-screen[data-scenery=\"city-aurecia649\"] .v2-hud-title{position:static!important;inset:auto!important;transform:none!important;width:auto!important;max-width:none!important;min-width:0!important;margin:0!important}\n#app .explore-screen[data-scenery=\"city-aurecia649\"] .v2-hud-title h1{white-space:normal!important;overflow-wrap:anywhere;font-size:clamp(13px,4vw,17px)!important;line-height:1.2!important}\n#app .explore-screen[data-scenery=\"city-aurecia649\"] .v2-hud-resources{position:static!important;inset:auto!important;transform:none!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important}\n#app .explore-screen[data-scenery=\"city-aurecia649\"] .v2-hud-resources>span{min-width:0!important;width:auto!important;overflow:hidden}\n#app .explore-screen[data-scenery=\"city-aurecia649\"] .v2-hud-resources>span>b{font-size:clamp(9px,2.8vw,12px)!important}\n#app .explore-screen[data-scenery=\"city-aurecia649\"] #miniMap[hidden]{display:none!important}\n";app.append(cityStyle651);
+ fieldModule.installCityLayout657(app.querySelector('.explore-screen'));
  const openInfo=(title,content)=>{
   app.insertAdjacentHTML('beforeend',Modal(title,content,'探索へ戻る'));const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=()=>modal.remove();
  };
@@ -1582,15 +1582,12 @@ function renderChapterThreeCity649(){
  game={preview634:true,city649:true};
  fieldModule.mountCityField649(game,{canvas:document.getElementById('gameCanvas'),Entity,Camera,findPath:path,bindInput,updateTrail:updateExplorationPartyTrail,drawParty:explorationPartySceneObjects,TILE,run,onPosition,blocked:()=>Boolean(battle||document.querySelector('.game-modal')),onResult:result=>{
   if(result.transition){render();return;}
-  if(result.title)openInfo(escapeAttribute(result.title),'<div class="chapter-two-help"><p>'+escapeAttribute(result.text)+'</p></div>');
+  if(result.title)fieldModule.openCityDialogue657(game,{title:result.title,text:result.text});
  }});
  document.getElementById('centerCamera').onclick=()=>game?.centerChapterTwo?.();
  document.getElementById('resourceHelp').onclick=help;document.querySelector('[data-ch2-help]').onclick=help;
- // Keep the native floating controls, but do not place a large mini-map over walkable streets.
- const cityStage651=document.querySelector('.explore-stage'),cityAuto651=document.getElementById('exploreAutoToggle'),cityMini651=document.getElementById('miniMap');
- if(!run.controlsInitialized651){save.state.settings.mapTogglePosition={x:10,y:10};save.state.settings.autoExploreButtonPosition={x:Math.max(10,cityStage651.clientWidth-cityAuto651.offsetWidth-10),y:10};run.controlsInitialized651=true;}
- save.state.settings.minimapVisible=false;cityMini651.hidden=true;game.miniPaint=false;
- bindMovableMapToggle({onMapTap:map,onAutoTap:()=>showToast('街の試作は手動探索です。'),alwaysVisible:false,holdDelay:260,toggleMapButton:false});
+ save.state.settings.minimapVisible=false;game.miniPaint=false;
+ document.getElementById('miniMapToggle').onclick=map;
  const menu=target=>{stopGame();snapshot=null;if(target==='formation')formationOrigin='chapterTwoField';else if(target==='equipment')navigationOrigin='chapterTwoField';else inventoryNavigationOrigin='chapterTwoField';go(target);};
  document.getElementById('pauseParty').onclick=()=>menu('formation');document.getElementById('fieldEquipment').onclick=()=>menu('equipment');document.getElementById('pauseItems').onclick=()=>{inventoryCategory='consumable';menu('inventory');};
  const homeButton=document.getElementById('returnHome');homeButton.innerHTML='<i>'+pixelIcon('rest')+'</i>拠点へ';homeButton.onclick=()=>{stopGame();parent.postMessage({type:'practice-close450'},new URL(document.baseURI).origin);};
