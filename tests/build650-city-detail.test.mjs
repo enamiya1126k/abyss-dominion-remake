@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cityExchangeQuote662,cityExchangeApply662,cityTrainingOptions662,cityTrainingQuote662,cityTrainingApply662,citySupplyQuote664,citySupplyApply664} from '../src/chapterThree/CityServices662.js';
 import {cityWorkshopQuote661,cityWorkshopApply661,cityWorkshopOptions661,cityWorkshopAllowed661} from '../src/chapterThree/CityWorkshop661.js';
-import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667,cityGeneratedAssetPath668,cityGroundTerrain668} from '../src/chapterThree/CityArt650.js';
+import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667,cityGeneratedAssetPath668,cityGroundTerrain668,cityTextureRect669,cityGroundRevision669,cityFurnitureSpec669,cityFurnitureLayout669,CITY_ATLAS_ASSETS669} from '../src/chapterThree/CityArt650.js';
 import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649} from '../src/chapterThree/CityWorld649.js';
 const flood=(w,start,excludeDoors=false)=>{
  const seen=new Set([start.x+','+start.y]),queue=[start],doors=new Set(excludeDoors?w.objects.filter(o=>o.type==='door'||o.type==='exit').map(o=>o.x+','+o.y):[]);
@@ -362,4 +362,34 @@ test('Build668: six new exterior sprites use verified asset dimensions and retai
  const fallback=by('exchange');assert.equal(cityGroundTerrain668(world,fallback.x,fallback.y),'foundation');
  assert.equal(cityGeneratedAssetPath668('cottage'),'../../assets/chapter-three/aurecia667/cottage.webp');
  assert.equal(cityGroundTerrain668({terrain:[['foundation']],indoors:true,buildings:[]},0,0),'foundation');
+});
+
+test('Build669: terrain atlas coordinates align to world tiles and invalidate fallback chunks on image load',()=>{
+ assert.deepEqual(CITY_ATLAS_ASSETS669,['terrain','furniture-a','furniture-b']);
+ for(const [t,col] of [['grass',0],['garden',0],['road',1],['plaza',1],['market',1],['stone',1],['wood',2]]){
+  assert.deepEqual(cityTextureRect669(t,0,0),[col*80,0,40,40]);
+  assert.deepEqual(cityTextureRect669(t,1,1),[col*80+40,40,40,40]);
+  assert.deepEqual(cityTextureRect669(t,2,2),cityTextureRect669(t,0,0));
+  assert.deepEqual(cityTextureRect669(t,-1,-1),cityTextureRect669(t,1,1));
+ }
+ for(const t of ['wall','foundation','carpet','unknown'])assert.equal(cityTextureRect669(t,0,0),null);
+ assert.notEqual(cityGroundRevision669({},false),cityGroundRevision669({},true));
+ assert.notEqual(cityGroundRevision669({archiveOpen:true},true),cityGroundRevision669({},true));
+ assert.notEqual(cityGroundRevision669({prayerOpen665:true},true),cityGroundRevision669({},true));
+});
+test('Build669: generated furniture retains existing room footprints and all six atlas cells stay in bounds',()=>{
+ const outside=createCityRun649().world,seen=new Set();
+ for(const b of outside.buildings)assert.equal(cityFurnitureSpec669(b),null);
+ for(const door of outside.objects.filter(o=>o.type==='door')){
+  const room=createCityInterior649(door.district);
+  for(const b of room.buildings){
+   const spec=cityFurnitureSpec669(b);if(!spec)continue;
+   seen.add(b.kind==='barrels'?'crates':b.kind);
+   const [x,y,w,h]=spec.rect;assert.ok(x>=0&&y>=0&&x+w<=240&&y+h<=80);
+   const p={x:b.x*32,y:b.y*32},rects=cityFurnitureLayout669(b,p,32);assert.ok(rects.length);
+   for(const r of rects){assert.ok(Object.values(r).every(Number.isFinite));assert.ok(r.w>0&&r.h>0);assert.ok(r.x>=p.x&&r.x+r.w<=p.x+b.w*32+.001);assert.ok(Math.abs(r.y+r.h-(p.y+(b.h-.06)*32))<.001);}
+   for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)assert.equal(room.tiles[y][x],1);
+  }
+ }
+ assert.deepEqual([...seen].sort(),['altar','bed','counter','crates','shelf','table']);
 });
