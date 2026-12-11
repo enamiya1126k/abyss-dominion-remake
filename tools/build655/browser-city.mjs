@@ -69,9 +69,13 @@ try{
   await context.addInitScript(({state,key,origin})=>{
    for(let proto=navigator;proto;proto=Object.getPrototypeOf(proto)){const descriptor=Object.getOwnPropertyDescriptor(proto,'serviceWorker');if(descriptor?.configurable)delete proto.serviceWorker;}
    Object.defineProperty(globalThis,'WebSocket',{value:undefined,configurable:true});
-   const nativeDraw=CanvasRenderingContext2D.prototype.drawImage;window.__cityDraw651={tiles:0,sprites:0,generated:{}};
+   const nativeDraw=CanvasRenderingContext2D.prototype.drawImage;window.__cityDraw651={tiles:0,sprites:0,generated:{},atlas:{}};
    CanvasRenderingContext2D.prototype.drawImage=function(source,...args){
     const result=nativeDraw.call(this,source,...args);
+    if(args.length===8&&source instanceof HTMLImageElement&&source.naturalWidth>0){
+     const name=new URL(source.src,location.href).pathname.match(/\/assets\/chapter-three\/aurecia669\/(terrain|furniture-a|furniture-b)\.webp$/)?.[1];
+     if(name&&(name==='terrain'||this.canvas.id==='gameCanvas'))window.__cityDraw651.atlas[name]=(window.__cityDraw651.atlas[name]??0)+1;
+    }
     if(this.canvas.id==='gameCanvas'){if(source instanceof HTMLCanvasElement)window.__cityDraw651.tiles++;if(source instanceof HTMLImageElement&&source.naturalWidth>0){window.__cityDraw651.sprites++;const name=new URL(source.src,location.href).pathname.match(/\/assets\/chapter-three\/aurecia(?:667|668)\/(cottage|inn|tree|fountain|forge|armory|jeweler|church|library|tavern)\.webp$/)?.[1];if(name)window.__cityDraw651.generated[name]=(window.__cityDraw651.generated[name]??0)+1;}}
     return result;
    };
@@ -91,7 +95,7 @@ try{
    return route.abort();
   });
   const page=await context.newPage();page.setDefaultTimeout(25000);page.on('pageerror',e=>errors.push(String(e)));page.on('dialog',d=>d.accept());
-  page.on('request',req=>{if(/\/assets\/chapter-three\/aurecia(?:667|668)\//.test(new URL(req.url()).pathname))cityAssetRequests.push(req.url());});
+  page.on('request',req=>{if(/\/assets\/chapter-three\/aurecia(?:667|668|669)\//.test(new URL(req.url()).pathname))cityAssetRequests.push(req.url());});
   const shot=async suffix=>page.screenshot({path:path.join(OUT,label+'-'+suffix+'.png')});
   try{
    await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__abyssBootComplete||window.__abyssRuntimeFailure625);
@@ -139,6 +143,16 @@ try{
     }));
    });
    assert.deepEqual(decodedArt,[{"name":"cottage","width":144,"height":136,"transparent":true,"visible":true},{"name":"inn","width":160,"height":134,"transparent":true,"visible":true},{"name":"tree","width":72,"height":73,"transparent":true,"visible":true},{"name":"fountain","width":96,"height":88,"transparent":true,"visible":true},{"name":"forge","width":160,"height":148,"transparent":true,"visible":true},{"name":"armory","width":160,"height":156,"transparent":true,"visible":true},{"name":"jeweler","width":160,"height":153,"transparent":true,"visible":true},{"name":"church","width":151,"height":160,"transparent":true,"visible":true},{"name":"library","width":160,"height":134,"transparent":true,"visible":true},{"name":"tavern","width":160,"height":155,"transparent":true,"visible":true}]);
+   await child.waitForFunction(()=>window.__cityDraw651.atlas.terrain>0,null,{timeout:20000});
+   const decodedAtlas=await child.evaluate(async()=>Promise.all(['terrain','furniture-a','furniture-b'].map(async name=>{
+    const img=new Image();img.src=new URL('./assets/chapter-three/aurecia669/'+name+'.webp',document.baseURI).href;await img.decode();
+    const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+    const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+    const rgba=ctx.getImageData(0,0,c.width,c.height).data;
+    let transparent=0,visible=0;for(let i=3;i<rgba.length;i+=4){if(rgba[i]===0)transparent++;if(rgba[i]>128)visible++;}
+    return {name,width:c.width,height:c.height,transparent:transparent>0,visible:visible>0};
+   })));
+   assert.deepEqual(decodedAtlas,[{name:'terrain',width:240,height:80,transparent:false,visible:true},{name:'furniture-a',width:240,height:80,transparent:true,visible:true},{name:'furniture-b',width:240,height:80,transparent:true,visible:true}]);
    const read=()=>child.evaluate(()=>window.__cityObserve651());
    const getObject=async id=>{const v=(await read()).objects.find(o=>o.id===id);assert.ok(v,'missing '+id);return v};
    const dismiss=async()=>{const m=frame.locator('.game-modal').last();await m.waitFor();await m.locator('[data-modal-primary]').tap();await m.waitFor({state:'detached'});};
@@ -183,10 +197,10 @@ try{
     await walkTo(await getObject('door:church'));assert.equal((await read()).interior,'church');assert.ok(await child.evaluate(()=>window.__cityDraw651.generated.church>0),'Church must use the generated facade during approach');await shot('church');
     await walkTo(await getObject('npc:inside:church'));await dismissDialogue();
     assert.ok(!(await read()).objects.some(o=>o.id==='prop:inside:church:prayer_record'));
-    await walkTo(await getObject('prop:inside:church:altar'));await dismissDialogue();assert.ok((await read()).clues.some(s=>s.endsWith(':altar')));
+    await walkTo(await getObject('prop:inside:church:altar'));await dismissDialogue();assert.ok((await read()).clues.some(s=>s.endsWith(':altar')));await child.waitForFunction(()=>window.__cityDraw651.atlas['furniture-b']>0,null,{timeout:20000});await shot('church-atlas669');
     await walkTo(await getObject('prop:inside:church:painting'));await dismissDialogue();
     await walkTo(await getObject('exit:church'));assert.equal((await read()).interior,null);
-    await walkTo(await getObject('door:library'));await walkTo(await getObject('prop:inside:library:chronicle'));await dismissDialogue();await walkTo(await getObject('exit:library'));
+    await walkTo(await getObject('door:library'));await walkTo(await getObject('prop:inside:library:chronicle'));await dismissDialogue();await child.waitForFunction(()=>window.__cityDraw651.atlas['furniture-a']>0,null,{timeout:20000});await shot('library-atlas669');await walkTo(await getObject('exit:library'));
     const workshop=frame.locator('[data-city-workshop661]');
     await walkTo(await getObject('door:weapon'));await walkTo(await getObject('npc:inside:weapon'),workshop);
     assert.match(await workshop.textContent(),/武器屋・刻印工房/);assert.ok(await child.evaluate(()=>document.querySelector('.explore-nav').inert));
@@ -230,7 +244,7 @@ try{
    await frame.locator('#returnHome').tap();await page.locator('.practice-frame-shell450').waitFor({state:'detached'});
    assert.deepEqual(pick(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)),pick(parentBefore));
    assert.deepEqual(requests,[],'local GM code must not contact the server');assert.deepEqual(errors,[]);
-   report.checks.push({label,result:'pass',requests:requests.length,scope:spec.width===390?'full city loop + menus + save isolation':'arrival + NPC + save isolation',generatedArt:decodedArt});
+   report.checks.push({label,result:'pass',requests:requests.length,scope:spec.width===390?'full city loop + menus + save isolation':'arrival + NPC + save isolation',generatedArt:decodedArt,atlas:decodedAtlas});
   }catch(error){const lastState=await childRef?.evaluate(()=>window.__cityObserve651?.()).catch(()=>null);report.failures.push({label,error:String(error),pageErrors:errors,lastState:lastState?{position:lastState.position,moving:lastState.moving,interior:lastState.interior,archiveOpen:lastState.archiveOpen}:null,trace:trace.slice(-8),pointers:await childRef?.evaluate(()=>window.__cityPointerTrace652??[]).catch(()=>[])??[]});await shot('failure').catch(()=>{});}
   finally{await context.close();}
  }
