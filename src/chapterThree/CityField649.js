@@ -1,5 +1,5 @@
 import {createCityGround667,drawCityGround667,cityBuilding650,cityProp650,cityQuestArtSpec677} from './CityArt650.js?v=city650';
-import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityJournal680,cityMapMarkup649} from './CityWorld649.js?v=city649';
+import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityJournal680,cityMapMarkup649,cityQuestDestinations682,cityQuestMarkers682} from './CityWorld649.js?v=city649';
 
 export {openCityWorkshop661} from './CityWorkshop661.js';
 export {openCityService662,cityApplyFixtureReward677} from './CityServices662.js';
@@ -30,7 +30,12 @@ const CITY_CONTROL_STRIP652 = `
 #app .city-layout657 #miniMapToggle b{font-size:10px!important;}
 #app .city-layout657 #toggleExplorePartyHud{flex-direction:column!important;}
 #app .city-layout657 #toggleExplorePartyHud span,#app .city-layout657 #toggleExplorePartyHud b{font-size:10px!important;}
-#app .city-layout657 #resourceHelp{font-size:18px!important;}
+#app .city-layout657 #resourceHelp{font-size:15px!important;background:linear-gradient(180deg,#403021,#231b13)!important;border:1px solid #a88a53!important;color:#f5e0b1!important;}
+#app .city-layout657 [data-ch2-help] small:last-of-type{white-space:pre-line!important;font-size:clamp(9px,2.8vw,12px)!important;}
+#app .city-layout657 .city-main-pulse682{animation:cityQuestPulse682 1.35s ease-in-out infinite;}
+@keyframes cityQuestPulse682{0%,100%{opacity:.18}50%{opacity:.72}}
+@media(prefers-reduced-motion:reduce){#app .city-layout657 .city-main-pulse682{animation:none;opacity:.36}}
+#app .city-layout657 .city-journal680 .city-quest-map-link682{display:block;min-height:36px;margin:6px 0 0;width:100%;font-size:12px;}
 #app .city-layout657>.explore-party-hud{grid-row:3!important;grid-template-rows:auto!important;min-height:0!important;height:auto!important;max-height:27vh!important;margin:0!important;padding:0!important;overflow:auto!important;}
 #app .city-layout657.party-hud-collapsed>.explore-party-hud{display:none!important;}
 #app .city-layout657:not(.party-hud-collapsed)>.explore-party-hud{display:grid!important;}
@@ -98,22 +103,28 @@ export function openCityJournal680(g,run,initial='quests'){
  const title=el('h2','冒険手帳','margin:0 45px 8px 0;font:700 19px serif;color:#f6d8a0;'),exit=el('button','×');exit.type='button';exit.className='city-dialogue657-close';exit.setAttribute('aria-label','冒険手帳を閉じる');
  const tabs=el('div',undefined,'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0 10px;'),content=el('div');content.dataset.cityJournalContent680='';
  const sections={quests:'依頼',roads:'守護者・街道',discoveries:'発見',map:'地図・遊び方'};
- let selected=Object.hasOwn(sections,initial)?initial:'quests',closed=false;
- const tile=(head,detail,art,portrait)=>{
+ let selected=Object.hasOwn(sections,initial)?initial:'quests',closed=false,overview=false,mapFocus=null;
+ const tile=(head,detail,art,portrait,questId=null)=>{
   const a=el('article',undefined,'border:1px solid #80694488;padding:8px;margin:5px 0;overflow:hidden;min-height:34px;');
   const spec=cityQuestArtSpec677(art);
   if(portrait){const img=el('img',undefined,'float:left;width:64px;height:64px;object-fit:contain;margin:0 8px 3px 0;');img.src=portrait;img.alt='';a.append(img);}
   else if(spec){const img=el('span',undefined,'float:left;width:44px;height:44px;margin:0 8px 3px 0;image-rendering:pixelated;background-size:400% 100%;background-repeat:no-repeat;background-image:url("'+spec.url+'");background-position:'+(spec.rect[0]/192*100)+'% 0;');img.setAttribute('aria-hidden','true');a.append(img);}
-  a.append(el('strong',head,'font-size:14px;color:#f6d8a0;display:block;'),el('div',detail,'font-size:12px;color:#e7dac5;white-space:pre-line;overflow-wrap:anywhere;'));content.append(a);
+  a.append(el('strong',head,'font-size:14px;color:#f6d8a0;display:block;'),el('div',detail,'font-size:12px;color:#e7dac5;white-space:pre-line;overflow-wrap:anywhere;'));
+  if(questId&&cityQuestDestinations682(run).some(d=>d.id===questId)){
+   const b=el('button','地図で目的地を確認');b.type='button';b.className='city-quest-map-link682';b.dataset.cityQuestLocate682=questId;
+   b.addEventListener('click',()=>{mapFocus=questId;overview=!!run.interiorId&&!cityQuestDestinations682(run).some(d=>d.id===questId&&d.room===run.interiorId);selected='map';render();panel.scrollTop=0;});
+   a.append(b);
+  }
+  content.append(a);
  };
  const heading=(text)=>content.append(el('h3',text,'font:700 14px serif;color:#d9bf8c;margin:10px 0 5px;'));
  const render=()=>{
   const j=cityJournal680(run);tabs.replaceChildren();content.replaceChildren();
-  for(const [id,label] of Object.entries(sections)){const b=el('button',label,'min-height:40px;font-size:13px;padding:4px;');b.type='button';b.dataset.cityJournalTab680=id;b.setAttribute('aria-pressed',String(id===selected));if(id===selected)b.style.outline='2px solid #e5c58c';b.addEventListener('click',()=>{selected=id;render();});tabs.append(b);}
+  for(const [id,label] of Object.entries(sections)){const b=el('button',label,'min-height:40px;font-size:13px;padding:4px;');b.type='button';b.dataset.cityJournalTab680=id;b.setAttribute('aria-pressed',String(id===selected));if(id===selected)b.style.outline='2px solid #e5c58c';b.addEventListener('click',()=>{selected=id;mapFocus=null;overview=false;render();panel.scrollTop=0;});tabs.append(b);}
   panel.dataset.cityJournalSection680=selected;
   if(selected==='quests'){
-   tile('メイン・旅立ちの記録',j.road.next+'\n街道情報 '+j.road.rumors+'/5 ／ 守護者情報 '+j.road.count+'/5','ledger');
-   heading('進行中 '+j.active.length+'件');if(!j.active.length)tile('まだ依頼を受けていない','街の住民や気になる物を調べてみよう。');for(const q of j.active)tile(q.title,q.next,q.art);
+   tile('メイン・旅立ちの記録',j.road.next+'\n街道情報 '+j.road.rumors+'/5 ／ 守護者情報 '+j.road.count+'/5','ledger',null,'main');
+   heading('進行中 '+j.active.length+'件');if(!j.active.length)tile('まだ依頼を受けていない','街の住民や気になる物を調べてみよう。');for(const q of j.active)tile(q.title,q.next,q.art,null,q.id);
    heading('完了 '+j.complete.length+'件');for(const q of j.complete)tile(q.title,q.next,q.art);
   }else if(selected==='roads'){
    tile('旅立ちの準備',j.road.next+'\n情報登録 '+j.road.count+'/5','ledger');
@@ -122,7 +133,21 @@ export function openCityJournal680(g,run,initial='quests'){
    tile('街の探索記録','発見 '+j.found+'/'+j.total+' ／ 木札 '+j.tokens+'/3\n家具・景観 '+j.inspected+'件 ／ 区画 '+j.visited+'/25'+(j.tokenHint?'\n'+j.tokenHint:''),'medallion');
    if(!j.discoveries.length)tile('まだ発見はありません','街を自由に歩いてみよう。');for(const d of j.discoveries)tile(d.title,d.place,d.art);
   }else{
-   const map=el('div');map.innerHTML=cityMapMarkup649(run);const svg=map.querySelector('svg');if(svg)svg.style.cssText='display:block;width:100%;max-height:48vh;margin:auto;';content.append(map);
+   if(run.interiorId){
+    const choices=el('div',undefined,'display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px;');
+    for(const [label,whole] of [['現在の建物',false],['街全体',true]]){const b=el('button',label,'min-height:36px;font-size:12px;');b.type='button';b.dataset.cityMapScope682=whole?'overview':'room';b.setAttribute('aria-pressed',String(overview===whole));b.addEventListener('click',()=>{overview=whole;render();});choices.append(b);}content.append(choices);
+   }
+   const map=el('div');map.innerHTML=cityMapMarkup649(run,{overview,focus:mapFocus});const svg=map.querySelector('svg');if(svg)svg.style.cssText='display:block;width:100%;max-height:52vh;margin:auto;';content.append(map);
+   const destinations=cityQuestDestinations682(run);
+   if(destinations.length){
+    const list=el('div',undefined,'border-top:1px solid #80694488;padding-top:6px;');
+    const header=el('strong','次の目的地','font-size:14px;color:#f6d8a0;');list.append(header);
+    for(const d of destinations){
+     const b=el('button',(d.kind==='main'?'！ ':'● ')+d.title,'display:block;text-align:left;width:100%;min-height:36px;margin:4px 0;font-size:12px;');
+     b.type='button';b.dataset.cityQuestDestination682=d.id;b.setAttribute('aria-pressed',String(mapFocus===d.id));b.addEventListener('click',()=>{mapFocus=d.id;overview=!!run.interiorId&&d.room!==run.interiorId;render();panel.scrollTop=0;});list.append(b);
+    }
+    content.append(list);
+   }else content.append(el('p','現在、案内できるメイン・サブクエストはありません。','font-size:12px;color:#d0c1a5;'));
    tile('探索と施設','地面をタップして移動。入口に触れて入る。住民・家具をタップして調査。会話内タップで次へ、通常会話は外側タップでスキップ。\n工房：スロット解放・累進強化。両替所：通貨交換。宿屋・パン屋・酒場・雑貨屋・育て屋：旅支度。','ledger');
   }
  };
@@ -221,7 +246,7 @@ export function openCityDialogue657(g,{title,text,art677,action678,required679=f
 // Keep the game's Entity, Camera, tap/pan/pinch input, pathfinder and party renderer.
 // Only the town's terrain, interaction rules and room transitions differ.
 export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,updateTrail,drawParty,TILE,run,onResult,onPosition,blocked=()=>false}){
- g.chapterTwo=true;g.cityGround667=createCityGround667();g.world=run.world;g.player=new Entity(run.position.x,run.position.y);g.canvas=canvas;g.ctx=canvas.getContext('2d');g.camera=new Camera(canvas);g.running=true;g.paused=false;g.partyTrail=[];
+ g.chapterTwo=true;g.cityGround667=createCityGround667();g.world=run.world;g.cityQuestMarkers682=cityQuestMarkers682(run);g.cityReducedMotion682=Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);g.player=new Entity(run.position.x,run.position.y);g.canvas=canvas;g.ctx=canvas.getContext('2d');g.camera=new Camera(canvas);g.running=true;g.paused=false;g.partyTrail=[];
  const strip=document.createElement('style');strip.dataset.cityControlStrip652='';strip.textContent=CITY_CONTROL_STRIP652;canvas.closest('.explore-stage')?.append(strip);
  const focus=document.createElement('div');focus.className='city-focus677';focus.dataset.cityFocus677='';focus.hidden=true;canvas.closest('.explore-stage')?.append(focus);
  const setFocus=o=>{focus.textContent=o?(o.type==='door'?'入る：':o.type==='exit'?'':o.type==='fixture'||o.type==='inspect'?'調べる：':'')+(o.label??''):'';focus.hidden=!o;};
@@ -246,7 +271,9 @@ export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,upd
  function contact(o){
   if(busy()||!o||run.world!==g.world)return false;
   persist();const result=cityInteract649(run,o);if(!result.ok)return false;
-  target=null;setFocus(null);g.player.setPath([]);g.cityMiniLayer=null;onResult(result);return true;
+  target=null;setFocus(null);g.player.setPath([]);g.cityMiniLayer=null;
+  if(run.world===g.world){g.cityQuestMarkers682=cityQuestMarkers682(run);onPosition?.();}
+  onResult(result);return true;
  }
  g.chapterTwoTap=goal=>{
   if(busy())return;
@@ -368,6 +395,38 @@ export function cityPaintClock673(last,now){
  return now-last+.35>=interval?last+interval:null;
 }
 
+// Pure placement helper: map-space anchors become screen-space positions.
+// Main destinations stay visible at screen edges; subquests are shown only nearby.
+export function cityQuestScreenMarker682(marker,anchor,width,height,ratio=1){
+ const pad=17*ratio,x=anchor.x,y=anchor.y;
+ const off=x<pad||x>width-pad||y<pad||y>height-pad;
+ if(off&&marker.kind!=='main')return null;
+ if(!off)return {x,y,off:false,angle:0};
+ const cx=width/2,cy=height/2,dx=x-cx,dy=y-cy;
+ const t=Math.min(dx?Math.max(0,(width/2-pad)/Math.abs(dx)):Infinity,dy?Math.max(0,(height/2-pad)/Math.abs(dy)):Infinity,1);
+ return {x:cx+dx*t,y:cy+dy*t,off:true,angle:Math.atan2(dy,dx)};
+}
+function drawCityQuestMarkers682(g,p,s){
+ const c=g.ctx,ratio=Math.max(1,g.canvas.width/Math.max(1,g.canvas.clientWidth||g.canvas.width));
+ const pulse=g.cityReducedMotion682?.5:.5+.5*Math.sin(performance.now()*Math.PI*2/1350);
+ const markers=g.cityQuestMarkers682??[];
+ for(const marker of markers.slice().sort((a,b)=>(a.kind==='main')-(b.kind==='main'))){
+  const a=p(marker.x+.5,marker.y),main=marker.kind==='main',lift=marker.type==='npc'||marker.type==='gate'?s*.95:s*.35;
+  const v=cityQuestScreenMarker682(marker,{x:a.x,y:a.y-lift},g.canvas.width,g.canvas.height,ratio);if(!v)continue;
+  c.save();c.translate(v.x,v.y);
+  const radius=(main?10:4.5)*ratio;
+  if(main){
+   c.beginPath();c.arc(0,0,radius*(1.45+pulse*.35),0,Math.PI*2);c.fillStyle='rgba(255,63,57,'+(.18+pulse*.25)+')';c.fill();
+  }
+  c.beginPath();c.arc(0,0,radius,0,Math.PI*2);c.fillStyle=main?'#c9242b':'#258fdd';c.fill();c.lineWidth=1.5*ratio;c.strokeStyle='#fff0d3';c.stroke();
+  if(main){c.font='bold '+(15*ratio)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff7e7';c.fillText('!',0,1*ratio);}
+  if(v.off){
+   c.rotate(v.angle);c.beginPath();c.moveTo(radius+6*ratio,0);c.lineTo(radius+1*ratio,-4*ratio);c.lineTo(radius+1*ratio,4*ratio);c.closePath();c.fillStyle='#ff7067';c.fill();
+  }
+  c.restore();
+ }
+}
+
 export function drawCityField649(g,{TILE,drawParty}){
  const c=g.ctx,w=g.world,s=TILE*g.camera.z,p=(x,y)=>g.camera.world(x*TILE,y*TILE);
  c.imageSmoothingEnabled=false;rect(c,0,0,g.canvas.width,g.canvas.height,w.indoors?'#25221d':'#33382d');
@@ -379,7 +438,8 @@ export function drawCityField649(g,{TILE,drawParty}){
   if(entry.kind==='building')cityBuilding650(c,o,a,s);
   else if(!cityProp650(c,o,a,s))prop(c,o,a,s);
  });
- // Build677: no floating map labels. Selected names appear in the bottom subtitle; dialogue retains its speaker name.
+ // Build682: only active objectives get markers; ordinary NPC names remain hidden.
+ drawCityQuestMarkers682(g,p,s);
  const mini=document.getElementById('miniMap');
  if(mini&&!mini.hidden&&g.miniPaint!==false){const mc=mini.getContext('2d'),m=Math.min(mini.width/w.cols,mini.height/w.rows),ox=(mini.width-w.cols*m)/2,oy=(mini.height-w.rows*m)/2;
   if(!g.cityMiniLayer||g.cityMiniWorld673!==w||g.cityMiniLayer.width!==mini.width||g.cityMiniLayer.height!==mini.height){g.cityMiniWorld673=w;const layer=document.createElement('canvas');layer.width=mini.width;layer.height=mini.height;const lc=layer.getContext('2d');rect(lc,0,0,layer.width,layer.height,'#26382a');for(let y=0;y<w.rows;y++)for(let x=0;x<w.cols;x++)rect(lc,ox+x*m,oy+y*m,m,m,w.tiles[y][x]?'#544d40':w.terrain[y][x]==='grass'?'#63784a':'#b3a17e');g.cityMiniLayer=layer;}

@@ -1576,7 +1576,10 @@ function renderChapterThreeCity649(){
  const map=()=>{game?.saveChapterTwo?.();fieldModule.openCityJournal680(game,run,'map');};
  const onPosition=()=>{
   const card=document.querySelector('[data-ch2-help]'),small=card?.querySelectorAll('small')?.[1],bar=card?.querySelector('i em');
-  if(small)small.textContent=worldModule.cityDistrict649(run)+'・発見 '+run.visited.length+'/25区画 ／ 手帳';
+  if(small){
+   const destination=game?.cityQuestMarkers682?.find(m=>m.kind==='main');
+   small.textContent=worldModule.cityDistrict649(run)+'・発見 '+run.visited.length+'/25区画'+(destination?'\n！ '+(destination.viaExit?'外へ → ':'')+destination.title:'');
+  }
   if(bar)bar.style.width=(run.visited.length/25*100)+'%';
  };
  game={preview634:true,city649:true};

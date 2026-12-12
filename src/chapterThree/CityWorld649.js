@@ -422,12 +422,86 @@ export function cityJournal680(run){
  const discoveries=found.map(d=>({id:d.key,title:d.name,place:districts.get(d.district)?.name??'',art:({park_box:'leaf',plaza_bowl:'water',garden_tag:'flower',garden_cache:'medallion'})[d.key]??'ledger'}));
  return {road,active,complete,discoveries,found:found.length,total:allDiscoveries666.length,tokens:tokenCount666(run),tokenHint:tokenCount666(run)===3&&!foundDiscovery666(run,'garden_cache')?(run.cacheRevealed666?'南庭園の石箱を調べる':'石工オットに話す'):'',inspected:run.fixture677?.inspected?.length??0,visited:run.visited.length,entered:run.entered.length,bread:h.bread??0};
 }
+// Build682: navigation derived exclusively from the existing quest flags.
+// A destination names the real interaction object, not an invented map coordinate.
+export function cityQuestDestinations682(run){
+ const h=run.hospitality678??{},road=cityRoadPreparation680(run),out=[];
+ const add=(id,kind,title,target,room=null)=>out.push({id,kind,title,target,room});
+ const main=(title,target,room=null)=>add('main','main',title,target,room);
+ const side=(id,title,target,room=null)=>add(id,'side',title,target,room);
+ const guide=()=>main('旅人案内所・ミレイ','npc:inside:north_avenue','north_avenue');
+ if(h.prologue!=='started'&&h.prologue!=='complete')guide();
+ else if(road.rumors<5)main('酒場・街道情報 '+road.rumors+'/5','npc:inside:tavern','tavern');
+ else if(!road.ready)guide();
+ else if(!cityGuardianRecord681(run).cleared)main('西門・エルヴァード','gate:forest_road');
+ else {const v=road.routes.find(v=>!v.briefed);if(v)main(v.gate+'・守護者情報','gate:'+v.id);}
+ if(run.quest==='accepted')side('necklace','北西公園・木の根元','prop:park:root');
+ if(run.quest==='found')side('necklace','西住宅街・首飾りの持ち主','npc:residence_w');
+ if(run.delivery663==='carrying')side('delivery','東住宅街・届け先','npc:inside:residence_e','residence_e');
+ if(run.delivery663==='delivered')side('delivery','パン屋・報告','npc:inside:west_market','west_market');
+ if(run.rumor664==='heard')side('rumor','宿屋・宿帳','prop:inside:inn:guestbook','inn');
+ if(run.rumor664==='verified')side('rumor','酒場・証言の報告','npc:inside:tavern','tavern');
+ if(run.history665==='researching'){
+  const missing=missingHistory665(run);
+  if(!missing.length)side('history','教会・司祭へ報告','npc:inside:church','church');
+  else for(const [id,name] of missing){
+   const room=id.split(':')[2],target=id==='prop:inside:memorial:record'&&!run.archiveOpen?'prop:inside:memorial:portrait':id;
+   side('history',target===id?name:'旧記念館・額縁を調べる',target,room);
+  }
+ }
+ if(run.history665==='authorized')side('history','教会・母神像の台座','prop:inside:church:altar','church');
+ if(run.history665==='opened')side('history','教会・隠し区画の記録','prop:inside:church:prayer_record','church');
+ if(h.meal==='accepted')h.bread>0?side('meal','宿屋通り・ローザ','resident659:rosa'):side('meal','パン屋・旅のパン','npc:inside:west_market','west_market');
+ if(h.meal==='delivered')side('meal','酒場・昼食の報告','npc:inside:tavern','tavern');
+ for(const q of CITY_FIXTURE_QUESTS677)if(run.fixture677?.quests?.[q.id]==='found'){
+  const room=q.target.startsWith('npc:inside:')?q.target.split(':')[2]:null;
+  side(q.id,room?(CITY_INTERIORS648[room]?.name??'届け先')+'・届け物': '東商店街・ルカ',q.target,room);
+ }
+ if(tokenCount666(run)===3&&!foundDiscovery666(run,'garden_cache'))run.cacheRevealed666?side('tokens','南庭園・石箱','discovery666:garden_cache'):side('tokens','石工オット','resident659:otto');
+ return out;
+}
+export function cityQuestMarkers682(run,{overview=false}={}){
+ const w=overview?run.exterior:run.world,room=overview?null:run.interiorId,groups=new Map();
+ for(const q of cityQuestDestinations682(run)){
+  const target=room?(q.room===room?q.target:'exit:'+room):q.room?'door:'+q.room:q.target;
+  const o=w.objects.find(v=>v.id===target);if(!o)continue;
+  const k=target,prior=groups.get(k);
+  if(prior){prior.quests.push(q.id);prior.titles.push(q.title);continue;}
+  groups.set(k,{...q,objectId:o.id,x:o.x,y:o.y,type:o.type,quests:[q.id],titles:[q.title],viaExit:o.type==='exit',viaDoor:o.type==='door'});
+ }
+ return [...groups.values()];
+}
 export function cityProfile649(run){
  return {run,chapterLabel:'第3章・GM',districtCount:25,area:()=>({name:'中央都市アウレシア'}),rooms:()=>[{name:cityDistrict649(run)},{name:cityDistrict649(run)}],theme:()=>worldTheme,objective:()=>({title:'冒険手帳',detail:cityRoadPreparation680(run).next,seals:2}),progress:()=>run.visited.length/25*100};
 }
-export function cityMapMarkup649(run){
- const w=run.world,scale=4;const tiles=[];
- for(let y=0;y<w.rows;y++)for(let x=0;x<w.cols;x++){const t=w.terrain[y][x];tiles.push('<rect x="'+(x*scale)+'" y="'+(y*scale)+'" width="4" height="4" fill="'+(w.tiles[y][x]?'#544d40':t==='grass'?'#516346':t==='wood'?'#ac8255':'#b1a180')+'"/>')}
- const marks=w.objects.filter(o=>['door','exit','gate'].includes(o.type)).map(o=>'<circle cx="'+(o.x*scale+2)+'" cy="'+(o.y*scale+2)+'" r="2.7" fill="#f2d583"/>');
- return '<div class="chapter-two-map-dialog"><svg viewBox="0 0 '+w.cols*scale+' '+w.rows*scale+'" role="img" aria-label="都市の地図">'+tiles.join('')+marks.join('')+'<circle cx="'+(run.position.x*scale+2)+'" cy="'+(run.position.y*scale+2)+'" r="4" fill="#78f8a6" stroke="#fff"/></svg><p>緑の丸：現在地 ／ 金の丸：入口・街道</p></div>';
+const shortFacility682={north_avenue:'案内所',south_avenue:'衛兵詰所',accessory:'アクセ屋',exchange:'両替所',west_market:'パン屋',east_market:'雑貨屋',residence_w:'西民家',residence_e:'東民家',memorial:'記念館'};
+const mapEscape682=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+export function cityMapMarkup649(run,{overview=false,focus=null}={}){
+ const w=overview?run.exterior:run.world,scale=4,tiles=[],labels=[],room=overview?null:run.interiorId;
+ // Compress adjacent identical ground tiles into runs (no new images).
+ for(let y=0;y<w.rows;y++){
+  const color=x=>w.tiles[y][x]?'#544d40':w.terrain[y][x]==='grass'||w.terrain[y][x]==='garden'?'#516346':w.terrain[y][x]==='wood'?'#ac8255':'#b1a180';
+  for(let x=0;x<w.cols;){const fill=color(x);let end=x+1;while(end<w.cols&&color(end)===fill)end++;tiles.push('<rect x="'+(x*scale)+'" y="'+(y*scale)+'" width="'+((end-x)*scale)+'" height="4" fill="'+fill+'"/>');x=end;}
+ }
+ if(!room){
+  for(const b of w.buildings.filter(b=>b.door)){
+   const x=(b.x+b.w/2)*scale,y=(b.y+b.h/2)*scale;
+   labels.push('<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="bold" fill="#fff5d9" stroke="#201b14" stroke-width="2.4" paint-order="stroke" data-city-facility682="'+b.id+'">'+mapEscape682(shortFacility682[b.id]??b.label)+'</text>');
+  }
+  for(const o of w.objects.filter(o=>o.type==='gate')){
+   const x=clamp(o.x*scale+2,15,w.cols*scale-15),y=clamp(o.y*scale+(o.y<2?11:-5),10,w.rows*scale-4);
+   labels.push('<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="8" font-weight="bold" fill="#fff5d9" stroke="#201b14" stroke-width="2" paint-order="stroke">'+mapEscape682(districts.get(o.district)?.name??'門')+'</text>');
+  }
+ }else{
+  const o=w.objects.find(o=>o.type==='npc'&&o.id==='npc:inside:'+room);if(o)labels.push('<text x="'+(o.x*scale+2)+'" y="'+Math.max(3,o.y*scale-5)+'" font-size="3.6" text-anchor="middle" fill="#fff5d9" stroke="#201b14" stroke-width="1" paint-order="stroke">'+mapEscape682(o.label)+'</text>');
+ }
+ const entrances=w.objects.filter(o=>['door','exit','gate'].includes(o.type)).map(o=>'<circle cx="'+(o.x*scale+2)+'" cy="'+(o.y*scale+2)+'" r="'+(room?1.5:2.5)+'" fill="#f2d583"/>');
+ const p=overview&&run.interiorId?run.returnPoint:run.position;
+ const here=p?'<circle cx="'+(p.x*scale+2)+'" cy="'+(p.y*scale+2)+'" r="'+(room?2:3.5)+'" fill="#78f8a6" stroke="#fff" stroke-width="'+(room?.5:1)+'"/>':'';
+ const markers=cityQuestMarkers682(run,{overview}).slice().sort((a,b)=>(a.kind==='main')-(b.kind==='main')).map(o=>{
+  const x=o.x*scale+2,y=o.y*scale+2,m=o.kind==='main',r=room?(m?3:1.7):(m?6:3),selected=focus&&o.quests.includes(focus);
+  return '<g data-city-map-marker682="'+o.kind+'" data-city-marker-object682="'+mapEscape682(o.objectId)+'" transform="translate('+x+' '+y+')"><title>'+mapEscape682(o.titles.join('／'))+'</title>'+(selected?'<circle r="'+(r*2.3)+'" fill="none" stroke="#fff2aa" stroke-width="'+(room?.6:1.4)+'" stroke-dasharray="2 1"/>':'')+(m?'<circle class="city-main-pulse682" r="'+(r*1.7)+'" fill="#ff4545" opacity=".36"/>':'')+'<circle r="'+r+'" fill="'+(m?'#e63232':'#42adff')+'" stroke="#fff" stroke-width="'+(room?.65:1.1)+'"/>'+(m?'<text y="'+(r*.57)+'" text-anchor="middle" font-size="'+(r*1.65)+'" font-weight="bold" fill="#fff">!</text>':'')+'</g>';
+ });
+ const title=room?CITY_INTERIORS648[room].name:'中央都市アウレシア';
+ return '<div class="chapter-two-map-dialog"><p style="margin:3px 0;color:#f0d3a0;font-weight:bold">'+mapEscape682(title)+'</p><svg viewBox="0 0 '+w.cols*scale+' '+w.rows*scale+'" role="img" aria-label="'+mapEscape682(title)+'の地図" style="background:#28251d;border:1px solid #8a7650;border-radius:4px">'+tiles.join('')+entrances.join('')+labels.join('')+here+markers.join('')+'</svg><p style="font-size:11px;line-height:1.6;margin:5px 0"><b style="color:#ff7770">●！ メイン</b>　<b style="color:#64b9ff">● サブ</b>　<b style="color:#78f8a6">● 現在地</b>　<span style="color:#f2d583">● 入口</span></p></div>';
 }

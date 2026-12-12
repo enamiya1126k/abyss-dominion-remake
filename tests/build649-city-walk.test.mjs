@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {cityCanvasSize652,cityNavInset653,cityCanvasClip657,splitCityDialogue657,openCityDialogue657,installCityLayout657,citySceneCache673,cityVisibleScene673,cityDrawOrdered673,cityPaintClock673,cityInitialZoom675} from '../src/chapterThree/CityField649.js';
+import {cityCanvasSize652,cityNavInset653,cityCanvasClip657,splitCityDialogue657,openCityDialogue657,installCityLayout657,citySceneCache673,cityVisibleScene673,cityDrawOrdered673,cityPaintClock673,cityQuestScreenMarker682,cityInitialZoom675} from '../src/chapterThree/CityField649.js';
 import {createCityExterior649,createCityRun649,cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityMapMarkup649} from '../src/chapterThree/CityWorld649.js';
 const reach=(w,start)=>{
  const seen=new Set([start.x+','+start.y]),q=[start];
@@ -149,4 +149,11 @@ test('Build679 backdrop tap skips normal conversation but never required text, w
  const panel=stage.children[0],advance=panel.children[1],guard=stage.children.find(n=>n.dataset.cityDialogueBackdrop679!==undefined);
  assert.equal(panel.children.length,2);guard.handlers.pointerdown(pointer);guard.handlers.pointerup(pointer);guard.handlers.click({preventDefault(){},stopPropagation(){}});doc.handlers.keydown({key:'Escape',preventDefault(){},stopPropagation(){}});assert.ok(g.paused);assert.equal(advance.children[0].textContent,'一行目');
  advance.handlers.click();assert.equal(advance.children[0].textContent,'二行目');advance.handlers.click();assert.equal(g.paused,false);assert.equal(stage.children.length,0);
+});
+
+test('Build682: field marker stays on screen for a distant main destination, but not distant side quests',()=>{
+ const main={kind:'main'},side={kind:'side'};
+ assert.deepEqual(cityQuestScreenMarker682(main,{x:150,y:130},300,400),{x:150,y:130,off:false,angle:0});
+ const off=cityQuestScreenMarker682(main,{x:600,y:-250},300,400);assert.ok(off.off&&off.x<=283&&off.y>=17);
+ assert.equal(cityQuestScreenMarker682(side,{x:600,y:-250},300,400),null);
 });
