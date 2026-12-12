@@ -1,8 +1,10 @@
 // The only consumers are the authenticated GM forest guardian trial.
 // No ordinary enemy, catalog record, save schema or combat formula is altered.
-export const ELVARD_FRAMES681=Object.freeze(['idle1','attack','slash','cast','damage','special','break','down']);
-export const elvardFrameUrl681=frame=>'assets/chapter-three/guardians681/elvard-'+(ELVARD_FRAMES681.includes(frame)?frame:'idle1')+'.webp?v=3.1.352-build681';
-export const ELVARD_RULES681=Object.freeze({fireHits:3,fireBonus:.20,armor:.45,finalArmor:.20,breakBonus:.30,breakRounds:2});
+export const ELVARD_NATIVE_FRAMES683=Object.freeze(['idle1','idle2','idle3','walk1','walk2','attack','damage','down']);
+export const ELVARD_FRAMES681=Object.freeze([...ELVARD_NATIVE_FRAMES683,'slash','cast','special','break']);
+export const ELVARD_IDLE683=Object.freeze(['idle1','idle2','idle3','idle2']);
+export const elvardFrameUrl681=frame=>'assets/chapter-three/guardians681/elvard-'+(ELVARD_FRAMES681.includes(frame)?frame:'idle1')+'.webp?v=3.1.354-build683';
+export const ELVARD_RULES681=Object.freeze({fireHits:3,fireBonus:.35,armor:.60,finalArmor:.35,breakBonus:.60,breakRounds:2,armorHitCap:.12,finalHitCap:.18,breakHitCap:.30,invinciblePierce:.35});
 export function isElvardTrial681(b,e){return Boolean(b?.specialBattleType==='practice450'&&b.cityGuardianTicket681?.guardianId==='elvard'&&e?.cityGuardian681==='elvard'&&b.enemies?.includes(e));}
 const turnOf=b=>Math.max(1,Math.floor(Number(b.turn)||1));
 const hpRate=e=>Math.max(0,Math.min(1,e.hp/Math.max(1,e.maxHp)));
@@ -23,17 +25,18 @@ export function elvardIncoming681(b,e,amount,{sourceId,element,log=()=>{}}={}){
   if(!m.fireSources.includes(sourceId)){
    m.fireSources.push(sourceId);m.char++;
    log('樹皮炭化 '+m.char+'/'+ELVARD_RULES681.fireHits);
-   if(m.char>=ELVARD_RULES681.fireHits){m.char=0;m.breakUntil=turn+ELVARD_RULES681.breakRounds-1;log('樹皮装甲ブレイク！ 再生停止・被ダメージ30%増加。');}
+   if(m.char>=ELVARD_RULES681.fireHits){m.char=0;m.breakUntil=turn+ELVARD_RULES681.breakRounds-1;log('樹皮装甲ブレイク！ 再生停止・被ダメージ60%増加。');}
   }
  }
  const broken=elvardBroken681(b,e),renew=m.renewUntil>=turn,armor=phase===3?ELVARD_RULES681.finalArmor:ELVARD_RULES681.armor;
  const factor=(fire?1+ELVARD_RULES681.fireBonus:1)*(broken?1+ELVARD_RULES681.breakBonus:1-Math.max(0,armor-(renew?.15:0)))*(renew?1.15:1);
- return Math.max(1,Math.floor(amount*factor));
+ const cap=broken?ELVARD_RULES681.breakHitCap:phase===3?ELVARD_RULES681.finalHitCap:ELVARD_RULES681.armorHitCap;
+ return Math.max(1,Math.min(Math.floor(e.maxHp*cap),Math.floor(amount*factor)));
 }
 export function elvardRegen681(b,e,poisoned){
  if(!isElvardTrial681(b,e)||e.hp<=0||elvardBroken681(b,e))return 0;
  const phase=elvardPhase681(b,e),n=Math.max(0,Math.min(4,Math.floor(Number(poisoned)||0)));
- return phase===3?.01+.01*n:.03+.02*n;
+ return phase===3?.01+.01*n:.04+.02*n;
 }
 export function elvardChooseAction681(b,e){
  if(!isElvardTrial681(b,e))return null;
@@ -56,6 +59,12 @@ export function elvardCommitAction681(b,e,info){
  if(id==='rebirth')m.finalUsed=true;
  e.elvardPose681=({root:'attack',garden:'slash',renew:'cast',judgment:'special',rebirth:'special'})[id]??'attack';
  return e.elvardPose681;
+}
+// Only this new guardian's attacks can partly penetrate the chapter-I/II immunity.
+export function elvardOffense683(b,e,invincible=false){
+ if(!isElvardTrial681(b,e))return invincible?0:1;
+ const phase=elvardPhase681(b,e),factor=phase===3?1.4:phase===2?1.2:1;
+ return factor*(invincible?ELVARD_RULES681.invinciblePierce:1);
 }
 export function elvardSubtitle681(b,e){
  if(!isElvardTrial681(b,e))return null;
