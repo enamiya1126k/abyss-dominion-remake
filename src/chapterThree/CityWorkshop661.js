@@ -20,8 +20,39 @@ function owned(s,b,slot,id){
  const matches=s.equipment.filter(i=>i?.id===id),i=matches.length===1?matches[0]:null;
  return i&&typeof i.id==='string'&&i.slot===slot&&Array.isArray(i.affixes)&&!b.state.equipment?.some(x=>x===i||x?.affixes===i.affixes)?i:null;
 }
-// Unlock: random normal affix at its original minimum. Upgrade: +1 point up to native maximum.
-const expensive679=new Set(['critRate','evasion','damageReduction','mpCostReduction','lifeSteal','regen','captureRate','dropRate','startMp','statusChance']);
+// GM-only progressive upgrade: +1 point per purchase; random generation retains its native ranges.
+const expensive679=new Set(['critRate','evasion','damageReduction','mpCostReduction','lifeSteal','regen','captureRate','dropRate','startMp','statusChance','guardPower','unyielding','arcaneEcho','treasureSense']);
+// Existing battle/party caps remain unchanged. Values with no existing
+// relevant combat ceiling have no workshop ceiling (apart from integer safety).
+export const CITY_WORKSHOP_EFFECT_CAPS679=Object.freeze({
+ critRate:95,evasion:75,damageReduction:75,mpCostReduction:50,lifeSteal:30,regen:20,
+ unyielding:60,arcaneEcho:60,startMp:60,statusChance:100,captureRate:50,guardPower:100,
+ critDamage:150,execution:100,healPower:150,dotDamage:150,counterDamage:150,
+ expGain:200,abyssGrowth:200,goldGain:300,dropRate:200,treasureSense:200
+});
+// Exact ceil(base * 1.3^n), avoiding floating-point rounding and huge integers.
+export function cityWorkshopUpgradeCost679(def,count){
+ if(!def||!Number.isSafeInteger(count)||count<0||count>150)return null;
+ const base=expensive679.has(def.id)||def.legendaryOnly?30n:10n;
+ const denominator=10n**BigInt(count),numerator=base*13n**BigInt(count);
+ const amount=(numerator+denominator-1n)/denominator;
+ return amount>BigInt(Number.MAX_SAFE_INTEGER)?null:Number(amount);
+}
+// Retain a high-water count both for the effect identity and physical slot.
+// Existing rerolls can replace the affix object; neither reroll nor equip/unequip
+// must reset previously paid progression. The ledger lives only in the GM run.
+function upgradeHistory679(r,i,affixId){
+ const index=i.affixes.findIndex(a=>a.id===affixId),ledger=r.workshopUpgrade679??[];
+ if(index<0||!Array.isArray(ledger))return null;
+ const relevant=ledger.filter(x=>x?.itemId===i.id&&(x.index===index||x.affixId===affixId));
+ if(relevant.some(x=>!valid(x.count)))return null;
+ return {index,count:relevant.reduce((n,x)=>Math.max(n,x.count),0)};
+}
+function upgradeLimit679(d){return CITY_WORKSHOP_EFFECT_CAPS679[d.id]??null;}
+function recordUpgrade679(r,i,affixId,index,count){
+ const ledger=r.workshopUpgrade679??[];
+ r.workshopUpgrade679=[...ledger.filter(x=>!(x.itemId===i.id&&x.index===index&&x.affixId===affixId)),{itemId:i.id,index,affixId,count}];
+}
 function eligible679(i,slot){
  return AFFIX_DEFINITIONS.filter(d=>d.slots.includes(slot)&&!d.legendaryOnly&&!i.affixes.some(a=>a.id===d.id));
 }
@@ -32,14 +63,17 @@ export function cityWorkshopOptions661(s,r,b,slot,id){
  return i.affixes.flatMap(a=>{
   const d=AFFIX_DEFINITIONS.find(d=>d.id===a.id&&d.slots.includes(slot));
   if(!d||!Number.isSafeInteger(a.value)||a.value<d.min||i.affixes.filter(v=>v.id===a.id).length!==1)return [];
-  return [{id:a.id,value:a.value,max:d.max,capped:a.value>=d.max,label:formatAffix(a)}];
+  const h=upgradeHistory679(r,i,a.id),max=upgradeLimit679(d);
+  if(!h)return [];
+  const cost=cityWorkshopUpgradeCost679(d,h.count);
+  return [{id:a.id,value:a.value,max,capped:(max!==null&&a.value>=max)||cost===null,count:h.count,cost,label:formatAffix(a)}];
  });
 }
 export function cityWorkshopQuote661(s,r,b,{slot,itemId,action,affixId}={}){
  if(!cityWorkshopAllowed661(s,r,b,slot))return fail('locked','この工房はGM都市試遊専用です。');
  const i=owned(s,b,slot,itemId);
  if(!i||i.affixes.length>4||i.affixes.some(a=>!a||typeof a.id!=='string')||new Set(i.affixes.map(a=>a.id)).size!==i.affixes.length)return fail('item','対象の装備を確認できません。');
- let cost,affix,candidates=[],before=i.affixes.length,after=before,previous=null,maximum=null;
+ let cost,affix,candidates=[],before=i.affixes.length,after=before,previous=null,maximum=null,progress=null,nextCost=null;
  if(action==='unlock'){
   if(affixId)return fail('affix','新しい追加効果は選択できません。');
   if(before>=4)return fail('full','この装備は最大4枠です。');
@@ -49,15 +83,22 @@ export function cityWorkshopQuote661(s,r,b,{slot,itemId,action,affixId}={}){
  }else if(action==='upgrade'){
   const a=i.affixes.find(a=>a.id===affixId),d=AFFIX_DEFINITIONS.find(d=>d.id===affixId&&d.slots.includes(slot));
   if(!a||!d||!Number.isSafeInteger(a.value)||a.value<d.min)return fail('affix','現在の追加効果を選んでください。');
-  if(a.value>=d.max)return fail('max','この効果は上限に達しています。');
-  previous={...a};maximum=d.max;affix={...a,value:a.value+1};
-  cost={crystals:expensive679.has(d.id)||d.legendaryOnly?30:10};
+  maximum=upgradeLimit679(d);
+  if(maximum!==null&&a.value>=maximum)return fail('max','既存の戦闘・報酬計算での有効上限に達しています。');
+  if(!Number.isSafeInteger(a.value+1))return fail('overflow','安全に扱える数値の範囲を超えます。');
+  progress=upgradeHistory679(r,i,affixId);
+  if(!progress)return fail('progress','強化履歴を確認できません。');
+  const crystals=cityWorkshopUpgradeCost679(d,progress.count);
+  if(crystals===null)return fail('overflow','必要な魔晶石が安全に扱える数値の範囲を超えます。');
+  nextCost=cityWorkshopUpgradeCost679(d,progress.count+1);
+  previous={...a};affix={...a,value:a.value+1};
+  cost={crystals};
  }else return fail('action','加工方法を選択してください。');
  const funds=balance(s);
  if(!Object.values(funds).every(valid))return fail('balance','所持資産を確認できません。');
  const lacking=Object.keys(cost).filter(k=>funds[k]<cost[k]);
- const signature=JSON.stringify([slot,itemId,action,affixId??null,i.affixes,affix??null,candidates,cost,funds]);
- return {ok:true,slot,itemId,action,affixId,affix,previous,maximum,candidates,cost,balance:funds,affordable:!lacking.length,lacking,signature,before,after};
+ const signature=JSON.stringify([slot,itemId,action,affixId??null,i.affixes,affix??null,candidates,cost,funds,progress]);
+ return {ok:true,slot,itemId,action,affixId,affix,previous,maximum,progress,nextCost,candidates,cost,balance:funds,affordable:!lacking.length,lacking,signature,before,after};
 }
 export function cityWorkshopApply661(s,r,b,request,signature){
  const q=cityWorkshopQuote661(s,r,b,request);
@@ -68,6 +109,7 @@ export function cityWorkshopApply661(s,r,b,request,signature){
  const affix=q.action==='unlock'?q.candidates[Math.floor(Math.random()*q.candidates.length)]:q.affix;
  if(!affix)return fail('affix','加工できませんでした。');
  i.affixes=q.action==='unlock'?[...i.affixes,{...affix}]:i.affixes.map(a=>a.id===q.affixId?{...affix}:a);
+ if(q.action==='upgrade')recordUpgrade679(r,i,q.affixId,q.progress.index,q.progress.count+1);
  if(q.cost.gold)s.player.gold-=q.cost.gold;
  if(q.cost.crystals)s.player.crystals-=q.cost.crystals;
  if(q.cost.abyssKeys)s.inventory.abyssKeys=(s.inventory.abyssKeys??0)-q.cost.abyssKeys;
@@ -82,7 +124,7 @@ export function openCityWorkshop661(g,{state,run,boot,slot,onClose=()=>{}}={}){
  const panel=el('section',undefined,'padding:14px!important;max-height:calc(100% - 12px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;line-height:1.45;');
  panel.className='city-dialogue657 city-workshop661';panel.dataset.cityWorkshop661='';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',plans[slot].name);
  const title=el('h2',plans[slot].name,'margin:0 45px 6px 0;font:700 18px serif;color:#f6d8a0;'),exit=el('button','×');exit.className='city-dialogue657-close';exit.type='button';exit.setAttribute('aria-label','工房を閉じる');
- const desc=el('p',plans[slot].desc+' 最大4枠。新規効果はランダム。既存効果は上限まで1%ずつ強化できます。','font-size:12px;margin:4px 0;color:#dfd0b5;');
+ const desc=el('p',plans[slot].desc+' 最大4枠。新規効果はランダム。既存効果を1%ずつ強化し、料金は強化ごとに1.3倍（切り上げ）。','font-size:12px;margin:4px 0;color:#dfd0b5;');
  const notice=el('p','GM試遊専用・仮の加工料金。本編には保存されません。','font-size:11px;margin:4px 0 10px;color:#c9ae80;');
  const equipmentLabel=el('label','加工する装備'),equipment=el('select'),modeLabel=el('label','加工方法'),mode=el('select'),affixLabel=el('label','強化する追加効果'),affix=el('select');
  equipment.dataset.cityWorkshopEquipment661='';mode.dataset.cityWorkshopMode679='';affix.dataset.cityWorkshopAffix661='';
@@ -108,19 +150,19 @@ export function openCityWorkshop661(g,{state,run,boot,slot,onClose=()=>{}}={}){
  function renderQuote(){
   const q=cityWorkshopQuote661(state,run,boot,pick());cost.textContent='';confirm.disabled=!q.ok||!q.affordable;
   if(!q.ok){status.textContent=q.message;return;}
-  cost.textContent=(q.action==='unlock'?'加工後 '+q.after+'/4枠 ／ 効果はランダム（通常・最低値）':formatAffix(q.previous)+' → '+formatAffix(q.affix)+'（上限 '+q.maximum+'%）')+'\n'+Object.keys(q.cost).map(k=>labels[k]+' '+money(k,q.cost[k])+' ／ 所持 '+money(k,q.balance[k])).join('\n');
+  cost.textContent=(q.action==='unlock'?'加工後 '+q.after+'/4枠 ／ 効果はランダム（通常・最低値）':formatAffix(q.previous)+' → '+formatAffix(q.affix)+' ／ 強化 '+q.progress.count+' → '+(q.progress.count+1)+' 回'+(q.maximum===null?' ／ 工房上限なし':' ／ 戦闘・報酬の合算上限 '+q.maximum+'%')+(q.nextCost===null?'':(q.maximum!==null&&q.affix.value>=q.maximum?'':'\n次回の料金 魔晶石 '+money('crystals',q.nextCost))))+'\n'+Object.keys(q.cost).map(k=>labels[k]+' '+money(k,q.cost[k])+' ／ 所持 '+money(k,q.balance[k])).join('\n');
   status.textContent=q.affordable?'内容を確認してから確定してください。':'不足：'+q.lacking.map(k=>labels[k]).join('、');
  }
  function refreshOptions(){
   const keep=affix.value;
   affix.replaceChildren();option(affix,'','強化する効果を選択');
   const choices=cityWorkshopOptions661(state,run,boot,slot,equipment.value);
-  for(const a of choices)option(affix,a.id,a.label+(a.capped?' ／ MAX':' ／ 上限 '+a.max+'%'));
+  for(const a of choices)option(affix,a.id,a.label+(a.capped?' ／ 上限':' ／ 強化'+a.count+'回・魔晶石 '+money('crystals',a.cost)));
   if(choices.some(a=>a.id===keep))affix.value=keep;else if(choices.length)affix.value=(choices.find(a=>!a.capped)??choices[0]).id;
   const i=state.equipment.find(i=>i.id===equipment.value&&i.slot===slot);
   if(i?.affixes?.length===0)mode.value='unlock';else if(i?.affixes?.length>=4)mode.value='upgrade';
   current.replaceChildren();current.append(el('strong','現在の追加効果 '+(i?.affixes?.length??0)+'/4'));
-  for(let k=0;k<4;k++){const a=i?.affixes?.[k];current.append(el('div',(k+1)+'. '+(a?formatAffix(a)+(a.locked?' ／固定':''):'未解放'),'color:'+(a?'#eee1c7':'#a59b8a')));}
+  for(let k=0;k<4;k++){const a=i?.affixes?.[k];current.append(el('div',(k+1)+'. '+(a?formatAffix(a)+(a.locked?' ／固定':'')+((choices.find(v=>v.id===a.id)?.count??0)>0?' ／ 強化 '+choices.find(v=>v.id===a.id).count+'回':''):'未解放'),'color:'+(a?'#eee1c7':'#a59b8a')));}
   reset();renderQuote();
  }
  function close(restore=true){
