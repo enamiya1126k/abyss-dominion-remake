@@ -1,0 +1,57 @@
+name: Build676 read-only WebP candidate audit
+on:
+  push:
+    branches: [build676-webp-audit]
+    paths:
+      - 'tools/build676/audit_webp.py'
+      - '.github/workflows/build676-webp-audit.yml'
+permissions:
+  contents: read
+concurrency:
+  group: build676-webp-audit
+  cancel-in-progress: false
+jobs:
+  measure:
+    if: github.repository == 'enamiya1126k/abyss-dominion-remake' && github.ref == 'refs/heads/build676-webp-audit'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /assets/**
+            /src/**
+            /*.html
+            /world-raid-offline674-assets.json
+            /tools/build676/**
+            /docs/build676/**
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - name: Compare actual PNGs with exact lossless WebP candidates
+        run: python tools/build676/audit_webp.py --seconds 1800 --workers 4
+      - name: Preserve report
+        uses: actions/upload-artifact@v4
+        with:
+          name: build676-webp-audit
+          path: docs/build676/webp-audit.json
+          retention-days: 30
+      - name: Record report only in audit branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/build676-webp-audit"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          git diff --exit-code
+          git add -- docs/build676/webp-audit.json
+          test "$(git diff --cached --name-only)" = "docs/build676/webp-audit.json"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Build676: record exact lossless WebP candidate measurements'
+          git push origin HEAD:refs/heads/build676-webp-audit
