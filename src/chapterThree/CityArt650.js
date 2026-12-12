@@ -270,6 +270,28 @@ function drawCityDetailGround672(c,img,w,t,wx,wy,x,y,s){
  return true;
 }
 
+// Build675: subtle, walkable inlaid paving within the existing plaza.
+// Rendering only; fixed world-coordinate pattern is baked into terrain chunks.
+export function cityPlazaAccent675(w,t,x,y){
+ if(w.indoors||t!=='plaza')return null;
+ if(x<29||x>43||y<28||y>42)return null;
+ if(x===29||x===43||y===28||y===42)return 'outer';
+ if(x>=31&&x<=39&&y>=29&&y<=34&&(x===31||x===39||y===29||y===34))return 'fountain';
+ const radius=Math.abs(x-36)+Math.abs(y-38);
+ if(radius===3)return 'diamond';
+ if(radius===0)return 'center';
+ return null;
+}
+function drawCityPlazaAccent675(c,w,t,wx,wy,x,y,s){
+ const kind=cityPlazaAccent675(w,t,wx,wy);if(!kind)return;
+ if(kind==='outer'){fill(c,x,y,s,s,'rgba(108,89,59,.19)');return;}
+ if(kind==='fountain'){fill(c,x,y,s,s,'rgba(81,101,105,.20)');return;}
+ if(kind==='diamond'){fill(c,x,y,s,s,'rgba(128,104,67,.17)');return;}
+ const a=Math.max(1,Math.floor(s*.17)),b=Math.max(1,Math.floor(s*.65));
+ fill(c,x+a,y+a,b,b,'rgba(125,101,64,.24)');
+ fill(c,x+Math.floor(s*.37),y+Math.floor(s*.37),Math.max(1,Math.floor(s*.26)),Math.max(1,Math.floor(s*.26)),'rgba(223,193,128,.48)');
+}
+
 export function drawCityGround667(c,w,p,s,{minX,minY,maxX,maxY},cache){
  const size=GROUND_CHUNK667,x0=Math.floor(minX/size),y0=Math.floor(minY/size),x1=Math.floor(maxX/size),y1=Math.floor(maxY/size);
  const visible=(x1-x0+1)*(y1-y0+1),source=s>=24&&visible<=32?32:16,limit=source===32?32:81;
@@ -289,6 +311,7 @@ export function drawCityGround667(c,w,p,s,{minX,minY,maxX,maxY},cache){
    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
     const tx=wx+x,ty=wy+y,t=cityGroundTerrain668(w,tx,ty),room=w.interiorId??null;
     if(!drawCityDetailGround672(q,detailAtlas,w,t,tx,ty,x*source,y*source,source)&&!drawCityTexture669(q,terrainAtlas,t,tx,ty,x*source,y*source,source,room))cityTile650(q,t,x*source,y*source,source,tx,ty,room);
+    drawCityPlazaAccent675(q,w,t,tx,ty,x*source,y*source,source);
    }
    if(!w.indoors)for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
     const tx=wx+x,ty=wy+y;if(!grass(cityGroundTerrain668(w,tx,ty)))continue;
@@ -757,7 +780,59 @@ function drawCityNPC671(c,o,p,s){
  return true;
 }
 
+// Build675: small, bottom-aligned investigation artwork. Existing object
+// records remain the sole source of visibility and interaction. No new markers.
+export const CITY_INSPECT_ATLASES675=Object.freeze(['props-0','props-1','props-2']);
+const CITY_INSPECT_SLOTS675=Object.freeze({
+ stone:[0,1.15],altar:[0,.98],root:[1,1.24],plaza_bowl:[2,1.12],
+ road_sign:[3,1.22],garden_tag:[3,.82],park_box:[4,.9],garden_cache:[5,.98],
+ offering:[6,.92],painting:[7,1.18],portrait:[7,1.08],notice:[8,1.2],rates:[8,1.2],
+ chronicle:[9,1.02],shelf:[9,.92],guestbook:[9,1.02],prayer_record:[9,.94],
+ record:[10,1.18],training:[11,1.23]
+});
+const CITY_INSPECT_EXISTING675=Object.freeze({
+ grave:['gravestone',1.14],forge:['forge',1.12],armor_rack:['armorrack',1.12],
+ display:['jewelcase',1.12],oven:['oven',1.12],cargo:['crates',1.06]
+});
+const cityInspectImages675=new Map();
+export function cityInspectSpec675(o){
+ if(o?.type!=='inspect')return null;
+ if(Object.hasOwn(CITY_INSPECT_SLOTS675,o.kind)){
+  const [slot,size]=CITY_INSPECT_SLOTS675[o.kind];
+  return {source:'new',atlas:CITY_INSPECT_ATLASES675[Math.floor(slot/4)],rect:[slot%4*40,0,40,40],size,slot};
+ }
+ if(Object.hasOwn(CITY_INSPECT_EXISTING675,o.kind)){
+  const [kind,size]=CITY_INSPECT_EXISTING675[o.kind],spec=CITY_DETAIL_SPECS672[kind];
+  return {source:'detail',atlas:spec.atlas,rect:spec.rect,size};
+ }
+ // These are actual ground details, not another full-size object.
+ return null;
+}
+function cityInspectImage675(atlas){
+ if(typeof Image!=='function'||!CITY_INSPECT_ATLASES675.includes(atlas))return null;
+ if(!cityInspectImages675.has(atlas)){
+  const img=new Image();img.decoding='async';cityInspectImages675.set(atlas,img);
+  img.src=new URL('../../assets/chapter-three/aurecia675/'+atlas+'.webp',import.meta.url).href;
+ }
+ const img=cityInspectImages675.get(atlas);
+ return img.complete&&img.naturalWidth===160&&img.naturalHeight===40?img:null;
+}
+export function cityInspectRect675(o,p,s){
+ const spec=cityInspectSpec675(o);if(!spec||!(s>0))return null;
+ const [, ,iw,ih]=spec.rect,ratio=iw/ih,max=spec.size*s;
+ const w=Math.min(max,max*ratio),h=w/ratio;
+ return {x:p.x+s*.5-w/2,y:p.y+s*.93-h,w,h};
+}
+function drawCityInspect675(c,o,p,s){
+ const spec=cityInspectSpec675(o);if(!spec)return false;
+ const img=spec.source==='detail'?cityDetailImage672(spec.atlas):cityInspectImage675(spec.atlas);
+ if(!img)return false;
+ const r=cityInspectRect675(o,p,s);
+ c.imageSmoothingEnabled=false;c.drawImage(img,...spec.rect,r.x,r.y,r.w,r.h);return true;
+}
+
 export function cityProp650(c,o,p,s){
+ if(drawCityInspect675(c,o,p,s))return true;
  if(drawCityNPC671(c,o,p,s))return true;
  if(o.type==='door'||o.type==='exit')return false;
  if(o.type==='inspect'){

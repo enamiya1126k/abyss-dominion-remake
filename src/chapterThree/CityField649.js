@@ -49,6 +49,11 @@ export function cityNavInset653(stageHeight,canvasTop,navTop,viewportBottom){
  const limit=Math.min(Number.isFinite(navTop)?navTop:Infinity,Number.isFinite(viewportBottom)?viewportBottom:Infinity);
  return Math.max(0,Math.ceil(stageHeight-56-Math.max(1,limit-canvasTop-32)));
 }
+// A wider outdoor view reveals nearby streets and shop fronts; preserve the
+// indoor framing and the existing user-controlled zoom on resize.
+export function cityInitialZoom675(width,tile,indoors){
+ return Math.max(.25,Math.min(1.25,width/(tile*(indoors?13:17))));
+}
 export function cityCanvasSize652(rect,dpr=1){
  const ratio=Math.min(2,Math.max(1,Number(dpr)||1));
  return {width:Math.max(1,Math.round(rect.width*ratio)),height:Math.max(1,Math.round(rect.height*ratio)),ratio};
@@ -127,7 +132,7 @@ export function mountCityField649(g,{canvas,Entity,Camera,findPath,bindInput,upd
   if(!resetZoom&&fitted&&canvas.width===width&&canvas.height===height)return;
   const oldWidth=canvas.width,oldZoom=g.camera.z;
   canvas.width=width;canvas.height=height;
-  g.camera.z=resetZoom||!fitted?Math.max(.25,Math.min(1.25,width/(TILE*13))):Math.max(.25,Math.min(2.25,oldZoom*width/Math.max(1,oldWidth)));
+  g.camera.z=resetZoom||!fitted?cityInitialZoom675(width,TILE,g.world.indoors):Math.max(.25,Math.min(2.25,oldZoom*width/Math.max(1,oldWidth)));
   fitted=true;g.camera.clamp(g.world);
   const mini=document.getElementById('miniMap');if(mini){const r=mini.getBoundingClientRect();mini.width=Math.max(1,Math.round((r.width||170)*ratio));mini.height=Math.max(1,Math.round((r.height||170)*ratio));}
   if(g.cityDialogue657||g.cityWorkshop661||g.cityService662)drawCityField649(g,{TILE,drawParty});
@@ -261,7 +266,7 @@ export function cityPaintClock673(last,now){
 
 export function drawCityField649(g,{TILE,drawParty}){
  const c=g.ctx,w=g.world,s=TILE*g.camera.z,p=(x,y)=>g.camera.world(x*TILE,y*TILE);
- c.imageSmoothingEnabled=false;rect(c,0,0,g.canvas.width,g.canvas.height,'#33382d');
+ c.imageSmoothingEnabled=false;rect(c,0,0,g.canvas.width,g.canvas.height,w.indoors?'#25221d':'#33382d');
  const top=g.camera.screen(0,0),bottom=g.camera.screen(g.canvas.width,g.canvas.height),minX=Math.max(0,Math.floor(top.x/TILE)-2),minY=Math.max(0,Math.floor(top.y/TILE)-2),maxX=Math.min(w.cols-1,Math.ceil(bottom.x/TILE)+2),maxY=Math.min(w.rows-1,Math.ceil(bottom.y/TILE)+2);
  drawCityGround667(c,w,p,s,{minX,minY,maxX,maxY},g.cityGround667??(g.cityGround667=createCityGround667()));
  const scene=cityVisibleScene673(g.cityScene673??(g.cityScene673=citySceneCache673()),w,{minX,minY,maxX,maxY});
