@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cityExchangeQuote662,cityExchangeApply662,cityTrainingOptions662,cityTrainingQuote662,cityTrainingApply662,citySupplyQuote664,citySupplyApply664} from '../src/chapterThree/CityServices662.js';
 import {cityWorkshopQuote661,cityWorkshopApply661,cityWorkshopOptions661,cityWorkshopAllowed661} from '../src/chapterThree/CityWorkshop661.js';
-import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667,cityGeneratedAssetPath668,cityGroundTerrain668,cityTextureRect669,cityGroundRevision669,cityFurnitureSpec669,cityFurnitureLayout669,CITY_ATLAS_ASSETS669,CITY_OUTDOOR_ATLASES670,cityOutdoorAtlasSpec670,cityOutdoorRect670,CITY_NPC_ATLASES671,cityNPCSpec671,cityNPCRect671,CITY_DETAIL_ATLASES672,cityDetailSpec672,cityDetailLayout672,cityDetailGroundRect672} from '../src/chapterThree/CityArt650.js';
+import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667,cityGeneratedAssetPath668,cityGroundTerrain668,cityTextureRect669,cityGroundRevision669,cityFurnitureSpec669,cityFurnitureLayout669,CITY_ATLAS_ASSETS669,CITY_OUTDOOR_ATLASES670,cityOutdoorAtlasSpec670,cityOutdoorRect670,CITY_NPC_ATLASES671,cityNPCSpec671,cityNPCRect671,CITY_DETAIL_ATLASES672,cityDetailSpec672,cityDetailLayout672,cityDetailGroundRect672,CITY_INSPECT_ATLASES675,cityInspectSpec675,cityInspectRect675,cityPlazaAccent675} from '../src/chapterThree/CityArt650.js';
 import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649} from '../src/chapterThree/CityWorld649.js';
 const flood=(w,start,excludeDoors=false)=>{
  const seen=new Set([start.x+','+start.y]),queue=[start],doors=new Set(excludeDoors?w.objects.filter(o=>o.type==='door'||o.type==='exit').map(o=>o.x+','+o.y):[]);
@@ -474,4 +474,42 @@ test('Build672: all town scenery and room fixtures have generated asset coverage
  assert.ok(Math.abs(a[0]+a[2]-b[0])<.001);assert.equal(a[0],64);assert.equal(a[1],0);
  assert.deepEqual(cityDetailGroundRect672(createCityInterior649('inn'),'wall',0,0),[192,0,64,64]);
  assert.equal(cityDetailSpec672({kind:'forge',door:{x:1,y:1}}),null);
+});
+
+test('Build675: generated investigation props cover native kinds without changing discovery or collision data',()=>{
+ const w=createCityRun649().world,worlds=[w,...w.objects.filter(o=>o.type==='door').map(o=>createCityInterior649(o.district,{archiveOpen:true,prayerOpen665:true}))];
+ const seen=new Set(),slots=new Set();
+ assert.deepEqual(CITY_INSPECT_ATLASES675,['props-0','props-1','props-2']);
+ for(const world of worlds){
+  const before=JSON.stringify({tiles:world.tiles,terrain:world.terrain,objects:world.objects});
+  for(const o of world.objects){
+   const spec=cityInspectSpec675(o);
+   if(o.type!=='inspect'||['fountain','paving'].includes(o.kind)){assert.equal(spec,null);continue;}
+   assert.ok(spec,o.kind);seen.add(o.kind);
+   const [x,y,iw,ih]=spec.rect;
+   assert.ok(iw>0&&ih>0&&x>=0&&y>=0);
+   if(spec.source==='new'){assert.ok(x+iw<=160&&y+ih<=40);slots.add(spec.slot);}
+   else assert.ok(x+iw<=256&&y+ih<=64);
+   const p={x:o.x*32,y:o.y*32},r=cityInspectRect675(o,p,32);
+   assert.ok(Object.values(r).every(Number.isFinite));assert.ok(r.w>0&&r.h>0&&Math.max(r.w,r.h)<=1.24*32+.001);
+   assert.ok(Math.abs(r.x+r.w/2-(p.x+16))<.001);assert.ok(Math.abs(r.y+r.h-(p.y+32*.93))<.001);
+   assert.equal(world.tiles[o.y][o.x],0);
+  }
+  assert.equal(JSON.stringify({tiles:world.tiles,terrain:world.terrain,objects:world.objects}),before);
+ }
+ assert.equal(w.objects.some(o=>o.kind==='garden_cache'),false);
+ const hiddenSpec=cityInspectSpec675({type:'inspect',kind:'garden_cache'});assert.ok(hiddenSpec);slots.add(hiddenSpec.slot);
+ assert.equal(slots.size,12);assert.ok(seen.has('prayer_record'));assert.ok(seen.has('record'));
+ assert.equal(cityInspectSpec675({type:'door',kind:'stone'}),null);
+});
+test('Build675: plaza paving accents are visual only, confined to plaza tiles',()=>{
+ const w=createCityRun649().world,before=JSON.stringify({terrain:w.terrain,tiles:w.tiles});
+ const styles=new Set();
+ for(let y=0;y<w.rows;y++)for(let x=0;x<w.cols;x++){
+  const t=w.terrain[y][x],accent=cityPlazaAccent675(w,t,x,y);
+  if(accent){assert.equal(t,'plaza');assert.ok(x>=29&&x<=43&&y>=28&&y<=42);styles.add(accent);}
+ }
+ assert.deepEqual([...styles].sort(),['center','diamond','fountain','outer']);
+ assert.equal(cityPlazaAccent675({indoors:true},'plaza',36,38),null);
+ assert.equal(JSON.stringify({terrain:w.terrain,tiles:w.tiles}),before);
 });

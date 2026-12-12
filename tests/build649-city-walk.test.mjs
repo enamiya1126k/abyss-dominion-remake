@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {cityCanvasSize652,cityNavInset653,cityCanvasClip657,splitCityDialogue657,openCityDialogue657,installCityLayout657,citySceneCache673,cityVisibleScene673,cityDrawOrdered673,cityPaintClock673} from '../src/chapterThree/CityField649.js';
+import {cityCanvasSize652,cityNavInset653,cityCanvasClip657,splitCityDialogue657,openCityDialogue657,installCityLayout657,citySceneCache673,cityVisibleScene673,cityDrawOrdered673,cityPaintClock673,cityInitialZoom675} from '../src/chapterThree/CityField649.js';
 import {createCityExterior649,createCityRun649,cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityMapMarkup649} from '../src/chapterThree/CityWorld649.js';
 const reach=(w,start)=>{
  const seen=new Set([start.x+','+start.y]),q=[start];
@@ -120,4 +120,12 @@ test('Build673: stable 30fps cadence at 60Hz and safe reset after tab suspension
  for(let i=0;i<120;i++){const next=cityPaintClock673(clock,i*1000/60);if(next!==null){clock=next;count++;}}
  assert.equal(count,60);assert.equal(cityPaintClock673(clock,100000),100000);
  assert.equal(cityPaintClock673(100000,100001),null);
+});
+
+test('Build675: default outdoor framing shows seventeen tiles; interior framing stays thirteen tiles',()=>{
+ const tile=88,width=780;
+ assert.ok(Math.abs(width/(tile*cityInitialZoom675(width,tile,false))-17)<.001);
+ assert.ok(Math.abs(width/(tile*cityInitialZoom675(width,tile,true))-13)<.001);
+ assert.equal(cityInitialZoom675(1,tile,false),.25);
+ assert.equal(cityInitialZoom675(10000,tile,true),1.25);
 });
