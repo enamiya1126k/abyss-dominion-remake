@@ -1,0 +1,78 @@
+name: Build674 asset integrity and ordinary game regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/build674/asset-optimization.json'
+      - 'tools/build674/verify_png.py'
+      - '.github/workflows/build674-verify.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/build674/asset-optimization.json'
+      - 'tools/build674/verify_png.py'
+      - '.github/workflows/build674-verify.yml'
+permissions:
+  contents: read
+jobs:
+  integrity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout optimized version
+        uses: actions/checkout@v4
+        with:
+          path: candidate
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /assets/monsters/**
+            /assets/ui/**
+            /assets/online/**
+            /tools/build674/**
+            /docs/build674/**
+      - name: Checkout original asset baseline
+        uses: actions/checkout@v4
+        with:
+          path: baseline
+          ref: 0603f7692bc3a5a6f35c8971578c8792ae6892d7
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /assets/monsters/**
+            /assets/ui/**
+            /assets/online/**
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - run: python candidate/tools/build674/verify_png.py baseline candidate
+  ordinary-game:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/**
+            /index.html
+            /tests/build369-first-capture.test.mjs
+            /tests/build375-equipment.test.mjs
+            /tests/build620-affinity.test.mjs
+            /tests/build621-save-safety.test.mjs
+            /tests/build621-save-recovery.test.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: >-
+          node --experimental-vm-modules --test
+          tests/build369-first-capture.test.mjs
+          tests/build375-equipment.test.mjs
+          tests/build620-affinity.test.mjs
+          tests/build621-save-safety.test.mjs
+          tests/build621-save-recovery.test.mjs
