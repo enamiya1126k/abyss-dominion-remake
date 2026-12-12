@@ -3,6 +3,7 @@ import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cit
 
 export {openCityWorkshop661} from './CityWorkshop661.js';
 export {openCityService662,cityApplyFixtureReward677} from './CityServices662.js';
+export {openCityHospitality678,cityHospitalityActionLabel678} from './CityHospitality678.js?v=3.1.349-build678';
 
 // City-only presentation; keep Chapters I/II and the native exploration engine intact.
 const CITY_CONTROL_STRIP652 = `
@@ -94,9 +95,9 @@ export function splitCityDialogue657(text,limit=48){
  }
  return pages.length?pages:[''];
 }
-export function openCityDialogue657(g,{title,text,art677}={}){
+export function openCityDialogue657(g,{title,text,art677,action678}={}){
  const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
- if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657)return false;
+ if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657||g.cityService662||g.cityWorkshop661)return false;
  const doc=stage.ownerDocument,previousFocus=doc.activeElement,previousPaused=g.paused;
  const panel=doc.createElement('section'),name=doc.createElement('strong'),advance=doc.createElement('button'),body=doc.createElement('span'),hint=doc.createElement('span'),exit=doc.createElement('button');
  panel.className='city-dialogue657';panel.dataset.cityDialogue657='';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',String(title??'会話'));
@@ -123,6 +124,10 @@ export function openCityDialogue657(g,{title,text,art677}={}){
  g.paused=true;g.input?.pts?.clear();if(g.input){g.input.pinch=null;g.input.drag=false;}
  for(const [node] of inertNodes)node.inert=true;
  g.cityDialogue657={close};advance.addEventListener('click',next);exit.addEventListener('click',()=>close());doc.addEventListener('keydown',key);
+ if(action678&&typeof action678.run==='function'&&typeof action678.label==='string'){
+  const action=doc.createElement('button');action.type='button';action.textContent=action678.label;action.dataset.cityHospitalityOpen678='';action.style.cssText='display:block;width:100%;min-height:40px;margin-top:7px;color:#f2d49b;border:1px solid #a68b58;background:#30251b;font:700 13px serif;';
+  action.addEventListener('click',()=>{if(closed)return;close(false);action678.run();});panel.append(action);
+ }
  stage.append(panel);show();advance.focus?.({preventScroll:true});return true;
 }
 // Keep the game's Entity, Camera, tap/pan/pinch input, pathfinder and party renderer.

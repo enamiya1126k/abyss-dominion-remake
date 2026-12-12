@@ -3,6 +3,8 @@ import {CITY_DISTRICTS648,CITY_DETAIL648,CITY_INTERIORS648,CITY_ROUTES648,CITY_R
 import {cityFixtureTarget677,cityFixtureInteract677,cityFixtureNpc677,cityFixtureJournal677} from './CityFixtures677.js?v=3.1.348-build677';
 export {cityFixtureCells677,cityFixtureTarget677,cityFixtureJournal677,CITY_FIXTURE_QUESTS677} from './CityFixtures677.js?v=3.1.348-build677';
 
+import {cityHospitalityOffer678,cityHospitalityNpc678,cityHospitalityJournal678} from './CityHospitality678.js?v=3.1.349-build678';
+
 export const CITY_SIZE649=72;
 const unit=14;
 const districts=new Map(CITY_DISTRICTS648.map(d=>[d.id,d]));
@@ -344,9 +346,9 @@ export function cityInteract649(run,requested){
    else if(run.quest==='complete')text='この間は本当にありがとうね。';
    else run.quest='accepted';
   }
-  const fixture=cityFixtureNpc677(run,o,text);
-  const art677=fixture.art677??(oldQuest==='found'&&run.quest==='complete'?'necklace':oldDelivery!==run.delivery663?'bread':null);
-  return {ok:true,title:o.label,text:fixture.text,...(art677?{art677}:{}),...(fixture.reward677?{reward677:fixture.reward677}:{}),...(workshop661?{workshop661}:{}),...(service662?{service662}:{})};
+  const fixture=cityFixtureNpc677(run,o,text),hospitality=cityHospitalityNpc678(run,o,fixture.text),facility678=cityHospitalityOffer678(run,o);
+  const art677=hospitality.art677??fixture.art677??(oldQuest==='found'&&run.quest==='complete'?'necklace':oldDelivery!==run.delivery663?'bread':null);
+  return {ok:true,title:o.label,text:hospitality.text,...(facility678?{facility678}:{}),...(art677?{art677}:{}),...(fixture.reward677?{reward677:fixture.reward677}:{}),...(workshop661?{workshop661}:{}),...(service662?{service662}:{})};
  }
  if(o.type==='inspect'){
   const oldQuest=run.quest;
@@ -359,7 +361,7 @@ export function cityInteract649(run,requested){
    return {ok:true,title:o.label,text:o.text+'\n【発見記録】'+d.name+(d.token&&tokenCount666(run)===3?'\n三種類の木札がそろった。石工オットに話してみよう。':''),...(art677?{art677}:{})};
   }
   let text=rumorDialogue664(run,o,o.text);
-  if(run.interiorId==='north_avenue'&&o.id==='prop:inside:north_avenue:notice')text+='\n'+cityQuestJournal663(run)+'\n'+cityFixtureJournal677(run);
+  if(run.interiorId==='north_avenue'&&o.id==='prop:inside:north_avenue:notice')text+='\n'+cityQuestJournal663(run)+'\n'+cityFixtureJournal677(run)+'\n'+cityHospitalityJournal678(run);
   if(run.interiorId==='north_avenue'&&o.id==='prop:inside:north_avenue:guestbook')text+='\n'+cityDiscoveryJournal666(run);
   if(o.key==='root'){
    if(run.quest==='complete')text='木の根元には、もう何も落ちていない。';
