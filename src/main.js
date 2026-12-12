@@ -46,6 +46,7 @@ import {AQUEDUCT_AREA643,AQUEDUCT_PROFILE643,enterAqueduct643,aqueductAllowed643
 import {AQUEDUCT_ENEMIES646,aqueductEncounter646} from './chapterThree/AqueductEnemies646.js';
 import {aqueductCombatProfile646,aqueductProgress646,beginAqueductCombat646,cancelAqueductCombat646,settleAqueductCombat646,activateAqueductCombatRecord646} from './chapterThree/AqueductCombat646.js';
 import {AQUEDUCT_BOSS_NAME647,AQUEDUCT_BOSS_PARTS647,aqueductBossState647,aqueductBossCleared647,aqueductBossProfile647,beginAqueductBoss647,cancelAqueductBoss647,settleAqueductBoss647,aqueductBossSubtitle647} from './chapterThree/AqueductBoss647.js';
+import {ELVARD681,beginCityGuardian681,cancelCityGuardian681,settleCityGuardian681} from './chapterThree/CityGuardian681.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
 import {prepareTrial415,snapshotTrial415,cleanupTrial415,trialTier415,contextKey415,battleAdaptationDescription415} from './battle/TrialAdaptation415.js';
@@ -1580,6 +1581,7 @@ function renderChapterThreeCity649(){
  game={preview634:true,city649:true};
  fieldModule.mountCityField649(game,{canvas:document.getElementById('gameCanvas'),Entity,Camera,findPath:path,bindInput,updateTrail:updateExplorationPartyTrail,drawParty:explorationPartySceneObjects,TILE,run,onPosition,blocked:()=>Boolean(battle||document.querySelector('.game-modal')),onResult:result=>{
   if(result.transition){render();return;}
+  if(result.guardian681&&fieldModule.openCityGuardian681(game,{state:save.state,run,boot:globalThis.__practiceBoot450,statsFor:calculatedStats,mpFor:maxMp,onFight:startCityGuardianPractice681}))return;
   if(result.workshop661&&fieldModule.openCityWorkshop661(game,{state:save.state,run,boot:globalThis.__practiceBoot450,slot:result.workshop661,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
   if(result.service662&&fieldModule.openCityService662(game,{state:save.state,run,boot:globalThis.__practiceBoot450,service:result.service662,monsterName:displayName,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
   if(result.reward677){
@@ -8001,6 +8003,39 @@ async function challengePlayer450(playerId,button){
  }catch(error){showToast(error?.message??'対戦情報を取得できませんでした')}
  finally{if(button.isConnected){button.disabled=false;if(label)label.textContent='対戦する'}}
 }
+function startCityGuardianPractice681(){
+ const boot=globalThis.__practiceBoot450,run=chapterThreeCityRun649;
+ if(battle||!game?.city649||!game.running||!run||!boot?.city649||!boot.preview634||saveProtectionPaused621)return false;
+ const started=beginCityGuardian681(save.state,run,{boot,statsFor:calculatedStats,mpFor:maxMp});
+ if(!started){showToast('森護神の挑戦条件と編成を確認してください。');return false;}
+ const {ticket,opponent}=started;
+ try{
+  if(!duelReady450(opponent.party))throw Error('森護神を準備できませんでした');
+  const enemies=opponent.party.map((m,i)=>{
+   const e=makeDuelEnemy450(m,i,{species:SPECIES[m.speciesId],circle:null});
+   e.id='enemy-city-elvard681';e.cityGuardian681=m.cityGuardian681;e.role=m.role;e.race=m.race;e.boss=true;e.floorBossPassive={...ELVARD681.passive};
+   registerDuelSkills450(e);return e;
+  });
+  game.saveChapterTwo();stopGame();
+  startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:ELVARD681.name+'・森護神の試練',specialSubtitle:'森羅の根脈：毒を受けた仲間1体につき毎ラウンドHP2%再生',cityGuardianTicket681:ticket,auto:false});
+  if(battle?.cityGuardianTicket681!==ticket)throw Error('森護神の試練を開始できませんでした');
+  return true;
+ }catch(error){
+  if(battle?.cityGuardianTicket681===ticket){battle.resultSettled=true;clearPartySynergy();clearBattleCheckpoint({saveNow:false});battle=null;}
+  cancelCityGuardian681(save.state,run,ticket,{boot});
+  screen='chapterTwoField';render();showToast(error?.message??'戦闘を開始できませんでした');return false;
+ }
+}
+function finishCityGuardianPractice681(current,result){
+ const boot=globalThis.__practiceBoot450,run=chapterThreeCityRun649,ticket=current.cityGuardianTicket681;
+ const receipt=settleCityGuardian681(save.state,run,ticket,current,result,{boot});
+ if(!receipt.ok)cancelCityGuardian681(save.state,run,ticket,{boot});
+ clearPartySynergy();clearBattleCheckpoint({saveNow:false});
+ if(result==='敗北')fullyRecoverParty();
+ document.querySelector('.battle-screen')?.remove();app.classList.remove('battle-active');battle=null;
+ screen='chapterTwoField';render();
+ if(game?.city649&&chapterThreeCityRun649===run)chapterThreeCityModules649?.fieldModule.openCityGuardian681(game,{state:save.state,run,boot,statsFor:calculatedStats,mpFor:maxMp,onFight:startCityGuardianPractice681,result:receipt.ok?result:'記録失敗'});
+}
 function startAqueductBossPractice647(){
  const boot=globalThis.__practiceBoot450,run=chapterThreeAqueductRun643,frontier=chapterThreePreviewRun634;
  if(battle||!game?.aqueduct643||!boot?.preview634||!run||saveProtectionPaused621)return false;
@@ -8109,6 +8144,7 @@ function startPracticeChild450({fromField=false,frontierBoss642=false}={}){
 function finishPractice450(result){
  if(!battle||battle.resultSettled)return;const current=battle;current.resultSettled=true;current.busy=true;
  const report=battleContributionSnapshot(current);audio.setScene(result==='勝利'?'victory':'defeat');
+ if(globalThis.__practiceBoot450?.preview634&&globalThis.__practiceBoot450?.city649&&current.cityGuardianTicket681)return finishCityGuardianPractice681(current,result);
  if(globalThis.__practiceBoot450?.preview634&&current.aqueductBossTicket647)return finishAqueductBossPractice647(current,result,report);
  if(globalThis.__practiceBoot450?.preview634&&current.aqueductTicket646)return finishAqueductPractice646(current,result,report);
  if(globalThis.__practiceBoot450?.preview634&&chapterThreePreviewRun634){

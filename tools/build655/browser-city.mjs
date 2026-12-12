@@ -51,7 +51,7 @@ const server=http.createServer(async(req,res)=>{
  try{const u=new URL(req.url,'http://fixture.local');if(u.pathname==='/favicon.ico'){res.writeHead(204);res.end();return;}
   const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));
   if(!file.startsWith(ROOT+path.sep)){res.writeHead(403);res.end();return;}
-  let data=await fs.readFile(file);if(file===path.join(ROOT,'src/main.js'))data=Buffer.from(data.toString('utf8')+cityObserver651);if(file===path.join(ROOT,'src/chapterThree/ChapterThreeGm633.js'))data=Buffer.from(data.toString('utf8').replace(/GM_PREVIEW_DIGEST655='[a-f0-9]{64}'/,"GM_PREVIEW_DIGEST655='"+createHash('sha256').update(fixtureCode).digest('hex')+"'"));res.writeHead(200,{'content-type':types[path.extname(file)]??'application/octet-stream','cache-control':'no-store'});res.end(data);
+  let data=await fs.readFile(file);if(file===path.join(ROOT,'src/main.js'))data=Buffer.from(data.toString('utf8')+cityObserver651+"\n;globalThis.__cityBattle681=()=>battle?.cityGuardianTicket681?{ready:battle.guideReady&&!battle.busy&&currentTurnEntry(battle)?.type==='ally',turn:battle.turn,index:battle.queueIndex,hp:battle.enemies[0]?.hp}:null;\n");if(file===path.join(ROOT,'src/chapterThree/ChapterThreeGm633.js'))data=Buffer.from(data.toString('utf8').replace(/GM_PREVIEW_DIGEST655='[a-f0-9]{64}'/,"GM_PREVIEW_DIGEST655='"+createHash('sha256').update(fixtureCode).digest('hex')+"'"));res.writeHead(200,{'content-type':types[path.extname(file)]??'application/octet-stream','cache-control':'no-store'});res.end(data);
  }catch{res.writeHead(404);res.end('not found');}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
@@ -338,6 +338,22 @@ try{
     await useFacility('north_avenue');await chooseHospitality('story-finish');assert.equal((await read()).hospitality678.prologue,'complete');await leaveFacility('north_avenue');
     await walkTo(await getObject('gate:forest_road'));assert.equal(await dialogue.getByRole('button',{name:'会話を閉じる'}).count(),0);await dismissDialogue();
     await frame.locator('#resourceHelp').tap();await journal.locator('[data-city-journal-tab680="roads"]').tap();assert.match(await journal.textContent(),/情報登録 1\/5/);assert.match(await journal.textContent(),/再生・毒・持久戦/);await shot('guardian-brief680');await closeJournal();
+    const guardian=frame.locator('[data-city-guardian681]');
+    const gateBefore=(await read()).position;
+    await walkTo(await getObject('gate:forest_road'),guardian);assert.match(await guardian.textContent(),/森羅の根脈/);
+    await child.waitForFunction(()=>{const i=document.querySelector('[data-city-guardian-art681]');return i?.complete&&i.naturalWidth===256&&i.naturalHeight===234;});
+    assert.equal(await guardian.locator('[data-city-guardian-fight681]').isEnabled(),true);await shot('elvard681-preview');
+    await guardian.getByRole('button',{name:'探索へ戻る'}).tap();await guardian.waitFor({state:'detached'});assert.deepEqual((await read()).position,gateBefore);
+    await walkTo(await getObject('gate:forest_road'),guardian);
+    await guardian.locator('[data-city-guardian-fight681]').tap();await frame.locator('.battle-screen').waitFor({timeout:30000});
+    await child.waitForFunction(()=>Array.from(document.querySelectorAll('.enemy-combatant img[data-monster-custom]')).some(i=>i.src.includes('/guardians681/elvard.webp')&&i.complete&&i.naturalWidth===256),null,{timeout:20000});
+    assert.match(await frame.locator('.battle-screen').textContent(),/森護神エルヴァード/);await shot('elvard681-battle');
+    await child.waitForFunction(()=>window.__cityBattle681()?.ready,null,{timeout:30000});
+    assert.equal(await frame.locator('[data-command="capture"]').isDisabled(),true);
+    const actionBefore=await child.evaluate(()=>window.__cityBattle681());await frame.locator('[data-command="attack"]').tap();
+    await child.waitForFunction(old=>{const b=window.__cityBattle681();return b&&(b.turn>old.turn||b.index!==old.index||b.hp<old.hp);},actionBefore,{timeout:30000});
+    page.once('dialog',d=>d.accept());await frame.locator('#escapeBattle').tap();await guardian.waitFor({timeout:30000});assert.match(await guardian.textContent(),/撤退/);
+    await guardian.getByRole('button',{name:'探索へ戻る'}).tap();await guardian.waitFor({state:'detached'});await child.waitForFunction(()=>window.__cityObserve651?.());assert.deepEqual((await read()).position,gateBefore);
     const beforeMenu=(await read()).position;
     for(const [button,back] of [['pauseParty','backFormation'],['fieldEquipment','backEquipmentHome'],['pauseItems','backInventory']]){
      await frame.locator('#'+button).tap();await frame.locator('#'+back).tap();await child.waitForFunction(()=>window.__cityObserve651?.());assert.deepEqual((await read()).position,beforeMenu);

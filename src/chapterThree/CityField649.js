@@ -5,6 +5,8 @@ export {openCityWorkshop661} from './CityWorkshop661.js';
 export {openCityService662,cityApplyFixtureReward677} from './CityServices662.js';
 export {openCityHospitality678,cityHospitalityActionLabel678} from './CityHospitality678.js?v=3.1.349-build678';
 
+import {ELVARD681,cityGuardianStatus681,cityGuardianPreview681} from './CityGuardian681.js';
+
 // City-only presentation; keep Chapters I/II and the native exploration engine intact.
 const CITY_CONTROL_STRIP652 = `
 #app .explore-screen.city-layout657[data-scenery="city-aurecia649"]{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto minmax(0,1fr) auto!important;gap:4px!important;min-height:0!important;max-height:none!important;width:100%!important;max-width:none!important;margin:0!important;padding:4px!important;box-sizing:border-box!important;overflow:hidden!important;}
@@ -97,10 +99,11 @@ export function openCityJournal680(g,run,initial='quests'){
  const tabs=el('div',undefined,'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0 10px;'),content=el('div');content.dataset.cityJournalContent680='';
  const sections={quests:'依頼',roads:'守護者・街道',discoveries:'発見',map:'地図・遊び方'};
  let selected=Object.hasOwn(sections,initial)?initial:'quests',closed=false;
- const tile=(head,detail,art)=>{
+ const tile=(head,detail,art,portrait)=>{
   const a=el('article',undefined,'border:1px solid #80694488;padding:8px;margin:5px 0;overflow:hidden;min-height:34px;');
   const spec=cityQuestArtSpec677(art);
-  if(spec){const img=el('span',undefined,'float:left;width:44px;height:44px;margin:0 8px 3px 0;image-rendering:pixelated;background-size:400% 100%;background-repeat:no-repeat;background-image:url("'+spec.url+'");background-position:'+(spec.rect[0]/192*100)+'% 0;');img.setAttribute('aria-hidden','true');a.append(img);}
+  if(portrait){const img=el('img',undefined,'float:left;width:64px;height:64px;object-fit:contain;margin:0 8px 3px 0;');img.src=portrait;img.alt='';a.append(img);}
+  else if(spec){const img=el('span',undefined,'float:left;width:44px;height:44px;margin:0 8px 3px 0;image-rendering:pixelated;background-size:400% 100%;background-repeat:no-repeat;background-image:url("'+spec.url+'");background-position:'+(spec.rect[0]/192*100)+'% 0;');img.setAttribute('aria-hidden','true');a.append(img);}
   a.append(el('strong',head,'font-size:14px;color:#f6d8a0;display:block;'),el('div',detail,'font-size:12px;color:#e7dac5;white-space:pre-line;overflow-wrap:anywhere;'));content.append(a);
  };
  const heading=(text)=>content.append(el('h3',text,'font:700 14px serif;color:#d9bf8c;margin:10px 0 5px;'));
@@ -114,7 +117,7 @@ export function openCityJournal680(g,run,initial='quests'){
    heading('完了 '+j.complete.length+'件');for(const q of j.complete)tile(q.title,q.next,q.art);
   }else if(selected==='roads'){
    tile('旅立ちの準備',j.road.next+'\n情報登録 '+j.road.count+'/5','ledger');
-   for(const v of j.road.routes)tile(v.gate+'・'+v.city,v.guardian+'\n'+(v.briefed?'記録済み ／ '+v.role+'\n'+v.trial:v.known?'酒場の情報あり・門で確認':'酒場で情報を確認')+'\n戦闘・通行は開発中','banner');
+   for(const v of j.road.routes)tile(v.gate+'・'+v.city,v.guardian+'\n'+(v.briefed?'記録済み ／ '+v.role+'\n'+v.trial:v.known?'酒場の情報あり・門で確認':'酒場で情報を確認')+'\n'+(v.trialStatus==='cleared'?'試練クリア済み・再戦可能／通行は開発中':v.trialStatus==='ready'?'西門で試練に挑戦／通行は開発中':v.trialStatus==='locked'?'序章と西門の情報登録後に挑戦':'戦闘・通行は開発中'),'banner',v.portrait);
   }else if(selected==='discoveries'){
    tile('街の探索記録','発見 '+j.found+'/'+j.total+' ／ 木札 '+j.tokens+'/3\n家具・景観 '+j.inspected+'件 ／ 区画 '+j.visited+'/25'+(j.tokenHint?'\n'+j.tokenHint:''),'medallion');
    if(!j.discoveries.length)tile('まだ発見はありません','街を自由に歩いてみよう。');for(const d of j.discoveries)tile(d.title,d.place,d.art);
@@ -129,6 +132,36 @@ export function openCityJournal680(g,run,initial='quests'){
  g.paused=true;g.player?.setPath?.([]);g.input?.pts?.clear();if(g.input){g.input.pinch=null;g.input.drag=false;}
  for(const [n] of inert)n.inert=true;g.cityService662={close};exit.addEventListener('click',()=>close());doc.addEventListener('keydown',key);
  panel.append(title,exit,tabs,content);stage.append(panel);render();exit.focus?.({preventScroll:true});return true;
+}
+// Guardian confirmation and result share the town's dark gold panel.
+export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=>false,result=null}={}){
+ const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
+ if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657||g.cityWorkshop661||g.cityService662)return false;
+ const status=cityGuardianStatus681(state,run,boot);
+ if(!['ready','cleared'].includes(status.status))return false;
+ const preview=cityGuardianPreview681(state,run,{boot,statsFor,mpFor}),doc=stage.ownerDocument,focus=doc.activeElement,paused=g.paused;
+ const el=(tag,txt,css)=>{const n=doc.createElement(tag);if(txt!==undefined)n.textContent=txt;if(css)n.style.cssText=css;return n;};
+ const panel=el('section',undefined,'padding:12px!important;max-height:calc(100% - 12px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;line-height:1.45;');
+ panel.className='city-dialogue657 city-guardian681';panel.dataset.cityGuardian681='';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',ELVARD681.name);
+ const title=el('h2',result?'森護神の試練・結果':ELVARD681.title,'margin:0 45px 6px 0;font:700 18px serif;color:#f6d8a0;'),exit=el('button','×');exit.type='button';exit.className='city-dialogue657-close';exit.setAttribute('aria-label','守護者画面を閉じる');
+ const hero=el('div',undefined,'position:relative;text-align:center;padding:6px 0 8px;background:radial-gradient(ellipse at 50% 47%,#46533b88,#17191244 55%,#100f0c 85%);border:1px solid #80694488;');
+ const img=el('img',undefined,'display:block;width:min(100%,220px);height:clamp(120px,29vh,205px);object-fit:contain;margin:auto;');img.src=ELVARD681.asset;img.alt=ELVARD681.name;img.dataset.cityGuardianArt681='';hero.append(img,el('strong',ELVARD681.name,'font:700 17px serif;color:#e8d4a8;display:block;'),el('div','森羅の守護者 ／ 土・毒','font-size:12px;color:#c7d2a6;'));
+ const detail=el('div',undefined,'padding:7px;border:1px solid #80694466;margin:8px 0;font-size:12px;white-space:pre-line;color:#e7dac5;');
+ const resultText=result==='勝利'?'【試練達成】森の守護神に力を認められた。':result==='敗北'?'試練に敗れた。部隊はGM内で回復した。':result==='撤退'?'試練から撤退した。':result==='引き分け'?'試練は引き分けとなった。':result?'戦闘結果を記録できなかった。':null;
+ const record=el('p',resultText??ELVARD681.quote,'font:700 13px/1.55 serif;color:#f0dfb7;margin:8px 0;');record.dataset.cityGuardianResult681=result??'';
+ detail.textContent='固有能力：'+ELVARD681.passive.name+'\n'+ELVARD681.passive.description+'\n'+ELVARD681.skills.map(k=>k.name+'：'+k.description).join('\n')+'\n攻略のヒント：'+ELVARD681.hints[0]+(preview?'\n推奨準備・対戦Lv.'+preview.party[0].level+' ／ HP '+preview.party[0].duel.stats.hp.toLocaleString('ja-JP'):'\n生存中の仲間を編成してください。');
+ const note=el('p',(status.cleared?'クリア済み ／ 再戦可能':'未クリア')+' ／ 挑戦 '+status.attempts+'回\nGM試遊のみ。正式報酬・捕獲・街道解放なし。','font-size:11px;white-space:pre-line;color:#c9ae80;margin:6px 0;');
+ const fight=el('button',status.cleared?'再戦する':'試練に挑む','display:block;width:100%;min-height:46px;font-size:15px;margin-top:6px;');fight.type='button';fight.dataset.cityGuardianFight681='';fight.disabled=!preview;
+ const back=el('button','探索へ戻る','display:block;width:100%;min-height:42px;font-size:13px;margin-top:5px;');back.type='button';
+ panel.append(title,exit,hero,record,detail,note,fight,back);
+ const inert=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
+ let closed=false;
+ const close=(restore=true)=>{if(closed)return;closed=true;doc.removeEventListener('keydown',key);panel.remove();for(const [n,v] of inert)n.inert=v;g.paused=paused;if(g.cityService662?.close===close)delete g.cityService662;if(restore&&focus?.isConnected)focus.focus?.({preventScroll:true});};
+ const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
+ g.paused=true;g.player?.setPath?.([]);g.input?.pts?.clear();if(g.input){g.input.pinch=null;g.input.drag=false;}
+ for(const [n] of inert)n.inert=true;g.cityService662={close};
+ exit.addEventListener('click',()=>close());back.addEventListener('click',()=>close());fight.addEventListener('click',()=>{if(closed||fight.disabled)return;close(false);onFight();});doc.addEventListener('keydown',key);
+ stage.append(panel);exit.focus?.({preventScroll:true});return true;
 }
 export function splitCityDialogue657(text,limit=48){
  const size=Math.max(12,Math.floor(Number(limit)||48)),pages=[];

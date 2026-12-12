@@ -1,3 +1,6 @@
+import {ELVARD681,cityGuardianRecord681,cityGuardianStatus681,cityGuardianPreview681,beginCityGuardian681,cancelCityGuardian681,settleCityGuardian681} from '../src/chapterThree/CityGuardian681.js';
+import {duelReady450,makeDuelEnemy450} from '../src/practice/PracticeSnapshot450.js';
+import {registerDuelSkills450,duelActionInfo450,chooseDuelAction450} from '../src/practice/PracticeAI450.js';
 import test from 'node:test';
 import {cityHospitalityQuote678,cityHospitalityApply678,cityHospitalityActions678,cityHospitalityJournal678,CITY_BREAD678,CITY_RUMORS678} from '../src/chapterThree/CityHospitality678.js';
 import {calculatedStats} from '../src/models/Monster.js';
@@ -699,4 +702,33 @@ test('Build680: road briefings require complete prologue and all five records, n
  touch('exit:north_avenue');const gates=run.world.objects.filter(v=>v.type==='gate');
  for(const g of gates){const x=touch(g.id);assert.ok(x.required679);assert.match(x.text,/守護者情報登録/);assert.equal(x.transition,undefined);assert.equal(x.reward677,undefined);assert.equal(touch(g.id).required679,false);}
  const j=cityJournal680(run);assert.equal(j.road.count,5);assert.ok(j.road.routes.every(v=>v.briefed&&v.role&&v.trial));assert.equal(run.defeated.length,0);assert.equal(run.interiorId,null);assert.deepEqual(state,original);assert.deepEqual(source,original);assert.equal(cityRoadPreparation680(createCityRun649()).count,0);
+});
+
+test('Build681: forest guardian requires authenticated cloned state, completed prologue and real gate contact',()=>{
+ const {source,state,boot,run,enter}=fixture678(),original=structuredClone(source);
+ const options={boot,statsFor:calculatedStats,mpFor:maxMp};
+ const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ touch('gate:forest_road');assert.equal(cityGuardianStatus681(state,run,boot).status,'locked');assert.equal(beginCityGuardian681(state,run,options),null);
+ const apply=(room,id)=>{const q=cityHospitalityQuote678(state,run,boot,room,id);assert.ok(q.ok,q.message);assert.ok(cityHospitalityApply678(state,run,boot,room,id,q.signature).ok);};
+ enter('north_avenue');apply('north_avenue','story-start');enter('tavern');for(const rumor of CITY_RUMORS678)apply('tavern','rumor:'+rumor.id);
+ enter('north_avenue');apply('north_avenue','story-finish');touch('exit:north_avenue');
+ assert.equal(beginCityGuardian681(state,run,options),null);
+ const intro=touch('gate:forest_road');assert.ok(intro.required679);assert.equal(intro.guardian681,false);assert.ok(touch('gate:forest_road').guardian681);
+ assert.equal(cityGuardianStatus681(state,run,boot).status,'ready');
+ for(const [s,b] of [[source,boot],[state,{...boot,preview634:false}],[state,{...boot,city649:false}],[{...state,monsters:source.monsters},boot],[{...state,party:source.party},boot],[{...state,player:source.player},boot],[{...state,inventory:source.inventory},boot]])assert.equal(beginCityGuardian681(s,run,{...options,boot:b}),null);
+ const preview=cityGuardianPreview681(state,run,options);assert.ok(duelReady450(preview.party));assert.equal(preview.party[0].customVisualAsset,ELVARD681.asset);assert.equal(cityGuardianRecord681(run).attempts,0);
+ const first=beginCityGuardian681(state,run,options);assert.ok(first);assert.equal(beginCityGuardian681(state,run,options),null);
+ const enemy=makeDuelEnemy450(first.opponent.party[0],0,{species:{role:'tank',race:'construct',emoji:'?'},circle:null});enemy.cityGuardian681=ELVARD681.id;enemy.floorBossPassive={...ELVARD681.passive};
+ assert.ok(enemy.uncapturable&&enemy.noItemDrops);registerDuelSkills450(enemy);
+ const spore=duelActionInfo450('practice450:'+enemy.id+':elvard681-spores');assert.equal(spore.pattern,'all');assert.equal(spore.status.id,'poison');assert.equal(spore.status.chance,.65);assert.equal(ELVARD681.passive.healPerPoisonedRate,.02);
+ const battle={specialBattleType:'practice450',cityGuardianTicket681:first.ticket,resultSettled:true,enemies:[enemy],party:state.monsters};
+ assert.equal(settleCityGuardian681(state,run,first.ticket,battle,'勝利',{boot}).ok,false);
+ assert.equal(settleCityGuardian681(state,run,{},battle,'撤退',{boot}).ok,false);
+ assert.ok(settleCityGuardian681(state,run,first.ticket,battle,'撤退',{boot}).ok);assert.equal(cityGuardianRecord681(run).attempts,1);
+ state.monsters[0].level=100;const second=beginCityGuardian681(state,run,options);assert.deepEqual(second.opponent,first.opponent,'difficulty remains fixed across GM retries');
+ enemy.hp=0;const won=settleCityGuardian681(state,run,second.ticket,{...battle,cityGuardianTicket681:second.ticket},'勝利',{boot});assert.ok(won.ok&&won.first&&won.cleared);
+ assert.equal(settleCityGuardian681(state,run,second.ticket,{...battle,cityGuardianTicket681:second.ticket},'勝利',{boot}).ok,false);
+ assert.equal(cityJournal680(run).road.routes.find(v=>v.id==='forest_road').trialStatus,'cleared');assert.equal(run.defeated.length,0);assert.equal(run.interiorId,null);
+ const third=beginCityGuardian681(state,run,options);assert.ok(third);assert.ok(cancelCityGuardian681(state,run,third.ticket,{boot}));assert.equal(cityGuardianStatus681(state,run,boot).status,'cleared');assert.equal(cityGuardianRecord681(createCityRun649()).cleared,false);
+ assert.equal(state.player.gold,original.player.gold);assert.deepEqual(state.inventory,original.inventory);assert.deepEqual(source,original);
 });

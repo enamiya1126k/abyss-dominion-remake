@@ -5,6 +5,8 @@ export {cityFixtureCells677,cityFixtureTarget677,cityFixtureJournal677,CITY_FIXT
 
 import {cityHospitalityOffer678,cityHospitalityNpc678,cityHospitalityJournal678,CITY_RUMORS678} from './CityHospitality678.js?v=3.1.349-build678';
 
+import {ELVARD681,cityGuardianRecord681} from './CityGuardian681.js';
+
 export const CITY_SIZE649=72;
 const unit=14;
 const districts=new Map(CITY_DISTRICTS648.map(d=>[d.id,d]));
@@ -381,6 +383,10 @@ export function cityInteract649(run,requested){
   if(!preparation.ready)return {ok:true,title:o.label,text:o.text+'。\n'+preparation.next+'。\n街道の先は現在開発中。'};
   const first=!row.briefed;
   if(first)run.routeBriefings680=[...(run.routeBriefings680??[]),route.id];
+  if(route.id===ELVARD681.route){
+   const record=cityGuardianRecord681(run);
+   return {ok:true,title:o.label,text:o.text+'。\n'+(first?'【守護者情報登録】冒険手帳で確認できる。\nもう一度西門に触れると試練へ進める。':record.cleared?'森護神の試練はクリア済み。GM再戦が可能。':'森護神の試練に挑戦できる。')+'\n街道の先は現在開発中。',art677:'ledger',required679:first,guardian681:!first};
+  }
   return {ok:true,title:o.label,text:o.text+'。\n戦闘の特徴：'+route.guardian.role+'。\n'+(first?'【守護者情報登録】冒険手帳で確認できる。':'この守護者の情報は冒険手帳に記録済み。')+'\n守護者との戦闘・街道の先は現在開発中。',art677:'ledger',required679:first};
  }
  return {ok:false};
@@ -392,12 +398,13 @@ export function cityRoadPreparation680(run){
  const h=run.hospitality678??{},heard=new Set(h.rumors??[]),briefed=new Set(run.routeBriefings680??[]);
  const rumors=CITY_RUMORS678.filter(v=>heard.has(v.id)).length;
  const ready=h.prologue==='complete'&&rumors===5;
+ const forestRecord=cityGuardianRecord681(run);
  const routes=CITY_ROUTES648.map(v=>{
   const [gate,city,rumor]=routeLabels680[v.id];
-  return {id:v.id,gate,city,guardian:v.guardian.name,known:heard.has(rumor),briefed:ready&&briefed.has(v.id),role:ready&&briefed.has(v.id)?v.guardian.role:null,trial:ready&&briefed.has(v.id)?v.guardian.trial:null};
+  return {id:v.id,gate,city,guardian:v.guardian.name,known:heard.has(rumor),briefed:ready&&briefed.has(v.id),role:ready&&briefed.has(v.id)?v.guardian.role:null,trial:ready&&briefed.has(v.id)?v.guardian.trial:null,trialStatus:v.id===ELVARD681.route?(forestRecord.cleared?'cleared':ready&&briefed.has(v.id)?'ready':'locked'):'development',portrait:v.id===ELVARD681.route&&ready&&briefed.has(v.id)?ELVARD681.asset:null};
  });
  const count=routes.filter(v=>v.briefed).length;
- const next=h.prologue!=='started'&&h.prologue!=='complete'?'旅人案内所のミレイに話す':rumors<5?'酒場で未確認の街道情報を集める':!ready?'旅人案内所に戻り情報を報告する':count<5?'気になる門へ行き守護者の情報を記録する':'五つの守護者の情報登録完了・戦闘は開発中';
+ const next=h.prologue!=='started'&&h.prologue!=='complete'?'旅人案内所のミレイに話す':rumors<5?'酒場で未確認の街道情報を集める':!ready?'旅人案内所に戻り情報を報告する':!forestRecord.cleared?'西門で森護神エルヴァードの試練を確認する':count<5?'気になる門へ行き守護者の情報を記録する':'森護神の試練・五つの守護者情報登録完了／他の試練は開発中';
  return {ready,rumors,count,next,routes,phase:ready?'preparation':h.prologue==='started'?'started':'unseen'};
 }
 export function cityJournal680(run){
