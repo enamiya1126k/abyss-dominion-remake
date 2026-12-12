@@ -1,3 +1,4 @@
+import {ELVARD_FRAMES681,elvardFrameUrl681} from '../chapterThree/ElvardCombat681.js';
 import {endgameSpriteBounds399,ENDGAME_SPRITE_VERSION399} from './EndgameSprite399.js?v=3.1.79-build399';
 import {chapterTwoSprite383,chapterTwoAtlasHtml383,setChapterTwoAtlasFrame383} from './ChapterTwoSprite383.js?v=3.1.82-build402';
 import{RAID_VAJRA_SPRITE}from"../core/RaidPresentation.js?v=3.1.48-build368";
@@ -38,6 +39,7 @@ function customSpriteBase(subject){
 }
 
 export function monsterSpriteUrl(subject,frame="idle"){
+  if(subject?.cityGuardian681==="elvard")return elvardFrameUrl681(frame==="idle"&&subject.elvardBroken681?"break":frame);
   const atlas=chapterTwoSprite383(subject);if(atlas)return atlas.url;
   const customBase=customSpriteBase(subject);
   if(customBase)return`${customBase}-${fileFrame(frame)}.png?v=${SPRITE_ASSET_VERSION}`;
@@ -61,6 +63,10 @@ export function monsterVisual(subject,fallbackEmoji="👹",{frame="idle",classNa
   const enlarged=partyArt&&partyMonsterArtScale(subject)>1;
   const classes=["monster-visual",url?"has-pixel-sprite":"emoji-only",className,enlarged?"party-floor-boss-art":"",endgame?"has-endgame-sprite399":""].filter(Boolean).join(" ");
   const art=content=>enlarged?`<span class="party-monster-art-layer">${content}</span>`:content;
+  if(subject?.cityGuardian681==="elvard"){
+   const pose=ELVARD_FRAMES681.includes(frame)?frame:subject.elvardBroken681?"break":"idle1",src=elvardFrameUrl681(pose);
+   return `<span class="${classes} has-custom-sprite" data-monster-species="elvard"><img src="${src}" alt="" draggable="false" data-monster-custom data-monster-sprite data-elvard-sprite681 data-elvard-idle681="${subject.elvardBroken681?"break":"idle1"}" data-frame="${pose}" data-animation-state="static" onerror="this.dataset.spriteFailed=\'1\';this.hidden=true;this.nextElementSibling.hidden=false"><span class="monster-visual-fallback" hidden>${escapeHtml(fallbackEmoji)}</span></span>`;
+  }
   const fallback=`<span class="monster-visual-fallback"${url?" hidden":""}>${escapeHtml(fallbackEmoji)}</span>`;
   if(!url)return`<span class="${classes}" data-monster-species="${escapeHtml(visualId)}">${art(fallback)}</span>`;
   if(chapterTwoSprite383(visualId))return `<span class="${classes} has-chapter-atlas383" data-source-facing="${chapterTwoSprite383(visualId).facing??'left'}" data-monster-species="${escapeHtml(visualId)}">${chapterTwoAtlasHtml383(visualId,normalizedFrame,requestedFrame==="idle"?"idle":"static")}</span>`;
@@ -78,6 +84,10 @@ export function setMonsterVisualFrame(root,frame="idle"){
   if(root.matches?.("[data-monster-sprite]"))images.push(root);
   images.push(...(root.querySelectorAll?.("[data-monster-sprite]")??[]));
   for(const image of images){
+    if(image.dataset.elvardSprite681!==undefined){
+     const pose=ELVARD_FRAMES681.includes(frame)?frame:(image.dataset.elvardIdle681??"idle1");
+     image.hidden=false;if(image.nextElementSibling)image.nextElementSibling.hidden=true;delete image.dataset.spriteFailed;image.dataset.frame=pose;image.dataset.animationState="static";image.src=elvardFrameUrl681(pose);continue;
+    }
     if(image.dataset.monsterAtlas){setChapterTwoAtlasFrame383(image,normalizedFrame,requestedFrame==="idle"?"idle":"static");continue;}
     const base=image.dataset.spriteBase??image.dataset.customSpriteBase;
     if(!base)continue;

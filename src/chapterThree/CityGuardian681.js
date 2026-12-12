@@ -1,6 +1,7 @@
 // First city guardian. Authenticated GM child only. No persistent save or network.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 import {CITY_RUMORS678} from './CityHospitality678.js';
+import {elvardFrameUrl681} from './ElvardCombat681.js';
 
 const deepFreeze=v=>{if(v&&typeof v==='object'){for(const x of Object.values(v))deepFreeze(x);Object.freeze(v);}return v;};
 const ledgerByRun=new WeakMap();
@@ -8,18 +9,20 @@ const read=r=>ledgerByRun.get(r);
 const ledger=r=>{let l=read(r);if(!l){l={opponent:null,pending:null,attempts:0,cleared:false,last:null};ledgerByRun.set(r,l);}return l;};
 const skill=(id,name,fields)=>({id:'elvard681-'+id,name,type:'attack',power:1,mp:8,cooldown:1,damageClass:'physical',target:'敵単体',...fields});
 export const ELVARD681=deepFreeze({
- id:'elvard',name:'森護神エルヴァード',route:'forest_road',asset:'assets/chapter-three/guardians681/elvard.webp?v=3.1.352-build681',
+ id:'elvard',name:'森護神エルヴァード',route:'forest_road',asset:elvardFrameUrl681('idle1'),
  element:'earth',role:'tank',race:'construct',rarity:'神話',
  title:'西門・森護神の試練',
  quote:'我は森の息吹を守る者。力を振るうだけなら、根はお前を拒む。仲間を守り、生命を奪わずに力を示せ。',
- passive:{name:'森羅の根脈',description:'ラウンド終了時、毒に侵された生存中の敵1体につき最大HP2%回復（最大8%）。',healPerPoisonedRate:.02},
+ passive:{name:'樹冠の守り',description:'通常は被ダメージ45%軽減・毎ラウンドHP3%＋毒状態の敵1体ごとに2%再生。炎の直撃3回（同じ仲間は各ラウンド1回）で装甲崩壊、発生を含む2ラウンド再生停止・被ダメージ30%増加。炎直撃はさらに20%増幅。終盤は軽減20%・再生1%＋毒1体ごと1%。'},
+ domain:{name:'根印の審判',effect:'rootWindRelay',markName:'根印',bonusHits:1,powerMultiplier:1.25},
  skills:[
-  skill('root','古樹の槍',{element:'earth',power:1.18,mp:8,cooldown:1,description:'土属性の単体物理攻撃1.18倍。'}),
-  skill('spores','翠毒の花嵐',{element:'poison',damageClass:'magic',power:.55,mp:12,cooldown:2,allEnemies:true,target:'敵全体',status:{id:'poison',name:'毒',chance:.65,turns:3,power:.025},description:'毒属性の全体魔法攻撃0.55倍。毒を65%で3ターン付与。'}),
-  skill('renew','生命樹の祝福',{type:'selfHeal',element:'earth',power:0,heal:.10,mp:18,cooldown:4,target:'自分',description:'自身の最大HP10%を回復。'}),
-  skill('bark','万年樹の甲冑',{type:'buff',element:'earth',power:0,mp:12,cooldown:4,target:'自分',effects:[{kind:'defUp',value:.18,turns:2}],description:'自身のDEF18%上昇（2ターン）。'})
+  skill('root','鹿角穿ち',{element:'earth',power:1.55,mp:8,cooldown:0,applyMark:'elvard-root',description:'土属性単体物理1.55倍。命中時に根印を付与。'}),
+  skill('garden','根縛の庭',{element:'poison',damageClass:'magic',power:.80,mp:14,cooldown:1,allEnemies:true,target:'敵全体',status:{id:'poison',name:'毒',chance:.65,turns:3,power:.025},effects:[{kind:'spdDown',value:.25,turns:2,enemy:true}],description:'毒属性全体魔法0.8倍。毒65%・3ターン、SPD25%低下・2ターン。'}),
+  skill('renew','若葉の回帰',{type:'selfHeal',element:'earth',power:0,heal:.12,mp:22,cooldown:4,target:'自分',description:'自身のHP12%回復。使用後は装甲が薄くなり被ダメージ増加。装甲崩壊中・最終形態は使用しない。'}),
+  skill('judgment','深緑の審判',{element:'earth',damageClass:'magic',power:1.08,mp:24,cooldown:2,allEnemies:true,target:'敵全体',consumeMark:'elvard-root',description:'HP60%以下で解禁。土属性全体魔法1.08倍。根印がある対象に威力1.25倍・追加1撃。'}),
+  skill('rebirth','枯森への輪廻',{element:'earth',damageClass:'physical',power:.95,hits:2,mp:25,cooldown:2,description:'HP25%以下で解禁。土属性単体物理0.95倍×2。攻撃が激化するが装甲と再生は弱まる。'})
  ],
- hints:['毒を治療・予防する仲間を用意すると、守護神の再生を抑えられる。','防御を固める前後に攻撃を集中しよう。回復役も忘れずに。']
+ hints:['炎属性の直撃3回で樹皮を炭化させ、装甲崩壊中に集中攻撃。','毒の治療・予防で再生を抑える。根印のついた仲間は審判の追撃に備えよう。','HP60%・25%の形態変化に注意。最終形態は防御と再生が弱くなる。']
 });
 function allowed(s,r,b){
  if(!r||!b?.preview634||!b?.city649||s===b.state||!chapterThreeUnlocked632(b.state)||!chapterThreeUnlocked632(s)||!s?.player||s.player===b.state.player||!s.inventory||s.inventory===b.state.inventory||!Array.isArray(s.party)||s.party===b.state.party||!Array.isArray(s.monsters)||s.monsters===b.state.monsters||!Array.isArray(s.equipment)||s.equipment===b.state.equipment)return false;
@@ -50,7 +53,7 @@ function prepare(s,members,{statsFor,mpFor}){
  const level=bounded(members.reduce((n,m)=>n+bounded(m.level,1,99999),0)/members.length,1,99999);
  const mp=bounded(Math.max(80,...members.map(m=>bounded(mpFor(m)))),80);
  return deepFreeze({displayName:ELVARD681.name,party:[{speciesId:'slime',cityGuardian681:ELVARD681.id,name:ELVARD681.name,role:ELVARD681.role,race:ELVARD681.race,rarity:ELVARD681.rarity,level,customVisualAsset:ELVARD681.asset,
-  duel:{version:1,stats:{hp:bounded(sum('hp')*.90),atk:bounded(avg('atk')*1.18),matk:bounded(avg('matk')*1.10),def:bounded(avg('def')*.92,0),mdef:bounded(avg('mdef')*.92,0),spd:bounded(Math.max(...stats.map(x=>x.spd))*.82),crit:0,evasion:0,accuracy:105},maxMp:mp,plus:0,rank:1,affection:0,skills:structuredClone(ELVARD681.skills),circleId:'none',circleLevel:0,goldRate:1,affixes:{},signature:null,abyss:{},element:ELVARD681.element}}]});
+  duel:{version:1,stats:{hp:bounded(sum('hp')*2.2),atk:bounded(avg('atk')*1.60),matk:bounded(avg('matk')*1.45),def:bounded(avg('def')*1.10,0),mdef:bounded(avg('mdef')*1.10,0),spd:bounded(Math.max(...stats.map(x=>x.spd))*.86),crit:0,evasion:0,accuracy:105},maxMp:mp,plus:0,rank:1,affection:0,skills:structuredClone(ELVARD681.skills.slice(0,4)),circleId:'none',circleLevel:0,goldRate:1,affixes:{},signature:null,abyss:{},element:ELVARD681.element}}]});
 }
 export function cityGuardianPreview681(s,r,{boot,statsFor,mpFor}={}){
  const status=cityGuardianStatus681(s,r,boot);if(!['ready','cleared'].includes(status.status))return null;

@@ -49,6 +49,10 @@ jobs:
       - run: |
           node --check src/main.js
           node --check src/chapterThree/CityField649.js
+          node --check src/chapterThree/ElvardCombat681.js
+          node --check src/ui/MonsterVisual.js
+          node --check src/battle/BattleRules.js
+          node --check src/ui/screens/BattleScreen.js
           node --experimental-vm-modules --test tests/build633-gm-preview.test.mjs tests/build649-city-walk.test.mjs tests/build650-city-detail.test.mjs tests/build655-gm-integration.test.mjs
   browser:
     runs-on: ubuntu-24.04

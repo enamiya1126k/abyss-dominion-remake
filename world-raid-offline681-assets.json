@@ -1230,5 +1230,13 @@
   "./assets/chapter-three/aurecia677/quest-2.webp",
   "./src/chapterThree/CityHospitality678.js",
   "./src/chapterThree/CityGuardian681.js",
-  "./assets/chapter-three/guardians681/elvard.webp"
+  "./assets/chapter-three/guardians681/elvard-idle1.webp",
+  "./assets/chapter-three/guardians681/elvard-attack.webp",
+  "./assets/chapter-three/guardians681/elvard-slash.webp",
+  "./assets/chapter-three/guardians681/elvard-cast.webp",
+  "./assets/chapter-three/guardians681/elvard-damage.webp",
+  "./assets/chapter-three/guardians681/elvard-special.webp",
+  "./assets/chapter-three/guardians681/elvard-break.webp",
+  "./assets/chapter-three/guardians681/elvard-down.webp",
+  "./src/chapterThree/ElvardCombat681.js"
 ]

@@ -149,7 +149,7 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=
  const detail=el('div',undefined,'padding:7px;border:1px solid #80694466;margin:8px 0;font-size:12px;white-space:pre-line;color:#e7dac5;');
  const resultText=result==='勝利'?'【試練達成】森の守護神に力を認められた。':result==='敗北'?'試練に敗れた。部隊はGM内で回復した。':result==='撤退'?'試練から撤退した。':result==='引き分け'?'試練は引き分けとなった。':result?'戦闘結果を記録できなかった。':null;
  const record=el('p',resultText??ELVARD681.quote,'font:700 13px/1.55 serif;color:#f0dfb7;margin:8px 0;');record.dataset.cityGuardianResult681=result??'';
- detail.textContent='固有能力：'+ELVARD681.passive.name+'\n'+ELVARD681.passive.description+'\n'+ELVARD681.skills.map(k=>k.name+'：'+k.description).join('\n')+'\n攻略のヒント：'+ELVARD681.hints[0]+(preview?'\n推奨準備・対戦Lv.'+preview.party[0].level+' ／ HP '+preview.party[0].duel.stats.hp.toLocaleString('ja-JP'):'\n生存中の仲間を編成してください。');
+ detail.textContent='固有能力：'+ELVARD681.passive.name+'\n'+ELVARD681.passive.description+'\n'+ELVARD681.skills.map(k=>k.name+'：'+k.description).join('\n')+'\n攻略のヒント：'+ELVARD681.hints.join('\n')+(preview?'\n推奨準備・対戦Lv.'+preview.party[0].level+' ／ HP '+preview.party[0].duel.stats.hp.toLocaleString('ja-JP'):'\n生存中の仲間を編成してください。');
  const note=el('p',(status.cleared?'クリア済み ／ 再戦可能':'未クリア')+' ／ 挑戦 '+status.attempts+'回\nGM試遊のみ。正式報酬・捕獲・街道解放なし。','font-size:11px;white-space:pre-line;color:#c9ae80;margin:6px 0;');
  const fight=el('button',status.cleared?'再戦する':'試練に挑む','display:block;width:100%;min-height:46px;font-size:15px;margin-top:6px;');fight.type='button';fight.dataset.cityGuardianFight681='';fight.disabled=!preview;
  const back=el('button','探索へ戻る','display:block;width:100%;min-height:42px;font-size:13px;margin-top:5px;');back.type='button';
