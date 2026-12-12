@@ -106,10 +106,26 @@ export function createCityGround667(){return {world:null,source:0,revision:'',ch
 // Generated facade images do not fill their rectangular collision footprints.
  // Paint grass under those footprints instead of showing a floating dark slab.
  // Keep all w.tiles/w.terrain data, pathfinding, and door positions unchanged.
+ // Build673: precompute the visual footprint of generated buildings once per
+ // immutable outdoor map. A WeakMap releases masks when a GM run is discarded.
+ const cityFoundationMasks673=new WeakMap();
+ function cityFoundationMask673(w){
+  const buildings=w.buildings??[];
+  let cached=cityFoundationMasks673.get(w);
+  if(cached?.buildings===buildings&&cached.length===buildings.length&&cached.cols===w.cols&&cached.rows===w.rows)return cached.mask;
+  const mask=new Uint8Array(w.cols*w.rows);
+  for(const b of buildings){
+   if(!b.door||!(cityGeneratedSprite667(b)||cityOutdoorAtlasSpec670(b)))continue;
+   for(let y=Math.max(0,b.y);y<Math.min(w.rows,b.y+b.h);y++)for(let x=Math.max(0,b.x);x<Math.min(w.cols,b.x+b.w);x++)mask[y*w.cols+x]=1;
+  }
+  cityFoundationMasks673.set(w,{buildings,length:buildings.length,cols:w.cols,rows:w.rows,mask});
+  return mask;
+ }
  export function cityGroundTerrain668(w,x,y){
   const t=w.terrain[y]?.[x];
   if(t!=='foundation'||w.indoors||w.interiorId)return t;
-  return w.buildings?.some(b=>b.door&&(cityGeneratedSprite667(b)||cityOutdoorAtlasSpec670(b))&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)?'grass':t;
+  if(!Number.isInteger(w.cols)||!Number.isInteger(w.rows))return w.buildings?.some(b=>b.door&&(cityGeneratedSprite667(b)||cityOutdoorAtlasSpec670(b))&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)?'grass':t;
+  return cityFoundationMask673(w)[y*w.cols+x]?'grass':t;
  }
 
 // Build669: three 240x80 WebP atlas strips containing nine generated assets.
