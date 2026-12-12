@@ -1587,7 +1587,7 @@ function renderChapterThreeCity649(){
   if(result.service662&&fieldModule.openCityService662(game,{state:save.state,run,boot:globalThis.__practiceBoot450,service:result.service662,monsterName:displayName,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
   if(result.reward677){
    const receipt=fieldModule.cityApplyFixtureReward677(save.state,run,globalThis.__practiceBoot450,result.reward677);
-   if(receipt.ok){result.text+='\n【GM試遊報酬】'+receipt.gold.toLocaleString('ja-JP')+' GOLD';const gold=document.getElementById('goldHud');if(gold)gold.textContent=receipt.after.toLocaleString('ja-JP');}
+   if(receipt.ok){result.text+='\n【GM試遊報酬】'+receipt.gold.toLocaleString('ja-JP')+' GOLD';const gold=document.getElementById('goldHud');if(gold){gold.textContent=receipt.after.toLocaleString('ja-JP');const span=gold.parentElement;if(span){span.title='GOLD：'+receipt.after.toLocaleString('ja-JP');span.dataset.exactNumber=receipt.after.toLocaleString('ja-JP')+'G';}}}
   }
   if(result.title)fieldModule.openCityDialogue657(game,{title:result.title,text:result.text,art677:result.art677});
  }});

@@ -46,7 +46,7 @@ function fixture(c){
  return s;
 }
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf'};
-const cityObserver651="\n;Object.defineProperty(globalThis,'__cityObserve651',{value:(destination=null)=>{\n if(!game?.city649||!chapterThreeCityRun649||!game.running)return null;\n const r=chapterThreeCityRun649,w=game.world,canvas=game.canvas,rect=canvas.getBoundingClientRect();\n const result={position:{x:game.player.x,y:game.player.y},moving:game.player.path.length,interior:r.interiorId,visited:r.visited.slice(),entered:r.entered.slice(),clues:r.clues.slice(),archiveOpen:r.archiveOpen,objects:w.objects.map(o=>({id:o.id,x:o.x,y:o.y,type:o.type,key:o.key}))};\n if(destination){\n  const goal={x:destination.x,y:destination.y},doors=w.objects.filter(o=>['door','exit'].includes(o.type)&&!(o.x===goal.x&&o.y===goal.y)&&!(o.x===game.player.x&&o.y===game.player.y));\n  const copy={...w,tiles:w.tiles.map(row=>row.slice())};for(const d of doors)copy.tiles[d.y][d.x]=1;\n  const route=path(copy,game.player,goal),candidates=route.length?route:[goal];\n  result.taps=candidates.slice(0,12).map(p=>{\n   const a=game.camera.world((p.x+.5)*TILE,(p.y+.5)*TILE),x=a.x*rect.width/canvas.width,y=a.y*rect.height/canvas.height;\n   const hit=chapterThreeCityModules649.worldModule.cityTarget649(r,p);\n   const final=p.x===goal.x&&p.y===goal.y;\n   return {x,y,world:p,final,valid:x>5&&y>5&&x<rect.width-5&&y<rect.height-5&&document.elementFromPoint(rect.left+x,rect.top+y)===canvas&&(!hit||(final&&hit.id===destination.id))};\n  }).filter(v=>v.valid);\n }\n return result;\n}});\n";
+const cityObserver651="\n;Object.defineProperty(globalThis,'__cityObserve651',{value:(destination=null)=>{\n if(!game?.city649||!chapterThreeCityRun649||!game.running)return null;\n const r=chapterThreeCityRun649,w=game.world,canvas=game.canvas,rect=canvas.getBoundingClientRect();\n const result={position:{x:game.player.x,y:game.player.y},moving:game.player.path.length,interior:r.interiorId,visited:r.visited.slice(),entered:r.entered.slice(),clues:r.clues.slice(),archiveOpen:r.archiveOpen,objects:w.objects.map(o=>({id:o.id,x:o.x,y:o.y,type:o.type,key:o.key}))};\n if(destination?.fixtureId){\n  const b=w.buildings.find(b=>b.id===destination.fixtureId&&!b.door);result.fixtureTaps=[];\n  if(b)for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++){\n   const a=game.camera.world((x+.5)*TILE,(y+.5)*TILE),sx=a.x*rect.width/canvas.width,sy=a.y*rect.height/canvas.height;\n   if(sx>5&&sy>5&&sx<rect.width-5&&sy<rect.height-5&&document.elementFromPoint(rect.left+sx,rect.top+sy)===canvas){\n    const hit=chapterThreeCityModules649.worldModule.cityTarget649(r,{x,y});if(hit?.type==='fixture'&&hit.fixtureId===b.id)result.fixtureTaps.push({x:sx,y:sy});\n   }\n  }\n  return result;\n }\n if(destination){\n  const goal={x:destination.x,y:destination.y},doors=w.objects.filter(o=>['door','exit'].includes(o.type)&&!(o.x===goal.x&&o.y===goal.y)&&!(o.x===game.player.x&&o.y===game.player.y));\n  const copy={...w,tiles:w.tiles.map(row=>row.slice())};for(const d of doors)copy.tiles[d.y][d.x]=1;\n  const route=path(copy,game.player,goal),candidates=route.length?route:[goal];\n  result.taps=candidates.slice(0,12).map(p=>{\n   const a=game.camera.world((p.x+.5)*TILE,(p.y+.5)*TILE),x=a.x*rect.width/canvas.width,y=a.y*rect.height/canvas.height;\n   const hit=chapterThreeCityModules649.worldModule.cityTarget649(r,p);\n   const final=p.x===goal.x&&p.y===goal.y;\n   return {x,y,world:p,final,valid:x>5&&y>5&&x<rect.width-5&&y<rect.height-5&&document.elementFromPoint(rect.left+x,rect.top+y)===canvas&&(!hit||(final&&hit.id===destination.id))};\n  }).filter(v=>v.valid);\n }\n return result;\n}});\n";
 const server=http.createServer(async(req,res)=>{
  try{const u=new URL(req.url,'http://fixture.local');if(u.pathname==='/favicon.ico'){res.writeHead(204);res.end();return;}
   const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));
@@ -69,7 +69,7 @@ try{
   await context.addInitScript(({state,key,origin})=>{
    for(let proto=navigator;proto;proto=Object.getPrototypeOf(proto)){const descriptor=Object.getOwnPropertyDescriptor(proto,'serviceWorker');if(descriptor?.configurable)delete proto.serviceWorker;}
    Object.defineProperty(globalThis,'WebSocket',{value:undefined,configurable:true});
-   const nativeDraw=CanvasRenderingContext2D.prototype.drawImage;window.__cityDraw651={tiles:0,sprites:0,generated:{},atlas:{},outdoor:{},npc:{},detail:{},inspect:{}};
+   const nativeDraw=CanvasRenderingContext2D.prototype.drawImage;window.__cityDraw651={tiles:0,sprites:0,generated:{},atlas:{},outdoor:{},npc:{},detail:{},inspect:{},quest:{}};
    CanvasRenderingContext2D.prototype.drawImage=function(source,...args){
     const result=nativeDraw.call(this,source,...args);
     if(args.length===8&&source instanceof HTMLImageElement&&source.naturalWidth>0){
@@ -77,6 +77,8 @@ try{
      if(name&&(name==='terrain'||this.canvas.id==='gameCanvas'))window.__cityDraw651.atlas[name]=(window.__cityDraw651.atlas[name]??0)+1;
      const outdoor=new URL(source.src,location.href).pathname.match(/\/assets\/chapter-three\/aurecia670\/(outdoor-[abc])\.webp$/)?.[1];
      if(outdoor&&this.canvas.id==='gameCanvas'){const key=outdoor+':'+args.slice(0,4).join(',');window.__cityDraw651.outdoor[key]=(window.__cityDraw651.outdoor[key]??0)+1;}
+     const quest=new URL(source.src,location.href).pathname.match(/\/assets\/chapter-three\/aurecia677\/(quest-[0-2])\.webp$/)?.[1];
+     if(quest&&this.canvas.id==='gameCanvas'){const key=quest+':'+args.slice(0,4).join(',');window.__cityDraw651.quest[key]=(window.__cityDraw651.quest[key]??0)+1;}
      const inspect=new URL(source.src,location.href).pathname.match(/\/assets\/chapter-three\/aurecia675\/(props-[0-2])\.webp$/)?.[1];
      if(inspect&&this.canvas.id==='gameCanvas'){const key=inspect+':'+args.slice(0,4).join(',');window.__cityDraw651.inspect[key]=(window.__cityDraw651.inspect[key]??0)+1;}
      const detail=new URL(source.src,location.href).pathname.match(/\/assets\/chapter-three\/aurecia672\/(detail-[0-3])\.webp$/)?.[1];
@@ -103,7 +105,7 @@ try{
    return route.abort();
   });
   const page=await context.newPage();page.setDefaultTimeout(25000);page.on('pageerror',e=>errors.push(String(e)));page.on('dialog',d=>d.accept());
-  page.on('request',req=>{if(/\/assets\/chapter-three\/aurecia(?:667|668|669|670|671|672|675)\//.test(new URL(req.url()).pathname))cityAssetRequests.push(req.url());});
+  page.on('request',req=>{if(/\/assets\/chapter-three\/aurecia(?:667|668|669|670|671|672|675|677)\//.test(new URL(req.url()).pathname))cityAssetRequests.push(req.url());});
   const shot=async suffix=>page.screenshot({path:path.join(OUT,label+'-'+suffix+'.png')});
   try{
    await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__abyssBootComplete||window.__abyssRuntimeFailure625);
@@ -216,6 +218,16 @@ try{
    })));
    assert.deepEqual(decodedInspect,['props-0','props-1','props-2'].map(name=>({name,width:160,height:40,cells:[true,true,true,true]})));
    await child.waitForFunction(()=>window.__cityDraw651.inspect['props-0:80,0,40,40']>0,null,{timeout:20000});
+   const decodedQuest=await child.evaluate(async()=>Promise.all(['quest-0','quest-1','quest-2'].map(async name=>{
+    const img=new Image();img.src=new URL('./assets/chapter-three/aurecia677/'+name+'.webp',document.baseURI).href;await img.decode();
+    const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+    return {name,width:canvas.width,height:canvas.height,cells:[0,1,2,3].map(i=>{
+     const rgba=ctx.getImageData(i*64,0,64,64).data;let transparent=0,visible=0;
+     for(let k=3;k<rgba.length;k+=4){if(rgba[k]===0)transparent++;if(rgba[k]>128)visible++;}
+     return visible>0&&transparent>0;
+    })};
+   })));
+   assert.deepEqual(decodedQuest,['quest-0','quest-1','quest-2'].map(name=>({name,width:256,height:64,cells:[true,true,true,true]})));
    const read=()=>child.evaluate(()=>window.__cityObserve651());
    const getObject=async id=>{const v=(await read()).objects.find(o=>o.id===id);assert.ok(v,'missing '+id);return v};
    const dismiss=async()=>{const m=frame.locator('.game-modal').last();await m.waitFor();await m.locator('[data-modal-primary]').tap();await m.waitFor({state:'detached'});};
@@ -253,11 +265,14 @@ try{
    if(spec.width===390){
     await walkTo(await getObject('resident659:elma'));assert.match(await dialogue.textContent(),/案内人 エルマ/);assert.match(await dialogue.textContent(),/ようこそ/);await shot('resident659-first');await dismissDialogue();
     await walkTo(await getObject('resident659:elma'));assert.match(await dialogue.textContent(),/東西の商店街/);await dismissDialogue();
-    await walkTo(await getObject('discovery666:plaza_bowl'));assert.match(await dialogue.textContent(),/噴水脇の石皿/);await dismissDialogue();
+    await walkTo(await getObject('discovery666:plaza_bowl'));assert.match(await dialogue.textContent(),/噴水脇の石皿/);assert.equal(await dialogue.locator('[data-city-quest-art677="water"]').count(),1);await shot('water-token677');await dismissDialogue();
     await walkTo(await getObject('discovery666:plaza_bowl'));assert.match(await dialogue.textContent(),/すでに受け取っている/);await dismissDialogue();
     assert.ok(!(await read()).objects.some(o=>o.id==='discovery666:garden_cache'));
     await walkTo(await getObject('resident659:puru'));await dismissDialogue();await shot('plaza-discovery666');
-    await walkTo(await getObject('door:church'));assert.equal((await read()).interior,'church');assert.ok(await child.evaluate(()=>window.__cityDraw651.generated.church>0),'Church must use the generated facade during approach');await shot('church');
+    await walkTo(await getObject('door:church'));assert.equal((await read()).interior,'church');assert.ok(await child.evaluate(()=>window.__cityDraw651.generated.church>0),'Church must use the generated facade during approach');await child.waitForFunction(()=>window.__cityDraw651.quest['quest-0:64,0,64,64']>0,null,{timeout:20000});await shot('church');
+    const pew=await child.evaluate(()=>window.__cityObserve651({fixtureId:'furniture:5'}));assert.ok(pew.fixtureTaps.length,'pew must be tappable');
+    const pewBox=await canvas.boundingBox(),pewTap=pew.fixtureTaps.at(-1);
+    await page.touchscreen.tap(pewBox.x+pewTap.x,pewBox.y+pewTap.y);await dialogue.waitFor({timeout:25000});assert.match(await dialogue.textContent(),/長椅子/);await shot('furniture-inspection677');await dismissDialogue();
     await walkTo(await getObject('npc:inside:church'));await dismissDialogue();
     assert.ok(!(await read()).objects.some(o=>o.id==='prop:inside:church:prayer_record'));
     await walkTo(await getObject('prop:inside:church:altar'));await dismissDialogue();assert.ok((await read()).clues.some(s=>s.endsWith(':altar')));await child.waitForFunction(()=>window.__cityDraw651.atlas['furniture-b']>0,null,{timeout:20000});await child.waitForFunction(()=>window.__cityDraw651.detail['detail-1']>0&&window.__cityDraw651.detail['detail-3']>0,null,{timeout:20000});await shot('church-atlas669');
@@ -307,7 +322,7 @@ try{
    await frame.locator('#returnHome').tap();await page.locator('.practice-frame-shell450').waitFor({state:'detached'});
    assert.deepEqual(pick(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)),pick(parentBefore));
    assert.deepEqual(requests,[],'local GM code must not contact the server');assert.deepEqual(errors,[]);
-   report.checks.push({label,result:'pass',requests:requests.length,scope:spec.width===390?'full city loop + menus + save isolation':'arrival + NPC + save isolation',generatedArt:decodedArt,atlas:decodedAtlas,outdoor:decodedOutdoor,npc:decodedNPC,detail:decodedDetail,inspect:decodedInspect});
+   report.checks.push({label,result:'pass',requests:requests.length,scope:spec.width===390?'full city loop + menus + save isolation':'arrival + NPC + save isolation',generatedArt:decodedArt,atlas:decodedAtlas,outdoor:decodedOutdoor,npc:decodedNPC,detail:decodedDetail,inspect:decodedInspect,quest:decodedQuest});
   }catch(error){const lastState=await childRef?.evaluate(()=>window.__cityObserve651?.()).catch(()=>null);report.failures.push({label,error:String(error),pageErrors:errors,lastState:lastState?{position:lastState.position,moving:lastState.moving,interior:lastState.interior,archiveOpen:lastState.archiveOpen}:null,trace:trace.slice(-8),pointers:await childRef?.evaluate(()=>window.__cityPointerTrace652??[]).catch(()=>[])??[]});await shot('failure').catch(()=>{});}
   finally{await context.close();}
  }
