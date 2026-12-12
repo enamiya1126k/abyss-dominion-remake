@@ -29,7 +29,7 @@ function fixture(c){
   const old=runtime.imports.createMonster('acid_slime',{level:40,nickname:'旧章・酸スライム',equippedSkills:[oldPoison.id],skillLoadoutInitialized:true});
   s.monsters=[old];s.party=[old.id];s.equipment=[];delete s.player.homePartySlots;
  }
- if(c.ending){s.monsters=Array.from({length:4},()=>runtime.imports.createMonster('slime',{level:50}));s.party=s.monsters.map(m=>m.id);const sword=runtime.imports.createEquipment('weapon',{rarity:'R',affixes:[{id:'atkPct',value:5,quality:'normal',locked:false}]});sword.id='city-test-sword';s.equipment=[sword];s.player.gold=50000000;s.player.crystals=500;s.inventory.abyssKeys=100;delete s.player.homePartySlots;}
+ if(c.ending){s.monsters=Array.from({length:4},()=>runtime.imports.createMonster('slime',{level:50}));s.party=s.monsters.map(m=>m.id);const sword=runtime.imports.createEquipment('weapon',{rarity:'R',affixes:[{id:'atkPct',value:5,quality:'normal',locked:false}]});sword.id='city-test-sword';s.equipment=[sword];s.player.gold=50000000;s.player.crystals=500;s.inventory.abyssKeys=100;s.inventory.captureCrystals=10;delete s.player.homePartySlots;}
  s.settings.explorePartyHudCollapsed=true;s.settings.contextualGuide={disabled:true};s.settings.audioEnabled=false;s.settings.autoBattle=false;s.settings.battleSpeed=4;
  s.campaign100.finalUnlocked=c.floor===100;s.campaign100.finalCompleted=c.floor===100;
  if(c.floor===100){
@@ -264,7 +264,7 @@ try{
    await shot('npc');await dismissDialogue();assert.ok(!(await child.evaluate(()=>document.querySelector('.explore-nav').inert)));
    if(spec.width===390){
     await walkTo(await getObject('resident659:elma'));assert.match(await dialogue.textContent(),/案内人 エルマ/);assert.match(await dialogue.textContent(),/ようこそ/);await shot('resident659-first');await dismissDialogue();
-    await walkTo(await getObject('resident659:elma'));assert.match(await dialogue.textContent(),/東西の商店街/);await dismissDialogue();
+    await walkTo(await getObject('resident659:elma'));assert.match(await dialogue.textContent(),/東西の商店街/);const outside=frame.locator('[data-city-dialogue-backdrop679]');await outside.tap({position:{x:10,y:10}});await dialogue.waitFor({state:'detached'});assert.equal(await outside.count(),0);assert.ok(!(await child.evaluate(()=>document.querySelector('.explore-nav').inert)));
     await walkTo(await getObject('discovery666:plaza_bowl'));assert.match(await dialogue.textContent(),/噴水脇の石皿/);assert.equal(await dialogue.locator('[data-city-quest-art677="water"]').count(),1);await shot('water-token677');await dismissDialogue();
     await walkTo(await getObject('discovery666:plaza_bowl'));assert.match(await dialogue.textContent(),/すでに受け取っている/);await dismissDialogue();
     assert.ok(!(await read()).objects.some(o=>o.id==='discovery666:garden_cache'));
@@ -282,11 +282,12 @@ try{
     const workshop=frame.locator('[data-city-workshop661]');
     await walkTo(await getObject('door:weapon'));await walkTo(await getObject('npc:inside:weapon'),workshop);
     assert.match(await workshop.textContent(),/武器屋・刻印工房/);assert.ok(await child.evaluate(()=>document.querySelector('.explore-nav').inert));
-    await workshop.locator('[data-city-workshop-equipment661]').selectOption('city-test-sword');await workshop.locator('[data-city-workshop-affix661]').selectOption('critRate');
-    assert.match(await workshop.locator('[data-city-workshop-cost661]').textContent(),/2,000,000 G/);
+    await workshop.locator('[data-city-workshop-equipment661]').selectOption('city-test-sword');await workshop.locator('[data-city-workshop-mode679]').selectOption('upgrade');await workshop.locator('[data-city-workshop-affix661]').selectOption('atkPct');
+    assert.match(await workshop.locator('[data-city-workshop-cost661]').textContent(),/魔晶石 10 個/);
     const confirm=workshop.locator('[data-city-workshop-confirm661]'),pay=workshop.locator('[data-city-workshop-pay661]');
     await confirm.tap();assert.equal(await confirm.isDisabled(),true);assert.equal(await pay.isVisible(),true);assert.match(await workshop.locator('[data-city-workshop-slots661]').textContent(),/1\/4/);
-    await pay.tap();assert.match(await workshop.locator('[data-city-workshop-slots661]').textContent(),/2\/4/);assert.match(await workshop.locator('[data-city-workshop-status661]').textContent(),/クリティカル率/);await shot('weapon-workshop');
+    await pay.tap();assert.match(await workshop.locator('[data-city-workshop-slots661]').textContent(),/1\/4/);assert.match(await workshop.locator('[data-city-workshop-status661]').textContent(),/ATK \+6%/);
+    await workshop.locator('[data-city-workshop-mode679]').selectOption('unlock');assert.match(await workshop.locator('[data-city-workshop-cost661]').textContent(),/2,000,000 G/);assert.equal(await workshop.locator('[data-city-workshop-affix661]').isVisible(),false);await confirm.tap();await pay.tap();assert.match(await workshop.locator('[data-city-workshop-slots661]').textContent(),/2\/4/);assert.match(await workshop.locator('[data-city-workshop-status661]').textContent(),/スロット解放/);await shot('weapon-workshop');
     await workshop.getByRole('button',{name:'工房を閉じる'}).tap();await workshop.waitFor({state:'detached'});await child.waitForFunction(()=>window.__cityObserve651()?.interior==='weapon');
     await walkTo(await getObject('exit:weapon'));assert.equal((await read()).interior,null);
     const service=frame.locator('[data-city-service662]');
@@ -294,6 +295,8 @@ try{
     assert.match(await service.textContent(),/通貨交換/);await service.locator('[data-city-service-secondary662]').fill('2');
     assert.match(await service.locator('[data-city-service-summary662]').textContent(),/2,000,000 G/);
     await service.locator('[data-city-service-confirm662]').tap();await service.locator('[data-city-service-pay662]').tap();assert.match(await service.locator('[data-city-service-status662]').textContent(),/両替が完了/);
+    await service.locator('[data-city-service-primary662]').selectOption('sellCapture');await service.locator('[data-city-service-secondary662]').fill('2');assert.match(await service.locator('[data-city-service-summary662]').textContent(),/250,000 G/);await service.locator('[data-city-service-confirm662]').tap();await service.locator('[data-city-service-pay662]').tap();assert.match(await service.locator('[data-city-service-status662]').textContent(),/両替が完了/);
+    await service.locator('[data-city-service-primary662]').selectOption('sellKey');await service.locator('[data-city-service-secondary662]').fill('2');assert.match(await service.locator('[data-city-service-summary662]').textContent(),/2,000,000 G/);await service.locator('[data-city-service-confirm662]').tap();await service.locator('[data-city-service-pay662]').tap();assert.match(await service.locator('[data-city-service-status662]').textContent(),/両替が完了/);
     await shot('exchange');await service.getByRole('button',{name:'施設を閉じる'}).tap();await service.waitFor({state:'detached'});await child.waitForFunction(()=>window.__cityObserve651()?.interior==='exchange');await walkTo(await getObject('exit:exchange'));
     await walkTo(await getObject('door:east_market'));await walkTo(await getObject('npc:inside:east_market'),service);
     assert.match(await service.textContent(),/雑貨屋・旅の道具/);
@@ -316,7 +319,7 @@ try{
     else assert.match(await hospitality.textContent(),/万全/);
     await shot('inn678');await leaveFacility('inn');
     await useFacility('tavern');assert.match(await hospitality.textContent(),/街道の噂と依頼/);await chooseHospitality('rumor:harbor');assert.equal((await read()).hospitality678.rumors.includes('harbor'),true);await chooseHospitality('meal-start');assert.equal((await read()).hospitality678.meal,'accepted');await shot('tavern678');await leaveFacility('tavern');
-    await walkTo(await getObject('resident659:rosa'));assert.match(await dialogue.textContent(),/旅人の昼食/);await dismissDialogue();assert.equal((await read()).hospitality678.meal,'delivered');assert.equal((await read()).hospitality678.bread,0);
+    await walkTo(await getObject('resident659:rosa'));assert.equal(await dialogue.locator('[data-city-quest-art677="bread"]').count(),1);let sawMeal=false;for(let i=0;i<24&&await dialogue.count();i++){if(/旅人の昼食/.test(await dialogue.textContent())){sawMeal=true;break;}await dialogue.locator('[data-city-dialogue-advance657]').tap();}assert.ok(sawMeal,'Quest update must appear on a later dialogue page');await dismissDialogue();assert.equal((await read()).hospitality678.meal,'delivered');assert.equal((await read()).hospitality678.bread,0);
     await useFacility('tavern');const mealGold=(await read()).gold678;await chooseHospitality('meal-report');assert.equal((await read()).hospitality678.meal,'complete');assert.equal((await read()).gold678,mealGold+3000);await leaveFacility('tavern');
     await walkTo(await getObject('door:memorial'));assert.equal((await read()).interior,'memorial');assert.equal((await read()).archiveOpen,false);await shot('memorial-before');
     await walkTo(await getObject('prop:inside:memorial:portrait'));await dismissDialogue();assert.equal((await read()).archiveOpen,true);await shot('memorial-open');

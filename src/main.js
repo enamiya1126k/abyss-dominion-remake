@@ -1592,7 +1592,7 @@ function renderChapterThreeCity649(){
   if(result.title){
    const facility=result.facility678,label=fieldModule.cityHospitalityActionLabel678(facility);
    const action678=label?{label,run:()=>fieldModule.openCityHospitality678(game,{state:save.state,run,boot:globalThis.__practiceBoot450,facility,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}})}:undefined;
-   fieldModule.openCityDialogue657(game,{title:result.title,text:result.text,art677:result.art677,action678});
+   fieldModule.openCityDialogue657(game,{title:result.title,text:result.text,art677:result.art677,action678,required679:result.required679===true||Boolean(result.reward677)||String(result.text??'').includes('【依頼更新】')});
   }
  }});
  document.getElementById('centerCamera').onclick=()=>game?.centerChapterTwo?.();

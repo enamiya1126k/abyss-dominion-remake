@@ -123,24 +123,29 @@ test('Build661 three workshops use native physical contact; other residents reta
  for(const o of run.world.objects.filter(o=>o.resident659)){assert.ok(cityRememberPosition649(run,o));assert.equal(cityInteract649(run,o).workshop661,undefined);}}
  enter('inn');const npc=run.world.objects.find(o=>o.type==='npc');cityRememberPosition649(run,npc);assert.equal(cityInteract649(run,npc).workshop661,undefined);
 });
-test('Build661 selected affix is appended once, exact three-currency debit, original untouched',()=>{
- const {source,state,boot,run,enter}=fixture661(),before=structuredClone(source);enter('weapon');const req={slot:'weapon',itemId:'sword',affixId:'critRate'},q=cityWorkshopQuote661(state,run,boot,req),first=state.equipment[0].affixes[0];
- assert.ok(q.ok&&q.affordable);assert.deepEqual(q.cost,{gold:2000000,crystals:20,abyssKeys:3});assert.equal(q.after,2);assert.deepEqual(state,source);assert.ok(cityWorkshopApply661(state,run,boot,req,q.signature).ok);
- assert.equal(state.equipment[0].affixes[0],first);assert.deepEqual(state.equipment[0].affixes[1],{id:'critRate',value:1,quality:'normal',locked:false});
+test('Build679 slot unlock adds a random eligible normal affix once, preserves originals and debits exactly',()=>{
+ const {source,state,boot,run,enter}=fixture661(),before=structuredClone(source);enter('weapon');const req={slot:'weapon',itemId:'sword',action:'unlock'},q=cityWorkshopQuote661(state,run,boot,req),first=state.equipment[0].affixes[0];
+ assert.ok(q.ok&&q.affordable);assert.deepEqual(q.cost,{gold:2000000,crystals:20,abyssKeys:3});assert.equal(q.after,2);assert.deepEqual(state,source);
+ assert.equal(cityWorkshopQuote661(state,run,boot,{...req,affixId:'critRate'}).ok,false);
+ const result=cityWorkshopApply661(state,run,boot,req,q.signature);assert.ok(result.ok);assert.equal(state.equipment[0].affixes[0],first);assert.ok(q.candidates.some(a=>JSON.stringify(a)===JSON.stringify(result.affix)));assert.equal(result.affix.quality,'normal');assert.notEqual(result.affix.id,'atkPct');assert.notEqual(result.affix.id,'execution');
  assert.equal(state.player.gold,48000000);assert.equal(state.player.crystals,480);assert.equal(state.inventory.abyssKeys,97);assert.equal(cityWorkshopApply661(state,run,boot,req,q.signature).ok,false);assert.deepEqual(source,before);
 });
-test('Build661 4 slots, duplicate/legendary/foreign effects, missing funds and accessory policy',()=>{
- const {state,boot,run,enter}=fixture661();enter('weapon');
- for(const id of ['atkPct','execution','captureRate','bad'])assert.equal(cityWorkshopQuote661(state,run,boot,{slot:'weapon',itemId:'sword',affixId:id}).ok,false);
- for(const id of ['critRate','critDamage','bossDamage']){const req={slot:'weapon',itemId:'sword',affixId:id},q=cityWorkshopQuote661(state,run,boot,req);assert.ok(q.ok&&q.affordable);assert.ok(cityWorkshopApply661(state,run,boot,req,q.signature).ok);}
- assert.equal(state.equipment[0].affixes.length,4);assert.equal(cityWorkshopQuote661(state,run,boot,{slot:'weapon',itemId:'sword',affixId:'normalDamage'}).reason,'full');
- enter('armor');const req={slot:'armor',itemId:'shield',affixId:'defPct'};
- for(const k of ['gold','crystals','abyssKeys']){const obj=k==='abyssKeys'?state.inventory:state.player,old=obj[k];obj[k]=0;const snapshot=structuredClone(state),q=cityWorkshopQuote661(state,run,boot,req);assert.ok(q.ok&&!q.affordable);assert.equal(cityWorkshopApply661(state,run,boot,req,q.signature).reason,'funds');assert.deepEqual(state,snapshot);obj[k]=old;}
- enter('accessory');const options=cityWorkshopOptions661(state,run,boot,'accessory','ring');assert.ok(options.some(a=>a.id==='captureRate'));assert.ok(!options.some(a=>a.id==='treasureSense'));assert.ok(!options.some(a=>a.id==='bossDamage'));
- const ar={slot:'accessory',itemId:'ring',affixId:'spdPct'},aq=cityWorkshopQuote661(state,run,boot,ar);assert.ok(cityWorkshopApply661(state,run,boot,ar,aq.signature).ok);
+test('Build679 four slots, upgrade existing effects only, natural maxima, and all three currencies',()=>{
+ const {state,boot,run,enter,source}=fixture661(),original=structuredClone(source);enter('weapon');
+ const req={slot:'weapon',itemId:'sword',action:'upgrade',affixId:'atkPct'};
+ for(const id of ['execution','captureRate','bad'])assert.equal(cityWorkshopQuote661(state,run,boot,{...req,affixId:id}).ok,false);
+ const q=cityWorkshopQuote661(state,run,boot,req);assert.ok(q.ok);assert.deepEqual(q.cost,{crystals:10});assert.equal(q.affix.value,6);assert.ok(cityWorkshopApply661(state,run,boot,req,q.signature).ok);assert.equal(state.equipment[0].affixes[0].locked,true);assert.equal(state.equipment[0].affixes[0].quality,'good');assert.equal(state.player.crystals,490);assert.equal(state.player.gold,50000000);
+ const unlock={slot:'weapon',itemId:'sword',action:'unlock'};for(let i=0;i<3;i++){const v=cityWorkshopQuote661(state,run,boot,unlock);assert.ok(v.ok&&v.affordable);assert.ok(cityWorkshopApply661(state,run,boot,unlock,v.signature).ok);}
+ assert.equal(state.equipment[0].affixes.length,4);assert.equal(new Set(state.equipment[0].affixes.map(a=>a.id)).size,4);assert.equal(cityWorkshopQuote661(state,run,boot,unlock).reason,'full');
+ state.equipment[0].affixes[0].value=15;assert.equal(cityWorkshopQuote661(state,run,boot,req).reason,'max');
+ enter('armor');const ar={slot:'armor',itemId:'shield',action:'unlock'};
+ for(const k of ['gold','crystals','abyssKeys']){const obj=k==='abyssKeys'?state.inventory:state.player,old=obj[k];obj[k]=0;const snapshot=structuredClone(state),v=cityWorkshopQuote661(state,run,boot,ar);assert.ok(v.ok&&!v.affordable);assert.equal(cityWorkshopApply661(state,run,boot,ar,v.signature).reason,'funds');assert.deepEqual(state,snapshot);obj[k]=old;}
+ const aq=cityWorkshopQuote661(state,run,boot,ar);assert.ok(cityWorkshopApply661(state,run,boot,ar,aq.signature).ok);
+ enter('accessory');state.equipment[2].affixes.push({id:'captureRate',value:11,quality:'rare',locked:false});const options=cityWorkshopOptions661(state,run,boot,'accessory','ring');assert.ok(options.some(a=>a.id==='captureRate'));
+ const rr={slot:'accessory',itemId:'ring',action:'upgrade',affixId:'captureRate'},rq=cityWorkshopQuote661(state,run,boot,rr);assert.deepEqual(rq.cost,{crystals:30});assert.ok(cityWorkshopApply661(state,run,boot,rr,rq.signature).ok);assert.equal(cityWorkshopQuote661(state,run,boot,rr).reason,'max');assert.deepEqual(source,original);
 });
 test('Build661 rejects live state, non-GM, shared item and stale confirmation',()=>{
- const {source,state,boot,run,enter}=fixture661();enter('armor');const req={slot:'armor',itemId:'shield',affixId:'hpPct'};
+ const {source,state,boot,run,enter}=fixture661();enter('armor');const req={slot:'armor',itemId:'shield',action:'unlock'};
  assert.equal(cityWorkshopAllowed661(source,run,boot,'armor'),false);assert.equal(cityWorkshopQuote661(state,run,{...boot,city649:false},req).ok,false);assert.equal(cityWorkshopQuote661(state,run,boot,{...req,slot:'weapon'}).ok,false);
  const q=cityWorkshopQuote661(state,run,boot,req);assert.ok(q.ok);state.player.gold++;const snapshot=structuredClone(state);assert.equal(cityWorkshopApply661(state,run,boot,req,q.signature).reason,'stale');assert.deepEqual(state,snapshot);
  state.equipment[1]=source.equipment[1];assert.equal(cityWorkshopQuote661(state,run,boot,req).ok,false);
@@ -171,6 +176,12 @@ test('Build662 exchange rejects malformed amounts, insufficient funds, overflow 
  for(const quantity of [0,-1,1.1,NaN,Infinity,101,'1'])assert.equal(cityExchangeQuote662(state,run,boot,{...req,quantity}).ok,false);
  state.player.gold=0;const q=cityExchangeQuote662(state,run,boot,req),before=structuredClone(state);assert.ok(q.ok&&!q.affordable);assert.equal(cityExchangeApply662(state,run,boot,req,q.signature).reason,'funds');assert.deepEqual(state,before);
  state.player.gold=Number.MAX_SAFE_INTEGER;assert.equal(cityExchangeQuote662(state,run,boot,{direction:'sell',quantity:1}).reason,'overflow');assert.equal(cityExchangeQuote662(source,run,boot,req).ok,false);assert.equal(cityExchangeQuote662(state,run,{...boot,city649:false},req).ok,false);
+});
+test('Build679 exchange sells inventory at half the shop buy price; shared limit and no live mutation',()=>{
+ const {state,source,boot,run,enter}=fixture662(),before=structuredClone(source);enter('exchange');state.inventory.captureCrystals=5;
+ const req={direction:'sellCapture',quantity:2},q=cityExchangeQuote662(state,run,boot,req);assert.ok(q.ok&&q.affordable);assert.equal(q.gold,250000);assert.equal(q.after.captureCrystals,3);assert.ok(cityExchangeApply662(state,run,boot,req,q.signature).ok);assert.equal(cityExchangeApply662(state,run,boot,req,q.signature).reason,'stale');
+ const key={direction:'sellKey',quantity:3},v=cityExchangeQuote662(state,run,boot,key);assert.equal(v.gold,3000000);assert.ok(cityExchangeApply662(state,run,boot,key,v.signature).ok);assert.equal(state.inventory.abyssKeys,17);assert.equal(state.player.gold,503250000);assert.equal(run.exchangeUsed662,5);assert.equal(state.player.crystals,100);
+ const bad={direction:'sellCapture',quantity:4},w=cityExchangeQuote662(state,run,boot,bad);assert.ok(w.ok&&!w.affordable);assert.equal(cityExchangeApply662(state,run,boot,bad,w.signature).reason,'funds');assert.equal(cityExchangeQuote662(state,run,boot,{direction:'sellKey',quantity:96}).reason,'limit');assert.deepEqual(source,before);
 });
 test('Build662 training preserves loadout and use count, obeys existing skill curve and never changes source',()=>{
  const {source,state,boot,run,enter}=fixture662(),snapshot=structuredClone(source);enter('nursery');

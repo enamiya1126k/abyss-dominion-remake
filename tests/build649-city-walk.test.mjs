@@ -139,3 +139,14 @@ test('Build677: illustrated subtitles preserve dialogue interaction and map labe
  const code=fs.readFileSync(new URL('../src/chapterThree/CityField649.js',import.meta.url),'utf8');
  assert.doesNotMatch(code.slice(code.indexOf('export function drawCityField649')),/for\(const o of scene\.labels\)/);
 });
+
+test('Build679 backdrop tap skips normal conversation but never required text, without advancing underneath',()=>{
+ const {g,stage,header,doc}=mockCityDialogue657(true);
+ assert.ok(openCityDialogue657(g,{title:'通常',text:'一行目\n二行目'}));
+ const backdrop=stage.children.find(n=>n.dataset.cityDialogueBackdrop679!==undefined);assert.ok(backdrop);let consumed=0;
+ backdrop.handlers.click({preventDefault(){consumed++},stopPropagation(){consumed++}});assert.equal(consumed,2);assert.equal(stage.children.length,0);assert.equal(g.paused,false);assert.equal(header.inert,false);
+ assert.ok(openCityDialogue657(g,{title:'重要',text:'一行目\n二行目',required679:true}));
+ const panel=stage.children[0],advance=panel.children[1],guard=stage.children.find(n=>n.dataset.cityDialogueBackdrop679!==undefined);
+ assert.equal(panel.children.length,2);guard.handlers.click({preventDefault(){},stopPropagation(){}});doc.handlers.keydown({key:'Escape',preventDefault(){},stopPropagation(){}});assert.ok(g.paused);assert.equal(advance.children[0].textContent,'一行目');
+ advance.handlers.click();assert.equal(advance.children[0].textContent,'二行目');advance.handlers.click();assert.equal(g.paused,false);assert.equal(stage.children.length,0);
+});
