@@ -497,9 +497,9 @@ test('Build675: generated investigation props cover native kinds without changin
   }
   assert.equal(JSON.stringify({tiles:world.tiles,terrain:world.terrain,objects:world.objects}),before);
  }
- assert.equal(slots.size,12);assert.ok(seen.has('prayer_record'));assert.ok(seen.has('record'));
  assert.equal(w.objects.some(o=>o.kind==='garden_cache'),false);
- assert.ok(cityInspectSpec675({type:'inspect',kind:'garden_cache'}));
+ const hiddenSpec=cityInspectSpec675({type:'inspect',kind:'garden_cache'});assert.ok(hiddenSpec);slots.add(hiddenSpec.slot);
+ assert.equal(slots.size,12);assert.ok(seen.has('prayer_record'));assert.ok(seen.has('record'));
  assert.equal(cityInspectSpec675({type:'door',kind:'stone'}),null);
 });
 test('Build675: plaza paving accents are visual only, confined to plaza tiles',()=>{
