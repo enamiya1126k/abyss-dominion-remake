@@ -1,3 +1,8 @@
+import {ELVARD_FRAMES681,elvardFrameUrl681,elvardIncoming681,elvardBroken681,elvardPhase681,elvardRegen681,elvardChooseAction681,elvardCommitAction681,elvardSubtitle681} from '../src/chapterThree/ElvardCombat681.js';
+import {monsterSpriteUrl} from '../src/ui/MonsterVisual.js';
+import {ELVARD681,cityGuardianRecord681,cityGuardianStatus681,cityGuardianPreview681,beginCityGuardian681,cancelCityGuardian681,settleCityGuardian681} from '../src/chapterThree/CityGuardian681.js';
+import {duelReady450,makeDuelEnemy450} from '../src/practice/PracticeSnapshot450.js';
+import {registerDuelSkills450,duelActionInfo450,chooseDuelAction450} from '../src/practice/PracticeAI450.js';
 import test from 'node:test';
 import {cityHospitalityQuote678,cityHospitalityApply678,cityHospitalityActions678,cityHospitalityJournal678,CITY_BREAD678,CITY_RUMORS678} from '../src/chapterThree/CityHospitality678.js';
 import {calculatedStats} from '../src/models/Monster.js';
@@ -699,4 +704,54 @@ test('Build680: road briefings require complete prologue and all five records, n
  touch('exit:north_avenue');const gates=run.world.objects.filter(v=>v.type==='gate');
  for(const g of gates){const x=touch(g.id);assert.ok(x.required679);assert.match(x.text,/守護者情報登録/);assert.equal(x.transition,undefined);assert.equal(x.reward677,undefined);assert.equal(touch(g.id).required679,false);}
  const j=cityJournal680(run);assert.equal(j.road.count,5);assert.ok(j.road.routes.every(v=>v.briefed&&v.role&&v.trial));assert.equal(run.defeated.length,0);assert.equal(run.interiorId,null);assert.deepEqual(state,original);assert.deepEqual(source,original);assert.equal(cityRoadPreparation680(createCityRun649()).count,0);
+});
+
+test('Build681: forest guardian requires authenticated cloned state, completed prologue and real gate contact',()=>{
+ const {source,state,boot,run,enter}=fixture678(),original=structuredClone(source);
+ const options={boot,statsFor:calculatedStats,mpFor:maxMp};
+ const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ touch('gate:forest_road');assert.equal(cityGuardianStatus681(state,run,boot).status,'locked');assert.equal(beginCityGuardian681(state,run,options),null);
+ const apply=(room,id)=>{const q=cityHospitalityQuote678(state,run,boot,room,id);assert.ok(q.ok,q.message);assert.ok(cityHospitalityApply678(state,run,boot,room,id,q.signature).ok);};
+ enter('north_avenue');apply('north_avenue','story-start');enter('tavern');for(const rumor of CITY_RUMORS678)apply('tavern','rumor:'+rumor.id);
+ enter('north_avenue');apply('north_avenue','story-finish');touch('exit:north_avenue');
+ assert.equal(beginCityGuardian681(state,run,options),null);
+ const intro=touch('gate:forest_road');assert.ok(intro.required679);assert.equal(intro.guardian681,false);assert.ok(touch('gate:forest_road').guardian681);
+ assert.equal(cityGuardianStatus681(state,run,boot).status,'ready');
+ for(const [s,b] of [[source,boot],[state,{...boot,preview634:false}],[state,{...boot,city649:false}],[{...state,monsters:source.monsters},boot],[{...state,party:source.party},boot],[{...state,player:source.player},boot],[{...state,inventory:source.inventory},boot]])assert.equal(beginCityGuardian681(s,run,{...options,boot:b}),null);
+ const preview=cityGuardianPreview681(state,run,options);assert.ok(duelReady450(preview.party));assert.equal(preview.party[0].customVisualAsset,ELVARD681.asset);assert.equal(cityGuardianRecord681(run).attempts,0);
+ const first=beginCityGuardian681(state,run,options);assert.ok(first);assert.equal(beginCityGuardian681(state,run,options),null);
+ const enemy=makeDuelEnemy450(first.opponent.party[0],0,{species:{role:'tank',race:'construct',emoji:'?'},circle:null});enemy.cityGuardian681=ELVARD681.id;enemy.floorBossPassive={...ELVARD681.passive};
+ assert.ok(enemy.uncapturable&&enemy.noItemDrops);enemy.duel450.skills=structuredClone(ELVARD681.skills);registerDuelSkills450(enemy);
+ const garden=duelActionInfo450('practice450:'+enemy.id+':elvard681-garden');assert.equal(garden.pattern,'all');assert.equal(garden.status.id,'poison');assert.equal(garden.status.chance,.65);assert.equal(ELVARD681.passive.name,'樹冠の守り');assert.equal(ELVARD681.skills.length,5);
+ const battle={specialBattleType:'practice450',cityGuardianTicket681:first.ticket,resultSettled:true,enemies:[enemy],party:state.monsters};
+ assert.equal(settleCityGuardian681(state,run,first.ticket,battle,'勝利',{boot}).ok,false);
+ assert.equal(settleCityGuardian681(state,run,{},battle,'撤退',{boot}).ok,false);
+ assert.ok(settleCityGuardian681(state,run,first.ticket,battle,'撤退',{boot}).ok);assert.equal(cityGuardianRecord681(run).attempts,1);
+ state.monsters[0].level=100;const second=beginCityGuardian681(state,run,options);assert.deepEqual(second.opponent,first.opponent,'difficulty remains fixed across GM retries');
+ enemy.hp=0;const won=settleCityGuardian681(state,run,second.ticket,{...battle,cityGuardianTicket681:second.ticket},'勝利',{boot});assert.ok(won.ok&&won.first&&won.cleared);
+ assert.equal(settleCityGuardian681(state,run,second.ticket,{...battle,cityGuardianTicket681:second.ticket},'勝利',{boot}).ok,false);
+ assert.equal(cityJournal680(run).road.routes.find(v=>v.id==='forest_road').trialStatus,'cleared');assert.equal(run.defeated.length,0);assert.equal(run.interiorId,null);
+ const third=beginCityGuardian681(state,run,options);assert.ok(third);assert.ok(cancelCityGuardian681(state,run,third.ticket,{boot}));assert.equal(cityGuardianStatus681(state,run,boot).status,'cleared');assert.equal(cityGuardianRecord681(createCityRun649()).cleared,false);
+ assert.equal(state.player.gold,original.player.gold);assert.deepEqual(state.inventory,original.inventory);assert.deepEqual(source,original);
+});
+
+test('Build681: eight generated frames resolve through native visuals; ordinary sprites unchanged',()=>{
+ assert.equal(ELVARD_FRAMES681.length,8);assert.equal(new Set(ELVARD_FRAMES681).size,8);
+ for(const frame of ELVARD_FRAMES681){assert.equal(monsterSpriteUrl({speciesId:'slime',cityGuardian681:'elvard'},frame),elvardFrameUrl681(frame));}
+ assert.equal(monsterSpriteUrl({speciesId:'slime',cityGuardian681:'elvard',elvardBroken681:true},'idle'),elvardFrameUrl681('break'));
+ assert.match(monsterSpriteUrl('slime','attack'),/001_slime\/attack\.png/);
+});
+test('Build681: fire marks are once per source per round; third mark breaks defense and regeneration; ordinary battles unchanged',()=>{
+ const e={id:'elvard',cityGuardian681:'elvard',hp:10000,maxHp:10000,currentMp:100,duel450:{skills:structuredClone(ELVARD681.skills)}};
+ const party=['a','b','c'].map(id=>({id,currentHp:100})),b={specialBattleType:'practice450',cityGuardianTicket681:{guardianId:'elvard'},enemies:[e],party,turn:1},log=[];
+ const hit=(sourceId,element='fire')=>elvardIncoming681(b,e,100,{sourceId,element,log:t=>log.push(t)});
+ assert.equal(hit('a','earth'),55);assert.equal(hit('a'),66);assert.equal(hit('a'),66);assert.equal(e.elvardCombat681.char,1);
+ assert.equal(hit('b'),66);assert.equal(e.elvardCombat681.char,2);
+ assert.equal(hit('c'),156);assert.ok(elvardBroken681(b,e));assert.equal(hit('a','earth'),130);assert.equal(elvardRegen681(b,e,4),0);assert.match(elvardSubtitle681(b,e),/再生停止/);assert.ok(log.some(t=>t.includes('ブレイク')));
+ b.turn=2;assert.ok(elvardBroken681(b,e));b.turn=3;assert.equal(elvardBroken681(b,e),false);assert.equal(elvardRegen681(b,e,4),.11);assert.equal(hit('a','earth'),55);
+ e.hp=5900;assert.equal(elvardPhase681(b,e),2);assert.match(elvardChooseAction681(b,e),/judgment$/);assert.equal(elvardCommitAction681(b,e,ELVARD681.skills.find(s=>s.id.endsWith('judgment'))),'special');
+ b.turn=4;assert.match(elvardChooseAction681(b,e),/renew$/);assert.equal(elvardCommitAction681(b,e,ELVARD681.skills.find(s=>s.id.endsWith('renew'))),'cast');assert.ok(hit('a','earth')>55);
+ b.turn=6;e.hp=2400;assert.equal(elvardPhase681(b,e),3);assert.match(elvardChooseAction681(b,e),/rebirth$/);assert.equal(elvardRegen681(b,e,3),.04);assert.equal(hit('a','earth'),80);
+ e.hp=9000;assert.equal(elvardPhase681(b,e),3,'phase never rolls back after healing');
+ const live={...b,cityGuardianTicket681:null};assert.equal(elvardIncoming681(live,e,100,{sourceId:'a',element:'fire'}),100);assert.equal(elvardChooseAction681(live,e),null);assert.equal(elvardRegen681(live,e,4),0);
 });
