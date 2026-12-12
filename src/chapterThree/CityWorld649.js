@@ -380,12 +380,11 @@ export function cityInteract649(run,requested){
   const route=CITY_ROUTES648.find(v=>'gate:'+v.id===o.id);
   if(!route)return {ok:false};
   const preparation=cityRoadPreparation680(run),row=preparation.routes.find(v=>v.id===route.id);
-  if(!preparation.ready)return {ok:true,title:o.label,text:o.text+'。\n'+preparation.next+'。\n街道の先は現在開発中。'};
   const first=!row.briefed;
   if(first)run.routeBriefings680=[...(run.routeBriefings680??[]),route.id];
   if(route.id===ELVARD681.route){
    const record=cityGuardianRecord681(run);
-   return {ok:true,title:o.label,text:o.text+'。\n'+(first?'【守護者情報登録】冒険手帳で確認できる。\nもう一度西門に触れると試練へ進める。':record.cleared?'森護神の試練はクリア済み。GM再戦が可能。':'森護神の試練に挑戦できる。')+'\n街道の先は現在開発中。',art677:'ledger',required679:first,guardian681:!first};
+   return {ok:true,title:o.label,text:record.cleared?'森護神の試練はクリア済み。GM再戦が可能。':'森護神の試練に挑戦できる。序章の攻略は不要。',art677:'ledger',required679:false,guardian681:true};
   }
   return {ok:true,title:o.label,text:o.text+'。\n戦闘の特徴：'+route.guardian.role+'。\n'+(first?'【守護者情報登録】冒険手帳で確認できる。':'この守護者の情報は冒険手帳に記録済み。')+'\n守護者との戦闘・街道の先は現在開発中。',art677:'ledger',required679:first};
  }
@@ -401,11 +400,12 @@ export function cityRoadPreparation680(run){
  const forestRecord=cityGuardianRecord681(run);
  const routes=CITY_ROUTES648.map(v=>{
   const [gate,city,rumor]=routeLabels680[v.id];
-  return {id:v.id,gate,city,guardian:v.guardian.name,known:heard.has(rumor),briefed:ready&&briefed.has(v.id),role:ready&&briefed.has(v.id)?v.guardian.role:null,trial:ready&&briefed.has(v.id)?v.guardian.trial:null,trialStatus:v.id===ELVARD681.route?(forestRecord.cleared?'cleared':ready&&briefed.has(v.id)?'ready':'locked'):'development',portrait:v.id===ELVARD681.route&&ready&&briefed.has(v.id)?ELVARD681.asset:null};
+  return {id:v.id,gate,city,guardian:v.guardian.name,known:heard.has(rumor),briefed:briefed.has(v.id),role:briefed.has(v.id)?v.guardian.role:null,trial:briefed.has(v.id)?v.guardian.trial:null,trialStatus:v.id===ELVARD681.route?(forestRecord.cleared?'cleared':'ready'):'development',portrait:v.id===ELVARD681.route?ELVARD681.asset:null};
  });
  const count=routes.filter(v=>v.briefed).length;
- const next=h.prologue!=='started'&&h.prologue!=='complete'?'旅人案内所のミレイに話す':rumors<5?'酒場で未確認の街道情報を集める':!ready?'旅人案内所に戻り情報を報告する':!forestRecord.cleared?'西門で森護神エルヴァードの試練を確認する':count<5?'気になる門へ行き守護者の情報を記録する':'森護神の試練・五つの守護者情報登録完了／他の試練は開発中';
- return {ready,rumors,count,next,routes,phase:ready?'preparation':h.prologue==='started'?'started':'unseen'};
+ const next=!forestRecord.cleared?'西門で森護神エルヴァードに挑戦（序章は任意）':count<5?'気になる門へ行き守護者の情報を記録する（任意）':'森護神の試練達成／他の試練は開発中';
+ const storyNext=h.prologue!=='started'&&h.prologue!=='complete'?'旅人案内所のミレイに話す':rumors<5?'酒場で未確認の街道情報を集める':!ready?'旅人案内所に戻り情報を報告する':'旅立ちの記録・完了';
+ return {ready,rumors,count,next,storyNext,routes,phase:ready?'preparation':h.prologue==='started'?'started':'unseen'};
 }
 export function cityJournal680(run){
  const road=cityRoadPreparation680(run),h=run.hospitality678??{},active=[],complete=[];
@@ -429,12 +429,12 @@ export function cityQuestDestinations682(run){
  const add=(id,kind,title,target,room=null)=>out.push({id,kind,title,target,room});
  const main=(title,target,room=null)=>add('main','main',title,target,room);
  const side=(id,title,target,room=null)=>add(id,'side',title,target,room);
- const guide=()=>main('旅人案内所・ミレイ','npc:inside:north_avenue','north_avenue');
+ // One real challenge is currently implemented. Story information is optional.
+ if(!cityGuardianRecord681(run).cleared)main('西門・エルヴァード','gate:forest_road');
+ const guide=()=>side('story','任意・旅人案内所／ミレイ','npc:inside:north_avenue','north_avenue');
  if(h.prologue!=='started'&&h.prologue!=='complete')guide();
- else if(road.rumors<5)main('酒場・街道情報 '+road.rumors+'/5','npc:inside:tavern','tavern');
+ else if(road.rumors<5)side('story','任意・酒場／街道情報 '+road.rumors+'/5','npc:inside:tavern','tavern');
  else if(!road.ready)guide();
- else if(!cityGuardianRecord681(run).cleared)main('西門・エルヴァード','gate:forest_road');
- else {const v=road.routes.find(v=>!v.briefed);if(v)main(v.gate+'・守護者情報','gate:'+v.id);}
  if(run.quest==='accepted')side('necklace','北西公園・木の根元','prop:park:root');
  if(run.quest==='found')side('necklace','西住宅街・首飾りの持ち主','npc:residence_w');
  if(run.delivery663==='carrying')side('delivery','東住宅街・届け先','npc:inside:residence_e','residence_e');

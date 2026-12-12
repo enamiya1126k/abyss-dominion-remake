@@ -101,12 +101,12 @@ export function cityHospitalityQuote678(s,r,b,facility,action){
   reward=MEAL_REWARD;title='旅人の昼食・報告';art='bread';detail='ローザにパンが届いた。酒場の店主からお礼を受け取る。';
  }else if(action==='story-start'){
   if(h.prologue!=='unseen')return no('story','すでに記録を始めています。');
-  title='第3章 序章・旅立ちの記録';art='ledger';detail='ミレイ：この街からは五つの街道が伸びています。外へ出る前に、酒場でそれぞれの街道と守護者の情報を集めましょう。急いで門を開く必要はありません。';
+  title='第3章 序章・旅立ちの記録';art='ledger';detail='ミレイ：この街からは五つの街道が伸びています。酒場では街道と守護者の情報を集められます。情報収集は任意です。今すぐ門で守護者に挑んでも構いません。';
  }else if(action==='story-finish'){
   if(h.prologue==='complete')return no('story','序章は完了しています。');
   if(h.prologue!=='started')return no('story','案内所で記録を始めてください。');
   if(h.rumors.length!==CITY_RUMORS678.length)return no('rumors','酒場の未確認の街道情報を集めてください。確認 '+h.rumors.length+'/5');
-  title='序章・五つの街道';art='ledger';detail='ミレイ：五つの街道には、それぞれ守るべきものがあります。旅の目的はただ勝つことではなく、向こうの暮らしを知ること。これで旅立ちの記録がまとまりました。\n【序章完了】西門の森護神エルヴァードに挑もう。赤い！が次の目的地だ。西門の会話を読み終え、もう一度門に触れて試練に進もう。街道の通行は開発中。';
+  title='序章・五つの街道';art='ledger';detail='ミレイ：五つの街道には、それぞれ守るべきものがあります。旅の目的はただ勝つことではなく、向こうの暮らしを知ること。これで旅立ちの記録がまとまりました。\n【序章完了】守護者に挑む順番は自由。現在実装済みの西門の森護神には、その場で挑戦できます。街道の通行は開発中。';
  }else return no('action','利用できない項目です。');
  return {ok:true,title,detail,art,cost,reward,rows,affordable:gold>=cost,signature:JSON.stringify([facility,action,gold,h,rows,cost,reward])};
 }
@@ -144,30 +144,31 @@ export function openCityHospitality678(g,{state,run,boot,facility,onClose=()=>{}
  const description=el('span');summary.append(art,description);
  const status=el('p',undefined,'font-size:12px;color:#e3c58e;min-height:1.3em;margin:5px 0;');status.dataset.cityHospitalityStatus678='';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const button=(txt)=>{const n=el('button',txt,'min-height:42px;font-size:13px;padding:5px;white-space:normal;line-height:1.35;');n.type='button';return n;};
- const confirm=button('内容を確認'),pay=button('確定する'),cancel=button('確認を取り消す');confirm.dataset.cityHospitalityConfirm678='';pay.dataset.cityHospitalityPay678='';pay.hidden=true;cancel.hidden=true;
- const footer=el('div',undefined,'display:flex;gap:6px;clear:both;');for(const n of [confirm,pay,cancel])n.style.flex='1';footer.append(confirm,pay,cancel);
+ const confirm=button('実行する');confirm.dataset.cityHospitalityConfirm678='';
+ const footer=el('div',undefined,'display:flex;gap:6px;clear:both;');confirm.style.flex='1';footer.append(confirm);
  panel.append(h,exit,note,journal,buttons,summary,status,footer);
  const inert=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
- let selection=cityHospitalityActions678(run,facility)[0]?.id,pending=null,changed=false,closed=false;
+ let selection=cityHospitalityActions678(run,facility)[0]?.id,changed=false,closed=false,lastDetail=null;
+ const instant=id=>id?.startsWith('rumor:')||['story-start','story-finish','meal-start','meal-report'].includes(id);
  const quote=()=>cityHospitalityQuote678(state,run,boot,facility,selection);
  const show=(n,yes)=>{n.hidden=!yes;n.style.display=yes?'block':'none';};
  function render(message){
   const options=cityHospitalityActions678(run,facility);if(!options.some(v=>v.id===selection))selection=options[0]?.id;
   buttons.replaceChildren();
-  for(const v of options){const n=button(v.label);n.dataset.cityHospitalityAction678=v.id;n.disabled=!!pending;n.setAttribute('aria-pressed',String(v.id===selection));if(v.id===selection){n.style.borderColor='#f3d79b';n.style.color='#f3d79b';}n.addEventListener('click',()=>{if(closed||pending)return;selection=v.id;render();});buttons.append(n);}
+  for(const v of options){const n=button(v.label);n.dataset.cityHospitalityAction678=v.id;n.setAttribute('aria-pressed',String(v.id===selection));if(v.id===selection){n.style.borderColor='#f3d79b';n.style.color='#f3d79b';}n.addEventListener('click',()=>{if(closed)return;selection=v.id;lastDetail=null;if(instant(v.id))execute();else render();});buttons.append(n);}
   const q=quote(),data=read(run);journal.textContent='所持GOLD '+fmt(state.player.gold)+'G ／ 旅のパン '+data.bread+'個\n街道情報 '+data.rumors.length+'/5'+(facility==='north_avenue'?'\n'+cityHospitalityJournal678(run):'');
-  const spec=q.ok?cityQuestArtSpec677(q.art):null;art.style.display=spec?'block':'none';if(spec){art.style.backgroundImage='url("'+spec.url+'")';art.style.backgroundPosition=(spec.rect[0]/192*100)+'% 0';art.setAttribute('role','img');art.setAttribute('aria-label',spec.label);}
+  const visible=lastDetail??q;const spec=visible.ok?cityQuestArtSpec677(visible.art):null;art.style.display=spec?'block':'none';if(spec){art.style.backgroundImage='url("'+spec.url+'")';art.style.backgroundPosition=(spec.rect[0]/192*100)+'% 0';art.setAttribute('role','img');art.setAttribute('aria-label',spec.label);}
   if(!spec){art.removeAttribute('role');art.removeAttribute('aria-label');}
-  description.textContent=q.ok?q.title+'\n'+q.detail+(q.cost?'\n支払 '+fmt(q.cost)+'G':'')+(q.reward?'\n受取 '+fmt(q.reward)+'G':''):q.message;
-  status.textContent=message??(q.ok?(q.affordable?'内容を確認してから確定してください。':'GOLDが不足しています。'):'');
-  confirm.disabled=!!pending||!q.ok||!q.affordable;show(confirm,!pending);show(pay,!!pending);show(cancel,!!pending);
+  description.textContent=visible.ok?visible.title+'\n'+visible.detail+(visible.cost?'\n支払 '+fmt(visible.cost)+'G':'')+(visible.reward?'\n受取 '+fmt(visible.reward)+'G':''):visible.message;
+  status.textContent=message??(q.ok?(q.affordable?(instant(selection)?'項目をタップすると記録・受注します。':'内容と料金を確認して実行してください。'):'GOLDが不足しています。'):'');
+  confirm.textContent=selection==='buy'?'購入する（'+fmt(q.cost??0)+'G）':selection==='rest'?'休む（'+fmt(q.cost??0)+'G）':'パンを食べる（1個）';
+  confirm.disabled=!q.ok||!q.affordable;show(confirm,!instant(selection));
  }
  function close(restore=true){if(closed)return;closed=true;doc.removeEventListener('keydown',key);panel.remove();for(const [n,v] of inert)n.inert=v;g.paused=paused;if(g.cityService662?.close===close)delete g.cityService662;if(restore){if(changed)onClose();else if(focus?.isConnected)focus.focus?.({preventScroll:true});}}
  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
  g.paused=true;g.player?.setPath?.([]);g.input?.pts?.clear();if(g.input){g.input.pinch=null;g.input.drag=false;}
  for(const [n] of inert)n.inert=true;g.cityService662={close};
- confirm.addEventListener('click',()=>{if(closed||pending)return;const q=quote();if(!q.ok||!q.affordable)return render();pending=q.signature;render('この内容で確定しますか？');});
- pay.addEventListener('click',()=>{if(closed||!pending)return;const result=cityHospitalityApply678(state,run,boot,facility,selection,pending);pending=null;if(result.ok)changed=true;render(result.message);});
- cancel.addEventListener('click',()=>{pending=null;render();});exit.addEventListener('click',()=>close());doc.addEventListener('keydown',key);
+ function execute(){if(closed)return;const q=quote();if(!q.ok||!q.affordable)return render(q.message??'GOLDが不足しています。');const result=cityHospitalityApply678(state,run,boot,facility,selection,q.signature);if(result.ok){changed=true;lastDetail=q;}render(result.message);}
+ confirm.addEventListener('click',()=>{if(!instant(selection)){lastDetail=null;execute();}});exit.addEventListener('click',()=>close());doc.addEventListener('keydown',key);
  stage.append(panel);render();exit.focus?.({preventScroll:true});return true;
 }
