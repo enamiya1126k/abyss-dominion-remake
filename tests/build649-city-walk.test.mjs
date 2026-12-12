@@ -129,3 +129,13 @@ test('Build675: default outdoor framing shows seventeen tiles; interior framing 
  assert.equal(cityInitialZoom675(1,tile,false),.25);
  assert.equal(cityInitialZoom675(10000,tile,true),1.25);
 });
+
+test('Build677: illustrated subtitles preserve dialogue interaction and map labels are disabled',()=>{
+ const {g,stage}=mockCityDialogue657(true);
+ assert.ok(openCityDialogue657(g,{title:'発見',text:'水滴の木札を見つけた。',art677:'water'}));
+ const advance=stage.children[0].children[1],art=advance.children[0],body=advance.children[1];
+ assert.equal(art.dataset.cityQuestArt677,'water');assert.equal(art.attrs.role,'img');assert.match(art.attrs.style,/aurecia677\/quest-2\.webp/);
+ assert.equal(body.textContent,'水滴の木札を見つけた。');advance.handlers.click();assert.equal(stage.children.length,0);
+ const code=fs.readFileSync(new URL('../src/chapterThree/CityField649.js',import.meta.url),'utf8');
+ assert.doesNotMatch(code.slice(code.indexOf('export function drawCityField649')),/for\(const o of scene\.labels\)/);
+});

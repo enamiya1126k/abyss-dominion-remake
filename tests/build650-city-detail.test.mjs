@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cityExchangeQuote662,cityExchangeApply662,cityTrainingOptions662,cityTrainingQuote662,cityTrainingApply662,citySupplyQuote664,citySupplyApply664} from '../src/chapterThree/CityServices662.js';
+import {cityExchangeQuote662,cityExchangeApply662,cityTrainingOptions662,cityTrainingQuote662,cityTrainingApply662,citySupplyQuote664,citySupplyApply664,cityApplyFixtureReward677} from '../src/chapterThree/CityServices662.js';
 import {cityWorkshopQuote661,cityWorkshopApply661,cityWorkshopOptions661,cityWorkshopAllowed661} from '../src/chapterThree/CityWorkshop661.js';
-import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667,cityGeneratedAssetPath668,cityGroundTerrain668,cityTextureRect669,cityGroundRevision669,cityFurnitureSpec669,cityFurnitureLayout669,CITY_ATLAS_ASSETS669,CITY_OUTDOOR_ATLASES670,cityOutdoorAtlasSpec670,cityOutdoorRect670,CITY_NPC_ATLASES671,cityNPCSpec671,cityNPCRect671,CITY_DETAIL_ATLASES672,cityDetailSpec672,cityDetailLayout672,cityDetailGroundRect672,CITY_INSPECT_ATLASES675,cityInspectSpec675,cityInspectRect675,cityPlazaAccent675} from '../src/chapterThree/CityArt650.js';
-import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649} from '../src/chapterThree/CityWorld649.js';
+import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667,cityGeneratedAssetPath668,cityGroundTerrain668,cityTextureRect669,cityGroundRevision669,cityFurnitureSpec669,cityFurnitureLayout669,CITY_ATLAS_ASSETS669,CITY_OUTDOOR_ATLASES670,cityOutdoorAtlasSpec670,cityOutdoorRect670,CITY_NPC_ATLASES671,cityNPCSpec671,cityNPCRect671,CITY_DETAIL_ATLASES672,cityDetailSpec672,cityDetailLayout672,cityDetailGroundRect672,CITY_INSPECT_ATLASES675,cityInspectSpec675,cityInspectRect675,cityPlazaAccent675,CITY_QUEST_ATLASES677,cityQuestArtSpec677,cityExitArtSpec677,cityExitRect677} from '../src/chapterThree/CityArt650.js';
+import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649,cityFixtureCells677,cityFixtureTarget677,cityFixtureJournal677,CITY_FIXTURE_QUESTS677} from '../src/chapterThree/CityWorld649.js';
 const flood=(w,start,excludeDoors=false)=>{
  const seen=new Set([start.x+','+start.y]),queue=[start],doors=new Set(excludeDoors?w.objects.filter(o=>o.type==='door'||o.type==='exit').map(o=>o.x+','+o.y):[]);
  for(let i=0;i<queue.length;i++)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=queue[i].x+dx,y=queue[i].y+dy,k=x+','+y;if(w.tiles[y]?.[x]===0&&!seen.has(k)&&!doors.has(k)){seen.add(k);queue.push({x,y})}}
@@ -512,4 +512,73 @@ test('Build675: plaza paving accents are visual only, confined to plaza tiles',(
  assert.deepEqual([...styles].sort(),['center','diamond','fountain','outer']);
  assert.equal(cityPlazaAccent675({indoors:true},'plaza',36,38),null);
  assert.equal(JSON.stringify({terrain:w.terrain,tiles:w.tiles}),before);
+});
+
+test('Build677: existing scenery can be inspected from reachable neighboring tiles without changing collision, object records or door access',()=>{
+ const r=createCityRun649(),worlds=[r.world,...r.world.objects.filter(o=>o.type==='door').map(o=>createCityInterior649(o.district,{archiveOpen:true,prayerOpen665:true}))];
+ let total=0,covered=0;const missed=[];
+ for(const w of worlds){
+  r.world=w;r.interiorId=w.interiorId??null;r.position={...w.start};
+  const before=JSON.stringify({tiles:w.tiles,terrain:w.terrain,buildings:w.buildings,objects:w.objects});
+  for(const b of w.buildings.filter(b=>!b.door)){
+   total++;r.position={...w.start};let target=null;
+   for(let y=b.y;y<b.y+b.h&&!target;y++)for(let x=b.x;x<b.x+b.w;x++){
+    const t=cityTarget649(r,{x,y});if(t?.type==='fixture'&&t.fixtureId===b.id){target=t;break;}
+   }
+   if(!target){missed.push((w.interiorId??'outdoor')+':'+b.id);continue;}
+   assert.ok(cityFixtureCells677(w,b).some(p=>p.x===target.x&&p.y===target.y));
+   assert.equal(w.tiles[target.y][target.x],0);assert.ok(flood(w,w.start,true).has(target.x+','+target.y));
+   assert.equal(cityInteract649(r,{...target,x:target.x+100}).ok,false);
+   assert.ok(cityRememberPosition649(r,target));const result=cityInteract649(r,target);
+   assert.ok(result.ok&&result.text.length>4,b.id);assert.ok(result.title);covered++;
+  }
+  assert.equal(JSON.stringify({tiles:w.tiles,terrain:w.terrain,buildings:w.buildings,objects:w.objects}),before);
+ }
+ console.log('Build677 fixture coverage '+covered+'/'+total+'; unavailable: '+missed.join(', '));
+ assert.ok(total>=130);assert.ok(covered/total>=.95,missed.join(','));assert.equal(r.fixture677.inspected.length,covered);
+ const sealed=createCityInterior649('memorial');r.world=sealed;r.interiorId='memorial';r.position={...sealed.start};
+ const hidden=sealed.buildings.find(b=>b.id==='furniture:2');assert.equal(cityFixtureTarget677(r,{x:hidden.x,y:hidden.y}),null);
+});
+test('Build677: four fixture errands and three gifts grant only one receipt in the isolated GM clone',()=>{
+ const {run,enter,source,state,boot}=fixture662(),original=structuredClone(source);
+ const exit=()=>{if(run.interiorId){const o=run.world.objects.find(o=>o.type==='exit');assert.ok(cityRememberPosition649(run,o));assert.ok(cityInteract649(run,o).transition);}};
+ const talk=id=>{const o=run.world.objects.find(o=>o.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ const inspect=id=>{const b=run.world.buildings.find(b=>b.id===id);assert.ok(b,id);const target=cityFixtureTarget677(run,{x:b.x,y:b.y});assert.ok(target,id);assert.ok(cityRememberPosition649(run,target));return cityInteract649(run,target);};
+ for(const q of CITY_FIXTURE_QUESTS677){
+  const [room,...parts]=q.fixture.split(':');enter(room);if(room==='memorial')talk('prop:inside:memorial:portrait');
+  const found=inspect(parts.join(':'));assert.ok(found.ok);assert.equal(found.art677,q.art);assert.match(found.text,/【発見】/);
+  const repeat=inspect(parts.join(':'));assert.doesNotMatch(repeat.text,/【発見】/);assert.equal(repeat.reward677,undefined);
+  if(q.target.startsWith('npc:inside:')){const destination=q.target.split(':').at(-1);if(destination!==run.interiorId)enter(destination);}else exit();
+  const result=talk(q.target);assert.equal(result.reward677,'quest:'+q.id);assert.match(result.text,/【依頼完了】/);
+  assert.equal(cityApplyFixtureReward677(source,run,boot,result.reward677).ok,false);
+  assert.equal(cityApplyFixtureReward677(state,run,{...boot,city649:false},result.reward677).ok,false);
+  assert.equal(cityApplyFixtureReward677(state,run,{...boot,state:{...source,player:state.player}},result.reward677).ok,false);
+  assert.equal(cityApplyFixtureReward677(state,run,boot,'unknown').ok,false);
+  const gold=state.player.gold,receipt=cityApplyFixtureReward677(state,run,boot,result.reward677);
+  assert.ok(receipt.ok);assert.equal(receipt.gold,q.gold);assert.equal(state.player.gold,gold+q.gold);
+  assert.equal(cityApplyFixtureReward677(state,run,boot,result.reward677).ok,false);assert.equal(talk(q.target).reward677,undefined);
+ }
+ exit();let totalGift=0;
+ for(const id of ['bench:0','flowers:2','bench:4']){
+  const result=inspect(id);assert.ok(result.reward677);const receipt=cityApplyFixtureReward677(state,run,boot,result.reward677);assert.ok(receipt.ok);totalGift+=receipt.gold;assert.equal(inspect(id).reward677,undefined);
+ }
+ assert.equal(totalGift,4500);assert.equal(state.player.gold,original.player.gold+27500);
+ assert.deepEqual(source,original);assert.equal(createCityRun649().fixture677,undefined);assert.match(cityFixtureJournal677(run),/返し忘れた貸出札：完了/);
+});
+test('Build677: all sixteen indoor exits use three generated themes, and quest icons follow real discoveries',()=>{
+ const r=createCityRun649(),doors=r.world.objects.filter(o=>o.type==='door'),styles=new Set();
+ assert.deepEqual(CITY_QUEST_ATLASES677,['quest-0','quest-1','quest-2']);
+ for(const door of doors){
+  const w=createCityInterior649(door.district),o=w.objects.find(o=>o.type==='exit'),spec=cityExitArtSpec677(o),p={x:o.x*32,y:o.y*32},a=cityExitRect677(o,p,32);
+  styles.add(spec.key);assert.equal(spec.atlas,'quest-0');assert.ok(spec.rect[0]<=128);assert.equal(a.w,a.h);assert.ok(Math.abs(a.x+a.w/2-(p.x+16))<.001);
+  const run={world:w,position:w.start};assert.equal(cityTarget649(run,{x:o.x,y:o.y+1}).id,o.id);
+ }
+ assert.equal(styles.size,3);
+ for(const name of ['necklace','bread','ledger','banner','leaf','water','flower','medallion','letter']){
+  const spec=cityQuestArtSpec677(name);assert.ok(spec);assert.ok(spec.rect[0]>=0&&spec.rect[0]+64<=256);assert.equal(spec.rect[3],64);
+ }
+ assert.equal(cityQuestArtSpec677('bad'),null);
+ const touch=id=>{const o=r.world.objects.find(o=>o.id===id);assert.ok(cityRememberPosition649(r,o));return cityInteract649(r,o);};
+ assert.equal(touch('prop:park:root').art677,'necklace');assert.equal(touch('prop:park:root').art677,undefined);
+ assert.equal(touch('discovery666:plaza_bowl').art677,'water');assert.equal(touch('discovery666:plaza_bowl').art677,undefined);
 });

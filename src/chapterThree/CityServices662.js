@@ -1,6 +1,17 @@
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 import {allLearnedSkills,skillProgressFor,skillMasteryNeedForLevel,SKILL_MASTERY_MAX_LEVEL} from '../battle/SkillSystem.js?v=3.1.89-build409';
 
+import {cityFixtureRewardAmount677} from './CityFixtures677.js?v=3.1.348-build677';
+
+// GM-only receipts. Never persist or grant the original player's balance.
+export function cityApplyFixtureReward677(s,r,b,id){
+ if(!b?.preview634||!b?.city649||!chapterThreeUnlocked632(b.state)||!chapterThreeUnlocked632(s)||s===b.state||!s?.player||s.player===b.state.player||!r?.world)return {ok:false};
+ const gold=cityFixtureRewardAmount677(r,id),before=s.player.gold;
+ if(!Number.isSafeInteger(gold)||gold<=0||!Number.isSafeInteger(before)||before<0||before>Number.MAX_SAFE_INTEGER-gold)return {ok:false};
+ s.player.gold=before+gold;r.fixture677.rewards[id].claimed=true;
+ return {ok:true,gold,after:s.player.gold};
+}
+
 // Provisional, isolated GM city services. No persistence or network access.
 export const CITY_EXCHANGE_RATES662=Object.freeze({buy:1000000,sell:500000,limit:100});
 const valid=n=>Number.isSafeInteger(n)&&n>=0;

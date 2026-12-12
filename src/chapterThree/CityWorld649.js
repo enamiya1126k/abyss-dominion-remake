@@ -1,5 +1,8 @@
 import {CITY_DISTRICTS648,CITY_DETAIL648,CITY_INTERIORS648,CITY_ROUTES648,CITY_RESIDENTS659} from './CitySession648.js?v=city648';
 
+import {cityFixtureTarget677,cityFixtureInteract677,cityFixtureNpc677,cityFixtureJournal677} from './CityFixtures677.js?v=3.1.348-build677';
+export {cityFixtureCells677,cityFixtureTarget677,cityFixtureJournal677,CITY_FIXTURE_QUESTS677} from './CityFixtures677.js?v=3.1.348-build677';
+
 export const CITY_SIZE649=72;
 const unit=14;
 const districts=new Map(CITY_DISTRICTS648.map(d=>[d.id,d]));
@@ -187,7 +190,10 @@ export function cityTarget649(run,goal){
  const body=w.objects.filter(o=>['npc','gate','inspect'].includes(o.type)&&Math.abs(o.x-goal.x)<=0&&goal.y===o.y-1);
  if(body.length===1)return body[0];
  const b=w.buildings.find(b=>b.door&&goal.x>=b.x&&goal.x<b.x+b.w&&goal.y>=b.y&&goal.y<b.y+b.h);
- return b?.door??null;
+ if(b?.door)return b.door;
+ const exit=w.indoors&&w.objects.find(o=>o.type==='exit'&&goal.y===o.y+1&&Math.abs(goal.x-o.x)<=1);
+ if(exit)return exit;
+ return cityFixtureTarget677(run,goal);
 }
 // A small errand entirely inside the GM city run. Never grant persistent items or currency.
 function deliveryDialogue663(run,o,text){
@@ -315,6 +321,7 @@ function discoveryDialogue666(run,o,text){
  return row&&foundDiscovery666(run,row[0])?text+'\n'+row[1]:text;
 }
 export function cityInteract649(run,requested){
+ if(requested?.type==='fixture')return cityFixtureInteract677(run,requested);
  const o=run.world.objects.find(o=>o.id===requested?.id);
  if(!o||!same(run.position,o))return {ok:false};
  if(o.type==='door'){
@@ -330,24 +337,29 @@ export function cityInteract649(run,requested){
  const workshop661=['weapon','armor','accessory'].includes(run.interiorId)&&((o.type==='npc'&&o.id==='npc:inside:'+run.interiorId)||(o.type==='inspect'&&o.key===({weapon:'forge',armor:'armor_rack',accessory:'display'})[run.interiorId]))?run.interiorId:null;
  const service662=['exchange','nursery','east_market'].includes(run.interiorId)&&((o.type==='npc'&&o.id==='npc:inside:'+run.interiorId)||(o.type==='inspect'&&o.key===({exchange:'rates',nursery:'training',east_market:'cargo'})[run.interiorId]))?run.interiorId:null;
  if(o.type==='npc'){
+  const oldQuest=run.quest,oldDelivery=run.delivery663;
   let text=discoveryDialogue666(run,o,historyDialogue665(run,o,rumorDialogue664(run,o,deliveryDialogue663(run,o,residentDialogue659(run,o)))));
   if(!run.interiorId&&o.id==='npc:residence_w'){
    if(run.quest==='found'){run.quest='complete';text='まあ、私の首飾り！ ありがとう。本当に大切なものだったの。'}
    else if(run.quest==='complete')text='この間は本当にありがとうね。';
    else run.quest='accepted';
   }
-  return {ok:true,title:o.label,text,...(workshop661?{workshop661}:{}),...(service662?{service662}:{})};
+  const fixture=cityFixtureNpc677(run,o,text);
+  const art677=fixture.art677??(oldQuest==='found'&&run.quest==='complete'?'necklace':oldDelivery!==run.delivery663?'bread':null);
+  return {ok:true,title:o.label,text:fixture.text,...(art677?{art677}:{}),...(fixture.reward677?{reward677:fixture.reward677}:{}),...(workshop661?{workshop661}:{}),...(service662?{service662}:{})};
  }
  if(o.type==='inspect'){
+  const oldQuest=run.quest;
   if(o.discovery666&&!run.interiorId){
    const d=allDiscoveries666.find(d=>d.key===o.discovery666);
    if(!d||(d===cache666&&!run.cacheRevealed666))return {ok:false};
    if(foundDiscovery666(run,d.key))return {ok:true,title:o.label,text:d.token?'木札はすでに受け取っている。':d===cache666?'記念章はすでに受け取っている。':o.text};
    (run.discoveries666??(run.discoveries666=[])).push(d.key);
-   return {ok:true,title:o.label,text:o.text+'\n【発見記録】'+d.name+(d.token&&tokenCount666(run)===3?'\n三種類の木札がそろった。石工オットに話してみよう。':'')};
+   const art677=({park_box:'leaf',plaza_bowl:'water',garden_tag:'flower',garden_cache:'medallion'})[d.key];
+   return {ok:true,title:o.label,text:o.text+'\n【発見記録】'+d.name+(d.token&&tokenCount666(run)===3?'\n三種類の木札がそろった。石工オットに話してみよう。':''),...(art677?{art677}:{})};
   }
   let text=rumorDialogue664(run,o,o.text);
-  if(run.interiorId==='north_avenue'&&o.id==='prop:inside:north_avenue:notice')text+='\n'+cityQuestJournal663(run);
+  if(run.interiorId==='north_avenue'&&o.id==='prop:inside:north_avenue:notice')text+='\n'+cityQuestJournal663(run)+'\n'+cityFixtureJournal677(run);
   if(run.interiorId==='north_avenue'&&o.id==='prop:inside:north_avenue:guestbook')text+='\n'+cityDiscoveryJournal666(run);
   if(o.key==='root'){
    if(run.quest==='complete')text='木の根元には、もう何も落ちていない。';
@@ -357,7 +369,8 @@ export function cityInteract649(run,requested){
   if(run.interiorId==='memorial'&&o.key==='portrait'&&!run.archiveOpen){run.archiveOpen=true;revealArchive650(run.world);text+=' 額縁がわずかに動く。奥の壁が静かに開いた。';}
   if(['stone','grave','altar','painting','chronicle','shelf','portrait','record'].includes(o.key)&&!run.clues.includes(o.id))run.clues.push(o.id);
   text=historyDialogue665(run,o,text);
-  return {ok:true,title:o.label,text,...(workshop661?{workshop661}:{}),...(service662?{service662}:{})};
+  const art677=o.key==='root'&&oldQuest!=='found'&&oldQuest!=='complete'&&run.quest==='found'?'necklace':({chronicle:'ledger',prayer_record:'ledger',guestbook:'ledger',record:'banner'})[o.key];
+  return {ok:true,title:o.label,text,...(art677?{art677}:{}),...(workshop661?{workshop661}:{}),...(service662?{service662}:{})};
  }
  if(o.type==='gate')return {ok:true,title:o.label,text:o.text+'。街道の先は現在開発中。'};
  return {ok:false};
