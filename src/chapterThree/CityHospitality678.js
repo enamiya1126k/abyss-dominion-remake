@@ -106,7 +106,7 @@ export function cityHospitalityQuote678(s,r,b,facility,action){
   if(h.prologue==='complete')return no('story','序章は完了しています。');
   if(h.prologue!=='started')return no('story','案内所で記録を始めてください。');
   if(h.rumors.length!==CITY_RUMORS678.length)return no('rumors','酒場の未確認の街道情報を集めてください。確認 '+h.rumors.length+'/5');
-  title='序章・五つの街道';art='ledger';detail='ミレイ：五つの街道には、それぞれ守るべきものがあります。旅の目的はただ勝つことではなく、向こうの暮らしを知ること。これで旅立ちの記録がまとまりました。\n【序章完了】守護者への挑戦と街道の解放は今後の更新で追加。';
+  title='序章・五つの街道';art='ledger';detail='ミレイ：五つの街道には、それぞれ守るべきものがあります。旅の目的はただ勝つことではなく、向こうの暮らしを知ること。これで旅立ちの記録がまとまりました。\n【序章完了】気になる門へ赴き、守護者の情報を冒険手帳に記録しよう。戦闘と通行は開発中。';
  }else return no('action','利用できない項目です。');
  return {ok:true,title,detail,art,cost,reward,rows,affordable:gold>=cost,signature:JSON.stringify([facility,action,gold,h,rows,cost,reward])};
 }

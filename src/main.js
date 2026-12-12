@@ -1570,14 +1570,11 @@ function renderChapterThreeCity649(){
  if(!run.layoutInitialized657){save.state.settings.explorePartyHudCollapsed=true;run.layoutInitialized657=true;}
  app.innerHTML=ChapterTwoScreen(save.state,profile);
  fieldModule.installCityLayout657(app.querySelector('.explore-screen'));
- const openInfo=(title,content)=>{
-  app.insertAdjacentHTML('beforeend',Modal(title,content,'探索へ戻る'));const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=()=>modal.remove();
- };
- const help=()=>openInfo('中央都市アウレシア','<div class="chapter-two-help"><p>地面をタップして歩き、建物の入口に触れると屋内へ移動します。住民や家具・街の小物をタップすると、先頭の魔物が近づいて会話・調査します。名前は会話欄に表示されます。家具から小さな発見や依頼が見つかることもあります。</p><p>街は自由に探索できます。武器屋・防具屋・アクセサリー屋では、職人または加工台に触れて追加効果の刻印を試せます。両替所ではGOLDと魔晶石を交換し、育て屋では固有スキルの熟練度を訓練できます。雑貨屋では旅の道具を購入できます。宿屋では部隊の回復、パン屋では旅のパンの購入と食事、酒場では情報収集と依頼、旅人案内所では旅立ちの記録を確認できます。会話欄の利用ボタンを押してください。周辺都市への街道は開発中です。</p></div>');
- const map=()=>{game?.saveChapterTwo?.();openInfo('中央都市アウレシア・マップ',worldModule.cityMapMarkup649(run));};
+ const help=()=>fieldModule.openCityJournal680(game,run,'quests');
+ const map=()=>{game?.saveChapterTwo?.();fieldModule.openCityJournal680(game,run,'map');};
  const onPosition=()=>{
   const card=document.querySelector('[data-ch2-help]'),small=card?.querySelectorAll('small')?.[1],bar=card?.querySelector('i em');
-  if(small)small.textContent=worldModule.cityDistrict649(run)+'・発見 '+run.visited.length+'/25区画';
+  if(small)small.textContent=worldModule.cityDistrict649(run)+'・発見 '+run.visited.length+'/25区画 ／ 手帳';
   if(bar)bar.style.width=(run.visited.length/25*100)+'%';
  };
  game={preview634:true,city649:true};
@@ -1596,7 +1593,7 @@ function renderChapterThreeCity649(){
   }
  }});
  document.getElementById('centerCamera').onclick=()=>game?.centerChapterTwo?.();
- document.getElementById('resourceHelp').onclick=help;document.querySelector('[data-ch2-help]').onclick=help;
+ const journalButton=document.getElementById('resourceHelp');journalButton.onclick=help;journalButton.textContent='手帳';journalButton.setAttribute('aria-label','冒険手帳');document.querySelector('[data-ch2-help]').onclick=help;onPosition();
  save.state.settings.minimapVisible=false;game.miniPaint=false;
  document.getElementById('miniMapToggle').onclick=map;
  const menu=target=>{stopGame();snapshot=null;if(target==='formation')formationOrigin='chapterTwoField';else if(target==='equipment')navigationOrigin='chapterTwoField';else inventoryNavigationOrigin='chapterTwoField';go(target);};

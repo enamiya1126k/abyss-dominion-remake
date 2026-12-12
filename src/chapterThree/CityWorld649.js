@@ -1,9 +1,9 @@
 import {CITY_DISTRICTS648,CITY_DETAIL648,CITY_INTERIORS648,CITY_ROUTES648,CITY_RESIDENTS659} from './CitySession648.js?v=city648';
 
-import {cityFixtureTarget677,cityFixtureInteract677,cityFixtureNpc677,cityFixtureJournal677} from './CityFixtures677.js?v=3.1.348-build677';
+import {cityFixtureTarget677,cityFixtureInteract677,cityFixtureNpc677,cityFixtureJournal677,CITY_FIXTURE_QUESTS677} from './CityFixtures677.js?v=3.1.348-build677';
 export {cityFixtureCells677,cityFixtureTarget677,cityFixtureJournal677,CITY_FIXTURE_QUESTS677} from './CityFixtures677.js?v=3.1.348-build677';
 
-import {cityHospitalityOffer678,cityHospitalityNpc678,cityHospitalityJournal678} from './CityHospitality678.js?v=3.1.349-build678';
+import {cityHospitalityOffer678,cityHospitalityNpc678,cityHospitalityJournal678,CITY_RUMORS678} from './CityHospitality678.js?v=3.1.349-build678';
 
 export const CITY_SIZE649=72;
 const unit=14;
@@ -374,11 +374,49 @@ export function cityInteract649(run,requested){
   const art677=o.key==='root'&&oldQuest!=='found'&&oldQuest!=='complete'&&run.quest==='found'?'necklace':({chronicle:'ledger',prayer_record:'ledger',guestbook:'ledger',record:'banner'})[o.key];
   return {ok:true,title:o.label,text,...(art677?{art677}:{}),...(workshop661?{workshop661}:{}),...(service662?{service662}:{})};
  }
- if(o.type==='gate')return {ok:true,title:o.label,text:o.text+'。街道の先は現在開発中。'};
+ if(o.type==='gate'){
+  const route=CITY_ROUTES648.find(v=>'gate:'+v.id===o.id);
+  if(!route)return {ok:false};
+  const preparation=cityRoadPreparation680(run),row=preparation.routes.find(v=>v.id===route.id);
+  if(!preparation.ready)return {ok:true,title:o.label,text:o.text+'。\n'+preparation.next+'。\n街道の先は現在開発中。'};
+  const first=!row.briefed;
+  if(first)run.routeBriefings680=[...(run.routeBriefings680??[]),route.id];
+  return {ok:true,title:o.label,text:o.text+'。\n戦闘の特徴：'+route.guardian.role+'。\n'+(first?'【守護者情報登録】冒険手帳で確認できる。':'この守護者の情報は冒険手帳に記録済み。')+'\n守護者との戦闘・街道の先は現在開発中。',art677:'ledger',required679:first};
+ }
  return {ok:false};
 }
+// Build680: read-only journal derived from the real quest flags. No parallel
+// quest state; hidden discoveries/undiscovered fixture titles stay hidden.
+const routeLabels680=Object.freeze({forest_road:['西門','森林都市','forest'],harbor_road:['東門','港湾都市','harbor'],mine_road:['南門','鉱山都市','mine'],trade_road:['旧街道口','交易都市','trade'],historic_road:['北門','古王都','history']});
+export function cityRoadPreparation680(run){
+ const h=run.hospitality678??{},heard=new Set(h.rumors??[]),briefed=new Set(run.routeBriefings680??[]);
+ const rumors=CITY_RUMORS678.filter(v=>heard.has(v.id)).length;
+ const ready=h.prologue==='complete'&&rumors===5;
+ const routes=CITY_ROUTES648.map(v=>{
+  const [gate,city,rumor]=routeLabels680[v.id];
+  return {id:v.id,gate,city,guardian:v.guardian.name,known:heard.has(rumor),briefed:ready&&briefed.has(v.id),role:ready&&briefed.has(v.id)?v.guardian.role:null,trial:ready&&briefed.has(v.id)?v.guardian.trial:null};
+ });
+ const count=routes.filter(v=>v.briefed).length;
+ const next=h.prologue!=='started'&&h.prologue!=='complete'?'旅人案内所のミレイに話す':rumors<5?'酒場で未確認の街道情報を集める':!ready?'旅人案内所に戻り情報を報告する':count<5?'気になる門へ行き守護者の情報を記録する':'五つの守護者の情報登録完了・戦闘は開発中';
+ return {ready,rumors,count,next,routes,phase:ready?'preparation':h.prologue==='started'?'started':'unseen'};
+}
+export function cityJournal680(run){
+ const road=cityRoadPreparation680(run),h=run.hospitality678??{},active=[],complete=[];
+ const add=(id,title,status,next,art)=>{if(status==='complete')complete.push({id,title,next:'完了',art});else if(status)active.push({id,title,next,art});};
+ add('necklace','落とし物の首飾り',run.quest==='unseen'?null:run.quest,run.quest==='found'?'西住宅街の持ち主に届ける':'北西公園の木の根元を調べる','necklace');
+ add('delivery','焼きたての届け物',run.delivery663==='unseen'?null:run.delivery663,run.delivery663==='delivered'?'西商店街のパン屋へ報告':'東住宅街の民家に届ける','bread');
+ add('rumor','港からの噂',run.rumor664==='unseen'?null:run.rumor664,run.rumor664==='verified'?'酒場に証言を報告':'宿屋の宿帳を調べる','ledger');
+ const history=run.history665==='unseen'?null:run.history665;
+ add('history','封じられた祈り',history,history==='authorized'?'教会の母神像の台座を調べる':history==='opened'?'教会の隠し区画の記録を調べる':missingHistory665(run).length?'史料 '+(historyClues665.length-missingHistory665(run).length)+'/4：'+missingHistory665(run).map(([,name])=>name).join('、'):'教会の司祭に報告','ledger');
+ add('meal','旅人の昼食',h.meal==='unseen'?null:h.meal,h.meal==='delivered'?'酒場へ報告':h.bread>0?'宿屋通りのローザへ届ける':'パン屋で旅のパンを買う','bread');
+ const destinations={'return-slip':'図書館の司書へ','traveler-letter':'旅人案内所のミレイへ','harbor-tag':'東商店街のルカへ','archive-copy':'旧記念館の学芸員へ'};
+ for(const q of CITY_FIXTURE_QUESTS677){const status=run.fixture677?.quests?.[q.id];if(status)add(q.id,q.title,status,destinations[q.id],q.art);}
+ const found=allDiscoveries666.filter(d=>foundDiscovery666(run,d.key));
+ const discoveries=found.map(d=>({id:d.key,title:d.name,place:districts.get(d.district)?.name??'',art:({park_box:'leaf',plaza_bowl:'water',garden_tag:'flower',garden_cache:'medallion'})[d.key]??'ledger'}));
+ return {road,active,complete,discoveries,found:found.length,total:allDiscoveries666.length,tokens:tokenCount666(run),tokenHint:tokenCount666(run)===3&&!foundDiscovery666(run,'garden_cache')?(run.cacheRevealed666?'南庭園の石箱を調べる':'石工オットに話す'):'',inspected:run.fixture677?.inspected?.length??0,visited:run.visited.length,entered:run.entered.length,bread:h.bread??0};
+}
 export function cityProfile649(run){
- return {run,chapterLabel:'第3章・GM',districtCount:25,area:()=>({name:'中央都市アウレシア'}),rooms:()=>[{name:cityDistrict649(run)},{name:cityDistrict649(run)}],theme:()=>worldTheme,objective:()=>({title:'街を自由に歩く',detail:'建物の入口に触れて入る。住民や気になる物をタップして調べる。',seals:2}),progress:()=>run.visited.length/25*100};
+ return {run,chapterLabel:'第3章・GM',districtCount:25,area:()=>({name:'中央都市アウレシア'}),rooms:()=>[{name:cityDistrict649(run)},{name:cityDistrict649(run)}],theme:()=>worldTheme,objective:()=>({title:'冒険手帳',detail:cityRoadPreparation680(run).next,seals:2}),progress:()=>run.visited.length/25*100};
 }
 export function cityMapMarkup649(run){
  const w=run.world,scale=4;const tiles=[];

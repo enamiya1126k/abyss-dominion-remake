@@ -258,7 +258,9 @@ try{
    assert.equal(await frame.locator('#miniMap').isVisible(),false);
    const hud=await child.evaluate(()=>{const a=document.querySelector('.v2-hud-title').getBoundingClientRect(),b=document.querySelector('.v2-hud-resources').getBoundingClientRect();return {titleBottom:a.bottom,resourcesTop:b.top}});
    assert.ok(hud.titleBottom<=hud.resourcesTop+1,JSON.stringify(hud));
-   await frame.locator('#miniMapToggle').tap();await frame.locator('.chapter-two-map-dialog').waitFor();await shot('map');await dismiss();
+   const journal=frame.locator('[data-city-journal680]');const closeJournal=async()=>{await journal.getByRole('button',{name:'冒険手帳を閉じる'}).tap();await journal.waitFor({state:'detached'});};
+   await frame.locator('#miniMapToggle').tap();await journal.locator('.chapter-two-map-dialog').waitFor();assert.equal(await frame.locator('.game-modal').count(),0);await shot('map');await closeJournal();
+   await frame.locator('#resourceHelp').tap();await journal.waitFor();assert.match(await journal.textContent(),/旅人案内所のミレイ/);assert.ok(await child.evaluate(()=>document.querySelector('.explore-nav').inert));await journal.locator('[data-city-journal-tab680="discoveries"]').tap();assert.match(await journal.textContent(),/発見 0\/7/);await shot('journal680');await closeJournal();
    await walkTo(await getObject('npc:plaza'));assert.match(await dialogue.textContent(),/勇者/);assert.equal(await frame.locator('.game-modal').count(),0);assert.ok(await canvas.isVisible());
    const during=await read();assert.ok(await child.evaluate(()=>document.querySelector('.explore-nav').inert));await page.keyboard.press('ArrowLeft');assert.deepEqual((await read()).position,during.position);
    await shot('npc');await dismissDialogue();assert.ok(!(await child.evaluate(()=>document.querySelector('.explore-nav').inert)));
@@ -267,6 +269,7 @@ try{
     await walkTo(await getObject('resident659:elma'));assert.match(await dialogue.textContent(),/東西の商店街/);const outside=frame.locator('[data-city-dialogue-backdrop679]');await outside.tap({position:{x:10,y:10}});await dialogue.waitFor({state:'detached'});assert.equal(await outside.count(),0);assert.ok(!(await child.evaluate(()=>document.querySelector('.explore-nav').inert)));
     await walkTo(await getObject('discovery666:plaza_bowl'));assert.match(await dialogue.textContent(),/噴水脇の石皿/);assert.equal(await dialogue.locator('[data-city-quest-art677="water"]').count(),1);await shot('water-token677');await dismissDialogue();
     await walkTo(await getObject('discovery666:plaza_bowl'));assert.match(await dialogue.textContent(),/すでに受け取っている/);await dismissDialogue();
+    await frame.locator('#resourceHelp').tap();await journal.locator('[data-city-journal-tab680="discoveries"]').tap();assert.match(await journal.textContent(),/水滴の木札/);assert.match(await journal.textContent(),/木札 1\/3/);await closeJournal();
     assert.ok(!(await read()).objects.some(o=>o.id==='discovery666:garden_cache'));
     await walkTo(await getObject('resident659:puru'));await dismissDialogue();await shot('plaza-discovery666');
     await walkTo(await getObject('door:church'));assert.equal((await read()).interior,'church');assert.ok(await child.evaluate(()=>window.__cityDraw651.generated.church>0),'Church must use the generated facade during approach');await child.waitForFunction(()=>window.__cityDraw651.quest['quest-0:64,0,64,64']>0,null,{timeout:20000});await shot('church');
@@ -330,6 +333,11 @@ try{
     await shot('church-room-open');await walkTo(await getObject('prop:inside:church:prayer_record'));assert.match(await dialogue.textContent(),/古い祈りの記録/);await dismissDialogue();
     await shot('church-room-record');await walkTo(await getObject('exit:church'));assert.equal((await read()).interior,null);
     await useFacility('north_avenue');await chooseHospitality('story-start');assert.equal((await read()).hospitality678.prologue,'started');assert.match(await hospitality.textContent(),/1\/5/);await shot('guide678');await leaveFacility('north_avenue');
+    await frame.locator('#resourceHelp').tap();assert.match(await journal.textContent(),/旅人の昼食/);assert.match(await journal.textContent(),/街道情報 1\/5/);await journal.locator('[data-city-journal-tab680="roads"]').tap();assert.match(await journal.textContent(),/蒼海竜ネレヴァス/);await shot('roads680');await closeJournal();
+    await useFacility('tavern');for(const id of ['forest','mine','trade','history'])await chooseHospitality('rumor:'+id);await leaveFacility('tavern');
+    await useFacility('north_avenue');await chooseHospitality('story-finish');assert.equal((await read()).hospitality678.prologue,'complete');await leaveFacility('north_avenue');
+    await walkTo(await getObject('gate:forest_road'));assert.equal(await dialogue.getByRole('button',{name:'会話を閉じる'}).count(),0);await dismissDialogue();
+    await frame.locator('#resourceHelp').tap();await journal.locator('[data-city-journal-tab680="roads"]').tap();assert.match(await journal.textContent(),/情報登録 1\/5/);assert.match(await journal.textContent(),/再生・毒・持久戦/);await shot('guardian-brief680');await closeJournal();
     const beforeMenu=(await read()).position;
     for(const [button,back] of [['pauseParty','backFormation'],['fieldEquipment','backEquipmentHome'],['pauseItems','backInventory']]){
      await frame.locator('#'+button).tap();await frame.locator('#'+back).tap();await child.waitForFunction(()=>window.__cityObserve651?.());assert.deepEqual((await read()).position,beforeMenu);
