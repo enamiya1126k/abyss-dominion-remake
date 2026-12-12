@@ -1,3 +1,4 @@
+import {undoAqueduct648} from './helpers/build648-expected-delta.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -125,7 +126,7 @@ test('boss field profile unlocks the walkable boss only after control activation
 test('only exact GM integration changes production Build646; version and cache consistent',()=>{
  const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'),old=p=>execFileSync('git',['show','354d3001b28db93806b5b56390ebcc3deea057e8:'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
  for(const p of ['src/main.js','src/core/config.js','src/core/NoticeSystem.js','src/chapterThree/ChapterThreeGate632.js'])assert.equal(undoAqueduct647(p,read(p)),old(p),p);
- for(const p of ['src/chapterTwo/ChapterTwoField.js','src/chapterTwo/ChapterTwoScreen.js','src/battle/BattleRules.js','src/battle/SkillSystem.js','src/ui/screens/BattleScreen.js','src/ui/screens/ExploreScreen.js','src/data/species.js','src/data/equipment.js','src/services/SaveService.js','online-server/server.js','online-server/src/ChapterThreeGm633.js','src/core/SerialCodeSystem.js','src/chapterThree/Aqueduct643.js','src/chapterThree/AqueductCombat646.js','src/chapterThree/AqueductEnemies646.js','src/chapterThree/FrontierBoss642.js'])assert.equal(read(p),old(p),p);
+ for(const p of ['src/chapterTwo/ChapterTwoField.js','src/chapterTwo/ChapterTwoScreen.js','src/battle/BattleRules.js','src/battle/SkillSystem.js','src/ui/screens/BattleScreen.js','src/ui/screens/ExploreScreen.js','src/data/species.js','src/data/equipment.js','src/services/SaveService.js','online-server/server.js','online-server/src/ChapterThreeGm633.js','src/core/SerialCodeSystem.js','src/chapterThree/Aqueduct643.js','src/chapterThree/AqueductCombat646.js','src/chapterThree/AqueductEnemies646.js','src/chapterThree/FrontierBoss642.js'])assert.equal(undoAqueduct648(p,read(p)),old(p),p);
  assert.match(read('src/core/config.js'),/APP_VERSION="3\.1\.326"/);
  assert.match(read('index.html'),/const ASSET_BUILD = "build647"/);
  assert.deepEqual(JSON.parse(read('world-raid-offline647-assets.json')),[...JSON.parse(read('world-raid-offline646-assets.json')),'./src/chapterThree/AqueductBoss647.js']);
