@@ -1,4 +1,7 @@
 import test from 'node:test';
+import {cityHospitalityQuote678,cityHospitalityApply678,cityHospitalityActions678,cityHospitalityJournal678,CITY_BREAD678,CITY_RUMORS678} from '../src/chapterThree/CityHospitality678.js';
+import {calculatedStats} from '../src/models/Monster.js';
+import {maxMp} from '../src/battle/SkillSystem.js';
 import assert from 'node:assert/strict';
 import {cityExchangeQuote662,cityExchangeApply662,cityTrainingOptions662,cityTrainingQuote662,cityTrainingApply662,citySupplyQuote664,citySupplyApply664,cityApplyFixtureReward677} from '../src/chapterThree/CityServices662.js';
 import {cityWorkshopQuote661,cityWorkshopApply661,cityWorkshopOptions661,cityWorkshopAllowed661} from '../src/chapterThree/CityWorkshop661.js';
@@ -581,4 +584,65 @@ test('Build677: all sixteen indoor exits use three generated themes, and quest i
  const touch=id=>{const o=r.world.objects.find(o=>o.id===id);assert.ok(cityRememberPosition649(r,o));return cityInteract649(r,o);};
  assert.equal(touch('prop:park:root').art677,'necklace');assert.equal(touch('prop:park:root').art677,undefined);
  assert.equal(touch('discovery666:plaza_bowl').art677,'water');assert.equal(touch('discovery666:plaza_bowl').art677,undefined);
+});
+
+const fixture678=()=>{
+ const f=fixture662(),m=f.source.monsters[0];f.source.party=[m.id];f.state.party=[m.id];
+ const hp=calculatedStats(m).hp,mp=maxMp(m);assert.ok(hp>1&&mp>1);
+ for(const v of [m,f.state.monsters[0]]){v.currentHp=1;v.currentMp=1;v.ailments=[{id:'poison',power:10}];v.statuses=[];v.status=null;}
+ return {...f,hp,mp};
+};
+test('Build678: hospitality offers preserve earlier quests and only appear on facility owners',()=>{
+ const {run,enter}=fixture678();
+ for(const room of ['inn','west_market','tavern','north_avenue']){
+  enter(room);const o=run.world.objects.find(o=>o.id==='npc:inside:'+room);
+  assert.equal(cityInteract649(run,o).ok,false);assert.ok(cityRememberPosition649(run,o));
+  const res=cityInteract649(run,o);assert.ok(res.ok);assert.equal(res.facility678,room);
+  for(const p of run.world.objects.filter(v=>v.resident659)){cityRememberPosition649(run,p);assert.equal(cityInteract649(run,p).facility678,undefined);}
+ }
+ assert.equal(run.delivery663,'carrying');assert.equal(run.rumor664,'heard');
+ assert.equal(run.hospitality678,undefined,'conversation alone never purchases or starts a new quest');
+});
+test('Build678: inn restores only the copied active party, charges the native recovery formula and prevents duplicate payment',()=>{
+ const {source,state,boot,run,enter,hp,mp}=fixture678();enter('inn');
+ const original=structuredClone(source),before=structuredClone(state),g=state.player.gold;
+ const q=cityHospitalityQuote678(state,run,boot,'inn','rest');assert.ok(q.ok&&q.affordable);assert.equal(q.rows[0].afterHp,hp);assert.equal(q.rows[0].afterMp,mp);
+ assert.equal(q.cost,Math.max(20,Math.ceil((hp-1)/250+(mp-1)/8+q.rows[0].ailments.length*50)));
+ assert.deepEqual(state,before);assert.equal(run.hospitality678,undefined);
+ for(const [s,b] of [[source,boot],[state,{...boot,city649:false}],[{...state,player:source.player},boot],[{...state,monsters:[source.monsters[0]]},boot]])assert.equal(cityHospitalityQuote678(s,run,b,'inn','rest').ok,false);
+ assert.equal(cityHospitalityApply678(state,run,boot,'inn','rest','bad').reason,'stale');assert.deepEqual(state,before);
+ state.player.gold=0;const poor=cityHospitalityQuote678(state,run,boot,'inn','rest');assert.equal(poor.affordable,false);assert.equal(cityHospitalityApply678(state,run,boot,'inn','rest',poor.signature).reason,'funds');state.player.gold=g;
+ assert.ok(cityHospitalityApply678(state,run,boot,'inn','rest',q.signature).ok);
+ assert.equal(state.monsters[0].currentHp,hp);assert.equal(state.monsters[0].currentMp,mp);assert.deepEqual(state.monsters[0].ailments,[]);assert.equal(state.player.gold,g-q.cost);assert.equal(run.hospitality678.rests,1);
+ assert.equal(cityHospitalityQuote678(state,run,boot,'inn','rest').reason,'full');assert.equal(cityHospitalityApply678(state,run,boot,'inn','rest',q.signature).ok,false);
+ assert.deepEqual(source,original);
+ state.monsters[0].currentHp=0;const revive=cityHospitalityQuote678(state,run,boot,'inn','rest');assert.ok(cityHospitalityApply678(state,run,boot,'inn','rest',revive.signature).ok);assert.equal(state.monsters[0].currentHp,hp);
+});
+test('Build678: bread stock, consumption and delivery are isolated, bounded and never heal defeated allies',()=>{
+ const {source,state,boot,run,enter,hp,mp}=fixture678(),original=structuredClone(source),gold=state.player.gold;
+ const quote=(facility,action)=>cityHospitalityQuote678(state,run,boot,facility,action),apply=(facility,action)=>{const q=quote(facility,action);assert.ok(q.ok,q.message);assert.ok(cityHospitalityApply678(state,run,boot,facility,action,q.signature).ok);return q;};
+ enter('west_market');assert.equal(quote('west_market','eat').reason,'bread');assert.equal(quote('inn','rest').reason,'locked');
+ const purchase=apply('west_market','buy');assert.equal(purchase.cost,CITY_BREAD678.price);assert.equal(run.hospitality678.bread,1);
+ assert.equal(cityHospitalityApply678(state,run,boot,'west_market','buy',purchase.signature).reason,'stale');
+ apply('west_market','eat');assert.equal(run.hospitality678.bread,0);assert.equal(state.monsters[0].currentHp,Math.min(hp,1+Math.max(1,Math.floor(hp*.25))));assert.equal(state.monsters[0].currentMp,Math.min(mp,1+Math.max(1,Math.floor(mp*.1))));assert.deepEqual(state.monsters[0].ailments,source.monsters[0].ailments);
+ apply('west_market','buy');state.monsters[0].currentHp=0;assert.equal(quote('west_market','eat').reason,'full');assert.equal(run.hospitality678.bread,1);
+ enter('tavern');apply('tavern','meal-start');assert.equal(quote('tavern','meal-start').ok,false);assert.equal(quote('tavern','meal-report').ok,false);
+ const exit=run.world.objects.find(o=>o.type==='exit');cityRememberPosition649(run,exit);assert.ok(cityInteract649(run,exit).transition);
+ const rosa=run.world.objects.find(o=>o.id==='resident659:rosa');assert.ok(rosa);cityRememberPosition649(run,rosa);assert.match(cityInteract649(run,rosa).text,/【依頼更新】旅人の昼食/);assert.equal(run.hospitality678.bread,0);
+ assert.doesNotMatch(cityInteract649(run,rosa).text,/【依頼更新】/);
+ enter('tavern');const receipt=apply('tavern','meal-report');assert.equal(receipt.reward,3000);assert.equal(state.player.gold,gold-4000+3000);assert.equal(quote('tavern','meal-report').ok,false);assert.equal(run.hospitality678.meal,'complete');
+ enter('west_market');for(let i=2;i<CITY_BREAD678.stock;i++)apply('west_market','buy');assert.equal(quote('west_market','buy').reason,'stock');assert.equal(run.hospitality678.bread,8);
+ assert.deepEqual(source,original);assert.equal(createCityRun649().hospitality678,undefined);assert.match(cityHospitalityJournal678(run),/旅人の昼食：完了/);
+});
+test('Build678: the five-road prologue uses explicit free rumor records and never unlocks the gates',()=>{
+ const {source,state,boot,run,enter}=fixture678(),original=structuredClone(source);
+ const apply=(facility,action)=>{const q=cityHospitalityQuote678(state,run,boot,facility,action);assert.ok(q.ok,q.message);assert.equal(q.cost,0);assert.equal(q.reward,0);assert.ok(cityHospitalityApply678(state,run,boot,facility,action,q.signature).ok);return q;};
+ enter('north_avenue');apply('north_avenue','story-start');assert.equal(cityHospitalityQuote678(state,run,boot,'north_avenue','story-finish').reason,'rumors');
+ enter('tavern');assert.equal(cityHospitalityActions678(run,'tavern').length,6);
+ for(const rumor of CITY_RUMORS678){const q=apply('tavern','rumor:'+rumor.id);assert.equal(q.detail,rumor.text);assert.equal(cityHospitalityQuote678(state,run,boot,'tavern','rumor:'+rumor.id).reason,'recorded');}
+ enter('north_avenue');apply('north_avenue','story-finish');assert.equal(run.hospitality678.prologue,'complete');assert.equal(cityHospitalityQuote678(state,run,boot,'north_avenue','story-finish').ok,false);
+ assert.match(cityHospitalityJournal678(run),/街道の情報：5\/5/);
+ const e=run.world.objects.find(o=>o.type==='exit');cityRememberPosition649(run,e);assert.ok(cityInteract649(run,e).transition);
+ for(const gate of run.world.objects.filter(o=>o.type==='gate')){cityRememberPosition649(run,gate);const result=cityInteract649(run,gate);assert.match(result.text,/開発中/);assert.equal(result.transition,undefined);}
+ assert.deepEqual(state,original);assert.deepEqual(source,original);
 });

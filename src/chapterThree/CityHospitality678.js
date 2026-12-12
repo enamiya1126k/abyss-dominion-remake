@@ -58,8 +58,8 @@ function partyPlan(s,b,mode){
   if(![hpMax,mpMax,hp,mp].every(n=>Number.isFinite(n)&&n>=0)||hpMax<=0||mpMax<=0)return null;
   const ailments=normalizePersistentAilments([m.ailments,m.statuses,m.status]);
   const dead=hp<=0;
-  const afterHp=mode==='rest'?hpMax:dead?hp:Math.min(hpMax,hp+Math.max(1,Math.floor(hpMax*CITY_BREAD678.hpRate)));
-  const afterMp=mode==='rest'?mpMax:dead?mp:Math.min(mpMax,mp+Math.max(1,Math.floor(mpMax*CITY_BREAD678.mpRate)));
+  const afterHp=mode==='rest'?hpMax:dead?hp:Math.max(hp,Math.min(hpMax,hp+Math.max(1,Math.floor(hpMax*CITY_BREAD678.hpRate))));
+  const afterMp=mode==='rest'?mpMax:dead?mp:Math.max(mp,Math.min(mpMax,mp+Math.max(1,Math.floor(mpMax*CITY_BREAD678.mpRate))));
   rows.push({id,hp,mp,hpMax,mpMax,ailments,afterHp,afterMp});
  }
  return rows;
@@ -157,6 +157,7 @@ export function openCityHospitality678(g,{state,run,boot,facility,onClose=()=>{}
   for(const v of options){const n=button(v.label);n.dataset.cityHospitalityAction678=v.id;n.disabled=!!pending;n.setAttribute('aria-pressed',String(v.id===selection));if(v.id===selection){n.style.borderColor='#f3d79b';n.style.color='#f3d79b';}n.addEventListener('click',()=>{if(closed||pending)return;selection=v.id;render();});buttons.append(n);}
   const q=quote(),data=read(run);journal.textContent='所持GOLD '+fmt(state.player.gold)+'G ／ 旅のパン '+data.bread+'個\n街道情報 '+data.rumors.length+'/5'+(facility==='north_avenue'?'\n'+cityHospitalityJournal678(run):'');
   const spec=q.ok?cityQuestArtSpec677(q.art):null;art.style.display=spec?'block':'none';if(spec){art.style.backgroundImage='url("'+spec.url+'")';art.style.backgroundPosition=(spec.rect[0]/192*100)+'% 0';art.setAttribute('role','img');art.setAttribute('aria-label',spec.label);}
+  if(!spec){art.removeAttribute('role');art.removeAttribute('aria-label');}
   description.textContent=q.ok?q.title+'\n'+q.detail+(q.cost?'\n支払 '+fmt(q.cost)+'G':'')+(q.reward?'\n受取 '+fmt(q.reward)+'G':''):q.message;
   status.textContent=message??(q.ok?(q.affordable?'内容を確認してから確定してください。':'GOLDが不足しています。'):'');
   confirm.disabled=!!pending||!q.ok||!q.affordable;show(confirm,!pending);show(pay,!!pending);show(cancel,!!pending);
