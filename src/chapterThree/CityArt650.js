@@ -831,7 +831,34 @@ function drawCityInspect675(c,o,p,s){
  c.imageSmoothingEnabled=false;c.drawImage(img,...spec.rect,r.x,r.y,r.w,r.h);return true;
 }
 
+// Build677: themed exits and illustrated quest receipts in three 256×64 WebP strips.
+const cityQuestSlots677=Object.freeze({woodExit:0,stoneExit:1,shopExit:2,necklace:3,bread:4,ledger:5,banner:6,leaf:7,water:8,flower:9,medallion:10,letter:11});
+const cityQuestNames677=Object.freeze({necklace:'銀の首飾り',bread:'焼きたてのパン',ledger:'古い記録',banner:'古い軍旗',leaf:'若葉の木札',water:'水滴の木札',flower:'花の木札',medallion:'アウレシアの記念章',letter:'手紙・記録札'});
+export const CITY_QUEST_ATLASES677=Object.freeze(['quest-0','quest-1','quest-2']);
+const cityQuestImages677=new Map();
+export function cityQuestArtSpec677(key){
+ if(!Object.hasOwn(cityQuestSlots677,key))return null;
+ const slot=cityQuestSlots677[key],atlas=CITY_QUEST_ATLASES677[Math.floor(slot/4)];
+ return {key,atlas,rect:[slot%4*64,0,64,64],url:new URL('../../assets/chapter-three/aurecia677/'+atlas+'.webp',import.meta.url).href,label:cityQuestNames677[key]??'街へ戻る'};
+}
+export function cityExitArtSpec677(o){
+ if(o?.type!=='exit')return null;
+ const kind=['church','memorial','south_avenue','weapon','accessory'].includes(o.district)?'stoneExit':['residence_w','residence_e','inn','nursery','library'].includes(o.district)?'woodExit':'shopExit';
+ return cityQuestArtSpec677(kind);
+}
+export function cityExitRect677(o,p,s){
+ if(!cityExitArtSpec677(o)||!(s>0))return null;
+ const size=s*2.35;return {x:p.x+s*.5-size/2,y:p.y+s*1.8-size,w:size,h:size};
+}
+function drawCityExit677(c,o,p,s){
+ const spec=cityExitArtSpec677(o);if(!spec||typeof Image!=='function')return false;
+ if(!cityQuestImages677.has(spec.atlas)){const img=new Image();img.decoding='async';cityQuestImages677.set(spec.atlas,img);img.src=spec.url;}
+ const img=cityQuestImages677.get(spec.atlas);if(!img.complete||img.naturalWidth!==256||img.naturalHeight!==64)return false;
+ const r=cityExitRect677(o,p,s);c.imageSmoothingEnabled=false;c.drawImage(img,...spec.rect,r.x,r.y,r.w,r.h);return true;
+}
+
 export function cityProp650(c,o,p,s){
+ if(drawCityExit677(c,o,p,s))return true;
  if(drawCityInspect675(c,o,p,s))return true;
  if(drawCityNPC671(c,o,p,s))return true;
  if(o.type==='door'||o.type==='exit')return false;

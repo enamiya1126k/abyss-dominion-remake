@@ -1573,7 +1573,7 @@ function renderChapterThreeCity649(){
  const openInfo=(title,content)=>{
   app.insertAdjacentHTML('beforeend',Modal(title,content,'探索へ戻る'));const modal=topModal();modal.querySelector('[data-modal-primary]').onclick=()=>modal.remove();
  };
- const help=()=>openInfo('中央都市アウレシア','<div class="chapter-two-help"><p>地面をタップして歩き、建物の入口に触れると屋内へ移動します。住民や気になる物をタップすると、先頭の魔物が近づいて会話・調査します。</p><p>街は自由に探索できます。武器屋・防具屋・アクセサリー屋では、職人または加工台に触れて追加効果の刻印を試せます。両替所ではGOLDと魔晶石を交換し、育て屋では固有スキルの熟練度を訓練できます。周辺都市への道と商品の売買は未実装です。</p></div>');
+ const help=()=>openInfo('中央都市アウレシア','<div class="chapter-two-help"><p>地面をタップして歩き、建物の入口に触れると屋内へ移動します。住民や家具・街の小物をタップすると、先頭の魔物が近づいて会話・調査します。名前は会話欄に表示されます。家具から小さな発見や依頼が見つかることもあります。</p><p>街は自由に探索できます。武器屋・防具屋・アクセサリー屋では、職人または加工台に触れて追加効果の刻印を試せます。両替所ではGOLDと魔晶石を交換し、育て屋では固有スキルの熟練度を訓練できます。周辺都市への道と商品の売買は未実装です。</p></div>');
  const map=()=>{game?.saveChapterTwo?.();openInfo('中央都市アウレシア・マップ',worldModule.cityMapMarkup649(run));};
  const onPosition=()=>{
   const card=document.querySelector('[data-ch2-help]'),small=card?.querySelectorAll('small')?.[1],bar=card?.querySelector('i em');
@@ -1585,7 +1585,11 @@ function renderChapterThreeCity649(){
   if(result.transition){render();return;}
   if(result.workshop661&&fieldModule.openCityWorkshop661(game,{state:save.state,run,boot:globalThis.__practiceBoot450,slot:result.workshop661,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
   if(result.service662&&fieldModule.openCityService662(game,{state:save.state,run,boot:globalThis.__practiceBoot450,service:result.service662,monsterName:displayName,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
-  if(result.title)fieldModule.openCityDialogue657(game,{title:result.title,text:result.text});
+  if(result.reward677){
+   const receipt=fieldModule.cityApplyFixtureReward677(save.state,run,globalThis.__practiceBoot450,result.reward677);
+   if(receipt.ok){result.text+='\n【GM試遊報酬】'+receipt.gold.toLocaleString('ja-JP')+' GOLD';const gold=document.getElementById('goldHud');if(gold)gold.textContent=receipt.after.toLocaleString('ja-JP');}
+  }
+  if(result.title)fieldModule.openCityDialogue657(game,{title:result.title,text:result.text,art677:result.art677});
  }});
  document.getElementById('centerCamera').onclick=()=>game?.centerChapterTwo?.();
  document.getElementById('resourceHelp').onclick=help;document.querySelector('[data-ch2-help]').onclick=help;
