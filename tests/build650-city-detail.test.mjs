@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import {cityExchangeQuote662,cityExchangeApply662,cityTrainingOptions662,cityTrainingQuote662,cityTrainingApply662,citySupplyQuote664,citySupplyApply664,cityApplyFixtureReward677} from '../src/chapterThree/CityServices662.js';
 import {cityWorkshopQuote661,cityWorkshopApply661,cityWorkshopOptions661,cityWorkshopAllowed661} from '../src/chapterThree/CityWorkshop661.js';
 import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667,cityGeneratedAssetPath668,cityGroundTerrain668,cityTextureRect669,cityGroundRevision669,cityFurnitureSpec669,cityFurnitureLayout669,CITY_ATLAS_ASSETS669,CITY_OUTDOOR_ATLASES670,cityOutdoorAtlasSpec670,cityOutdoorRect670,CITY_NPC_ATLASES671,cityNPCSpec671,cityNPCRect671,CITY_DETAIL_ATLASES672,cityDetailSpec672,cityDetailLayout672,cityDetailGroundRect672,CITY_INSPECT_ATLASES675,cityInspectSpec675,cityInspectRect675,cityPlazaAccent675,CITY_QUEST_ATLASES677,cityQuestArtSpec677,cityExitArtSpec677,cityExitRect677} from '../src/chapterThree/CityArt650.js';
-import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649,cityFixtureCells677,cityFixtureTarget677,cityFixtureJournal677,CITY_FIXTURE_QUESTS677,cityJournal680,cityRoadPreparation680} from '../src/chapterThree/CityWorld649.js';
+import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649,cityFixtureCells677,cityFixtureTarget677,cityFixtureJournal677,CITY_FIXTURE_QUESTS677,cityJournal680,cityRoadPreparation680,cityQuestDestinations682,cityQuestMarkers682,cityMapMarkup649} from '../src/chapterThree/CityWorld649.js';
 const flood=(w,start,excludeDoors=false)=>{
  const seen=new Set([start.x+','+start.y]),queue=[start],doors=new Set(excludeDoors?w.objects.filter(o=>o.type==='door'||o.type==='exit').map(o=>o.x+','+o.y):[]);
  for(let i=0;i<queue.length;i++)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=queue[i].x+dx,y=queue[i].y+dy,k=x+','+y;if(w.tiles[y]?.[x]===0&&!seen.has(k)&&!doors.has(k)){seen.add(k);queue.push({x,y})}}
@@ -754,4 +754,40 @@ test('Build681: fire marks are once per source per round; third mark breaks defe
  b.turn=6;e.hp=2400;assert.equal(elvardPhase681(b,e),3);assert.match(elvardChooseAction681(b,e),/rebirth$/);assert.equal(elvardRegen681(b,e,3),.04);assert.equal(hit('a','earth'),80);
  e.hp=9000;assert.equal(elvardPhase681(b,e),3,'phase never rolls back after healing');
  const live={...b,cityGuardianTicket681:null};assert.equal(elvardIncoming681(live,e,100,{sourceId:'a',element:'fire'}),100);assert.equal(elvardChooseAction681(live,e),null);assert.equal(elvardRegen681(live,e,4),0);
+});
+
+test('Build682: main marker follows actual prologue and room boundaries, and never mutates quest flags',()=>{
+ const {source,state,boot,run,enter}=fixture678(),original=structuredClone(source);
+ const main=options=>cityQuestMarkers682(run,options).find(m=>m.kind==='main');
+ const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ const apply=(room,id)=>{const q=cityHospitalityQuote678(state,run,boot,room,id);assert.ok(q.ok,q.message);assert.ok(cityHospitalityApply678(state,run,boot,room,id,q.signature).ok);};
+ assert.equal(main().objectId,'door:north_avenue');assert.equal(main().x,41);assert.equal(main().y,22);assert.equal(cityQuestMarkers682(run).length,1);
+ const before=JSON.stringify(run);const map=cityMapMarkup649(run);assert.match(map,/data-city-facility682="north_avenue"/);assert.match(map,/data-city-map-marker682="main"/);assert.match(map,/案内所/);assert.equal(JSON.stringify(run),before);
+ enter('north_avenue');assert.equal(main().objectId,'npc:inside:north_avenue');assert.equal(main({overview:true}).objectId,'door:north_avenue');
+ apply('north_avenue','story-start');assert.equal(main().objectId,'exit:north_avenue');assert.equal(main({overview:true}).objectId,'door:tavern');assert.equal(main().viaExit,true);
+ touch('exit:north_avenue');assert.equal(main().objectId,'door:tavern');enter('tavern');assert.equal(main().objectId,'npc:inside:tavern');
+ for(const rumor of CITY_RUMORS678)apply('tavern','rumor:'+rumor.id);
+ assert.equal(main().objectId,'exit:tavern');assert.equal(main({overview:true}).objectId,'door:north_avenue');
+ enter('north_avenue');apply('north_avenue','story-finish');assert.equal(main().objectId,'exit:north_avenue');touch('exit:north_avenue');assert.equal(main().objectId,'gate:forest_road');
+ const intro=touch('gate:forest_road');assert.ok(intro.required679);assert.equal(main().objectId,'gate:forest_road');assert.ok(touch('gate:forest_road').guardian681);
+ const options={boot,statsFor:calculatedStats,mpFor:maxMp},fight=beginCityGuardian681(state,run,options);assert.ok(fight);
+ const enemy={cityGuardian681:'elvard',hp:0};assert.ok(settleCityGuardian681(state,run,fight.ticket,{cityGuardianTicket681:fight.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[enemy],party:state.monsters},'勝利',{boot}).ok);
+ assert.notEqual(main().objectId,'gate:forest_road');assert.deepEqual(source,original);
+ for(const gate of run.world.objects.filter(o=>o.type==='gate'&&o.id!=='gate:forest_road'))touch(gate.id);
+ assert.equal(main(),undefined);assert.equal(cityQuestDestinations682(run).some(d=>d.id==='main'),false);
+});
+test('Build682: only discovered active side quests are shown; correct next object, shared targets and exits',()=>{
+ const run=createCityRun649(),touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ const find=id=>cityQuestDestinations682(run).find(d=>d.id===id);
+ assert.equal(find('necklace'),undefined);assert.equal(find('history'),undefined);assert.equal(find('archive-copy'),undefined);
+ touch('npc:residence_w');assert.equal(find('necklace').target,'prop:park:root');
+ touch('prop:park:root');assert.equal(find('necklace').target,'npc:residence_w');touch('npc:residence_w');assert.equal(find('necklace'),undefined);
+ touch('door:west_market');touch('npc:inside:west_market');assert.equal(find('delivery').room,'residence_e');
+ const exit=cityQuestMarkers682(run).find(m=>m.objectId==='exit:west_market');assert.equal(exit.kind,'main');assert.ok(exit.quests.includes('delivery'));
+ const outside=cityQuestMarkers682(run,{overview:true});assert.equal(outside.find(m=>m.quests.includes('delivery')).objectId,'door:residence_e');
+ assert.match(cityMapMarkup649(run,{overview:true,focus:'delivery'}),/data-city-map-marker682="side"/);
+ touch('exit:west_market');touch('door:residence_e');touch('npc:inside:residence_e');assert.equal(find('delivery').room,'west_market');
+ touch('exit:residence_e');touch('door:west_market');touch('npc:inside:west_market');assert.equal(find('delivery'),undefined);
+ touch('exit:west_market');touch('door:church');touch('npc:inside:church');assert.ok(cityQuestDestinations682(run).some(d=>d.id==='history'&&d.target==='prop:inside:memorial:portrait'));assert.equal(cityQuestDestinations682(run).some(d=>d.target==='prop:inside:memorial:record'),false);
+ for(const m of cityQuestMarkers682(run))assert.ok(run.world.objects.some(o=>o.id===m.objectId));
 });
