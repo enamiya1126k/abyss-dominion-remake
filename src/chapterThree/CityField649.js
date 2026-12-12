@@ -1,5 +1,5 @@
 import {createCityGround667,drawCityGround667,cityBuilding650,cityProp650,cityQuestArtSpec677} from './CityArt650.js?v=city650';
-import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649} from './CityWorld649.js?v=city649';
+import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityJournal680,cityMapMarkup649} from './CityWorld649.js?v=city649';
 
 export {openCityWorkshop661} from './CityWorkshop661.js';
 export {openCityService662,cityApplyFixtureReward677} from './CityServices662.js';
@@ -84,6 +84,51 @@ export function installCityLayout657(screen){
  screen.querySelector('#exploreAutoToggle')?.remove();
  const mini=screen.querySelector('#miniMap');if(mini)mini.hidden=true;
  return true;
+}
+// Shared city-only book and map panel; reuses the native paused UI lifecycle.
+export function openCityJournal680(g,run,initial='quests'){
+ const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
+ if(!g?.city649||!g.running||!stage||!screen||!run||g.cityDialogue657||g.cityWorkshop661||g.cityService662)return false;
+ const doc=stage.ownerDocument,focus=doc.activeElement,paused=g.paused;
+ const el=(tag,value,css)=>{const n=doc.createElement(tag);if(value!==undefined)n.textContent=value;if(css)n.style.cssText=css;return n;};
+ const panel=el('section',undefined,'padding:13px!important;max-height:calc(100% - 12px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;line-height:1.5;');
+ panel.className='city-dialogue657 city-journal680';panel.dataset.cityJournal680='';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','冒険手帳');
+ const title=el('h2','冒険手帳','margin:0 45px 8px 0;font:700 19px serif;color:#f6d8a0;'),exit=el('button','×');exit.type='button';exit.className='city-dialogue657-close';exit.setAttribute('aria-label','冒険手帳を閉じる');
+ const tabs=el('div',undefined,'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0 10px;'),content=el('div');content.dataset.cityJournalContent680='';
+ const sections={quests:'依頼',roads:'守護者・街道',discoveries:'発見',map:'地図・遊び方'};
+ let selected=Object.hasOwn(sections,initial)?initial:'quests',closed=false;
+ const tile=(head,detail,art)=>{
+  const a=el('article',undefined,'border:1px solid #80694488;padding:8px;margin:5px 0;overflow:hidden;min-height:34px;');
+  const spec=cityQuestArtSpec677(art);
+  if(spec){const img=el('span',undefined,'float:left;width:44px;height:44px;margin:0 8px 3px 0;image-rendering:pixelated;background-size:400% 100%;background-repeat:no-repeat;background-image:url("'+spec.url+'");background-position:'+(spec.rect[0]/192*100)+'% 0;');img.setAttribute('aria-hidden','true');a.append(img);}
+  a.append(el('strong',head,'font-size:14px;color:#f6d8a0;display:block;'),el('div',detail,'font-size:12px;color:#e7dac5;white-space:pre-line;overflow-wrap:anywhere;'));content.append(a);
+ };
+ const heading=(text)=>content.append(el('h3',text,'font:700 14px serif;color:#d9bf8c;margin:10px 0 5px;'));
+ const render=()=>{
+  const j=cityJournal680(run);tabs.replaceChildren();content.replaceChildren();
+  for(const [id,label] of Object.entries(sections)){const b=el('button',label,'min-height:40px;font-size:13px;padding:4px;');b.type='button';b.dataset.cityJournalTab680=id;b.setAttribute('aria-pressed',String(id===selected));if(id===selected)b.style.outline='2px solid #e5c58c';b.addEventListener('click',()=>{selected=id;render();});tabs.append(b);}
+  panel.dataset.cityJournalSection680=selected;
+  if(selected==='quests'){
+   tile('メイン・旅立ちの記録',j.road.next+'\n街道情報 '+j.road.rumors+'/5 ／ 守護者情報 '+j.road.count+'/5','ledger');
+   heading('進行中 '+j.active.length+'件');if(!j.active.length)tile('まだ依頼を受けていない','街の住民や気になる物を調べてみよう。');for(const q of j.active)tile(q.title,q.next,q.art);
+   heading('完了 '+j.complete.length+'件');for(const q of j.complete)tile(q.title,q.next,q.art);
+  }else if(selected==='roads'){
+   tile('旅立ちの準備',j.road.next+'\n情報登録 '+j.road.count+'/5','ledger');
+   for(const v of j.road.routes)tile(v.gate+'・'+v.city,v.guardian+'\n'+(v.briefed?'記録済み ／ '+v.role+'\n'+v.trial:v.known?'酒場の情報あり・門で確認':'酒場で情報を確認')+'\n戦闘・通行は開発中','banner');
+  }else if(selected==='discoveries'){
+   tile('街の探索記録','発見 '+j.found+'/'+j.total+' ／ 木札 '+j.tokens+'/3\n家具・景観 '+j.inspected+'件 ／ 区画 '+j.visited+'/25'+(j.tokenHint?'\n'+j.tokenHint:''),'medallion');
+   if(!j.discoveries.length)tile('まだ発見はありません','街を自由に歩いてみよう。');for(const d of j.discoveries)tile(d.title,d.place,d.art);
+  }else{
+   const map=el('div');map.innerHTML=cityMapMarkup649(run);const svg=map.querySelector('svg');if(svg)svg.style.cssText='display:block;width:100%;max-height:48vh;margin:auto;';content.append(map);
+   tile('探索と施設','地面をタップして移動。入口に触れて入る。住民・家具をタップして調査。会話内タップで次へ、通常会話は外側タップでスキップ。\n工房：スロット解放・累進強化。両替所：通貨交換。宿屋・パン屋・酒場・雑貨屋・育て屋：旅支度。','ledger');
+  }
+ };
+ const inert=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
+ const close=(restore=true)=>{if(closed)return;closed=true;doc.removeEventListener('keydown',key);panel.remove();for(const [n,v] of inert)n.inert=v;g.paused=paused;if(g.cityService662?.close===close)delete g.cityService662;if(restore&&focus?.isConnected)focus.focus?.({preventScroll:true});};
+ const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
+ g.paused=true;g.player?.setPath?.([]);g.input?.pts?.clear();if(g.input){g.input.pinch=null;g.input.drag=false;}
+ for(const [n] of inert)n.inert=true;g.cityService662={close};exit.addEventListener('click',()=>close());doc.addEventListener('keydown',key);
+ panel.append(title,exit,tabs,content);stage.append(panel);render();exit.focus?.({preventScroll:true});return true;
 }
 export function splitCityDialogue657(text,limit=48){
  const size=Math.max(12,Math.floor(Number(limit)||48)),pages=[];

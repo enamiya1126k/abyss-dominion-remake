@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {cityExchangeQuote662,cityExchangeApply662,cityTrainingOptions662,cityTrainingQuote662,cityTrainingApply662,citySupplyQuote664,citySupplyApply664,cityApplyFixtureReward677} from '../src/chapterThree/CityServices662.js';
 import {cityWorkshopQuote661,cityWorkshopApply661,cityWorkshopOptions661,cityWorkshopAllowed661} from '../src/chapterThree/CityWorkshop661.js';
 import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667,cityGeneratedAssetPath668,cityGroundTerrain668,cityTextureRect669,cityGroundRevision669,cityFurnitureSpec669,cityFurnitureLayout669,CITY_ATLAS_ASSETS669,CITY_OUTDOOR_ATLASES670,cityOutdoorAtlasSpec670,cityOutdoorRect670,CITY_NPC_ATLASES671,cityNPCSpec671,cityNPCRect671,CITY_DETAIL_ATLASES672,cityDetailSpec672,cityDetailLayout672,cityDetailGroundRect672,CITY_INSPECT_ATLASES675,cityInspectSpec675,cityInspectRect675,cityPlazaAccent675,CITY_QUEST_ATLASES677,cityQuestArtSpec677,cityExitArtSpec677,cityExitRect677} from '../src/chapterThree/CityArt650.js';
-import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649,cityFixtureCells677,cityFixtureTarget677,cityFixtureJournal677,CITY_FIXTURE_QUESTS677} from '../src/chapterThree/CityWorld649.js';
+import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649,cityFixtureCells677,cityFixtureTarget677,cityFixtureJournal677,CITY_FIXTURE_QUESTS677,cityJournal680,cityRoadPreparation680} from '../src/chapterThree/CityWorld649.js';
 const flood=(w,start,excludeDoors=false)=>{
  const seen=new Set([start.x+','+start.y]),queue=[start],doors=new Set(excludeDoors?w.objects.filter(o=>o.type==='door'||o.type==='exit').map(o=>o.x+','+o.y):[]);
  for(let i=0;i<queue.length;i++)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=queue[i].x+dx,y=queue[i].y+dy,k=x+','+y;if(w.tiles[y]?.[x]===0&&!seen.has(k)&&!doors.has(k)){seen.add(k);queue.push({x,y})}}
@@ -672,4 +672,31 @@ test('Build678: the five-road prologue uses explicit free rumor records and neve
  const e=run.world.objects.find(o=>o.type==='exit');cityRememberPosition649(run,e);assert.ok(cityInteract649(run,e).transition);
  for(const gate of run.world.objects.filter(o=>o.type==='gate')){cityRememberPosition649(run,gate);const result=cityInteract649(run,gate);assert.match(result.text,/開発中/);assert.equal(result.transition,undefined);}
  assert.deepEqual(state,original);assert.deepEqual(source,original);
+});
+
+test('Build680: journal shows actual quest state, next steps and discovered items without mutating the run',()=>{
+ const run=createCityRun649(),snapshot=JSON.stringify(run),j=cityJournal680(run);
+ assert.equal(j.active.length,0);assert.equal(j.complete.length,0);assert.equal(j.found,0);assert.equal(j.road.rumors,0);assert.match(j.road.next,/案内所/);assert.equal(JSON.stringify(run),snapshot);
+ const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ touch('prop:park:root');assert.match(cityJournal680(run).active.find(q=>q.id==='necklace').next,/西住宅街/);
+ touch('npc:residence_w');assert.equal(cityJournal680(run).complete.find(q=>q.id==='necklace').title,'落とし物の首飾り');
+ touch('discovery666:plaza_bowl');assert.equal(cityJournal680(run).discoveries[0].title,'水滴の木札');
+ touch('door:library');const t=run.world.buildings.find(b=>b.id==='furniture:2');assert.ok(t);
+ const cells=cityFixtureCells677(run.world,t);assert.ok(cells.length);const p=cells[0];assert.ok(cityRememberPosition649(run,p));const fixture=cityFixtureTarget677(run,{x:t.x,y:t.y});assert.ok(fixture);assert.ok(cityRememberPosition649(run,{x:fixture.x,y:fixture.y}));assert.ok(cityInteract649(run,fixture).ok);
+ assert.equal(cityJournal680(run).active.find(q=>q.id==='return-slip').next,'図書館の司書へ');
+ touch('npc:inside:library');assert.ok(cityJournal680(run).complete.some(q=>q.id==='return-slip'));
+ assert.ok(!cityJournal680(run).active.some(q=>q.id==='archive-copy'));
+ assert.equal(cityJournal680(createCityRun649()).complete.length,0);
+});
+test('Build680: road briefings require complete prologue and all five records, never unlock or grant rewards',()=>{
+ const {source,state,boot,run,enter}=fixture678(),original=structuredClone(source);
+ const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ const first=touch('gate:forest_road');assert.match(first.text,/案内所/);assert.equal(run.routeBriefings680,undefined);
+ enter('north_avenue');let q=cityHospitalityQuote678(state,run,boot,'north_avenue','story-start');assert.ok(cityHospitalityApply678(state,run,boot,'north_avenue','story-start',q.signature).ok);
+ assert.match(cityRoadPreparation680(run).next,/酒場/);enter('tavern');
+ for(const v of CITY_RUMORS678){q=cityHospitalityQuote678(state,run,boot,'tavern','rumor:'+v.id);assert.ok(cityHospitalityApply678(state,run,boot,'tavern','rumor:'+v.id,q.signature).ok);}
+ assert.match(cityRoadPreparation680(run).next,/案内所/);enter('north_avenue');q=cityHospitalityQuote678(state,run,boot,'north_avenue','story-finish');assert.ok(cityHospitalityApply678(state,run,boot,'north_avenue','story-finish',q.signature).ok);assert.ok(cityRoadPreparation680(run).ready);
+ touch('exit:north_avenue');const gates=run.world.objects.filter(v=>v.type==='gate');
+ for(const g of gates){const x=touch(g.id);assert.ok(x.required679);assert.match(x.text,/守護者情報登録/);assert.equal(x.transition,undefined);assert.equal(x.reward677,undefined);assert.equal(touch(g.id).required679,false);}
+ const j=cityJournal680(run);assert.equal(j.road.count,5);assert.ok(j.road.routes.every(v=>v.briefed&&v.role&&v.trial));assert.equal(run.defeated.length,0);assert.equal(run.interiorId,null);assert.deepEqual(state,original);assert.deepEqual(source,original);assert.equal(cityRoadPreparation680(createCityRun649()).count,0);
 });
