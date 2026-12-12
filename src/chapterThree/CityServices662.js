@@ -13,7 +13,8 @@ export function cityApplyFixtureReward677(s,r,b,id){
 }
 
 // Provisional, isolated GM city services. No persistence or network access.
-export const CITY_EXCHANGE_RATES662=Object.freeze({buy:1000000,sell:500000,limit:100});
+export const CITY_EXCHANGE_RATES662=Object.freeze({buy:1000000,sell:500000,sellCapture:125000,sellKey:1000000,limit:100});
+const exchangeInventory679=Object.freeze({sellCapture:{id:'captureCrystals',name:'捕獲結晶'},sellKey:{id:'abyssKeys',name:'深淵の鍵'}});
 const valid=n=>Number.isSafeInteger(n)&&n>=0;
 const no=(reason,message)=>({ok:false,reason,message});
 const fmt=n=>n.toLocaleString('ja-JP');
@@ -23,21 +24,22 @@ export function cityServiceAllowed662(s,r,b,service){
 }
 export function cityExchangeQuote662(s,r,b,{direction,quantity}={}){
  if(!cityServiceAllowed662(s,r,b,'exchange'))return no('locked','この両替所はGM都市試遊専用です。');
- if(!['buy','sell'].includes(direction)||!valid(quantity)||quantity<1||quantity>CITY_EXCHANGE_RATES662.limit)return no('quantity','1～100個の整数を指定してください。');
+ if(!['buy','sell','sellCapture','sellKey'].includes(direction)||!valid(quantity)||quantity<1||quantity>CITY_EXCHANGE_RATES662.limit)return no('quantity','1～100個の整数を指定してください。');
  const used=r.exchangeUsed662??0,remaining=CITY_EXCHANGE_RATES662.limit-used;
  if(!valid(used)||used>CITY_EXCHANGE_RATES662.limit||quantity>remaining)return no('limit','今回の試遊の両替上限は合計100個です。');
- const funds=balances(s);if(!Object.values(funds).every(valid))return no('balance','所持資産を確認できません。');
- const gold=quantity*CITY_EXCHANGE_RATES662[direction],delta=direction==='buy'?{gold:-gold,crystals:quantity}:{gold,crystals:-quantity};
- const after={gold:funds.gold+delta.gold,crystals:funds.crystals+delta.crystals};
+ const item=exchangeInventory679[direction],key=item?.id??'crystals';
+ const funds=item?{gold:s.player.gold,[key]:s.inventory[key]??0}:balances(s);if(!Object.values(funds).every(valid))return no('balance','所持資産を確認できません。');
+ const gold=quantity*CITY_EXCHANGE_RATES662[direction],delta=direction==='buy'?{gold:-gold,[key]:quantity}:{gold,[key]:-quantity};
+ const after={gold:funds.gold+delta.gold,[key]:funds[key]+delta[key]};
  if(Object.values(after).some(n=>n>Number.MAX_SAFE_INTEGER))return no('overflow','所持上限を超えるため両替できません。');
  const affordable=Object.values(after).every(valid),signature=JSON.stringify([direction,quantity,funds,used]);
- return {ok:true,direction,quantity,gold,delta,balance:funds,after,remaining,affordable,signature};
+ return {ok:true,direction,quantity,gold,delta,balance:funds,after,remaining,affordable,signature,item:item?.id,itemName:item?.name??'魔晶石'};
 }
 export function cityExchangeApply662(s,r,b,request,signature){
  const q=cityExchangeQuote662(s,r,b,request);if(!q.ok)return q;
  if(typeof signature!=='string'||signature!==q.signature)return no('stale','内容が変わりました。再確認してください。');
  if(!q.affordable)return no('funds','資産が不足しています。');
- s.player.gold=q.after.gold;s.player.crystals=q.after.crystals;r.exchangeUsed662=(r.exchangeUsed662??0)+q.quantity;
+ s.player.gold=q.after.gold;if(q.item)s.inventory[q.item]=q.after[q.item];else s.player.crystals=q.after.crystals;r.exchangeUsed662=(r.exchangeUsed662??0)+q.quantity;
  return {ok:true,message:'両替が完了しました。',after:{...q.after}};
 }
 // Temporary GM stock and prices. Only copied inventory can receive supplies.
@@ -115,11 +117,11 @@ export function openCityService662(g,{state,run,boot,service,monsterName=m=>m.ni
  panel.className='city-dialogue657 city-service662';panel.dataset.cityService662=service;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
  const title=purchase?'雑貨屋・旅の道具':exchange?'両替所・通貨交換':'育て屋・技能訓練';panel.setAttribute('aria-label',title);
  const h=el('h2',title,'margin:0 45px 6px 0;font:700 18px serif;color:#f6d8a0;'),exit=el('button','×');exit.type='button';exit.className='city-dialogue657-close';exit.setAttribute('aria-label','施設を閉じる');
- const info=el('p',purchase?'旅に必要な道具を購入できます。商品ごとに今回の試遊の在庫数が決まっています。':exchange?'魔晶石1個：購入 1,000,000 G ／ 売却 500,000 G。試遊中の両替は合計100個まで。':'習得済みの固有スキルを訓練します。最大100熟練EXPずつ、熟練Lv.10まで。','font-size:12px;color:#dfd0b5;margin:4px 0;');
+ const info=el('p',purchase?'旅に必要な道具を購入できます。商品ごとに今回の試遊の在庫数が決まっています。':exchange?'魔晶石：購入 1,000,000 G／売却 500,000 G。捕獲結晶：売却 125,000 G。深淵の鍵：売却 1,000,000 G。全通貨合計100個まで。':'習得済みの固有スキルを訓練します。最大100熟練EXPずつ、熟練Lv.10まで。','font-size:12px;color:#dfd0b5;margin:4px 0;');
  const notice=el('p','GM試遊専用・仮料金。本編には保存されません。','font-size:11px;color:#c9ae80;margin:4px 0 10px;');
  const primary=el('select'),secondary=el(numeric?'input':'select');primary.dataset.cityServicePrimary662='';secondary.dataset.cityServiceSecondary662='';
  if(numeric){secondary.type='number';secondary.min='1';secondary.max=purchase?'30':'100';secondary.step='1';secondary.inputMode='numeric';secondary.value='1';}
- const l1=el('label',purchase?'購入する商品':exchange?'両替の方向':'訓練する仲間'),l2=el('label',purchase?'購入個数':exchange?'魔晶石の個数':'訓練するスキル');
+ const l1=el('label',purchase?'購入する商品':exchange?'両替の方向':'訓練する仲間'),l2=el('label',purchase?'購入個数':exchange?'交換する個数':'訓練するスキル');
  for(const [label,input] of [[l1,primary],[l2,secondary]]){label.style.cssText='display:block;font-size:12px;color:#e8cf9e;margin-top:8px;';input.style.cssText='display:block;width:100%;min-height:42px;padding:6px;background:#29241e;color:#fff0d6;border:1px solid #9e8457;border-radius:3px;font-size:16px;';label.append(input);}
  const summary=el('div',undefined,'white-space:pre-line;font-size:13px;margin:10px 0;padding:8px;border:1px solid #80694466;'),status=el('p',undefined,'font-size:12px;min-height:1.4em;color:#e3c58e;');summary.dataset.cityServiceSummary662='';status.dataset.cityServiceStatus662='';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const button=(text,show=true)=>{const n=el('button',text,'display:'+(show?'block':'none')+';width:100%;min-height:44px;margin:5px 0;font-size:15px;');n.type='button';n.hidden=!show;return n;};
@@ -128,7 +130,7 @@ export function openCityService662(g,{state,run,boot,service,monsterName=m=>m.ni
  const inert=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
  const option=(select,value,label)=>{const n=el('option',label);n.value=value;select.append(n);};
  if(purchase){for(const [id,p] of Object.entries(CITY_SUPPLIES664))option(primary,id,p.name+' ／ '+fmt(p.price)+' G');}
- else if(exchange){option(primary,'buy','GOLD → 魔晶石');option(primary,'sell','魔晶石 → GOLD');}
+ else if(exchange){option(primary,'buy','GOLD → 魔晶石');option(primary,'sell','魔晶石 → GOLD');option(primary,'sellCapture','捕獲結晶 → GOLD');option(primary,'sellKey','深淵の鍵 → GOLD');}
  else {option(primary,'','仲間を選択');for(const m of state.monsters)if(typeof m?.id==='string')option(primary,m.id,String(monsterName(m))+' Lv.'+String(m.level??1));if(primary.options.length>1)primary.value=primary.options[1].value;}
  let pending=null,changed=false,closed=false;
  const read=()=>purchase?{item:primary.value,quantity:secondary.value===''?NaN:Number(secondary.value)}:exchange?{direction:primary.value,quantity:secondary.value===''?NaN:Number(secondary.value)}:{monsterId:primary.value,skillId:secondary.value};
@@ -139,9 +141,10 @@ export function openCityService662(g,{state,run,boot,service,monsterName=m=>m.ni
  function render(){
   const q=quote(),funds=balances(state);confirm.disabled=!q.ok||!q.affordable;
   summary.textContent='所持 GOLD '+fmt(funds.gold)+' G ／ 魔晶石 '+fmt(funds.crystals)+' 個';
+  if(exchange)summary.textContent+='\n捕獲結晶 '+fmt(state.inventory.captureCrystals??0)+' 個 ／ 深淵の鍵 '+fmt(state.inventory.abyssKeys??0)+' 個';
   if(!q.ok){status.textContent=q.message;return;}
   if(purchase){summary.textContent+='\n'+q.name+'：所持 '+fmt(q.count)+' 個 → '+fmt(q.count+q.quantity)+' 個\n支払 '+fmt(q.cost)+' G ／ 在庫 '+q.remaining+' 個';}
-  else if(exchange){summary.textContent+='\n'+(q.direction==='buy'?'支払 '+fmt(q.gold)+' G ／ 受取 魔晶石 '+q.quantity+' 個':'支払 魔晶石 '+q.quantity+' 個 ／ 受取 '+fmt(q.gold)+' G')+'\n残り両替可能数 '+q.remaining+' 個';}
+  else if(exchange){summary.textContent+='\n'+(q.direction==='buy'?'支払 '+fmt(q.gold)+' G ／ 受取 魔晶石 '+q.quantity+' 個':'支払 '+q.itemName+' '+q.quantity+' 個 ／ 受取 '+fmt(q.gold)+' G')+'\n残り両替可能数 '+q.remaining+' 個';}
   else summary.textContent+='\n'+progressText(q.before)+'\n→ '+progressText(q.after)+'（EXP ＋'+fmt(q.amount)+'）\n料金 '+fmt(q.cost.gold)+' G ＋ 魔晶石 '+q.cost.crystals+' 個';
   status.textContent=q.affordable?'確認後に確定してください。':'資産が不足しています。';
  }

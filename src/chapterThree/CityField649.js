@@ -3,6 +3,7 @@ import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cit
 
 export {openCityWorkshop661} from './CityWorkshop661.js';
 export {openCityService662,cityApplyFixtureReward677} from './CityServices662.js';
+export {openCityHospitality678,cityHospitalityActionLabel678} from './CityHospitality678.js?v=3.1.349-build678';
 
 // City-only presentation; keep Chapters I/II and the native exploration engine intact.
 const CITY_CONTROL_STRIP652 = `
@@ -47,6 +48,9 @@ const CITY_CONTROL_STRIP652 = `
 #app .city-layout657 .city-dialogue657-advance{position:relative!important;display:block!important;width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;margin:0!important;padding:7px 0 0!important;border:0!important;background:none!important;box-shadow:none!important;color:inherit!important;text-align:left!important;touch-action:manipulation!important;}
 #app .city-layout657 .city-dialogue657-body{display:block;min-height:3.4em;font-size:clamp(13px,3.7vw,16px);line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;}
 #app .city-layout657 .city-dialogue657-hint{display:block;margin-top:5px;text-align:right;font-size:10px;color:#d0b88b;}
+#app .city-layout657 .city-dialogue-backdrop679{position:absolute;inset:0;z-index:29;pointer-events:auto;touch-action:manipulation;background:transparent;}
+#app .city-layout657 .city-dialogue657 button:not(.city-dialogue657-advance):not(.city-dialogue657-close){background:linear-gradient(180deg,#403021,#231b13)!important;border:1px solid #a88a53!important;border-radius:4px!important;color:#f5e0b1!important;box-shadow:inset 0 0 0 2px #221a13,0 2px 5px #0006!important;text-shadow:0 1px 2px #000!important;}
+#app .city-layout657 .city-dialogue657 button:not(.city-dialogue657-advance):not(.city-dialogue657-close):disabled{opacity:.45!important;}
 #app .city-layout657 .city-dialogue657-close{position:absolute!important;z-index:1!important;right:5px!important;top:5px!important;display:grid!important;place-items:center!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#d8c298!important;font-size:18px!important;}
 `;
 export function cityNavInset653(stageHeight,canvasTop,navTop,viewportBottom){
@@ -94,10 +98,11 @@ export function splitCityDialogue657(text,limit=48){
  }
  return pages.length?pages:[''];
 }
-export function openCityDialogue657(g,{title,text,art677}={}){
+export function openCityDialogue657(g,{title,text,art677,action678,required679=false}={}){
  const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
- if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657)return false;
+ if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657||g.cityService662||g.cityWorkshop661)return false;
  const doc=stage.ownerDocument,previousFocus=doc.activeElement,previousPaused=g.paused;
+ const backdrop=doc.createElement('div');backdrop.className='city-dialogue-backdrop679';backdrop.dataset.cityDialogueBackdrop679='';backdrop.setAttribute('aria-hidden','true');
  const panel=doc.createElement('section'),name=doc.createElement('strong'),advance=doc.createElement('button'),body=doc.createElement('span'),hint=doc.createElement('span'),exit=doc.createElement('button');
  panel.className='city-dialogue657';panel.dataset.cityDialogue657='';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',String(title??'会話'));
  name.className='city-dialogue657-name';name.textContent=String(title??'会話');
@@ -110,20 +115,30 @@ export function openCityDialogue657(g,{title,text,art677}={}){
   const art=doc.createElement('span');art.className='city-quest-art677';art.dataset.cityQuestArt677=art677;art.setAttribute('role','img');art.setAttribute('aria-label',artSpec.label);
   art.setAttribute('style','background-image:url("'+artSpec.url+'");background-position:'+(artSpec.rect[0]/192*100)+'% 0');advance.append(art);
  }
- advance.append(body,hint);panel.append(name,advance,exit);
+ advance.append(body,hint);panel.append(name,advance);if(!required679)panel.append(exit);
  const pages=splitCityDialogue657(text),inertNodes=Array.from(screen.children).filter(node=>node!==stage).map(node=>[node,node.inert]);
  const reduced=Boolean(doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
  let page=0,cursor=0,chars=[],timer=null,closed=false;
  const cancel=()=>{if(timer!==null){clearInterval(timer);timer=null;}};
  const full=()=>{cancel();cursor=chars.length;body.textContent=chars.join('');hint.textContent=page+1<pages.length?'タップで次へ ▼':'タップで閉じる ▼';};
  const show=()=>{cancel();chars=Array.from(pages[page]);cursor=0;body.textContent='';advance.setAttribute('aria-label',pages[page]+'。タップで進む');if(reduced||!chars.length){full();return;}hint.textContent='タップで全文表示';body.textContent=chars[0];cursor=1;if(cursor>=chars.length){full();return;}timer=setInterval(()=>{if(closed)return cancel();body.textContent=chars.slice(0,++cursor).join('');if(cursor>=chars.length)full();},24);};
- const close=(restoreFocus=true)=>{if(closed)return;closed=true;cancel();doc.removeEventListener('keydown',key);panel.remove();for(const [node,was] of inertNodes)node.inert=was;g.paused=previousPaused;if(g.cityDialogue657?.close===close)delete g.cityDialogue657;if(restoreFocus&&previousFocus?.isConnected)previousFocus.focus?.({preventScroll:true});};
+ const close=(restoreFocus=true)=>{if(closed)return;closed=true;cancel();doc.removeEventListener('keydown',key);panel.remove();backdrop.remove();for(const [node,was] of inertNodes)node.inert=was;g.paused=previousPaused;if(g.cityDialogue657?.close===close)delete g.cityDialogue657;if(restoreFocus&&previousFocus?.isConnected)previousFocus.focus?.({preventScroll:true});};
  const next=()=>{if(closed)return;if(cursor<chars.length){full();return;}if(page+1<pages.length){page++;show();return;}close();};
- const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
+ const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!required679)close();}};
  g.paused=true;g.input?.pts?.clear();if(g.input){g.input.pinch=null;g.input.drag=false;}
  for(const [node] of inertNodes)node.inert=true;
- g.cityDialogue657={close};advance.addEventListener('click',next);exit.addEventListener('click',()=>close());doc.addEventListener('keydown',key);
- stage.append(panel);show();advance.focus?.({preventScroll:true});return true;
+ g.cityDialogue657={close};advance.addEventListener('click',next);name.addEventListener('click',next);panel.addEventListener('click',e=>{if(e.target===panel)next();});exit.addEventListener('click',()=>{if(!required679)close();});// A canvas pointerup can synchronously create this backdrop. Its following
+ // compatibility click must not skip the just-opened conversation.
+ let skipPointer=null,skipReady=false;
+ backdrop.addEventListener('pointerdown',e=>{skipReady=false;skipPointer={id:e.pointerId,x:e.clientX,y:e.clientY};e.stopPropagation?.();});
+ backdrop.addEventListener('pointerup',e=>{skipReady=Boolean(skipPointer&&skipPointer.id===e.pointerId&&Math.hypot(e.clientX-skipPointer.x,e.clientY-skipPointer.y)<=12);skipPointer=null;e.stopPropagation?.();});
+ backdrop.addEventListener('pointercancel',()=>{skipPointer=null;skipReady=false;});
+ backdrop.addEventListener('click',e=>{e?.preventDefault?.();e?.stopPropagation?.();const armed=skipReady;skipReady=false;if(armed&&!required679)close();});doc.addEventListener('keydown',key);
+ if(!required679&&action678&&typeof action678.run==='function'&&typeof action678.label==='string'){
+  const action=doc.createElement('button');action.type='button';action.textContent=action678.label;action.dataset.cityHospitalityOpen678='';action.style.cssText='display:block;width:100%;min-height:40px;margin-top:7px;color:#f2d49b;border:1px solid #a68b58;background:#30251b;font:700 13px serif;';
+  action.addEventListener('click',()=>{if(closed)return;close(false);action678.run();});panel.append(action);
+ }
+ stage.append(panel,backdrop);show();advance.focus?.({preventScroll:true});return true;
 }
 // Keep the game's Entity, Camera, tap/pan/pinch input, pathfinder and party renderer.
 // Only the town's terrain, interaction rules and room transitions differ.
