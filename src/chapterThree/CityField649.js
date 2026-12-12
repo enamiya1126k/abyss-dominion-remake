@@ -127,7 +127,13 @@ export function openCityDialogue657(g,{title,text,art677,action678,required679=f
  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!required679)close();}};
  g.paused=true;g.input?.pts?.clear();if(g.input){g.input.pinch=null;g.input.drag=false;}
  for(const [node] of inertNodes)node.inert=true;
- g.cityDialogue657={close};advance.addEventListener('click',next);name.addEventListener('click',next);panel.addEventListener('click',e=>{if(e.target===panel)next();});exit.addEventListener('click',()=>{if(!required679)close();});backdrop.addEventListener('click',e=>{e?.preventDefault?.();e?.stopPropagation?.();if(!required679)close();});doc.addEventListener('keydown',key);
+ g.cityDialogue657={close};advance.addEventListener('click',next);name.addEventListener('click',next);panel.addEventListener('click',e=>{if(e.target===panel)next();});exit.addEventListener('click',()=>{if(!required679)close();});// A canvas pointerup can synchronously create this backdrop. Its following
+ // compatibility click must not skip the just-opened conversation.
+ let skipPointer=null,skipReady=false;
+ backdrop.addEventListener('pointerdown',e=>{skipReady=false;skipPointer={id:e.pointerId,x:e.clientX,y:e.clientY};e.stopPropagation?.();});
+ backdrop.addEventListener('pointerup',e=>{skipReady=Boolean(skipPointer&&skipPointer.id===e.pointerId&&Math.hypot(e.clientX-skipPointer.x,e.clientY-skipPointer.y)<=12);skipPointer=null;e.stopPropagation?.();});
+ backdrop.addEventListener('pointercancel',()=>{skipPointer=null;skipReady=false;});
+ backdrop.addEventListener('click',e=>{e?.preventDefault?.();e?.stopPropagation?.();const armed=skipReady;skipReady=false;if(armed&&!required679)close();});doc.addEventListener('keydown',key);
  if(!required679&&action678&&typeof action678.run==='function'&&typeof action678.label==='string'){
   const action=doc.createElement('button');action.type='button';action.textContent=action678.label;action.dataset.cityHospitalityOpen678='';action.style.cssText='display:block;width:100%;min-height:40px;margin-top:7px;color:#f2d49b;border:1px solid #a68b58;background:#30251b;font:700 13px serif;';
   action.addEventListener('click',()=>{if(closed)return;close(false);action678.run();});panel.append(action);
