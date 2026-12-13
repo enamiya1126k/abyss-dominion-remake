@@ -78,7 +78,7 @@ test('Build659 residents: 42 new individuals, safe physical placements, all nati
    assert.equal(cityInteract649(run,o).text,o.text);assert.equal(cityInteract649(run,o).text,o.repeat659);assert.equal(run.residentTalks659[o.resident659],2);assert.equal(run.quest,'unseen');assert.equal(run.archiveOpen,false);assert.deepEqual(run.clues,[]);
   }
  }
- assert.equal(added,42);assert.equal(total,83);assert.equal(ids.size,42);assert.equal(species.size,5);assert.ok(roles.size>=13);
+ assert.equal(added,42);assert.equal(total,84);assert.equal(ids.size,42);assert.equal(species.size,5);assert.ok(roles.size>=13);
  assert.deepEqual(createCityRun649().residentTalks659,{});
 });
 test('Build659 new residents never claim the necklace quest; contextual lines change only after existing event completion',()=>{
