@@ -53,7 +53,7 @@ export function createMercadiaWorld689(){
  add(w,{id:'exit:mercadia',type:'exit',label:'アウレシアへ戻る',district:'inn',x:1,y:18,kind:'exit'});
  npc(w,'mercadia:guide','隊商の案内人',5,18,'traveler','メルカディアは人間と魔物の隊商が行き交う交易の街。東の保税倉庫は契約の照合が済むまで閉鎖されている。');
  npc(w,'mercadia:merchant','行商の魔物',14,15,'merchant','市場の荷札と偽造印章を調べてほしい。商会が隊商の記録を探している。','monster');
- npc(w,'mercadia:scrIVener','契約の代書人',24,21,'scholar','文書館に原本がある。証拠を確認してから照合卓を調べれば、倉庫への封印を解ける。');
+ npc(w,'mercadia:scrivener','契約の代書人',24,21,'scholar','文書館に原本がある。証拠を確認してから照合卓を調べれば、倉庫への封印を解ける。');
  npc(w,'mercadia:warden','保税倉庫の監視兵',31,18,'guard','倉庫では虚偽の契約から生まれた魔物が暴走している。契約照合が先だ。');
  inspect(w,'mercadia:invoice',TRADE_DISCOVERIES689['mercadia:invoice'],6,23,'record','積荷の識別番号と本来の届け先を記録した。');
  inspect(w,'mercadia:seal',TRADE_DISCOVERIES689['mercadia:seal'],28,27,'record','市場の不自然な印章を発見した。原本との照合が必要だ。');
