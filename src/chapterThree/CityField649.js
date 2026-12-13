@@ -1,5 +1,5 @@
 import {createCityGround667,drawCityGround667,cityBuilding650,cityProp650,cityQuestArtSpec677} from './CityArt650.js?v=city650';
-import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityJournal680,cityMapMarkup649,cityQuestDestinations682,cityQuestMarkers682} from './CityWorld649.js?v=city649';
+import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityJournal680,cityMapMarkup649,cityQuestDestinations682,cityQuestMarkers682,forestMapContext685,forestRegionActive684} from './CityWorld649.js?v=city649';
 
 export {openCityWorkshop661} from './CityWorkshop661.js';
 export {openCityService662,cityApplyFixtureReward677} from './CityServices662.js';
@@ -112,7 +112,7 @@ export function openCityJournal680(g,run,initial='quests'){
   a.append(el('strong',head,'font-size:14px;color:#f6d8a0;display:block;'),el('div',detail,'font-size:12px;color:#e7dac5;white-space:pre-line;overflow-wrap:anywhere;'));
   if(questId&&cityQuestDestinations682(run).some(d=>d.id===questId)){
    const b=el('button','地図で目的地を確認');b.type='button';b.className='city-quest-map-link682';b.dataset.cityQuestLocate682=questId;
-   b.addEventListener('click',()=>{mapFocus=questId;overview=!!run.interiorId&&!cityQuestDestinations682(run).some(d=>d.id===questId&&d.room===run.interiorId);selected='map';render();panel.scrollTop=0;});
+   b.addEventListener('click',()=>{mapFocus=questId;const room=forestMapContext685(run)?.room??run.interiorId;overview=!!room&&!cityQuestDestinations682(run).some(d=>d.id===questId&&d.room===room);selected='map';render();panel.scrollTop=0;});
    a.append(b);
   }
   content.append(a);
@@ -123,18 +123,20 @@ export function openCityJournal680(g,run,initial='quests'){
   for(const [id,label] of Object.entries(sections)){const b=el('button',label,'min-height:40px;font-size:13px;padding:4px;');b.type='button';b.dataset.cityJournalTab680=id;b.setAttribute('aria-pressed',String(id===selected));if(id===selected)b.style.outline='2px solid #e5c58c';b.addEventListener('click',()=>{selected=id;mapFocus=null;overview=false;render();panel.scrollTop=0;});tabs.append(b);}
   panel.dataset.cityJournalSection680=selected;
   if(selected==='quests'){
-   tile('メイン・守護者の試練',j.road.next+'\n守護者情報 '+j.road.count+'/5','ledger',null,'main');
-   tile('任意・旅立ちの記録',j.road.storyNext+'\n街道情報 '+j.road.rumors+'/5','ledger',null,'story');
+   if(forestRegionActive684(run))tile('森林都市フィルネア','施設を訪ね、任意依頼や隠された力を探す。帰還は自由。','leaf',null,'return-aurecia');
+   else tile('メイン・守護者の試練',j.road.next+'\n守護者情報 '+j.road.count+'/5','ledger',null,'main');
+   if(!forestRegionActive684(run))tile('任意・旅立ちの記録',j.road.storyNext+'\n街道情報 '+j.road.rumors+'/5','ledger',null,'story');
    heading('進行中 '+j.active.length+'件');if(!j.active.length)tile('まだ依頼を受けていない','街の住民や気になる物を調べてみよう。');for(const q of j.active)tile(q.title,q.next,q.art,null,q.id);
    heading('完了 '+j.complete.length+'件');for(const q of j.complete)tile(q.title,q.next,q.art);
   }else if(selected==='roads'){
    tile('旅立ちの準備',j.road.next+'\n情報登録 '+j.road.count+'/5','ledger');
    for(const v of j.road.routes)tile(v.gate+'・'+v.city,v.guardian+'\n'+(v.briefed?'記録済み ／ '+v.role+'\n'+v.trial:v.known?'酒場の情報あり・門で確認':'酒場で情報を確認')+'\n'+(v.trialStatus==='cleared'?'試練クリア済み・再戦可能／フィルネアへ通行可能':v.trialStatus==='ready'?'西門で自由に挑戦可能／撃破でフィルネア解放':v.trialStatus==='locked'?'現在は挑戦できない':'戦闘・通行は開発中'),'banner',v.portrait);
   }else if(selected==='discoveries'){
+   if(j.forest){tile('フィルネアの探索記録','発見 '+j.forest.discoveries.length+'/3 ／ 施設 '+j.forest.entered+'/3 ／ 訪問 '+j.forest.visits+'回','leaf');for(const d of j.forest.discoveries)tile(d.title,d.place,d.art);}
    tile('街の探索記録','発見 '+j.found+'/'+j.total+' ／ 木札 '+j.tokens+'/3\n家具・景観 '+j.inspected+'件 ／ 区画 '+j.visited+'/25'+(j.tokenHint?'\n'+j.tokenHint:''),'medallion');
    if(!j.discoveries.length)tile('まだ発見はありません','街を自由に歩いてみよう。');for(const d of j.discoveries)tile(d.title,d.place,d.art);
   }else{
-   if(run.interiorId){
+   if(run.interiorId||forestMapContext685(run)?.room){
     const choices=el('div',undefined,'display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px;');
     for(const [label,whole] of [['現在の建物',false],['街全体',true]]){const b=el('button',label,'min-height:36px;font-size:12px;');b.type='button';b.dataset.cityMapScope682=whole?'overview':'room';b.setAttribute('aria-pressed',String(overview===whole));b.addEventListener('click',()=>{overview=whole;render();});choices.append(b);}content.append(choices);
    }
@@ -145,7 +147,7 @@ export function openCityJournal680(g,run,initial='quests'){
     const header=el('strong','次の目的地','font-size:14px;color:#f6d8a0;');list.append(header);
     for(const d of destinations){
      const b=el('button',(d.kind==='main'?'！ ':'● ')+d.title,'display:block;text-align:left;width:100%;min-height:36px;margin:4px 0;font-size:12px;');
-     b.type='button';b.dataset.cityQuestDestination682=d.id;b.setAttribute('aria-pressed',String(mapFocus===d.id));b.addEventListener('click',()=>{mapFocus=d.id;overview=!!run.interiorId&&d.room!==run.interiorId;render();panel.scrollTop=0;});list.append(b);
+     b.type='button';b.dataset.cityQuestDestination682=d.id;b.setAttribute('aria-pressed',String(mapFocus===d.id));b.addEventListener('click',()=>{mapFocus=d.id;const room=forestMapContext685(run)?.room??run.interiorId;overview=!!room&&d.room!==room;render();panel.scrollTop=0;});list.append(b);
     }
     content.append(list);
    }else content.append(el('p','現在、案内できるメイン・サブクエストはありません。','font-size:12px;color:#d0c1a5;'));

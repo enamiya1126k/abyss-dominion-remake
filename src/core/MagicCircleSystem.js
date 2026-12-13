@@ -1,6 +1,11 @@
 import {CHAPTER_TWO_CIRCLES394,isChapterTwoCircle394,chapterTwoCircleEffects394,RELIC_EFFECT_LABELS394,relicPercent394} from '../data/chapterTwoRelics394.js?v=3.1.74-build394';
 import {MAGIC_CIRCLES398,isMagicCircle398,magicCircleEffects398} from '../data/magicCircles398.js?v=3.1.78-build398';
+import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
 const freeze=value=>Object.freeze(value);
+const filneaCircle685=freeze({id:'ch3_elvard_canopy685',name:'森護神・樹冠結界陣',glyph:'樹',tone:'gold',effect:'shield',baseUpgrade:320000000,summary:'開戦時、味方全体に樹冠の障壁を展開し、装着者の与ダメージを増加。',asset:'./assets/chapter-three/filnea685/circle.svg',frames:freeze(['./assets/chapter-three/filnea685/circle.svg'])});
+const filneaRealm685=()=>{const b=globalThis.__practiceBoot450;return b?.preview634===true&&b.city649===true&&chapterThreeUnlocked632(b.state)?b:null;};
+const filneaCircleAllowed685=s=>{const b=filneaRealm685();return Boolean(b&&s&&s!==b.state&&chapterThreeUnlocked632(s)&&s.player&&s.player!==b.state.player&&s.magicCircles!==b.state.magicCircles&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&Array.isArray(s.party)&&s.party!==b.state.party);};
+export function magicCircleCatalogForState685(state){return filneaCircleAllowed685(state)?[...MAGIC_CIRCLES,filneaCircle685]:MAGIC_CIRCLES;}
 
 export const MAGIC_CIRCLE_STATE_VERSION=4;
 export const RAID_EXCLUSIVE_MAGIC_CIRCLE_IDS=freeze(["reincarnation","raid_zero_sovereign","raid_vajra_beast"]);
@@ -53,6 +58,7 @@ export const MAGIC_CIRCLES=freeze([
 const LATE_TREE443=new Set(['sacrifice_lottery','sole_survivor','judgment20','weak_critical','crimson_threshold','death_mirror']);
 export function magicCircleTier443(id){
  if(id==='none')return {rank:0,label:'装着なし'};
+ if(id===filneaCircle685.id&&filneaRealm685())return {rank:3,label:'第三章・守護者の術式（GM）'};
  if(isRaidExclusiveMagicCircle(id))return {rank:3,label:'最上位・レイド限定'};
  if(isChapterTwoCircle394(id)||isMagicCircle398(id))return {rank:2,label:'上位・第二章'};
  if(LATE_TREE443.has(id))return {rank:2,label:'上位・深淵ツリー終盤'};
@@ -60,7 +66,7 @@ export function magicCircleTier443(id){
 }
 
 const BY_ID=new Map(MAGIC_CIRCLES.map(entry=>[entry.id,entry]));
-export function magicCircleById(id){return BY_ID.get(id)??BY_ID.get("none")}
+export function magicCircleById(id){return id===filneaCircle685.id&&filneaRealm685()?filneaCircle685:BY_ID.get(id)??BY_ID.get("none")}
 
 /**
  * Canonical player-side values for a magic circle at a given level.
@@ -73,6 +79,10 @@ export function magicCircleLevelEffect(entryOrId,level=1){
  const entry=typeof entryOrId==="string"?magicCircleById(entryOrId):entryOrId??magicCircleById("none"),safeLevel=entry.id==="none"?0:safeCircleLevel(level),progress=entry.id==="none"?0:circleLevelProgress(safeLevel);
  const base={id:entry.id,effect:entry.effect,level:safeLevel,progress:roundedRate(progress),balanceVersion443:443};
  if(entry.effect==="none")return freeze({...base,summary:"効果なし"});
+ if(entry.id===filneaCircle685.id&&filneaRealm685()){
+  const shieldRate=roundedRate(.80+.30*progress),baseDamageRate=roundedRate(.32+.18*progress);
+  return freeze({...base,shieldRate,baseDamageRate,summary:`味方全体に最大HP${percentText(shieldRate)}の開戦障壁 ／ 装着者 与ダメージ +${percentText(baseDamageRate)}`});
+ }
  if(isMagicCircle398(entry.id))return freeze({...base,...magicCircleEffects398(entry.id,safeLevel)});
  if(isChapterTwoCircle394(entry.id)){const relicEffects394=chapterTwoCircleEffects394(entry.id,safeLevel);return freeze({...base,relicEffects394,summary:Object.entries(relicEffects394).map(([k,v])=>`${RELIC_EFFECT_LABELS394[k]} ${k==='guard'?'−':'+'}${relicPercent394(v)}`).join(' ／ ')});}
  if(entry.effect==="slot"){
@@ -188,21 +198,21 @@ export function normalizeMagicCircleState(state){
  const sourceVersion=Math.max(0,Math.floor(Number(source.version)||0));
  const legacyOwned=source.owned&&typeof source.owned==="object"&&!Array.isArray(source.owned)?source.owned:{};
  const unlocked={};
- for(const entry of MAGIC_CIRCLES){
+ for(const entry of magicCircleCatalogForState685(state)){
   if(entry.id==="none")continue;
   if(source.unlocked?.[entry.id]||Number(legacyOwned[entry.id])>0)unlocked[entry.id]=true;
  }
  const instances=[],usedIds=new Set();
  if(Array.isArray(source.instances))for(const raw of source.instances){
   const circleId=magicCircleById(raw?.circleId).id;
-  if(circleId==="none")continue;
+  if(circleId==="none"||(circleId===filneaCircle685.id&&!filneaCircleAllowed685(state)))continue;
   let instanceId=safeInstanceId(raw?.instanceId)??`mc:${circleId}:migrated-${instances.length+1}`;
   while(usedIds.has(instanceId))instanceId=`${instanceId}-${instances.length+1}`;
   usedIds.add(instanceId);
   instances.push({instanceId,circleId,level:Math.max(1,Math.min(99,Math.floor(Number(raw?.level)||1))),source:String(raw?.source??"inventory").slice(0,32),createdAt:Math.max(0,Math.floor(Number(raw?.createdAt)||0)),locked:Boolean(raw?.locked),favorite:Boolean(raw?.favorite)});
  }
  // v2の「種類ごとに1個」を、決定的な現物IDを持つ1個へ移行する。
- if(!instances.length)for(const entry of MAGIC_CIRCLES){
+ if(!instances.length)for(const entry of magicCircleCatalogForState685(state)){
   if(entry.id==="none")continue;
   const level=Math.floor(Number(legacyOwned[entry.id])||0);if(level<=0)continue;
   const instanceId=`mc:${entry.id}:legacy`;usedIds.add(instanceId);
@@ -238,6 +248,7 @@ export function isMagicCircleUnlocked(state,id){normalizeMagicCircleState(state)
 export function magicCircleInstances(state,id=null){normalizeMagicCircleState(state);return state.magicCircles.instances.filter(item=>!id||item.circleId===id)}
 export function magicCircleInstanceById(state,instanceId){normalizeMagicCircleState(state);return state.magicCircles.instances.find(item=>item.instanceId===instanceId)??null}
 export function createMagicCircleInstance(state,circleId,{level=1,instanceId=null,source="reward",locked=false,favorite=false}={}){
+ if(circleId===filneaCircle685.id&&!filneaCircleAllowed685(state))return null;
  normalizeMagicCircleState(state);const entry=magicCircleById(circleId);if(entry.id==="none")return null;
  const safeId=safeInstanceId(instanceId);if(safeId&&state.magicCircles.instances.some(item=>item.instanceId===safeId))return null;
  const item={instanceId:safeId??nextInstanceId(state,entry.id),circleId:entry.id,level:Math.max(1,Math.min(99,Math.floor(Number(level)||1))),source:String(source).slice(0,32),createdAt:Date.now(),locked:Boolean(locked),favorite:Boolean(favorite)};

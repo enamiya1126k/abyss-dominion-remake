@@ -185,7 +185,7 @@ import{attackHits}from"./battle/HitSystem.js?v=3.1.1-build311";
 import{buildTurnQueue,currentTurnEntry,currentAlly,currentEnemy,aliveEnemies,selectedEnemy,advanceQueue,queueFinished,skipInvalidEntries}from"./battle/TurnSystem.js?v=3.1.82-build402";
 import{dangerConfig}from"./core/DangerSystem.js?v=3.1.1-build311";
 import{bossLevelForFloor,enemyLevelForFloor as scaledEnemyLevelForFloor,enemyHiddenProfileForFloor,enemyEquipmentLevelForFloor,equipmentHolderRateForFloor,equipmentSlotsForFloor,rollEnemyEquipmentRarity}from"./core/EnemyScalingSystem.js?v=3.1.25-build345";
-import{MAGIC_CIRCLES,magicCircleTier443,magicCircleById,equippedMagicCircle,magicCircleLevel,magicCirclePrice,magicCircleNextEffect,buyOrUpgradeMagicCircle,equipMagicCircle,autoEquipMagicCircle,magicCircleOwner,magicCircleMarkup,rollEnemyMagicCircle,enemyMagicCircleMarkup,slotDamageMultiplier,createMagicCircleInstance,goldPowerDamageMultiplier,goldPowerActionCost,magicCircleLevelEffect,isRaidExclusiveMagicCircle}from"./core/MagicCircleSystem.js?v=3.1.78-build398";
+import{MAGIC_CIRCLES,magicCircleCatalogForState685,magicCircleTier443,magicCircleById,equippedMagicCircle,magicCircleLevel,magicCirclePrice,magicCircleNextEffect,buyOrUpgradeMagicCircle,equipMagicCircle,autoEquipMagicCircle,magicCircleOwner,magicCircleMarkup,rollEnemyMagicCircle,enemyMagicCircleMarkup,slotDamageMultiplier,createMagicCircleInstance,goldPowerDamageMultiplier,goldPowerActionCost,magicCircleLevelEffect,isRaidExclusiveMagicCircle}from"./core/MagicCircleSystem.js?v=3.1.78-build398";
 import{biomeForFloor,battleEnvironmentForFloor,biomeProgress,recordBiomeFloor,recordBiomeEncounter,recordBiomeChest,recordBiomeBoss}from"./data/biomes.js?v=3.1.1-build311";
 import{campaignBossSupportCount,campaignEncounterPartySize,recordEncounterHistory,rollAttributeEncounterGroup}from"./core/EncounterPoolSystem.js?v=3.1.13-build332";
 import{dungeonThemeForFloor,dungeonThemeForAttribute}from"./data/dungeonThemes.js?v=3.1.1-build311";
@@ -1578,9 +1578,9 @@ function renderChapterThreeCity649(){
   const card=document.querySelector('[data-ch2-help]'),small=card?.querySelectorAll('small')?.[1],bar=card?.querySelector('i em');
   if(small){
    const destination=game?.cityQuestMarkers682?.find(m=>m.kind==='main');
-   small.textContent=worldModule.cityDistrict649(run)+(worldModule.forestRegionActive684(run)?'・発見 '+worldModule.forestRegionRecord684(run).discoveries.length+'/2':'・発見 '+run.visited.length+'/25区画')+(destination?'\n！ '+(destination.viaExit?'外へ → ':'')+destination.title:'');
+   small.textContent=worldModule.cityDistrict649(run)+(worldModule.forestRegionActive684(run)?'・発見 '+worldModule.forestRegionRecord684(run).discoveries.length+'/'+Object.keys(worldModule.FILNEA_DISCOVERIES685).length:'・発見 '+run.visited.length+'/25区画')+(destination?'\n！ '+(destination.viaExit?'外へ → ':'')+destination.title:'');
   }
-  if(bar)bar.style.width=(worldModule.forestRegionActive684(run)?worldModule.forestRegionRecord684(run).discoveries.length/2*100:run.visited.length/25*100)+'%';
+  if(bar)bar.style.width=(worldModule.forestRegionActive684(run)?worldModule.forestRegionRecord684(run).discoveries.length/Object.keys(worldModule.FILNEA_DISCOVERIES685).length*100:run.visited.length/25*100)+'%';
  };
  game={preview634:true,city649:true};
  fieldModule.mountCityField649(game,{canvas:document.getElementById('gameCanvas'),Entity,Camera,findPath:path,bindInput,updateTrail:updateExplorationPartyTrail,drawParty:explorationPartySceneObjects,TILE,run,onPosition,blocked:()=>Boolean(battle||document.querySelector('.game-modal')),onResult:result=>{
@@ -1588,14 +1588,23 @@ function renderChapterThreeCity649(){
   if(result.guardian681&&fieldModule.openCityGuardian681(game,{state:save.state,run,boot:globalThis.__practiceBoot450,statsFor:calculatedStats,mpFor:maxMp,onFight:startCityGuardianPractice681,onTravel:travelCityForest684}))return;
   if(result.workshop661&&fieldModule.openCityWorkshop661(game,{state:save.state,run,boot:globalThis.__practiceBoot450,slot:result.workshop661,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
   if(result.service662&&fieldModule.openCityService662(game,{state:save.state,run,boot:globalThis.__practiceBoot450,service:result.service662,monsterName:displayName,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
+  if(result.forestReward685){
+   const receipt=worldModule.claimForestReward685(save.state,run,globalThis.__practiceBoot450,result.forestReward685,{createEquipment,createMagicCircleInstance});
+   if(receipt.ok){result.text+='\n【GM試遊報酬】'+receipt.name+'を獲得！ 装備画面で仲間に装着できます。';}
+   else result.text+='\n'+(receipt.reason==='full'?'装備欄が満杯です。空きを作って再び訪ねてください。':'報酬を受け取れませんでした。条件を確認してもう一度訪ねてください。');
+   if(game?.city649){game.cityQuestMarkers682=worldModule.cityQuestMarkers682(run);onPosition();}
+  }
   if(result.reward677){
    const receipt=fieldModule.cityApplyFixtureReward677(save.state,run,globalThis.__practiceBoot450,result.reward677);
    if(receipt.ok){result.text+='\n【GM試遊報酬】'+receipt.gold.toLocaleString('ja-JP')+' GOLD';const gold=document.getElementById('goldHud');if(gold){gold.textContent=receipt.after.toLocaleString('ja-JP');const span=gold.parentElement;if(span){span.title='GOLD：'+receipt.after.toLocaleString('ja-JP');span.dataset.exactNumber=receipt.after.toLocaleString('ja-JP')+'G';}}}
   }
   if(result.title){
    const facility=result.facility678,label=fieldModule.cityHospitalityActionLabel678(facility);
-   const action678=label?{label,run:()=>fieldModule.openCityHospitality678(game,{state:save.state,run,boot:globalThis.__practiceBoot450,facility,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}})}:undefined;
-   fieldModule.openCityDialogue657(game,{title:result.title,text:result.text,art677:result.art677,action678,required679:result.required679===true||Boolean(result.reward677)||String(result.text??'').includes('【依頼更新】')});
+   const action678=result.forestRest685?{label:'部隊を休ませる（無料・GM）',run:()=>{
+    if(screen!=='chapterTwoField'||chapterThreeCityRun649!==run||!worldModule.forestRestAllowed685(save.state,run,globalThis.__practiceBoot450))return;
+    fullyRecoverParty();showToast('部隊のHP・MPと状態異常を回復しました。');render();
+   }}:label?{label,run:()=>fieldModule.openCityHospitality678(game,{state:save.state,run,boot:globalThis.__practiceBoot450,facility,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}})}:undefined;
+   fieldModule.openCityDialogue657(game,{title:result.title,text:result.text,art677:result.art677,action678,required679:result.required679===true||Boolean(result.reward677||result.forestReward685)||String(result.text??'').includes('【依頼更新】')});
   }
  }});
  document.getElementById('centerCamera').onclick=()=>game?.centerChapterTwo?.();
@@ -2896,8 +2905,8 @@ function bindEquipment(){
 
 function magicCircleWorkshopBody(monster){
  const current=equippedMagicCircle(monster,save.state),gold=Math.max(0,Number(save.state.player.gold)||0);
- return`<div class="magic-circle-workshop"><header>${magicCircleMarkup(monster,save.state,{className:"workshop-circle"})}<div><small>装着中</small><h3>${current.name}${current.level?` Lv.${current.level}`:""}</h3><p>${current.levelEffect?.summary??current.summary}</p><strong>所持 ${gold.toLocaleString()}G</strong><output class="circle-feedback405" role="status" aria-live="polite"></output></div></header><div class="magic-circle-list" tabindex="0" aria-label="魔法陣一覧">${chapterTwoUnlocked(save.state)&&!save.state.magicCircleResearch398?.claimed?`<section class="circle-research398"><h3>第二章・新術式の研究</h3><p>異彩協奏陣・百禍織刻陣・澄明蓄魔陣を各1個受け取れます。消費なし・各セーブ1回。</p><button type="button" data-circle-research398>新しい魔法陣3個を受け取る</button></section>`:""}${MAGIC_CIRCLES.map(circle=>{
-  const level=magicCircleLevel(save.state,circle.id),owned=circle.id==="none"||level>0,price=magicCirclePrice(save.state,circle.id),equipped=current.id===circle.id,owner=magicCircleOwner(save.state,circle.id,{excludeMonsterId:monster.id}),inUse=Boolean(owner),maxed=level>=99,sourceLabel=isMagicCircle398(circle.id)?"第二章解放後、この画面の「新術式の研究」で入手":isChapterTwoCircle394(circle.id)?`第二章・${CHAPTER_TWO_AREAS[circle.area].name}の精鋭3部隊制圧`:isRaidExclusiveMagicCircle(circle.id)?"レイドボス交換所限定":"深淵ツリーで解禁";
+ return`<div class="magic-circle-workshop"><header>${magicCircleMarkup(monster,save.state,{className:"workshop-circle"})}<div><small>装着中</small><h3>${current.name}${current.level?` Lv.${current.level}`:""}</h3><p>${current.levelEffect?.summary??current.summary}</p><strong>所持 ${gold.toLocaleString()}G</strong><output class="circle-feedback405" role="status" aria-live="polite"></output></div></header><div class="magic-circle-list" tabindex="0" aria-label="魔法陣一覧">${chapterTwoUnlocked(save.state)&&!save.state.magicCircleResearch398?.claimed?`<section class="circle-research398"><h3>第二章・新術式の研究</h3><p>異彩協奏陣・百禍織刻陣・澄明蓄魔陣を各1個受け取れます。消費なし・各セーブ1回。</p><button type="button" data-circle-research398>新しい魔法陣3個を受け取る</button></section>`:""}${magicCircleCatalogForState685(save.state).map(circle=>{
+  const level=magicCircleLevel(save.state,circle.id),owned=circle.id==="none"||level>0,price=magicCirclePrice(save.state,circle.id),equipped=current.id===circle.id,owner=magicCircleOwner(save.state,circle.id,{excludeMonsterId:monster.id}),inUse=Boolean(owner),maxed=level>=99,sourceLabel=circle.id==="ch3_elvard_canopy685"?"森林都市フィルネアの祠の依頼報酬（GM試遊）":isMagicCircle398(circle.id)?"第二章解放後、この画面の「新術式の研究」で入手":isChapterTwoCircle394(circle.id)?`第二章・${CHAPTER_TWO_AREAS[circle.area].name}の精鋭3部隊制圧`:isRaidExclusiveMagicCircle(circle.id)?"レイドボス交換所限定":"深淵ツリーで解禁";
   return`<article class="magic-circle-row tone-${circle.tone} ${equipped?"equipped":""} ${inUse?"in-use":""} ${owned?"owned":"locked"}" data-circle-row405="${circle.id}"><span class="magic-circle-list-art"><img src="${circle.asset}" alt=""></span><div class="circle-copy405"><b>${circle.name}${level?` Lv.${level}`:""}</b><small>${circle.id!=="none"?`${magicCircleTier443(circle.id).label} ／ `:""}${circle.summary}</small>${circle.id!=="none"?`<p>${level?"現在の効果":"Lv.1の効果"}：${magicCircleLevelEffect(circle,level||1).summary}</p>`:""}<em>${circle.id==="none"?"いつでも選択可能":inUse?`${displayName(owner)}が装着中`:owned?magicCircleNextEffect(circle,level):sourceLabel}</em>${owned&&circle.id!=="none"?`<strong>${maxed?"最大Lv.99・強化完了":`次の強化 ${price.toLocaleString()}G`}</strong>`:""}</div><div class="circle-actions405"><button type="button" data-circle-equip="${circle.id}" ${equipped||inUse?"disabled":""}>${equipped?"装着中":inUse?"使用中":"装着"}</button>${circle.id!=="none"&&owned?`<button type="button" data-circle-buy="${circle.id}" ${gold<price||maxed?"disabled":""}>${maxed?"最大Lv.":"GOLD強化"}</button>`:""}</div></article>`
  }).join("")}</div><p class="muted">魔法陣は1個につき1人だけ装着できます。別の仲間が使用中の魔法陣は、その仲間から外すまで選べません。</p></div>`;
 }

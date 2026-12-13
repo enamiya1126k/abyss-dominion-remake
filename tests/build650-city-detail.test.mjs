@@ -827,3 +827,67 @@ test('Build684: only a settled Elvard victory unlocks Filnea; round trip and dis
  assert.ok(cityJournal680(run).road.routes.filter(v=>v.id!=='forest_road').every(v=>v.trialStatus==='development'));
  assert.deepEqual(source,original);assert.deepEqual(state,before);
 });
+
+import {createEquipment} from '../src/models/Equipment.js';
+import {claimForestReward685,forestRestAllowed685,FILNEA_REWARDS685,FILNEA_CIRCLE_ID685,createForestRoom685} from '../src/chapterThree/CityRegion684.js';
+import {MAGIC_CIRCLES,magicCircleById,magicCircleCatalogForState685,createMagicCircleInstance,normalizeMagicCircleState,equipMagicCircle,equippedMagicCircle,magicCircleLevelEffect} from '../src/core/MagicCircleSystem.js';
+import {circleOffense443} from '../src/battle/MagicCircleBalance443.js';
+
+test('Build685: three physical facilities, optional quests, genuine exclusive items and one-time cache; original save remains unchanged',()=>{
+ const {source,state,boot,run}=fixture678();source.magicCircles={version:4,unlocked:{},instances:[],owned:{},goldSpent:0};state.magicCircles=structuredClone(source.magicCircles);
+ const before=structuredClone(source),wallet=state.player.gold,opts={boot,statsFor:calculatedStats,mpFor:maxMp},grant={createEquipment,createMagicCircleInstance};
+ const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ const claim=id=>claimForestReward685(state,run,boot,id,grant);
+ assert.equal(claim('branch').ok,false);
+ assert.ok(touch('gate:forest_road').guardian681);const trial=beginCityGuardian681(state,run,opts);assert.ok(trial);
+ assert.ok(settleCityGuardian681(state,run,trial.ticket,{cityGuardianTicket681:trial.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:'elvard',hp:0}],party:state.monsters},'勝利',{boot}).ok);
+ assert.ok(enterForest684(state,run,boot));const exterior=run.world;
+ assert.equal(exterior.buildings.filter(b=>b.door).length,3);
+ for(const id of ['workshop','shrine','lodge']){
+  const w=createForestRoom685(id),reachable=flood(w,w.start);
+  for(const o of w.objects)assert.ok(reachable.has(o.x+','+o.y),o.id);
+  for(const b of w.buildings)for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)assert.equal(w.tiles[y][x],1);
+ }
+ assert.equal(cityQuestDestinations682(run).length,1);
+ assert.ok(!exterior.objects.some(o=>o.id==='filnea:hidden-cache'));
+ assert.equal(claim('bark').ok,false);
+ assert.ok(touch('door:filnea-workshop').transition);assert.equal(cityDistrict649(run),'古樹工房');assert.equal(run.interiorId,null);assert.equal(forestRegionRecord684(run).room,'workshop');
+ assert.ok(touch('filnea:workshop-master').required679);assert.equal(claim('branch').ok,false);
+ assert.ok(cityQuestMarkers682(run).some(m=>m.objectId==='exit:filnea-workshop'&&m.quests.includes('filnea-branch')));
+ assert.match(cityMapMarkup649(run,{overview:true}),/森林都市フィルネア/);
+ assert.match(cityMapMarkup649(run),/古樹工房/);
+ assert.ok(touch('exit:filnea-workshop').transition);
+ assert.ok(touch('filnea:spring').ok);assert.ok(touch('filnea:stone').ok);
+ assert.ok(cityQuestMarkers682(run).some(m=>m.objectId==='door:filnea-workshop'));
+ assert.ok(touch('door:filnea-workshop').transition);assert.equal(touch('filnea:workshop-master').forestReward685,'branch');
+ assert.equal(claimForestReward685(source,run,boot,'branch',grant).ok,false);
+ assert.equal(claimForestReward685(state,run,boot,'branch',{...grant,equipmentLimit:0}).reason,'full');
+ assert.ok(claim('branch').ok);assert.equal(claim('branch').reason,'claimed');assert.equal(state.equipment.length,1);assert.equal(state.equipment[0].name,FILNEA_REWARDS685.branch.name);assert.equal(state.equipment[0].affixes.length,4);
+ assert.ok(touch('exit:filnea-workshop').transition);assert.ok(touch('door:filnea-shrine').transition);
+ assert.ok(touch('filnea:shrine-keeper').required679);assert.equal(claim('canopy').ok,false);
+ assert.ok(touch('filnea:relief').ok);assert.ok(exterior.objects.some(o=>o.id==='filnea:hidden-cache'));
+ assert.equal(cityQuestDestinations682(run).some(q=>q.target==='filnea:hidden-cache'),false);
+ assert.equal(touch('filnea:shrine-keeper').forestReward685,'canopy');
+ assert.equal(magicCircleById(FILNEA_CIRCLE_ID685).id,'none');
+ assert.equal(createMagicCircleInstance(state,FILNEA_CIRCLE_ID685),null);
+ const previous=globalThis.__practiceBoot450;globalThis.__practiceBoot450=boot;
+ try{
+  assert.equal(magicCircleCatalogForState685(source),MAGIC_CIRCLES);
+  assert.ok(!MAGIC_CIRCLES.some(c=>c.id===FILNEA_CIRCLE_ID685));
+  assert.equal(createMagicCircleInstance(source,FILNEA_CIRCLE_ID685),null);
+  assert.ok(claim('canopy').ok);assert.equal(claim('canopy').reason,'claimed');
+  normalizeMagicCircleState(state);assert.equal(state.magicCircles.instances.length,1);assert.equal(state.magicCircles.unlocked[FILNEA_CIRCLE_ID685],true);
+  assert.ok(equipMagicCircle(state,state.monsters[0],state.magicCircles.instances[0].instanceId).ok);
+  const profile=equippedMagicCircle(state.monsters[0],state);assert.equal(profile.id,FILNEA_CIRCLE_ID685);
+  assert.equal(magicCircleLevelEffect(profile,1).shieldRate,.8);assert.equal(circleOffense443(profile),1.32);
+  const clone=structuredClone(state);assert.equal(equippedMagicCircle(clone.monsters[0],clone).id,FILNEA_CIRCLE_ID685,'GM rollback clone retains circle');
+ }finally{if(previous===undefined)delete globalThis.__practiceBoot450;else globalThis.__practiceBoot450=previous;}
+ assert.equal(magicCircleById(FILNEA_CIRCLE_ID685).id,'none');
+ assert.ok(touch('exit:filnea-shrine').transition);assert.equal(touch('filnea:hidden-cache').forestReward685,'bark');assert.ok(claim('bark').ok);
+ assert.equal(claim('bark').reason,'claimed');assert.equal(state.equipment.length,2);
+ assert.ok(touch('door:filnea-lodge').transition);assert.equal(forestRestAllowed685(state,run,boot),false);assert.equal(touch('filnea:innkeeper').forestRest685,true);assert.ok(forestRestAllowed685(state,run,boot));
+ assert.ok(touch('exit:filnea-lodge').transition);assert.equal(forestRestAllowed685(state,run,boot),false);
+ assert.equal(cityJournal680(run).forest.complete.length,3);
+ assert.deepEqual(forestRegionRecord684(run).claimed,['branch','canopy','bark']);
+ assert.ok(touch('exit:filnea').transition);assert.ok(touch('gate:forest_road').guardian681);assert.ok(enterForest684(state,run,boot));assert.equal(forestRegionRecord684(run).claimed.length,3);assert.equal(state.player.gold,wallet);assert.deepEqual(source,before);
+});
