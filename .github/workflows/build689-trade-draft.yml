@@ -1,0 +1,28 @@
+name: Build689 isolated trade draft checks
+on:
+  push:
+    branches: [build689-mercadia-trade]
+    paths:
+      - 'src/chapterThree/**'
+      - 'tests/build689-trade-draft.test.mjs'
+      - '.github/workflows/build689-trade-draft.yml'
+permissions:
+  contents: read
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/**
+            /tests/build689-trade-draft.test.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          node --check src/chapterThree/TradeRegion689.js
+          node --experimental-vm-modules --test tests/build689-trade-draft.test.mjs
