@@ -5,7 +5,7 @@ import {cityGuardianRecord681} from './CityGuardian681.js';
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 export const REGIONAL_FRAMES686=Object.freeze(['idle1','idle2','idle3','walk1','walk2','attack','damage','down']);
 export const REGIONAL_IDLE686=Object.freeze(['idle1','idle2','idle3','idle2']);
-export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+'.svg':null;}
+export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':['gradios','ferrogon'].includes(id)?'granbel688':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+'.svg':null;}
 const skill=(id,name,fields)=>({id,name,type:'attack',power:1,mp:8,cooldown:0,damageClass:'physical',target:'敵単体',...fields});
 export const REGIONAL_TRIALS686=freeze({
  nerevas:{
@@ -46,6 +46,32 @@ export const REGIONAL_TRIALS686=freeze({
   ],
   hints:['奇数ターンは魔法、偶数ターンは物理で攻める。','有利な攻撃種別を異なる2体で当て、殻を崩して集中攻撃する。','雷属性が有効。討伐は任意で、初勝利時に専用アクセサリーを獲得できる。'],
   scale:{hp:4.8,atk:1.7,matk:1.65,def:1.25,mdef:1.25,spd:.92},pierce:.25,weak:['shock'],resistant:['freeze','sleep','charm','confusion','fear']
+ },
+ gradios:{
+  id:'gradios',name:'鋼殻機兵グラディオス',title:'南門・鋼殻機兵の試練',contact:'gate:mine_road',route:'mine_road',element:'earth',role:'tank',race:'machine',rarity:'神話',asset:regionalFrameUrl686('gradios'),theme:'鋼殻の守護者 ／ 土・雷',
+  quote:'その力が街を護るためのものか、鋼の試練で証明せよ。私の装甲を砕けるなら、南の道を託そう。',
+  passive:{name:'三重鋼殻と反撃蓄積',description:'鋼殻3/2/1層で被ダメージ70/50/30%軽減。炎・雷の直撃は20%増加し、同じ仲間は各ターン1回まで装甲を1層破壊する。全層崩壊で2ターン被ダメージ45%増加。装甲中、異なる仲間または別ターンの物理直撃2回で反撃を蓄積、次の使用可能な行動で鋼殻反撃。崩壊すると反撃蓄積は解除。HP40%以下で攻撃30%増加、装甲上限2層。四神話共鳴の無敵に直接攻撃35%貫通。'},
+  skills:[
+   skill('gradios686-crush','震鉄の鉄拳',{element:'earth',power:1.65,mp:8,description:'土属性単体物理1.65倍。'}),
+   skill('gradios686-riposte','鋼殻反撃',{element:'earth',power:2.35,mp:16,cooldown:1,description:'反撃蓄積2で使用する土属性単体物理2.35倍。'}),
+   skill('gradios686-thunder','磁雷震',{element:'lightning',damageClass:'magic',power:1.30,mp:20,cooldown:1,allEnemies:true,status:{id:'paralysis',name:'麻痺',chance:.30,turns:1,power:0},description:'雷属性全体魔法1.30倍・麻痺30%。'}),
+   skill('gradios686-overdrive','鋼王の震撃',{element:'earth',power:1.25,hits:2,mp:25,cooldown:2,allEnemies:true,description:'HP40%以下で解禁。土属性全体物理1.25倍×2。'})
+  ],
+  hints:['炎・雷属性の攻撃で鋼殻を1層ずつ破壊する。','物理連打で反撃を蓄積させないように、魔法とガードを使う。','装甲が崩壊した2ターンに集中攻撃。最終形態は装甲が薄くなるが攻撃が増す。'],
+  scale:{hp:8.9,atk:2.35,matk:1.8,def:1.55,mdef:1.25,spd:.88},pierce:.35,weak:['burn','shock'],resistant:['poison','freeze','sleep','charm','confusion','fear']
+ },
+ ferrogon:{
+  id:'ferrogon',name:'熔核機獣フェロガン',title:'グランベル・熔核機獣',contact:'granbel:boss-ferrogon',element:'fire',role:'attacker',race:'machine',rarity:'深淵',asset:regionalFrameUrl686('ferrogon'),theme:'鉱山地域ボス ／ 炎・土',
+  quote:'熱を帯びた炉心が赤く脈動する。坑道の奥で暴走する機獣だ。',
+  passive:{name:'過熱炉心',description:'熱量2から開始し、毎ターン+1（最大5）。通常被ダメージ25%軽減、熱量4以上で45%軽減。熱量1ごとに攻撃10%増加。水・氷の直撃は25%増加し、同じ仲間は各ターン1回まで熱量を1減らす。熱量0で2ターン冷却崩壊、被ダメージ40%増加・熱量上昇停止。崩壊終了時に熱量2へ。HP40%以下で攻撃30%増加。四神話共鳴の無敵に直接攻撃25%貫通。'},
+  skills:[
+   skill('ferrogon686-claw','熔鉄の爪',{element:'fire',power:1.55,mp:7,description:'炎属性単体物理1.55倍。'}),
+   skill('ferrogon686-ram','鉱脈突進',{element:'earth',power:1.75,mp:12,cooldown:1,description:'土属性単体物理1.75倍。'}),
+   skill('ferrogon686-spark','火花の嵐',{element:'fire',damageClass:'magic',power:1.0,mp:16,cooldown:1,allEnemies:true,status:{id:'burn',name:'火傷',chance:.45,turns:2,power:.03},description:'炎属性全体魔法1倍・火傷45%。'}),
+   skill('ferrogon686-eruption','熔核噴出',{element:'fire',damageClass:'magic',power:1.45,mp:24,cooldown:2,allEnemies:true,description:'熱量4以上またはHP40%以下で使用（冷却中は使用しない）。炎属性全体魔法1.45倍。'})
+  ],
+  hints:['水・氷を複数の仲間で当て、炉心を冷却する。','熱量4以上の大技に備え、ガードや回復を使う。','冷却崩壊中が攻撃の好機。討伐は任意。'],
+  scale:{hp:5.0,atk:1.85,matk:1.8,def:1.3,mdef:1.15,spd:.96},pierce:.25,weak:['freeze'],resistant:['burn','poison','sleep','charm','confusion','fear']
  }
 });
 const ledgers=new WeakMap(),same=(a,b)=>a?.x===b?.x&&a?.y===b?.y;
@@ -56,11 +82,12 @@ function isolated(s,b){
 }
 function allowed(s,r,b,id){
  const d=REGIONAL_TRIALS686[id];if(!d||!r||r.interiorId||!isolated(s,b))return false;
- if(id==='nerevas'){if(r.world!==r.exterior||!r.routeBriefings680?.includes(d.route))return false;}
+ if(id==='nerevas'||id==='gradios'){if(r.world!==r.exterior||!r.routeBriefings680?.includes(d.route))return false;}
  else if(id==='valgrow'){if(r.world?.region686!=='filnea'||r.world.indoors||!cityGuardianRecord681(r).cleared)return false;}
  else if(id==='thalass'){if(r.world?.region687!=='riveria'||r.world.indoors||!regionalTrialRecord686(r,'nerevas').cleared)return false;}
+ else if(id==='ferrogon'){if(r.world?.region688!=='granbel'||r.world.indoors||r.world.mineOpened688!==true||!regionalTrialRecord686(r,'gradios').cleared)return false;}
  else return false;
- return same(r.position,r.world?.objects?.find(o=>o.id===d.contact));
+ const contact=r.world?.objects?.find(o=>o.id===d.contact);return Boolean(contact&&r.position&&same(r.position,contact));
 }
 export function regionalTrialRecord686(r,id){
  const l=read(r,id);return {attempts:l?.attempts??0,cleared:l?.cleared===true,pending:Boolean(l?.pending),last:l?.last??null,rewarded:l?.rewarded===true};
@@ -99,14 +126,15 @@ export function settleRegionalTrial686(s,r,ticket,battle,result,{boot}={}){
 }
 export const VALGROW_REWARD686=freeze({name:'古森の獣牙首飾り',visualAsset:'assets/chapter-three/guardians686/valgrow-amulet.svg',stats:{hp:85,atk:40,spd:12},affixes:[{id:'hpPct',value:18,quality:'legendary',locked:false},{id:'windDamage',value:20,quality:'legendary',locked:false},{id:'critRate',value:9,quality:'legendary',locked:false},{id:'regen',value:6,quality:'legendary',locked:false}]});
 export const THALASS_REWARD687=freeze({name:'深海の真珠環',visualAsset:'assets/chapter-three/riveria687/pearl.svg',stats:{mp:75,matk:45,spd:12},affixes:[{id:'thunderDamage',value:20,quality:'legendary',locked:false},{id:'critDamage',value:35,quality:'legendary',locked:false},{id:'bossDamage',value:18,quality:'legendary',locked:false},{id:'mpCostReduction',value:12,quality:'legendary',locked:false}]});
+export const FERROGON_REWARD688=freeze({name:'熔核の歯車環',visualAsset:'assets/chapter-three/granbel688/gear.svg',stats:{hp:90,def:55,matk:40},affixes:[{id:'fireDamage',value:20,quality:'legendary',locked:false},{id:'iceDamage',value:20,quality:'legendary',locked:false},{id:'critDamage',value:35,quality:'legendary',locked:false},{id:'damageReduction',value:10,quality:'legendary',locked:false}]});
 export function claimValgrowReward686(s,r,b,options={}){return claimRegionalReward687(s,r,b,'valgrow',options);}
 export function claimRegionalReward687(s,r,b,id,{createEquipment,equipmentLimit=500}={}){
- const l=read(r,id),d=id==='valgrow'?VALGROW_REWARD686:id==='thalass'?THALASS_REWARD687:null;const no=reason=>({ok:false,reason});
+ const l=read(r,id),d=id==='valgrow'?VALGROW_REWARD686:id==='thalass'?THALASS_REWARD687:id==='ferrogon'?FERROGON_REWARD688:null;const no=reason=>({ok:false,reason});
  if(!d||!allowed(s,r,b,id)||!l?.cleared||l.pending)return no('locked');
  if(l.rewarded)return no('claimed');if(s.equipment.length>=equipmentLimit)return no('full');
  if(typeof createEquipment!=='function'||s.equipment.some(i=>i.regionalReward686===id))return no('conflict');
  const members=s.party.map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean);if(!members.length)return no('invalid');
- const item=createEquipment('accessory',{rarity:'深淵',base:{name:d.name,stats:{...d.stats}},ruleOverrides:{subslot:id==='thalass'?'accessoryFinger':'accessoryNeck',unsellable:true},affixes:structuredClone(d.affixes)});
+ const item=createEquipment('accessory',{rarity:'深淵',base:{name:d.name,stats:{...d.stats}},ruleOverrides:{subslot:id==='valgrow'?'accessoryNeck':'accessoryFinger',unsellable:true},affixes:structuredClone(d.affixes)});
  if(!item?.id||item.name!==d.name||item.slot!=='accessory'||s.equipment.some(i=>i.id===item.id))return no('invalid');
  Object.assign(item,{level:Math.max(1,Math.min(1000,...members.map(m=>bounded(m.level)))),regionalReward686:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);l.rewarded=true;return {ok:true,name:d.name};
 }
@@ -115,14 +143,58 @@ const turn=b=>Math.max(1,Math.floor(Number(b.turn)||1));
 const mem=e=>e.regionalCombat686??(e.regionalCombat686={phase:1,round:0,sources:[],charge:0,breakUntil:0});
 export function regionalPhase686(b,e,log=()=>{}){
  if(!isRegionalTrial686(b,e))return 0;const m=mem(e),threshold=e.cityGuardian681==='nerevas'?.35:.4;
- if(e.hp/Math.max(1,e.maxHp)<=threshold&&m.phase===1){m.phase=2;log(e.cityGuardian681==='nerevas'?'深海の怒り：海神の奔流を解放。':e.cityGuardian681==='thalass'?'反転潮流：深海甲獣が攻撃を激化。':'古森の暴走：攻撃が激化。');}
+ if(e.hp/Math.max(1,e.maxHp)<=threshold&&m.phase===1){m.phase=2;log(e.cityGuardian681==='nerevas'?'深海の怒り：海神の奔流を解放。':e.cityGuardian681==='thalass'?'反転潮流：深海甲獣が攻撃を激化。':e.cityGuardian681==='gradios'?'鋼王の震撃：装甲上限2層、攻撃激化。':e.cityGuardian681==='ferrogon'?'熔核暴走：攻撃激化。':'古森の暴走：攻撃が激化。');}
  return m.phase;
 }
 export const tide686=b=>(turn(b)-1)%3;
 export function regionalBroken686(b,e){return isRegionalTrial686(b,e)&&mem(e).breakUntil>=turn(b);}
+// Dedicated mine combat counters share the same authenticated battle ticket.
+// Advance at most once per round, not per render or hit.
+function steelMemory688(b,e){
+ const m=mem(e),r=turn(b),cap=regionalPhase686(b,e)===2?2:3;
+ if(!Number.isInteger(m.plates))m.plates=cap;
+ m.plates=Math.min(m.plates,cap);m.counter??=0;
+ if(m.steelRound!==r){m.steelRound=r;m.plateSources=[];m.counterSources=[];if(m.plates===0&&m.breakUntil<r)m.plates=cap;}
+ return m;
+}
+function heatMemory688(b,e){
+ const m=mem(e),r=turn(b);
+ if(!Number.isInteger(m.heat)){m.heat=2;m.heatRound=r;m.coolSources=[];}
+ if(m.heatRound!==r){
+  const previous=m.heatRound;m.heatRound=r;m.coolSources=[];
+  if(m.breakUntil>=r)m.heat=0;
+  else if(m.heat===0)m.heat=2;
+  else m.heat=Math.min(5,m.heat+Math.max(1,r-previous));
+ }
+ return m;
+}
+function mineIncoming688(b,e,amount,{sourceId,element,damageClass,source,log}){
+ const r=turn(b);
+ if(e.cityGuardian681==='gradios'){
+  const m=steelMemory688(b,e),weak=source&&['fire','lightning','thunder'].includes(element);
+  if(weak&&m.plates>0&&!m.plateSources.includes(sourceId)){
+   m.plateSources.push(sourceId);m.plates--;log('鋼殻破壊 '+m.plates+'層');
+   if(m.plates===0){m.breakUntil=r+1;m.counter=0;log('三重鋼殻崩壊！ 2ターン反撃停止・攻勢の好機。');}
+  }
+  const broken=regionalBroken686(b,e);
+  if(!broken&&source&&damageClass==='physical'&&!m.counterSources.includes(sourceId)){
+   m.counterSources.push(sourceId);m.counter=Math.min(2,m.counter+1);if(m.counter===2)log('鋼殻反撃準備！ 次の攻撃に注意。');
+  }
+  const factor=(weak?1.20:1)*(broken?1.45:Math.max(.3,1-(.1+.2*m.plates))),cap=broken?.30:.16;
+  return Math.max(1,Math.min(Math.max(1,Math.floor(e.maxHp*cap)),Math.floor(amount*factor+1e-9)));
+ }
+ const m=heatMemory688(b,e),weak=source&&['water','ice'].includes(element);
+ if(weak&&m.heat>0&&!m.coolSources.includes(sourceId)){
+  m.coolSources.push(sourceId);m.heat--;log('炉心冷却 '+m.heat+'/5');
+  if(m.heat===0){m.breakUntil=r+1;log('炉心冷却崩壊！ 2ターン熱量停止・攻勢の好機。');}
+ }
+ const broken=regionalBroken686(b,e),factor=(weak?1.25:1)*(broken?1.4:m.heat>=4?.55:.75),cap=broken?.30:.22;
+ return Math.max(1,Math.min(Math.max(1,Math.floor(e.maxHp*cap)),Math.floor(amount*factor+1e-9)));
+}
 export function regionalIncoming686(b,e,amount,{sourceId,element,damageClass,log=()=>{},direct=true}={}){
  if(!isRegionalTrial686(b,e)||!(amount>0))return amount;
  const m=mem(e),round=turn(b),sea=e.cityGuardian681==='nerevas',thunder=element==='lightning'||element==='thunder',source=direct&&b.party?.some(p=>p.id===sourceId&&p.currentHp>0);
+ if(['gradios','ferrogon'].includes(e.cityGuardian681))return mineIncoming688(b,e,amount,{sourceId,element,damageClass,source,log});
  if(m.round!==round){m.round=round;m.sources=[];if(!sea)m.charge=0;}
  const repeated=source&&m.sources.includes(sourceId);
  if(e.cityGuardian681==='thalass'){
@@ -142,7 +214,7 @@ export function regionalIncoming686(b,e,amount,{sourceId,element,damageClass,log
  return Math.max(1,Math.min(Math.max(1,Math.floor(e.maxHp*cap)),Math.floor(amount*factor)));
 }
 export function regionalOffense686(b,e,invincible=false){
- if(!isRegionalTrial686(b,e))return invincible?0:1;const sea=e.cityGuardian681==='nerevas',phase=regionalPhase686(b,e),factor=(sea&&!regionalBroken686(b,e)&&tide686(b)===0?1.30:1)*(phase===2?(sea?1.25:1.30):1);
+ if(!isRegionalTrial686(b,e))return invincible?0:1;const sea=e.cityGuardian681==='nerevas',phase=regionalPhase686(b,e),heat=e.cityGuardian681==='ferrogon'?heatMemory688(b,e).heat:0,factor=(sea&&!regionalBroken686(b,e)&&tide686(b)===0?1.30:1)*(phase===2?(sea?1.25:1.30):1)*(1+.10*heat);
  return factor*(invincible?REGIONAL_TRIALS686[e.cityGuardian681].pierce:1);
 }
 export function regionalChooseAction686(b,e){
@@ -150,11 +222,15 @@ export function regionalChooseAction686(b,e){
  const can=suffix=>e.duel450?.skills?.find(s=>s.id===e.cityGuardian681+'686-'+suffix&&(e.duelReadyTurns450[s.id]??0)<=t&&Number(s.mp??0)<=e.currentMp);
  let s;if(sea){if(phase===2||tide686(b)===0&&!regionalBroken686(b,e))s=can('storm');s??=tide686(b)===1?can('tide'):can('ice');s??=can('fang');}
  else if(e.cityGuardian681==='thalass'){if(phase===2)s=can('fury');s??=t%2===0?can('jet'):can('anchor');s??=can('claw');}
+ else if(e.cityGuardian681==='gradios'){const m=steelMemory688(b,e);if(m.counter>=2&&!regionalBroken686(b,e)){s=can('riposte');if(s)m.counter=0;}if(!s&&phase===2)s=can('overdrive');s??=t%3===0?can('thunder'):null;s??=can('crush');}
+ else if(e.cityGuardian681==='ferrogon'){const m=heatMemory688(b,e);if(!regionalBroken686(b,e)&&(m.heat>=4||phase===2))s=can('eruption');s??=t%2===0?can('spark'):can('ram');s??=can('claw');}
  else{if(phase===2)s=can('rampage');s??=t%3===0?can('mist'):t%2===0?can('thorns'):null;s??=can('claw');}
  e.intent=s?.name??'通常攻撃';return s?'practice450:'+e.id+':'+s.id:'attack';
 }
 export function regionalSubtitle686(b,e){
  if(!isRegionalTrial686(b,e))return null;const sea=e.cityGuardian681==='nerevas',m=mem(e),phase=regionalPhase686(b,e),broken=regionalBroken686(b,e);
+ if(e.cityGuardian681==='gradios'){const m=steelMemory688(b,e);return (phase===2?'鋼王の震撃':'第1形態')+' ／ '+(broken?'鋼殻崩壊':('鋼殻 '+m.plates+'層 ／ 反撃 '+m.counter+'/2'));}
+ if(e.cityGuardian681==='ferrogon'){const m=heatMemory688(b,e);return (phase===2?'熔核暴走':'第1形態')+' ／ '+(broken?'炉心冷却崩壊':'熱量 '+m.heat+'/5'+(m.heat>=4?'・過熱':'') );}
  if(e.cityGuardian681==='thalass')return (phase===2?'反転潮流':'第1形態')+' ／ '+(broken?'潮殻崩壊':(turn(b)%2===1?'物理耐性・魔法有利':'魔法耐性・物理有利')+' ／ 亀裂 '+(m.round===turn(b)?m.charge:0)+'/2');
  return (phase===2?(sea?'深海の怒り':'古森の暴走'):'第1形態')+' ／ '+(broken?(sea?'水膜崩壊':'棘殻崩壊'):sea?['満潮','中潮','干潮'][tide686(b)]+'・水膜放電 '+m.charge+'/3':'棘殻連携 '+(m.round===turn(b)?m.charge:0)+'/3');
 }

@@ -675,7 +675,7 @@ test('Build678: the five-road prologue uses explicit free rumor records and neve
  enter('north_avenue');apply('north_avenue','story-finish');assert.equal(run.hospitality678.prologue,'complete');assert.equal(cityHospitalityQuote678(state,run,boot,'north_avenue','story-finish').ok,false);
  assert.match(cityHospitalityJournal678(run),/街道の情報：5\/5/);
  const e=run.world.objects.find(o=>o.type==='exit');cityRememberPosition649(run,e);assert.ok(cityInteract649(run,e).transition);
- for(const gate of run.world.objects.filter(o=>o.type==='gate')){cityRememberPosition649(run,gate);const result=cityInteract649(run,gate);if(['gate:forest_road','gate:harbor_road'].includes(gate.id))assert.ok(result.guardian681);else assert.match(result.text,/開発中/);assert.equal(result.transition,undefined);}
+ for(const gate of run.world.objects.filter(o=>o.type==='gate')){cityRememberPosition649(run,gate);const result=cityInteract649(run,gate);if(['gate:forest_road','gate:harbor_road','gate:mine_road'].includes(gate.id))assert.ok(result.guardian681);else assert.match(result.text,/開発中/);assert.equal(result.transition,undefined);}
  assert.deepEqual(state,original);assert.deepEqual(source,original);
 });
 
@@ -702,7 +702,7 @@ test('Build683: freely record gate information before or after optional story; n
  for(const v of CITY_RUMORS678){q=cityHospitalityQuote678(state,run,boot,'tavern','rumor:'+v.id);assert.ok(cityHospitalityApply678(state,run,boot,'tavern','rumor:'+v.id,q.signature).ok);}
  assert.match(cityRoadPreparation680(run).storyNext,/案内所/);enter('north_avenue');q=cityHospitalityQuote678(state,run,boot,'north_avenue','story-finish');assert.ok(cityHospitalityApply678(state,run,boot,'north_avenue','story-finish',q.signature).ok);assert.ok(cityRoadPreparation680(run).ready);
  touch('exit:north_avenue');const gates=run.world.objects.filter(v=>v.type==='gate');
- for(const g of gates){const x=touch(g.id);if(['gate:forest_road','gate:harbor_road'].includes(g.id)){assert.ok(x.guardian681);assert.equal(x.required679,false);}else{assert.ok(x.required679);assert.match(x.text,/守護者情報登録/);}assert.equal(x.transition,undefined);assert.equal(x.reward677,undefined);assert.equal(touch(g.id).required679,false);}
+ for(const g of gates){const x=touch(g.id);if(['gate:forest_road','gate:harbor_road','gate:mine_road'].includes(g.id)){assert.ok(x.guardian681);assert.equal(x.required679,false);}else{assert.ok(x.required679);assert.match(x.text,/守護者情報登録/);}assert.equal(x.transition,undefined);assert.equal(x.reward677,undefined);assert.equal(touch(g.id).required679,false);}
  const j=cityJournal680(run);assert.equal(j.road.count,5);assert.ok(j.road.routes.every(v=>v.briefed&&v.role&&v.trial));assert.equal(run.defeated.length,0);assert.equal(run.interiorId,null);assert.deepEqual(state,original);assert.deepEqual(source,original);assert.equal(cityRoadPreparation680(createCityRun649()).count,0);
 });
 
@@ -824,7 +824,7 @@ test('Build684: only a settled Elvard victory unlocks Filnea; round trip and dis
  assert.ok(touch('gate:forest_road').guardian681);assert.ok(enterForest684(state,run,boot));assert.equal(run.world,region);
  assert.equal(forestRegionRecord684(run).visits,2);assert.equal(forestRegionRecord684(run).discoveries.length,2);
  assert.equal(forestRegionRecord684(createCityRun649()).discoveries.length,0);
- assert.ok(cityJournal680(run).road.routes.filter(v=>!['forest_road','harbor_road'].includes(v.id)).every(v=>v.trialStatus==='development'));
+ assert.ok(cityJournal680(run).road.routes.filter(v=>!['forest_road','harbor_road','mine_road'].includes(v.id)).every(v=>v.trialStatus==='development'));
  assert.deepEqual(source,original);assert.deepEqual(state,before);
 });
 
@@ -1042,4 +1042,66 @@ test('Build687: optional Thalass contact, victory-only ring, separate ledgers an
  b.turn=3;assert.equal(regionalBroken686(b,e),false);b.turn=4;assert.match(regionalSubtitle686(b,e),/魔法耐性/);assert.equal(hit('a','magic'),350);assert.equal(hit('a','physical'),850);
  e.hp=4000;assert.match(regionalChooseAction686(b,e),/fury$/);assert.equal(regionalOffense686(b,e,false),1.3);assert.equal(regionalIncoming686({...b,cityGuardianTicket681:null},e,1000,{damageClass:'magic',sourceId:'a'}),1000);
  for(const f of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:'thalass',speciesId:'slime'},f),regionalFrameUrl686('thalass',f));
+});
+
+import {createGranbelWorld688,createGranbelRoom688,enterMine688,mineActive688,mineRecord688,mineRestAllowed688,claimMineReward688,GRANBEL_CIRCLE688,GRANBEL_REWARDS688} from '../src/chapterThree/MineRegion688.js';
+
+test('Build688: Gradios independent access, real mine gate, discovery sequence, equipment and circle receipts, round trip',()=>{
+ const {source,state,boot,run}=fixture678();source.magicCircles={version:4,unlocked:{},instances:[],owned:{},goldSpent:0};state.magicCircles=structuredClone(source.magicCircles);
+ const original=structuredClone(source),opts={boot,statsFor:calculatedStats,mpFor:maxMp,id:'gradios'},grant={createEquipment,createMagicCircleInstance};
+ const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ const claim=id=>claimMineReward688(state,run,boot,id,grant);
+ const fresh=createGranbelWorld688();assert.equal(fresh.cols,44);assert.equal(fresh.rows,38);assert.equal(fresh.buildings.filter(b=>b.door).length,3);
+ const reachable=flood(fresh,fresh.start);for(const o of fresh.objects){assert.equal(reachable.has(o.x+','+o.y),o.id!=='granbel:boss-ferrogon',o.id);}
+ for(let x=1;x<=42;x++)for(const y of [24,25])assert.equal(fresh.tiles[y][x],1);
+ for(const id of ['forge','control','inn']){const w=createGranbelRoom688(id),r=flood(w,w.start);for(const o of w.objects)assert.ok(r.has(o.x+','+o.y),o.id);}
+ assert.equal(enterMine688(state,run,boot),false);assert.equal(touch('gate:mine_road').guardian681,'gradios');assert.equal(cityGuardianRecord681(run).cleared,false);assert.equal(regionalTrialRecord686(run,'nerevas').cleared,false);
+ const retreat=beginRegionalTrial686(state,run,opts);assert.ok(retreat);assert.equal(enterMine688(state,run,boot),false);
+ const settle=(t,hp,result)=>settleRegionalTrial686(state,run,t.ticket,{cityGuardianTicket681:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:'gradios',hp}],party:state.monsters},result,{boot});
+ assert.ok(settle(retreat,100,'撤退').ok);assert.equal(enterMine688(state,run,boot),false);
+ const win=beginRegionalTrial686(state,run,opts);assert.ok(win);assert.deepEqual(win.opponent,retreat.opponent);assert.ok(settle(win,0,'勝利').ok);
+ assert.equal(enterMine688(source,run,boot),false);assert.equal(enterMine688(state,run,{...boot,city649:false}),false);assert.equal(cityRoadPreparation680(run).routes.find(v=>v.id==='mine_road').trialStatus,'cleared');
+ const exterior=run.exterior,gate=exterior.objects.find(o=>o.id==='gate:mine_road'),visited=run.visited.slice();
+ assert.ok(enterMine688(state,run,boot));assert.ok(mineActive688(run));assert.equal(harborActive687(run),false);assert.equal(forestRegionActive684(run),false);
+ const w=run.world;assert.deepEqual(cityRegionalProgress687(run),{name:'鉱山都市グランベル',found:0,total:4});assert.match(cityMapMarkup649(run),/#a57d45/);
+ assert.equal(claim('plate').ok,false);assert.equal(regionalTrialStatus686(state,run,boot,'ferrogon').status,'locked');assert.equal(cityRememberPosition649(run,{x:22,y:24}),false);
+ touch('granbel:warden');assert.ok(cityQuestDestinations682(run).some(d=>d.target==='granbel:blueprint'));assert.equal(cityQuestDestinations682(run).some(d=>d.target==='granbel:boss-ferrogon'),false);
+ touch('door:granbel-forge');assert.equal(cityDistrict649(run),'鋼脈の鍛冶工房');touch('granbel:smith');assert.equal(claim('hammer').ok,false);
+ touch('exit:granbel-forge');touch('granbel:ore');touch('granbel:crystal');touch('door:granbel-forge');assert.equal(touch('granbel:smith').mineReward688,'hammer');
+ assert.equal(claimMineReward688(state,run,boot,'hammer',{...grant,equipmentLimit:0}).reason,'full');assert.ok(claim('hammer').ok);assert.equal(claim('hammer').reason,'claimed');assert.equal(state.equipment[0].name,GRANBEL_REWARDS688.hammer.name);assert.equal(state.equipment[0].affixes.length,4);
+ touch('exit:granbel-forge');touch('door:granbel-control');touch('granbel:control-keeper');assert.match(touch('granbel:power').text,/制御図/);assert.equal(mineRecord688(run).powered,false);assert.equal(w.tiles[24][22],1);
+ touch('granbel:blueprint');assert.ok(cityQuestDestinations682(run).some(d=>d.target==='granbel:power'));touch('granbel:power');assert.equal(mineRecord688(run).powered,true);assert.equal(w.mineOpened688,true);assert.equal(w.tiles[24][22],0);assert.equal(w.tiles[25][22],0);
+ assert.equal(w.buildings.find(b=>b.mineFacade688==='control').powerOn688,true);assert.ok(flood(w,w.start).has('22,33'));assert.ok(w.objects.some(o=>o.id==='granbel:sealed-cache'));
+ assert.equal(touch('granbel:control-keeper').mineReward688,'oath');assert.equal(createMagicCircleInstance(state,GRANBEL_CIRCLE688),null);
+ const previous=globalThis.__practiceBoot450;globalThis.__practiceBoot450=boot;
+ try{
+  assert.equal(magicCircleCatalogForState685(source),MAGIC_CIRCLES);assert.ok(!MAGIC_CIRCLES.some(c=>c.id===GRANBEL_CIRCLE688));assert.equal(createMagicCircleInstance(source,GRANBEL_CIRCLE688),null);
+  assert.ok(claim('oath').ok);assert.equal(claim('oath').reason,'claimed');normalizeMagicCircleState(state);assert.ok(equipMagicCircle(state,state.monsters[0],state.magicCircles.instances[0].instanceId).ok);
+  const p=equippedMagicCircle(state.monsters[0],state);assert.equal(p.id,GRANBEL_CIRCLE688);assert.equal(magicCircleLevelEffect(p,1).surviveHpRate,.30);assert.equal(magicCircleLevelEffect(p,99).surviveHpRate,.50);assert.ok(Math.abs(circleOffense443(p)-1.36)<1e-9);
+ }finally{if(previous===undefined)delete globalThis.__practiceBoot450;else globalThis.__practiceBoot450=previous;}
+ touch('exit:granbel-control');assert.ok(cityQuestDestinations682(run).some(d=>d.target==='granbel:boss-ferrogon'));assert.equal(cityQuestDestinations682(run).some(d=>d.target==='granbel:sealed-cache'),false);
+ assert.equal(touch('granbel:sealed-cache').mineReward688,'plate');assert.ok(claim('plate').ok);assert.equal(claim('plate').reason,'claimed');
+ touch('door:granbel-inn');assert.equal(mineRestAllowed688(state,run,boot),false);assert.equal(touch('granbel:innkeeper').mineRest688,true);assert.ok(mineRestAllowed688(state,run,boot));touch('exit:granbel-inn');
+ assert.equal(mineRestAllowed688(state,run,boot),false);assert.equal(cityJournal680(run).mine.complete.length,3);assert.deepEqual(run.visited,visited);
+ assert.ok(touch('exit:granbel').transition);assert.equal(run.world,exterior);assert.deepEqual(run.position,{x:gate.x,y:gate.y-1});assert.equal(enterMine688(state,run,boot),false);
+ touch('gate:mine_road');assert.ok(enterMine688(state,run,boot));assert.equal(run.world,w);assert.equal(mineRecord688(run).visits,2);assert.equal(mineRecord688(run).powered,true);assert.deepEqual(mineRecord688(run).claimed,['hammer','oath','plate']);assert.deepEqual(source,original);
+});
+
+test('Build688: steel shell and heat advance once per round, counter and cooling, isolated regional reward',()=>{
+ const party=['a','b','c'].map(id=>({id,currentHp:1000})),mk=id=>{const e={cityGuardian681:id,id,hp:10000,maxHp:10000,currentMp:100,duel450:{skills:structuredClone(REGIONAL_TRIALS686[id].skills)}};return {e,b:{specialBattleType:'practice450',cityGuardianTicket681:{guardianId:id},enemies:[e],party,turn:1}};};
+ const g=mk('gradios'),hit=(id,element='neutral',damageClass='physical',direct=true)=>regionalIncoming686(g.b,g.e,1000,{sourceId:id,element,damageClass,direct});
+ assert.match(regionalSubtitle686(g.b,g.e),/鋼殻 3層/);assert.equal(hit('a'),300);assert.equal(hit('a'),300);assert.equal(hit('b'),300);assert.match(regionalChooseAction686(g.b,g.e),/riposte$/);
+ assert.equal(hit('a','fire','magic'),600);assert.equal(hit('a','fire','magic'),600);assert.equal(hit('b','lightning','magic',false),500);assert.equal(hit('b','thunder','magic'),840);assert.equal(hit('c','fire','magic'),1740);assert.ok(regionalBroken686(g.b,g.e));
+ g.b.turn=2;assert.match(regionalSubtitle686(g.b,g.e),/鋼殻崩壊/);g.b.turn=3;assert.match(regionalSubtitle686(g.b,g.e),/鋼殻 3層/);g.e.hp=4000;assert.match(regionalSubtitle686(g.b,g.e),/鋼殻 2層/);assert.equal(regionalOffense686(g.b,g.e,false),1.3);
+ const f=mk('ferrogon'),cool=(id,element='water',direct=true)=>regionalIncoming686(f.b,f.e,1000,{sourceId:id,element,damageClass:'magic',direct});
+ assert.match(regionalSubtitle686(f.b,f.e),/熱量 2\/5/);assert.equal(regionalOffense686(f.b,f.e),1.2);assert.ok([937,938].includes(cool('a')));assert.ok([937,938].includes(cool('a')));assert.equal(cool('b','ice',false),750);assert.equal(cool('b','ice'),1750);assert.ok(regionalBroken686(f.b,f.e));
+ f.b.turn=2;assert.match(regionalSubtitle686(f.b,f.e),/炉心冷却崩壊/);assert.equal(regionalOffense686(f.b,f.e),1);f.b.turn=3;assert.match(regionalSubtitle686(f.b,f.e),/熱量 2\/5/);f.b.turn=5;assert.match(regionalSubtitle686(f.b,f.e),/熱量 4\/5/);assert.match(regionalChooseAction686(f.b,f.e),/eruption$/);assert.equal(regionalOffense686(f.b,f.e),1.4);
+ assert.equal(regionalIncoming686({...f.b,cityGuardianTicket681:null},f.e,1000,{sourceId:'a',element:'ice'}),1000);
+ const {source,state,boot,run}=fixture678(),original=structuredClone(source),opts={boot,statsFor:calculatedStats,mpFor:maxMp};
+ const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ const settle=(id,t)=>settleRegionalTrial686(state,run,t.ticket,{cityGuardianTicket681:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:id,hp:0}],party:state.monsters},'勝利',{boot});
+ touch('gate:mine_road');assert.ok(settle('gradios',beginRegionalTrial686(state,run,{...opts,id:'gradios'})).ok);assert.ok(enterMine688(state,run,boot));
+ touch('door:granbel-control');touch('granbel:blueprint');touch('granbel:power');touch('exit:granbel-control');assert.equal(touch('granbel:boss-ferrogon').guardian681,'ferrogon');assert.equal(claimRegionalReward687(state,run,boot,'ferrogon',{createEquipment}).ok,false);
+ const t=beginRegionalTrial686(state,run,{...opts,id:'ferrogon'});assert.ok(duelReady450(t.opponent.party));assert.ok(settle('ferrogon',t).ok);assert.equal(claimRegionalReward687(state,run,boot,'ferrogon',{createEquipment,equipmentLimit:0}).reason,'full');assert.ok(claimRegionalReward687(state,run,boot,'ferrogon',{createEquipment}).ok);assert.equal(claimRegionalReward687(state,run,boot,'ferrogon',{createEquipment}).reason,'claimed');assert.equal(state.equipment[0].name,'熔核の歯車環');assert.equal(state.equipment[0].affixes.length,4);assert.deepEqual(source,original);
+ for(const id of ['gradios','ferrogon'])for(const frame of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},frame),regionalFrameUrl686(id,frame));
 });
