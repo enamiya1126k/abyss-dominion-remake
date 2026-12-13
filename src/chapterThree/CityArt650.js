@@ -157,7 +157,7 @@ export function cityTextureRect669(terrain,wx,wy){
  const mx=((wx%2)+2)%2,my=((wy%2)+2)%2;
  return [CITY_TEXTURE_COLUMNS669[terrain]*80+mx*40,my*40,40,40];
 }
-export function cityGroundRevision669(w,atlasReady){return String(Boolean(w.archiveOpen))+':'+String(Boolean(w.prayerOpen665))+':'+String(Boolean(atlasReady))+(w.region688==='granbel'?':mine:'+String(Boolean(w.mineOpened688)):'')+(w.region689==='mercadia'?':trade:'+String(Boolean(w.tradeOpened689)):'');}
+export function cityGroundRevision669(w,atlasReady){return String(Boolean(w.archiveOpen))+':'+String(Boolean(w.prayerOpen665))+':'+String(Boolean(atlasReady))+(w.region688==='granbel'?':mine:'+String(Boolean(w.mineOpened688)):'')+(w.region689==='mercadia'?':trade:'+String(Boolean(w.tradeOpened689)):'')+(w.region690==='valdia'?':history:'+String(Boolean(w.historyOpened690)):'');}
 function drawCityTexture669(q,img,t,wx,wy,x,y,s,room){
  const r=cityTextureRect669(t,wx,wy);if(!r||!img)return false;
  fill(q,x,y,s,s,cityArtPalette658(t,room)[1]);
@@ -642,8 +642,16 @@ function drawMercadiaArt689(c,b,p,s){
  const size=Math.max(b.w,b.h)*s,anchor=p.x+(b.door.x-b.x+.5)*s,bottom=p.y+(b.h+.10)*s;
  c.imageSmoothingEnabled=false;c.drawImage(img,anchor-size/2,bottom-size*.95,size,size);return true;
 }
+const valdiaArt690=new Map();
+function drawValdiaArt690(c,b,p,s){
+ const id=b.historyFacade690;if(!['sanctuary','memorial','inn'].includes(id))return false;
+ if(typeof Image==='function'&&!valdiaArt690.has(id)){const img=new Image();img.decoding='async';valdiaArt690.set(id,img);img.src=new URL('../../assets/chapter-three/valdia690/'+id+'.svg',import.meta.url).href;}
+ const img=valdiaArt690.get(id);if(!img?.complete||img.naturalWidth!==128||img.naturalHeight!==128)return false;
+ const size=Math.max(b.w,b.h)*s,anchor=p.x+(b.door.x-b.x+.5)*s,bottom=p.y+(b.h+.10)*s;
+ c.imageSmoothingEnabled=false;c.drawImage(img,anchor-size/2,bottom-size*.95,size,size);return true;
+}
 export function cityBuilding650(c,b,p,s){
- if(drawMercadiaArt689(c,b,p,s)||drawGranbelArt688(c,b,p,s)||drawRiveriaArt687(c,b,p,s)||drawFilneaFacade685(c,b,p,s)||drawCityDetail672(c,b,p,s)||drawCityOutdoorAtlas670(c,b,p,s)||drawCityGenerated667(c,b,p,s)||drawCityFurniture669(c,b,p,s))return;
+ if(drawValdiaArt690(c,b,p,s)||drawMercadiaArt689(c,b,p,s)||drawGranbelArt688(c,b,p,s)||drawRiveriaArt687(c,b,p,s)||drawFilneaFacade685(c,b,p,s)||drawCityDetail672(c,b,p,s)||drawCityOutdoorAtlas670(c,b,p,s)||drawCityGenerated667(c,b,p,s)||drawCityFurniture669(c,b,p,s))return;
  const key=[b.id,b.kind,b.w,b.h,b.variant??0,b.x,b.y,b.door?.x,b.room658??'out'].join(':');let a=cacheRead658(spriteCache,key);
  const pad=16,top=40,w=b.w*P+pad*2,h=b.h*P+top+pad;
  if(!a){a=canvas(w*2,h*2);const q=a.getContext('2d');q.imageSmoothingEnabled=false;q.save();q.scale(2,2);q.translate(0,top-pad-12);

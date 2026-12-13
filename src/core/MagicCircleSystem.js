@@ -6,7 +6,8 @@ const filneaCircle685=freeze({id:'ch3_elvard_canopy685',name:'森護神・樹冠
 const riveriaCircle687=freeze({id:'ch3_nerevas_tide687',name:'蒼海竜・逆潮の奔流陣',glyph:'潮',tone:'cyan',effect:'rage',baseUpgrade:360000000,summary:'装着者の与ダメージを増加。被弾を重ねるほど火力が上がり、追加連撃を得る。',asset:'./assets/chapter-three/riveria687/circle.svg',frames:freeze(['./assets/chapter-three/riveria687/circle.svg'])});
 const granbelCircle688=freeze({id:'ch3_gradios_oath688',name:'鋼殻機兵・不壊の鋼誓陣',glyph:'鋼',tone:'gold',effect:'lastLife',baseUpgrade:400000000,summary:'装着者の与ダメージを増加。戦闘中1回、致死ダメージを受けても最大HPの一部で踏みとどまる。',asset:'./assets/chapter-three/granbel688/circle.svg',frames:freeze(['./assets/chapter-three/granbel688/circle.svg'])});
 const mercadiaCircle689=freeze({id:'ch3_velx_covenant689',name:'契約魔・双印の盟約陣',glyph:'契',tone:'gold',effect:'revive',baseUpgrade:420000000,summary:'装着者の与ダメージを増加。戦闘中1回、自身の戦闘不能からHP・MPの一部を回復して復帰。',asset:'./assets/chapter-three/mercadia689/circle.svg',frames:freeze(['./assets/chapter-three/mercadia689/circle.svg'])});
-const gmCircles687=freeze([filneaCircle685,riveriaCircle687,granbelCircle688,mercadiaCircle689]);
+const valdiaCircle690=freeze({id:'ch3_alzeon_remembrance690',name:'忘却の聖騎士・誓光の追憶陣',glyph:'誓',tone:'gold',effect:'lastLife',baseUpgrade:450000000,summary:'装着者の与ダメージを増加。戦闘中1回、致死ダメージから踏みとどまる。',asset:'./assets/chapter-three/valdia690/circle.svg',frames:freeze(['./assets/chapter-three/valdia690/circle.svg'])});
+const gmCircles687=freeze([filneaCircle685,riveriaCircle687,granbelCircle688,mercadiaCircle689,valdiaCircle690]);
 const isGmCircle687=id=>gmCircles687.some(c=>c.id===id);
 const filneaRealm685=()=>{const b=globalThis.__practiceBoot450;return b?.preview634===true&&b.city649===true&&chapterThreeUnlocked632(b.state)?b:null;};
 const filneaCircleAllowed685=s=>{const b=filneaRealm685();return Boolean(b&&s&&s!==b.state&&chapterThreeUnlocked632(s)&&s.player&&s.player!==b.state.player&&s.magicCircles!==b.state.magicCircles&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&Array.isArray(s.party)&&s.party!==b.state.party);};
@@ -87,6 +88,10 @@ export function magicCircleLevelEffect(entryOrId,level=1){
  if(entry.id===filneaCircle685.id&&filneaRealm685()){
   const shieldRate=roundedRate(.80+.30*progress),baseDamageRate=roundedRate(.32+.18*progress);
   return freeze({...base,shieldRate,baseDamageRate,summary:`味方全体に最大HP${percentText(shieldRate)}の開戦障壁 ／ 装着者 与ダメージ +${percentText(baseDamageRate)}`});
+ }
+ if(entry.id===valdiaCircle690.id&&filneaRealm685()){
+  const surviveHpRate=roundedRate(.25+.25*progress),baseDamageRate=roundedRate(.40+.18*progress);
+  return freeze({...base,surviveHpRate,minimumHp:1,baseDamageRate,summary:'装着者 与ダメージ +'+percentText(baseDamageRate)+' ／ 致死時 HP'+percentText(surviveHpRate)+'で生存（戦闘中1回）'});
  }
  if(entry.id===mercadiaCircle689.id&&filneaRealm685()){
   const reviveHpRate=roundedRate(.35+.20*progress),reviveMpRate=roundedRate(.20+.15*progress),baseDamageRate=roundedRate(.34+.16*progress);

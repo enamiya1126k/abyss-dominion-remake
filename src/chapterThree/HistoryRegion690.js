@@ -18,7 +18,7 @@ const quests=deepFreeze({
  sword:{title:'忘れられた騎士の武具',room:'sanctuary',npc:'valdia:armorer',needs:['valdia:crest','valdia:epitaph']},
  remembrance:{title:'民を守る誓い',room:'memorial',npc:'valdia:historian',needs:['valdia:chronicle','valdia:reconcile']}
 });
-const ledger=new WeakMap(),same=(a,b)=>Boolean(a&&b&&a.x===b.x&&a.y===b.y),roomId=k=>'valdia-'+k,hidden='valdia:epitaphed-cache';
+const ledger=new WeakMap(),same=(a,b)=>Boolean(a&&b&&a.x===b.x&&a.y===b.y),roomId=k=>'valdia-'+k,hidden='valdia:sealed-cache';
 const grid=(cols,rows,f)=>Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>f(x,y)));
 function shape(cols,rows,indoors=false){
  const tiles=grid(cols,rows,(x,y)=>x===0||y===0||x===cols-1||y===rows-1?1:0);
@@ -74,7 +74,7 @@ export function createValdiaRoom690(key){
  add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='memorial'?'memorial':'inn',label:'古王都へ戻る',x:9,y:14,kind:'exit'});return w;
 }
 export function historyActive690(run){const l=run&&ledger.get(run);return Boolean(l?.active&&run.world===(l.room?l.rooms[l.room]:l.world)&&run.interiorId==null);}
-export function historyRecord690(run){const l=run&&ledger.get(run);return {active:historyActive690(run),visits:l?.visits??0,room:l?.room??null,discoveries:[...(l?.discoveries??[])],entered:[...(l?.entered??[])],quests:{...(l?.quests??{})},claimed:[...(l?.claimed??[])],reconcileed:l?.discoveries.includes('valdia:reconcile')??false};}
+export function historyRecord690(run){const l=run&&ledger.get(run);return {active:historyActive690(run),visits:l?.visits??0,room:l?.room??null,discoveries:[...(l?.discoveries??[])],entered:[...(l?.entered??[])],quests:{...(l?.quests??{})},claimed:[...(l?.claimed??[])],reconciled:l?.discoveries.includes('valdia:reconcile')??false};}
 export function historyContext690(run,overview=false){if(!historyActive690(run))return null;const l=ledger.get(run);return {world:overview?l.world:run.world,room:!overview&&l.room?roomId(l.room):null,position:overview&&l.room?l.returnPoint:run.position,title:!overview&&l.room?HISTORY_ROOMS690[l.room]:VALDIA690.name};}
 function allowed(s,r,b){
  return Boolean(s&&r&&b?.preview634===true&&b.city649===true&&chapterThreeUnlocked632(s)&&chapterThreeUnlocked632(b.state)&&s!==b.state&&s.player&&s.player!==b.state.player&&s.inventory&&s.inventory!==b.state.inventory&&Array.isArray(s.party)&&s.party!==b.state.party&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&!s.monsters.some(m=>b.state.monsters?.includes(m))&&Array.isArray(s.equipment)&&s.equipment!==b.state.equipment&&!s.equipment.some(i=>b.state.equipment?.includes(i))&&(!s.magicCircles||s.magicCircles!==b.state.magicCircles));
