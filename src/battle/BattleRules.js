@@ -1,4 +1,5 @@
 import {elvardIncoming681,elvardPhase681} from '../chapterThree/ElvardCombat681.js';
+import {regionalIncoming686,regionalPhase686} from '../chapterThree/RegionalTrials686.js';
 import {equipmentResistance631,readEffect631} from './CombatRules631.js';
 import {duelIncoming450,duelAfterHit450} from '../practice/PracticeCombat450.js';
 import {rememberMotherShield425} from '../primordial/Shield425.js';
@@ -62,6 +63,7 @@ export function applyEnemyDamage(battle,enemy,amount,{sourceId=null,bypassMimicA
  const ordinaryFactor631=ordinaryDirect631?(1-equipmentResistance631(enemy,element))*ordinaryTimed631:1;
  let damage=mitigateHeroDamage(battle,"enemy",enemy,duelIncoming450(battle,enemy,Math.floor(requested*(1-heroEquipmentReduction)*ordinaryFactor631),{source:source358})),convertedFortressShield=0,armorLayersAtHit=0;
  damage=elvardIncoming681(battle,enemy,damage,{sourceId,element,log:message=>addBattleLog(battle,enemy.name+'：'+message)});
+ damage=regionalIncoming686(battle,enemy,damage,{sourceId,element,direct:kind394==='direct'&&traitCause410!=='dot',log:message=>addBattleLog(battle,enemy.name+'：'+message)});
  const passive=enemy.floorBossPassive??{},domain=enemy.floorBossDomain??{},round=Math.max(0,Number(battle?.turn??battle?.round)||0),damageSource=String(sourceId??""),directDamageSource=Boolean(damageSource&&!damageSource.startsWith("status:")),prismClass=["physical","magic"].includes(damageClass)?damageClass:null;
  if(damage>0&&Number(passive.firstHitReduction)>0&&enemy._floorBossGuardRound!==round){enemy._floorBossGuardRound=round;damage=Math.max(1,Math.floor(damage*(1-Math.min(.85,passive.firstHitReduction))));addBattleLog(battle,`${enemy.name}：${passive.name}で初撃を軽減`)}
 	 const reduction=passive.incomingReduction,hpRate=beforeHp/Math.max(1,enemy.maxHp);
@@ -108,7 +110,7 @@ export function applyEnemyDamage(battle,enemy,amount,{sourceId=null,bypassMimicA
  // 致死耐久は「受けたダメージ」と「直後の回復」を分けて扱う。
  // 回復後HPが被弾前HPを上回っても、負のダメージを返してはいけない。
 	 let applied=lastStandTriggered||manaGuardTriggered||lifeSeedTriggered||duelRecovery450?Math.min(beforeHp,damage):beforeHp-enemy.hp;
- if(enemy.hp>0)elvardPhase681(battle,enemy,message=>addBattleLog(battle,enemy.name+'：'+message));
+ if(enemy.hp>0){elvardPhase681(battle,enemy,message=>addBattleLog(battle,enemy.name+'：'+message));regionalPhase686(battle,enemy,message=>addBattleLog(battle,enemy.name+'：'+message));}
 	 if(applied>0&&directDamageSource&&passive.prismAdaptation&&prismClass)enemy._floorBossPrismLastClass=prismClass;
 	 if(applied>0&&directDamageSource&&enemy._floorBossHealingChorus)enemy._floorBossHealingChorus.damage=Math.max(0,Number(enemy._floorBossHealingChorus.damage)||0)+applied;
 	 if(applied>0&&domain.effect==="eclipseDeadline"){if(enemy._floorBossEclipseDamageRound!==round){enemy._floorBossEclipseDamageRound=round;enemy._floorBossEclipseRoundDamage=0}enemy._floorBossEclipseRoundDamage=Math.max(0,Number(enemy._floorBossEclipseRoundDamage)||0)+applied}
