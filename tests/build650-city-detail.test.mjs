@@ -1186,3 +1186,10 @@ test('Build690: knight dark counters, wraith light counters, royal formation req
  assert.equal(attack('a'),500);assert.equal(attack('a'),500);assert.equal(attack('b'),500);assert.equal(attack('c',false),500);assert.equal(attack('c'),1400);assert.ok(regionalBroken686(y.b,y.e));assert.equal(regionalOffense686(y.b,y.e,true),.4);
  for(const id of ['alzeon','valdia_wraith','royal_marshal'])for(const frame of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},frame),regionalFrameUrl686(id,frame));
 });
+
+
+test('Build691: Gradios additional poses and dedicated skill',()=>{
+ const g=REGIONAL_TRIALS686.gradios;assert.equal(g.skills.length,5);assert.equal(g.skills.find(s=>s.id==='gradios686-bind').slow,.25);
+ for(const pose of ['riposte','thunder','overdrive','break','bind']){assert.ok(regionalFrameUrl686('gradios',pose).endsWith('gradios-'+pose+'.svg'));assert.equal(monsterSpriteUrl({cityGuardian681:'gradios',speciesId:'slime'},pose),regionalFrameUrl686('gradios',pose));}
+ assert.ok(regionalFrameUrl686('nerevas','riposte').endsWith('nerevas-idle1.svg'));
+});

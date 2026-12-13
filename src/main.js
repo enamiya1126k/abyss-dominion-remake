@@ -47,7 +47,7 @@ import {AQUEDUCT_ENEMIES646,aqueductEncounter646} from './chapterThree/AqueductE
 import {aqueductCombatProfile646,aqueductProgress646,beginAqueductCombat646,cancelAqueductCombat646,settleAqueductCombat646,activateAqueductCombatRecord646} from './chapterThree/AqueductCombat646.js';
 import {AQUEDUCT_BOSS_NAME647,AQUEDUCT_BOSS_PARTS647,aqueductBossState647,aqueductBossCleared647,aqueductBossProfile647,beginAqueductBoss647,cancelAqueductBoss647,settleAqueductBoss647,aqueductBossSubtitle647} from './chapterThree/AqueductBoss647.js';
 import {ELVARD681,beginCityGuardian681,cancelCityGuardian681,settleCityGuardian681} from './chapterThree/CityGuardian681.js';
-import {REGIONAL_TRIALS686,REGIONAL_FRAMES686,regionalFrameUrl686,beginRegionalTrial686,cancelRegionalTrial686,settleRegionalTrial686,claimRegionalReward687,isRegionalTrial686,regionalOffense686,regionalChooseAction686,regionalSubtitle686} from './chapterThree/RegionalTrials686.js';
+import {REGIONAL_TRIALS686,REGIONAL_FRAMES686,regionalFrames691,regionalBroken686,regionalFrameUrl686,beginRegionalTrial686,cancelRegionalTrial686,settleRegionalTrial686,claimRegionalReward687,isRegionalTrial686,regionalOffense686,regionalChooseAction686,regionalSubtitle686} from './chapterThree/RegionalTrials686.js';
 import {isElvardTrial681,elvardBroken681,elvardChooseAction681,elvardCommitAction681,elvardRegen681,elvardSubtitle681,elvardOffense683,elvardFrameUrl681,ELVARD_FRAMES681} from './chapterThree/ElvardCombat681.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
@@ -6180,6 +6180,7 @@ function elvardEffect683(actor,kind){
  const node=document.createElement("span");node.className="elvard-effect683 "+kind;node.setAttribute("aria-hidden","true");el.append(node);
  setTimeout(()=>node.remove(),Math.max(300,scaledBattleDelay(1100)));
 }
+function gradiosEffect691(actor,kind){if(!isRegionalTrial686(battle,actor)||actor.cityGuardian681!=='gradios')return;const el=battleTarget(actor.id);if(!el)return;const node=document.createElement('span');node.className='gradios-fx691 '+kind;node.setAttribute('aria-hidden','true');el.append(node);setTimeout(()=>node.remove(),800);}
 async function animateAttack(from,skill=false){
  const actor=battle?.party?.find(m=>m.id===from)??battle?.enemies?.find(e=>e.id===from),detail=typeof skill==='object'?skill:null;
  setBattleAction441(battle,{element:detail?.element??actor?.attribute??actor?.element??SPECIES[actor?.speciesId]?.element??'neutral',magic:detail?detail.damageClass==='magic':Boolean(skill),ultimate:Boolean(detail&&(isEndgameUltimate(detail)||detail.equipmentGranted)),circle:actor?.magicCircleId&&actor.magicCircleId!=="none"?magicCircleById(actor.magicCircleId)?.asset:null,speed:battleSpeed()});
@@ -6197,10 +6198,10 @@ async function animateAttack(from,skill=false){
  }
  if(isRegionalTrial686(battle,actor)){
   const owner=battle;actor.visualFrame='walk1';setMonsterVisualFrame(el,'walk1');await wait(Math.max(180,battleSpeed()*80));if(battle!==owner||owner.resultSettled)return;
-  actor.visualFrame='attack';const node=battleTarget(from);setMonsterVisualFrame(node,'attack');node?.classList.add('fx-skill-lunge');
+  const gradios=actor.cityGuardian681==='gradios',kind=gradios?(actor.gradiosSkill691??'crush'):'attack',pose=gradios&&['riposte','thunder','overdrive','bind'].includes(kind)?kind:'attack';actor.visualFrame=pose;const node=battleTarget(from);setMonsterVisualFrame(node,pose);if(gradios)gradiosEffect691(actor,kind);if(!gradios||!['thunder','bind'].includes(kind))node?.classList.add('fx-skill-lunge');
   await wait(Math.max(320,battleSpeed()*110));if(battle!==owner||owner.resultSettled)return;
   node?.classList.remove('fx-skill-lunge');actor.visualFrame='walk2';setMonsterVisualFrame(battleTarget(from),'walk2');await wait(Math.max(130,battleSpeed()*65));
-  if(battle===owner&&!owner.resultSettled){delete actor.visualFrame;setMonsterVisualFrame(battleTarget(from),'idle');}return;
+  if(battle===owner&&!owner.resultSettled){const broken=actor.cityGuardian681==='gradios'&&regionalBroken686(battle,actor);if(broken)actor.visualFrame='break';else delete actor.visualFrame;setMonsterVisualFrame(battleTarget(from),broken?'break':'idle');}return;
  }
  setMonsterVisualFrame(el,"attack");
  el.classList.remove("fx-lunge","fx-skill-lunge");void el.offsetWidth;
@@ -6220,13 +6221,13 @@ async function animateHit(target,critical=false){
   if(broken&&!guardian.elvardBreakShown683){guardian.elvardBreakShown683=true;elvardEffect683(guardian,"shatter");}
   if(!broken)guardian.elvardBreakShown683=false;
   if(phase>(guardian.elvardPhaseShown683??1)){guardian.elvardPhaseShown683=phase;elvardEffect683(guardian,"phase");}
- }else{if(isRegionalTrial686(battle,guardian))guardian.visualFrame="damage";setMonsterVisualFrame(el,"damage");}
+ }else{const gradios=isRegionalTrial686(battle,guardian)&&guardian.cityGuardian681==='gradios',broken=gradios&&regionalBroken686(battle,guardian);if(isRegionalTrial686(battle,guardian))guardian.visualFrame=broken?'break':'damage';setMonsterVisualFrame(el,broken?'break':'damage');if(broken&&!guardian.gradiosBreakShown691){guardian.gradiosBreakShown691=true;gradiosEffect691(guardian,'break');}if(gradios&&!broken)guardian.gradiosBreakShown691=false;}
  el.classList.remove("fx-hit","fx-critical-hit");void el.offsetWidth;
  el.classList.add(critical?"fx-critical-hit":"fx-hit");
  triggerBattleImpact(el,critical);
  await Promise.all([wait(critical?320:280),animateBattleHpGauge(target,el)]);
  el.classList.remove("fx-hit","fx-critical-hit");
- if((battleHpState(target)?.current??1)>0){if(isElvardTrial681(battle,guardian))elvardPose683(guardian,elvardBroken681(battle,guardian)?"break":"idle");else{if(isRegionalTrial686(battle,guardian))delete guardian.visualFrame;setMonsterVisualFrame(battleTarget(target),"idle");}}
+ if((battleHpState(target)?.current??1)>0){if(isElvardTrial681(battle,guardian))elvardPose683(guardian,elvardBroken681(battle,guardian)?"break":"idle");else{const broken=isRegionalTrial686(battle,guardian)&&guardian.cityGuardian681==='gradios'&&regionalBroken686(battle,guardian);if(isRegionalTrial686(battle,guardian)){if(broken)guardian.visualFrame='break';else delete guardian.visualFrame;}setMonsterVisualFrame(battleTarget(target),broken?'break':'idle');}}
 }
 async function animateDefeat(target,captured=false){
  const el=battleTarget(target);if(!el)return;
@@ -6855,7 +6856,7 @@ function renderBattle(){
  refreshBattleHpTrails();
  const subtitle642=frontierBossSubtitle642(globalThis.__practiceBoot450,battle);if(subtitle642)battle.specialSubtitle=subtitle642;
  const subtitle647=aqueductBossSubtitle647(globalThis.__practiceBoot450,battle);if(subtitle647)battle.specialSubtitle=subtitle647;
- const regional686=regionalSubtitle686(battle,battle.enemies?.[0]);if(regional686)battle.specialSubtitle=regional686;
+ const regional686=regionalSubtitle686(battle,battle.enemies?.[0]);if(regional686){battle.specialSubtitle=regional686;const e=battle.enemies[0];if(e.cityGuardian681==='gradios'){e.gradiosBroken691=regionalBroken686(battle,e);if(!e.gradiosBroken691){if(e.visualFrame==='break')delete e.visualFrame;e.gradiosBreakShown691=false;}}}
  const subtitle681=elvardSubtitle681(battle,battle.enemies?.[0]);if(subtitle681){battle.specialSubtitle=subtitle681;const e=battle.enemies[0];if(!e.elvardBroken681&&e.visualFrame==="break")delete e.visualFrame;if(!e.elvardBroken681)e.elvardBreakShown683=false;}
  app.classList.add("battle-active");mountBattleScreen(app,BattleScreen(battle,save.state.inventory,save.state.settings,save.state.player.currentFloor));
  mountBattleBossLayout(document.querySelector('.battle-screen'));
@@ -7643,7 +7644,7 @@ async function enemyTurn({skipUltimate=false}={}){
  else if(action===ENEMY_ACTIONS.heal){const h=recoverFloorBossHp(e,enemyHealAmount(e));await flushBattleRecoveries();await floatText(`+${h}`,e.id,"heal")}
  else if(action===ENEMY_ACTIONS.enrage){e.atk=Math.floor(e.atk*1.18);e.def=Math.floor(e.def*1.08);await battleBanner(e.endgameBossId?"権能解放":"狂暴化",e.intent,e.faction==="tenGod"?"boss":"skill",620);await floatText("狂暴化",e.id,"enrage");await animateHit(e.id,true)}
  else if(action===ENEMY_ACTIONS.divineBarrier){await battleBanner("神域障壁","受けるダメージを大幅軽減","boss",650);await floatText("障壁",e.id,"guard")}
- else if(specialActionInfo(action)){const ordinary358=specialActionInfo(action);beginUltimateAction(battle,e,ordinary358);commitCampaignHeroSkill(e,action,battle.turn);if(e.duel450)commitDuelAction450(e,action,battle.turn);const pose681=elvardCommitAction681(battle,e,ordinary358);if(pose681){elvardPose683(e,ordinary358.utility?"cast":pose681);if(ordinary358.utility)elvardEffect683(e,"renew");}await resolveEnemySpecialAction(e,action);if(pose681)elvardPose683(e,elvardBroken681(battle,e)?"break":"idle");afterUltimateOrdinary(battle,e,{...ordinary358,id:ordinary358.id??action,name:ordinary358.name??ordinary358.label,_cost358:mpCost});await flushUltimateEvents358()}
+ else if(specialActionInfo(action)){const ordinary358=specialActionInfo(action);beginUltimateAction(battle,e,ordinary358);commitCampaignHeroSkill(e,action,battle.turn);if(e.duel450)commitDuelAction450(e,action,battle.turn);if(isRegionalTrial686(battle,e)&&e.cityGuardian681==='gradios')e.gradiosSkill691=(String(action).match(/gradios686-(crush|riposte|thunder|overdrive|bind)$/)?.[1]??'crush');const pose681=elvardCommitAction681(battle,e,ordinary358);if(pose681){elvardPose683(e,ordinary358.utility?"cast":pose681);if(ordinary358.utility)elvardEffect683(e,"renew");}await resolveEnemySpecialAction(e,action);if(e.cityGuardian681==='gradios')delete e.gradiosSkill691;if(pose681)elvardPose683(e,elvardBroken681(battle,e)?"break":"idle");afterUltimateOrdinary(battle,e,{...ordinary358,id:ordinary358.id??action,name:ordinary358.name??ordinary358.label,_cost358:mpCost});await flushUltimateEvents358()}
  else{
   const target=chooseEnemyTarget(e,e.teamBattleTargetMode??e.campaignHeroTargetMode??(e.endgameBossId?"threat":"normal"));if(!target){battle.busy=false;if(!battle.party.some(u=>u.currentHp>0))return lose();return finishCurrentAction()};await animateAttack(e.id,action===ENEMY_ACTIONS.power);
   await dealEnemyHit(e,target,enemyAttackMultiplier(e,action)*Math.max(.5,Number(e._circleActionMultiplier)||1),action===ENEMY_ACTIONS.power?"強撃 ":"",e.enraged?.13:.08,null,e.build631?.version===631?{damageClass:ordinaryEnemyBasicClass631(e)}:{});
@@ -8090,7 +8091,7 @@ function startCityGuardianPractice681(guardianId='elvard'){
    registerDuelSkills450(e);return e;
   });
   // Preload native and special poses; images are small and share the browser cache.
-  for(const frame of elvard?ELVARD_FRAMES681:REGIONAL_FRAMES686){const img=new Image();img.src=elvard?elvardFrameUrl681(frame):regionalFrameUrl686(guardianId,frame);}
+  for(const frame of elvard?ELVARD_FRAMES681:regionalFrames691(guardianId)){const img=new Image();img.src=elvard?elvardFrameUrl681(frame):regionalFrameUrl686(guardianId,frame);}
   game.saveChapterTwo();stopGame();
   startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:elvard?ELVARD681.name+'・森護神の試練':def.name+'・'+def.title,specialSubtitle:elvard?'第1形態 ／ 樹皮炭化 0/3・再生 ／ 根印 0体':guardianId==='nerevas'?'第1形態 ／ 満潮・水膜放電 0/3':guardianId==='thalass'?'第1形態 ／ 物理耐性・魔法有利 ／ 亀裂 0/2':guardianId==='gradios'?'第1形態 ／ 鋼殻 3層 ／ 反撃 0/2':guardianId==='ferrogon'?'第1形態 ／ 熱量 2/5':guardianId==='velx'?'第1形態 ／ 双印連携 0/2':guardianId==='mercadia_mimic'?'第1形態 ／ 偽印放電 0/2':guardianId==='alzeon'?'第1形態 ／ 聖鎧暗撃 0/2':guardianId==='valdia_wraith'?'第1形態 ／ 残響光撃 0/2':guardianId==='royal_marshal'?'第1形態 ／ 包囲陣連携 0/3 ／ 守護者援軍 '+(ticket.defenseSupport690?.count??0)+'/5':'第1形態 ／ 棘殻連携 0/3',cityGuardianTicket681:ticket,auto:false});
   if(battle?.cityGuardianTicket681!==ticket)throw Error('試練を開始できませんでした');
