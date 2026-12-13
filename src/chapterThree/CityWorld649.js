@@ -6,6 +6,8 @@ export {cityFixtureCells677,cityFixtureTarget677,cityFixtureJournal677,CITY_FIXT
 import {cityHospitalityOffer678,cityHospitalityNpc678,cityHospitalityJournal678,CITY_RUMORS678} from './CityHospitality678.js?v=3.1.349-build678';
 
 import {ELVARD681,cityGuardianRecord681} from './CityGuardian681.js';
+import {FOREST_REGION684,forestRegionActive684,forestInteract684,enterForest684,forestRegionRecord684} from './CityRegion684.js';
+export {enterForest684,forestRegionActive684,forestRegionRecord684};
 
 export const CITY_SIZE649=72;
 const unit=14;
@@ -177,10 +179,10 @@ export function createCityRun649(){
  const world=createCityExterior649();
  return {room:0,startedAt:Date.now(),position:{...world.start},world,exterior:world,interiorId:null,visited:[getDistrict(world.start).id],entered:[],clues:[],defeated:[],quest:'unseen',delivery663:'unseen',rumor664:'unseen',history665:'unseen',discoveries666:[],cacheRevealed666:false,archiveOpen:false,residentTalks659:{},auto377:false,returnPoint:null};
 }
-export function cityDistrict649(run){return run.interiorId?CITY_INTERIORS648[run.interiorId].name:getDistrict(run.position)?.name??'アウレシア';}
+export function cityDistrict649(run){return forestRegionActive684(run)?FOREST_REGION684.name:run.interiorId?CITY_INTERIORS648[run.interiorId].name:getDistrict(run.position)?.name??'アウレシア';}
 export function cityRememberPosition649(run,p){
  if(!Number.isInteger(p.x)||!Number.isInteger(p.y)||run.world.tiles[p.y]?.[p.x]!==0)return false;
- run.position={x:p.x,y:p.y};if(!run.interiorId){const d=getDistrict(p);if(d&&!run.visited.includes(d.id))run.visited.push(d.id)}return true;
+ run.position={x:p.x,y:p.y};if(!run.interiorId&&!forestRegionActive684(run)){const d=getDistrict(p);if(d&&!run.visited.includes(d.id))run.visited.push(d.id)}return true;
 }
 export function cityContact649(run,p){
  return run.world.objects.find(o=>(o.type==='door'||o.type==='exit')&&same(o,p))??null;
@@ -197,7 +199,7 @@ export function cityTarget649(run,goal){
  if(b?.door)return b.door;
  const exit=w.indoors&&w.objects.find(o=>o.type==='exit'&&goal.y===o.y+1&&Math.abs(goal.x-o.x)<=1);
  if(exit)return exit;
- return cityFixtureTarget677(run,goal);
+ return forestRegionActive684(run)?null:cityFixtureTarget677(run,goal);
 }
 // A small errand entirely inside the GM city run. Never grant persistent items or currency.
 function deliveryDialogue663(run,o,text){
@@ -325,6 +327,7 @@ function discoveryDialogue666(run,o,text){
  return row&&foundDiscovery666(run,row[0])?text+'\n'+row[1]:text;
 }
 export function cityInteract649(run,requested){
+ if(forestRegionActive684(run))return forestInteract684(run,requested);
  if(requested?.type==='fixture')return cityFixtureInteract677(run,requested);
  const o=run.world.objects.find(o=>o.id===requested?.id);
  if(!o||!same(run.position,o))return {ok:false};
@@ -384,7 +387,7 @@ export function cityInteract649(run,requested){
   if(first)run.routeBriefings680=[...(run.routeBriefings680??[]),route.id];
   if(route.id===ELVARD681.route){
    const record=cityGuardianRecord681(run);
-   return {ok:true,title:o.label,text:record.cleared?'森護神の試練はクリア済み。GM再戦が可能。':'森護神の試練に挑戦できる。序章の攻略は不要。',art677:'ledger',required679:false,guardian681:true};
+   return {ok:true,title:o.label,text:record.cleared?'森護神の試練はクリア済み。フィルネアへの通行とGM再戦が可能。':'森護神の試練に挑戦できる。序章の攻略は不要。',art677:'ledger',required679:false,guardian681:true};
   }
   return {ok:true,title:o.label,text:o.text+'。\n戦闘の特徴：'+route.guardian.role+'。\n'+(first?'【守護者情報登録】冒険手帳で確認できる。':'この守護者の情報は冒険手帳に記録済み。')+'\n守護者との戦闘・街道の先は現在開発中。',art677:'ledger',required679:first};
  }
@@ -403,7 +406,7 @@ export function cityRoadPreparation680(run){
   return {id:v.id,gate,city,guardian:v.guardian.name,known:heard.has(rumor),briefed:briefed.has(v.id),role:briefed.has(v.id)?v.guardian.role:null,trial:briefed.has(v.id)?v.guardian.trial:null,trialStatus:v.id===ELVARD681.route?(forestRecord.cleared?'cleared':'ready'):'development',portrait:v.id===ELVARD681.route?ELVARD681.asset:null};
  });
  const count=routes.filter(v=>v.briefed).length;
- const next=!forestRecord.cleared?'西門で森護神エルヴァードに挑戦（序章は任意）':count<5?'気になる門へ行き守護者の情報を記録する（任意）':'森護神の試練達成／他の試練は開発中';
+ const next=!forestRecord.cleared?'西門で森護神エルヴァードに挑戦（序章は任意）':forestRegionActive684(run)?'フィルネアを自由に探索／アウレシアへは東の出口から帰還':'西門から森林都市フィルネアへ（任意）／他の試練は開発中';
  const storyNext=h.prologue!=='started'&&h.prologue!=='complete'?'旅人案内所のミレイに話す':rumors<5?'酒場で未確認の街道情報を集める':!ready?'旅人案内所に戻り情報を報告する':'旅立ちの記録・完了';
  return {ready,rumors,count,next,storyNext,routes,phase:ready?'preparation':h.prologue==='started'?'started':'unseen'};
 }
@@ -425,6 +428,7 @@ export function cityJournal680(run){
 // Build682: navigation derived exclusively from the existing quest flags.
 // A destination names the real interaction object, not an invented map coordinate.
 export function cityQuestDestinations682(run){
+ if(forestRegionActive684(run))return [{id:'return-aurecia',kind:'side',title:'アウレシアへ戻る（任意）',target:'exit:filnea',room:null}];
  const h=run.hospitality678??{},road=cityRoadPreparation680(run),out=[];
  const add=(id,kind,title,target,room=null)=>out.push({id,kind,title,target,room});
  const main=(title,target,room=null)=>add('main','main',title,target,room);
@@ -472,7 +476,7 @@ export function cityQuestMarkers682(run,{overview=false}={}){
  return [...groups.values()];
 }
 export function cityProfile649(run){
- return {run,chapterLabel:'第3章・GM',districtCount:25,area:()=>({name:'中央都市アウレシア'}),rooms:()=>[{name:cityDistrict649(run)},{name:cityDistrict649(run)}],theme:()=>worldTheme,objective:()=>({title:'冒険手帳',detail:cityRoadPreparation680(run).next,seals:2}),progress:()=>run.visited.length/25*100};
+ return {run,chapterLabel:'第3章・GM',districtCount:25,area:()=>({name:forestRegionActive684(run)?FOREST_REGION684.name:'中央都市アウレシア'}),rooms:()=>[{name:cityDistrict649(run)},{name:cityDistrict649(run)}],theme:()=>worldTheme,objective:()=>({title:'冒険手帳',detail:cityRoadPreparation680(run).next,seals:2}),progress:()=>run.visited.length/25*100};
 }
 const shortFacility682={north_avenue:'案内所',south_avenue:'衛兵詰所',accessory:'アクセ屋',exchange:'両替所',west_market:'パン屋',east_market:'雑貨屋',residence_w:'西民家',residence_e:'東民家',memorial:'記念館'};
 const mapEscape682=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -502,6 +506,7 @@ export function cityMapMarkup649(run,{overview=false,focus=null}={}){
   const x=o.x*scale+2,y=o.y*scale+2,m=o.kind==='main',r=room?(m?3:1.7):(m?6:3),selected=focus&&o.quests.includes(focus);
   return '<g data-city-map-marker682="'+o.kind+'" data-city-marker-object682="'+mapEscape682(o.objectId)+'" transform="translate('+x+' '+y+')"><title>'+mapEscape682(o.titles.join('／'))+'</title>'+(selected?'<circle r="'+(r*2.3)+'" fill="none" stroke="#fff2aa" stroke-width="'+(room?.6:1.4)+'" stroke-dasharray="2 1"/>':'')+(m?'<circle class="city-main-pulse682" r="'+(r*1.7)+'" fill="#ff4545" opacity=".36"/>':'')+'<circle r="'+r+'" fill="'+(m?'#e63232':'#42adff')+'" stroke="#fff" stroke-width="'+(room?.65:1.1)+'"/>'+(m?'<text y="'+(r*.57)+'" text-anchor="middle" font-size="'+(r*1.65)+'" font-weight="bold" fill="#fff">!</text>':'')+'</g>';
  });
- const title=room?CITY_INTERIORS648[room].name:'中央都市アウレシア';
+ if(forestRegionActive684(run)&&!overview){const exit=w.objects.find(o=>o.id==='exit:filnea');if(exit)labels.push('<text x="'+((exit.x-1)*scale)+'" y="'+((exit.y-2)*scale)+'" text-anchor="end" font-size="6" fill="#fff5d9" stroke="#201b14" stroke-width="1.5" paint-order="stroke">アウレシアへ</text>');}
+ const title=forestRegionActive684(run)&&!overview?FOREST_REGION684.name:room?CITY_INTERIORS648[room].name:'中央都市アウレシア';
  return '<div class="chapter-two-map-dialog"><p style="margin:3px 0;color:#f0d3a0;font-weight:bold">'+mapEscape682(title)+'</p><svg viewBox="0 0 '+w.cols*scale+' '+w.rows*scale+'" role="img" aria-label="'+mapEscape682(title)+'の地図" style="background:#28251d;border:1px solid #8a7650;border-radius:4px">'+tiles.join('')+entrances.join('')+labels.join('')+here+markers.join('')+'</svg><p style="font-size:11px;line-height:1.6;margin:5px 0"><b style="color:#ff7770">●！ メイン</b>　<b style="color:#64b9ff">● サブ</b>　<b style="color:#78f8a6">● 現在地</b>　<span style="color:#f2d583">● 入口</span></p></div>';
 }

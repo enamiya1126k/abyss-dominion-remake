@@ -1578,14 +1578,14 @@ function renderChapterThreeCity649(){
   const card=document.querySelector('[data-ch2-help]'),small=card?.querySelectorAll('small')?.[1],bar=card?.querySelector('i em');
   if(small){
    const destination=game?.cityQuestMarkers682?.find(m=>m.kind==='main');
-   small.textContent=worldModule.cityDistrict649(run)+'・発見 '+run.visited.length+'/25区画'+(destination?'\n！ '+(destination.viaExit?'外へ → ':'')+destination.title:'');
+   small.textContent=worldModule.cityDistrict649(run)+(worldModule.forestRegionActive684(run)?'・発見 '+worldModule.forestRegionRecord684(run).discoveries.length+'/2':'・発見 '+run.visited.length+'/25区画')+(destination?'\n！ '+(destination.viaExit?'外へ → ':'')+destination.title:'');
   }
-  if(bar)bar.style.width=(run.visited.length/25*100)+'%';
+  if(bar)bar.style.width=(worldModule.forestRegionActive684(run)?worldModule.forestRegionRecord684(run).discoveries.length/2*100:run.visited.length/25*100)+'%';
  };
  game={preview634:true,city649:true};
  fieldModule.mountCityField649(game,{canvas:document.getElementById('gameCanvas'),Entity,Camera,findPath:path,bindInput,updateTrail:updateExplorationPartyTrail,drawParty:explorationPartySceneObjects,TILE,run,onPosition,blocked:()=>Boolean(battle||document.querySelector('.game-modal')),onResult:result=>{
   if(result.transition){render();return;}
-  if(result.guardian681&&fieldModule.openCityGuardian681(game,{state:save.state,run,boot:globalThis.__practiceBoot450,statsFor:calculatedStats,mpFor:maxMp,onFight:startCityGuardianPractice681}))return;
+  if(result.guardian681&&fieldModule.openCityGuardian681(game,{state:save.state,run,boot:globalThis.__practiceBoot450,statsFor:calculatedStats,mpFor:maxMp,onFight:startCityGuardianPractice681,onTravel:travelCityForest684}))return;
   if(result.workshop661&&fieldModule.openCityWorkshop661(game,{state:save.state,run,boot:globalThis.__practiceBoot450,slot:result.workshop661,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
   if(result.service662&&fieldModule.openCityService662(game,{state:save.state,run,boot:globalThis.__practiceBoot450,service:result.service662,monsterName:displayName,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
   if(result.reward677){
@@ -8043,6 +8043,12 @@ async function challengePlayer450(playerId,button){
  }catch(error){showToast(error?.message??'対戦情報を取得できませんでした')}
  finally{if(button.isConnected){button.disabled=false;if(label)label.textContent='対戦する'}}
 }
+function travelCityForest684(){
+ const run=chapterThreeCityRun649,boot=globalThis.__practiceBoot450;
+ if(battle||!game?.city649||!game.running||!run||!boot?.city649||!boot.preview634||saveProtectionPaused621)return false;
+ if(!chapterThreeCityModules649?.worldModule.enterForest684(save.state,run,boot)){showToast('森林都市へ移動できませんでした。');return false;}
+ screen='chapterTwoField';render();return true;
+}
 function startCityGuardianPractice681(){
  const boot=globalThis.__practiceBoot450,run=chapterThreeCityRun649;
  if(battle||!game?.city649||!game.running||!run||!boot?.city649||!boot.preview634||saveProtectionPaused621)return false;
@@ -8077,7 +8083,7 @@ function finishCityGuardianPractice681(current,result){
  if(result==='敗北')fullyRecoverParty();
  document.querySelector('.battle-screen')?.remove();app.classList.remove('battle-active');battle=null;
  screen='chapterTwoField';render();
- if(game?.city649&&chapterThreeCityRun649===run)chapterThreeCityModules649?.fieldModule.openCityGuardian681(game,{state:save.state,run,boot,statsFor:calculatedStats,mpFor:maxMp,onFight:startCityGuardianPractice681,result:receipt.ok?result:'記録失敗'});
+ if(game?.city649&&chapterThreeCityRun649===run)chapterThreeCityModules649?.fieldModule.openCityGuardian681(game,{state:save.state,run,boot,statsFor:calculatedStats,mpFor:maxMp,onFight:startCityGuardianPractice681,onTravel:travelCityForest684,result:receipt.ok?result:'記録失敗'});
 }
 function startAqueductBossPractice647(){
  const boot=globalThis.__practiceBoot450,run=chapterThreeAqueductRun643,frontier=chapterThreePreviewRun634;
