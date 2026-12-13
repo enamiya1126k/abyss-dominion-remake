@@ -37,6 +37,7 @@ jobs:
             /world-raid-offline66*-assets.json
             /world-raid-offline67*-assets.json
             /world-raid-offline68*-assets.json
+            /world-raid-offline69*-assets.json
             /world-raid-offline632-assets.json
             /world-raid-offline633-assets.json
             /tests/build633-gm-preview.test.mjs
@@ -55,6 +56,7 @@ jobs:
           node --check src/chapterThree/HarborRegion687.js
           node --check src/chapterThree/MineRegion688.js
           node --check src/chapterThree/TradeRegion689.js
+          node --check src/chapterThree/HistoryRegion690.js
           node --check src/core/MagicCircleSystem.js
           node --check src/chapterThree/ElvardCombat681.js
           node --check src/ui/MonsterVisual.js
@@ -63,7 +65,7 @@ jobs:
           node --experimental-vm-modules --test tests/build633-gm-preview.test.mjs tests/build649-city-walk.test.mjs tests/build650-city-detail.test.mjs tests/build655-gm-integration.test.mjs tests/build689-trade-draft.test.mjs
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -86,6 +88,7 @@ jobs:
             /assets/chapter-three/riveria687/**
             /assets/chapter-three/granbel688/**
             /assets/chapter-three/mercadia689/**
+            /assets/chapter-three/valdia690/**
             /assets/ui/**
             /assets/icons/**
             /assets/fonts/**
