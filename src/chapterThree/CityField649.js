@@ -191,14 +191,14 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=
  const resultText=result==='勝利'?(isElvard?'【試練達成】森の守護神に力を認められた。':guardianId==='nerevas'?'【試練達成】蒼海竜に力を認められた。':'【討伐成功】古森の暴走を鎮めた。'):result==='敗北'?'試練に敗れた。部隊はGM内で回復した。':result==='撤退'?'試練から撤退した。':result==='引き分け'?'試練は引き分けとなった。':result?'戦闘結果を記録できなかった。':null;
  const record=el('p',resultText??def.quote,'font:700 13px/1.55 serif;color:#f0dfb7;margin:8px 0;');record.dataset.cityGuardianResult681=result??'';
  detail.textContent='固有能力：'+def.passive.name+'\n'+def.passive.description+'\n'+def.skills.map(k=>k.name+'：'+k.description).join('\n')+'\n攻略のヒント：'+def.hints.join('\n')+(preview?'\n対戦Lv.'+preview.party[0].level+' ／ HP '+preview.party[0].duel.stats.hp.toLocaleString('ja-JP'):'\n生存中の仲間を編成してください。');
- const extra=isElvard?(status.cleared?'\n西側の地域探索を解放済み。':'\n撃破で森林都市への通行を解放。'):guardianId==='nerevas'?(status.cleared?'\n東側の地域探索を解放済み。':'\n撃破で港湾都市への通行を解放。'):status.rewarded?'\n専用アクセサリー受領済み。':'\n初勝利で古森の獣牙首飾りを獲得（GM試遊限定）。';
+ const extra=isElvard?(status.cleared?'\n西側の地域探索を解放済み。':'\n撃破で森林都市への通行を解放。'):guardianId==='nerevas'?(status.cleared?'\n東側の地域探索を解放済み。':'\n撃破で港湾都市への通行を解放。'):status.rewarded?'\n専用アクセサリー受領済み。':guardianId==='thalass'?'\n初勝利で深海の真珠環を獲得（GM試遊限定）。':'\n初勝利で古森の獣牙首飾りを獲得（GM試遊限定）。';
  const note=el('p',(status.cleared?'クリア済み ／ 再戦可能':'未クリア')+' ／ 挑戦 '+status.attempts+'回\nGM試遊のみ。通常報酬・捕獲なし。'+extra,'font-size:11px;white-space:pre-line;color:#c9ae80;margin:6px 0;');
  const fight=el('button',status.cleared?'再戦する':'試練に挑む','display:block;width:100%;min-height:46px;font-size:15px;margin-top:6px;');fight.type='button';fight.dataset.cityGuardianFight681='';fight.disabled=!preview;
  const back=el('button','探索へ戻る','display:block;width:100%;min-height:42px;font-size:13px;margin-top:5px;');back.type='button';
  const details=el('details',undefined,'border:1px solid #80694466;margin:8px 0;padding:7px;');const summary=el('summary','固有能力・攻略のヒント（開く）','color:#e8c88e;font-weight:bold;font-size:13px;cursor:pointer;');details.append(summary,detail);
  panel.append(title,exit,hero,record);
  if((isElvard||guardianId==='nerevas')&&status.cleared&&typeof onTravel==='function'){const travel=el('button',isElvard?'森林都市フィルネアへ':'港湾都市リヴェリアへ','display:block;width:100%;min-height:46px;margin:6px 0;font-size:15px;');travel.type='button';travel.dataset.cityGuardianTravel684='';bindCityFreshActivation684(travel,()=>{if(closed)return;close(false);onTravel(guardianId);});panel.append(travel);}
- if(guardianId==='valgrow'&&status.cleared&&!status.rewarded&&typeof onReward==='function'){const reward=el('button','討伐報酬を受け取る','display:block;width:100%;min-height:46px;margin:6px 0;');reward.type='button';reward.dataset.valgrowReward686='';bindCityFreshActivation684(reward,()=>{if(closed)return;close(false);onReward();});panel.append(reward);}
+ if(['valgrow','thalass'].includes(guardianId)&&status.cleared&&!status.rewarded&&typeof onReward==='function'){const reward=el('button','討伐報酬を受け取る','display:block;width:100%;min-height:46px;margin:6px 0;');reward.type='button';if(guardianId==='valgrow')reward.dataset.valgrowReward686='';else reward.dataset.thalassReward687='';bindCityFreshActivation684(reward,()=>{if(closed)return;close(false);onReward(guardianId);});panel.append(reward);}
  panel.append(fight,note,details,back);
  const inert=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
  let closed=false;
@@ -463,7 +463,7 @@ export function drawCityField649(g,{TILE,drawParty}){
  drawCityQuestMarkers682(g,p,s);
  const mini=document.getElementById('miniMap');
  if(mini&&!mini.hidden&&g.miniPaint!==false){const mc=mini.getContext('2d'),m=Math.min(mini.width/w.cols,mini.height/w.rows),ox=(mini.width-w.cols*m)/2,oy=(mini.height-w.rows*m)/2;
-  if(!g.cityMiniLayer||g.cityMiniWorld673!==w||g.cityMiniLayer.width!==mini.width||g.cityMiniLayer.height!==mini.height){g.cityMiniWorld673=w;const layer=document.createElement('canvas');layer.width=mini.width;layer.height=mini.height;const lc=layer.getContext('2d');rect(lc,0,0,layer.width,layer.height,'#26382a');for(let y=0;y<w.rows;y++)for(let x=0;x<w.cols;x++)rect(lc,ox+x*m,oy+y*m,m,m,w.tiles[y][x]?'#544d40':w.terrain[y][x]==='grass'?'#63784a':'#b3a17e');g.cityMiniLayer=layer;}
+  if(!g.cityMiniLayer||g.cityMiniWorld673!==w||g.cityMiniLayer.width!==mini.width||g.cityMiniLayer.height!==mini.height){g.cityMiniWorld673=w;const layer=document.createElement('canvas');layer.width=mini.width;layer.height=mini.height;const lc=layer.getContext('2d');rect(lc,0,0,layer.width,layer.height,'#26382a');for(let y=0;y<w.rows;y++)for(let x=0;x<w.cols;x++)rect(lc,ox+x*m,oy+y*m,m,m,w.terrain[y][x]==='water'?'#387b95':w.tiles[y][x]?'#544d40':w.terrain[y][x]==='grass'?'#63784a':'#b3a17e');g.cityMiniLayer=layer;}
   mc.drawImage(g.cityMiniLayer,0,0);rect(mc,ox+g.player.rx*m,oy+g.player.ry*m,Math.max(3,m),Math.max(3,m),'#7bffad');
  }
 }
