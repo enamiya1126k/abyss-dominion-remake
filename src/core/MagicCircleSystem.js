@@ -88,9 +88,8 @@ export function magicCircleLevelEffect(entryOrId,level=1){
   return freeze({...base,shieldRate,baseDamageRate,summary:`味方全体に最大HP${percentText(shieldRate)}の開戦障壁 ／ 装着者 与ダメージ +${percentText(baseDamageRate)}`});
  }
  if(entry.id===granbelCircle688.id&&filneaRealm685()){
-  const p=(clampLevel(level)-1)/98;
-  const surviveHpRate=roundRate(.30+.20*p),baseDamageRate=roundRate(.36+.16*p);
-  return {...base,surviveHpRate,minimumHp:1,baseDamageRate};
+  const surviveHpRate=roundedRate(.30+.20*progress),baseDamageRate=roundedRate(.36+.16*progress);
+  return freeze({...base,surviveHpRate,minimumHp:1,baseDamageRate,summary:`装着者 与ダメージ +${percentText(baseDamageRate)} ／ 致死ダメージ時、最大HP${percentText(surviveHpRate)}で生存（戦闘中1回）`});
  }
  if(entry.id===riveriaCircle687.id&&filneaRealm685()){
   const baseDamageRate=roundedRate(.28+.14*progress),damagePerHit=roundedRate(.07+.03*progress),maxDamageBonus=roundedRate(.42+.28*progress);
