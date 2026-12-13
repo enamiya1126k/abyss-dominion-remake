@@ -6,6 +6,7 @@ export {openCityService662,cityApplyFixtureReward677} from './CityServices662.js
 export {openCityHospitality678,cityHospitalityActionLabel678} from './CityHospitality678.js?v=3.1.349-build678';
 
 import {ELVARD681,cityGuardianStatus681,cityGuardianPreview681} from './CityGuardian681.js';
+import {REGIONAL_TRIALS686,regionalTrialStatus686,regionalTrialPreview686} from './RegionalTrials686.js';
 
 // City-only presentation; keep Chapters I/II and the native exploration engine intact.
 const CITY_CONTROL_STRIP652 = `
@@ -130,7 +131,7 @@ export function openCityJournal680(g,run,initial='quests'){
    heading('完了 '+j.complete.length+'件');for(const q of j.complete)tile(q.title,q.next,q.art);
   }else if(selected==='roads'){
    tile('旅立ちの準備',j.road.next+'\n情報登録 '+j.road.count+'/5','ledger');
-   for(const v of j.road.routes)tile(v.gate+'・'+v.city,v.guardian+'\n'+(v.briefed?'記録済み ／ '+v.role+'\n'+v.trial:v.known?'酒場の情報あり・門で確認':'酒場で情報を確認')+'\n'+(v.trialStatus==='cleared'?'試練クリア済み・再戦可能／フィルネアへ通行可能':v.trialStatus==='ready'?'西門で自由に挑戦可能／撃破でフィルネア解放':v.trialStatus==='locked'?'現在は挑戦できない':'戦闘・通行は開発中'),'banner',v.portrait);
+   for(const v of j.road.routes)tile(v.gate+'・'+v.city,v.guardian+'\n'+(v.briefed?'記録済み ／ '+v.role+'\n'+v.trial:v.known?'酒場の情報あり・門で確認':'酒場で情報を確認')+'\n'+(v.trialStatus==='cleared'?(v.id==='forest_road'?'試練クリア済み・再戦可能／フィルネアへ通行可能':'試練クリア済み・再戦可能／港湾都市は開発中'):v.trialStatus==='ready'?(v.id==='forest_road'?'西門で自由に挑戦可能／撃破でフィルネア解放':'東門で自由に挑戦可能／港湾都市は開発中'):v.trialStatus==='locked'?'現在は挑戦できない':'戦闘・通行は開発中'),'banner',v.portrait);
   }else if(selected==='discoveries'){
    if(j.forest){tile('フィルネアの探索記録','発見 '+j.forest.discoveries.length+'/3 ／ 施設 '+j.forest.entered+'/3 ／ 訪問 '+j.forest.visits+'回','leaf');for(const d of j.forest.discoveries)tile(d.title,d.place,d.art);}
    tile('街の探索記録','発見 '+j.found+'/'+j.total+' ／ 木札 '+j.tokens+'/3\n家具・景観 '+j.inspected+'件 ／ 区画 '+j.visited+'/25'+(j.tokenHint?'\n'+j.tokenHint:''),'medallion');
@@ -172,28 +173,31 @@ export function bindCityFreshActivation684(button,action){
  button.addEventListener('click',e=>{const ok=armed||e.detail===0;armed=false;pointer=null;if(!ok){e.preventDefault();e.stopPropagation();return;}action(e);});
 }
 // Guardian confirmation and result share the town's dark gold panel.
-export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=>false,onTravel=null,result=null}={}){
+export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=>false,onTravel=null,onReward=null,guardianId='elvard',result=null}={}){
  const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
  if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657||g.cityWorkshop661||g.cityService662)return false;
- const status=cityGuardianStatus681(state,run,boot);
+ const isElvard=guardianId==='elvard',def=isElvard?ELVARD681:REGIONAL_TRIALS686[guardianId];if(!def)return false;
+ const status=isElvard?cityGuardianStatus681(state,run,boot):regionalTrialStatus686(state,run,boot,guardianId);
  if(!['ready','cleared'].includes(status.status))return false;
- const preview=cityGuardianPreview681(state,run,{boot,statsFor,mpFor}),doc=stage.ownerDocument,focus=doc.activeElement,paused=g.paused;
+ const preview=isElvard?cityGuardianPreview681(state,run,{boot,statsFor,mpFor}):regionalTrialPreview686(state,run,{boot,statsFor,mpFor,id:guardianId}),doc=stage.ownerDocument,focus=doc.activeElement,paused=g.paused;
  const el=(tag,txt,css)=>{const n=doc.createElement(tag);if(txt!==undefined)n.textContent=txt;if(css)n.style.cssText=css;return n;};
  const panel=el('section',undefined,'padding:12px!important;max-height:calc(100% - 12px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;line-height:1.45;');
- panel.className='city-dialogue657 city-guardian681';panel.dataset.cityGuardian681='';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',ELVARD681.name);
- const title=el('h2',result?'森護神の試練・結果':ELVARD681.title,'margin:0 45px 6px 0;font:700 18px serif;color:#f6d8a0;'),exit=el('button','×');exit.type='button';exit.className='city-dialogue657-close';exit.setAttribute('aria-label','守護者画面を閉じる');
+ panel.className='city-dialogue657 city-guardian681';panel.dataset.cityGuardian681='';panel.dataset.regionalTrial686=guardianId;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',def.name);
+ const title=el('h2',result?def.title+'・結果':def.title,'margin:0 45px 6px 0;font:700 18px serif;color:#f6d8a0;'),exit=el('button','×');exit.type='button';exit.className='city-dialogue657-close';exit.setAttribute('aria-label','守護者画面を閉じる');
  const hero=el('div',undefined,'position:relative;text-align:center;padding:6px 0 8px;background:radial-gradient(ellipse at 50% 47%,#46533b88,#17191244 55%,#100f0c 85%);border:1px solid #80694488;');
- const img=el('img',undefined,'display:block;width:min(100%,200px);height:clamp(110px,23vh,172px);object-fit:contain;margin:auto;');img.src=ELVARD681.asset;img.alt=ELVARD681.name;img.dataset.cityGuardianArt681='';hero.append(img,el('strong',ELVARD681.name,'font:700 17px serif;color:#e8d4a8;display:block;'),el('div','森羅の守護者 ／ 土・毒','font-size:12px;color:#c7d2a6;'));
+ const img=el('img',undefined,'display:block;width:min(100%,200px);height:clamp(110px,23vh,172px);object-fit:contain;margin:auto;');img.src=def.asset;img.alt=def.name;img.dataset.cityGuardianArt681='';hero.append(img,el('strong',def.name,'font:700 17px serif;color:#e8d4a8;display:block;'),el('div',def.theme??'森羅の守護者 ／ 土・毒','font-size:12px;color:#c7d2a6;'));
  const detail=el('div',undefined,'padding:7px;border:1px solid #80694466;margin:8px 0;font-size:12px;white-space:pre-line;color:#e7dac5;');
- const resultText=result==='勝利'?'【試練達成】森の守護神に力を認められた。':result==='敗北'?'試練に敗れた。部隊はGM内で回復した。':result==='撤退'?'試練から撤退した。':result==='引き分け'?'試練は引き分けとなった。':result?'戦闘結果を記録できなかった。':null;
- const record=el('p',resultText??ELVARD681.quote,'font:700 13px/1.55 serif;color:#f0dfb7;margin:8px 0;');record.dataset.cityGuardianResult681=result??'';
- detail.textContent='固有能力：'+ELVARD681.passive.name+'\n'+ELVARD681.passive.description+'\n'+ELVARD681.skills.map(k=>k.name+'：'+k.description).join('\n')+'\n攻略のヒント：'+ELVARD681.hints.join('\n')+(preview?'\n対戦Lv.'+preview.party[0].level+' ／ HP '+preview.party[0].duel.stats.hp.toLocaleString('ja-JP'):'\n生存中の仲間を編成してください。');
- const note=el('p',(status.cleared?'クリア済み ／ 再戦可能':'未クリア')+' ／ 挑戦 '+status.attempts+'回\nGM試遊のみ。正式報酬・捕獲なし。'+(status.cleared?'\n西側の地域探索を解放済み。':'\n撃破で森林都市への通行を解放。')+'','font-size:11px;white-space:pre-line;color:#c9ae80;margin:6px 0;');
+ const resultText=result==='勝利'?(isElvard?'【試練達成】森の守護神に力を認められた。':guardianId==='nerevas'?'【試練達成】蒼海竜に力を認められた。':'【討伐成功】古森の暴走を鎮めた。'):result==='敗北'?'試練に敗れた。部隊はGM内で回復した。':result==='撤退'?'試練から撤退した。':result==='引き分け'?'試練は引き分けとなった。':result?'戦闘結果を記録できなかった。':null;
+ const record=el('p',resultText??def.quote,'font:700 13px/1.55 serif;color:#f0dfb7;margin:8px 0;');record.dataset.cityGuardianResult681=result??'';
+ detail.textContent='固有能力：'+def.passive.name+'\n'+def.passive.description+'\n'+def.skills.map(k=>k.name+'：'+k.description).join('\n')+'\n攻略のヒント：'+def.hints.join('\n')+(preview?'\n対戦Lv.'+preview.party[0].level+' ／ HP '+preview.party[0].duel.stats.hp.toLocaleString('ja-JP'):'\n生存中の仲間を編成してください。');
+ const extra=isElvard?(status.cleared?'\n西側の地域探索を解放済み。':'\n撃破で森林都市への通行を解放。'):guardianId==='nerevas'?'\n港湾都市は開発中。試練は再戦可能。':status.rewarded?'\n専用アクセサリー受領済み。':'\n初勝利で古森の獣牙首飾りを獲得（GM試遊限定）。';
+ const note=el('p',(status.cleared?'クリア済み ／ 再戦可能':'未クリア')+' ／ 挑戦 '+status.attempts+'回\nGM試遊のみ。通常報酬・捕獲なし。'+extra,'font-size:11px;white-space:pre-line;color:#c9ae80;margin:6px 0;');
  const fight=el('button',status.cleared?'再戦する':'試練に挑む','display:block;width:100%;min-height:46px;font-size:15px;margin-top:6px;');fight.type='button';fight.dataset.cityGuardianFight681='';fight.disabled=!preview;
  const back=el('button','探索へ戻る','display:block;width:100%;min-height:42px;font-size:13px;margin-top:5px;');back.type='button';
  const details=el('details',undefined,'border:1px solid #80694466;margin:8px 0;padding:7px;');const summary=el('summary','固有能力・攻略のヒント（開く）','color:#e8c88e;font-weight:bold;font-size:13px;cursor:pointer;');details.append(summary,detail);
  panel.append(title,exit,hero,record);
- if(status.cleared&&typeof onTravel==='function'){const travel=el('button','森林都市フィルネアへ','display:block;width:100%;min-height:46px;margin:6px 0;font-size:15px;');travel.type='button';travel.dataset.cityGuardianTravel684='';bindCityFreshActivation684(travel,()=>{if(closed)return;close(false);onTravel();});panel.append(travel);}
+ if(isElvard&&status.cleared&&typeof onTravel==='function'){const travel=el('button','森林都市フィルネアへ','display:block;width:100%;min-height:46px;margin:6px 0;font-size:15px;');travel.type='button';travel.dataset.cityGuardianTravel684='';bindCityFreshActivation684(travel,()=>{if(closed)return;close(false);onTravel();});panel.append(travel);}
+ if(guardianId==='valgrow'&&status.cleared&&!status.rewarded&&typeof onReward==='function'){const reward=el('button','討伐報酬を受け取る','display:block;width:100%;min-height:46px;margin:6px 0;');reward.type='button';reward.dataset.valgrowReward686='';bindCityFreshActivation684(reward,()=>{if(closed)return;close(false);onReward();});panel.append(reward);}
  panel.append(fight,note,details,back);
  const inert=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
  let closed=false;
@@ -201,7 +205,7 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=
  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
  g.paused=true;g.player?.setPath?.([]);g.input?.pts?.clear();if(g.input){g.input.pinch=null;g.input.drag=false;}
  for(const [n] of inert)n.inert=true;g.cityService662={close};
- bindCityFreshActivation684(exit,()=>close());bindCityFreshActivation684(back,()=>close());bindCityFreshActivation684(fight,()=>{if(closed||fight.disabled)return;close(false);onFight();});doc.addEventListener('keydown',key);
+ bindCityFreshActivation684(exit,()=>close());bindCityFreshActivation684(back,()=>close());bindCityFreshActivation684(fight,()=>{if(closed||fight.disabled)return;close(false);onFight(guardianId);});doc.addEventListener('keydown',key);
  stage.append(panel);exit.focus?.({preventScroll:true});return true;
 }
 export function splitCityDialogue657(text,limit=48){

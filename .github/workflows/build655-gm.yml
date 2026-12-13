@@ -50,6 +50,7 @@ jobs:
           node --check src/main.js
           node --check src/chapterThree/CityField649.js
           node --check src/chapterThree/CityRegion684.js
+          node --check src/chapterThree/RegionalTrials686.js
           node --check src/core/MagicCircleSystem.js
           node --check src/chapterThree/ElvardCombat681.js
           node --check src/ui/MonsterVisual.js
@@ -77,6 +78,7 @@ jobs:
             /assets/chapter-three/aurecia677/**
             /assets/chapter-three/guardians681/**
             /assets/chapter-three/filnea685/**
+            /assets/chapter-three/guardians686/**
             /assets/ui/**
             /assets/icons/**
             /assets/fonts/**

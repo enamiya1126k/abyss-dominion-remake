@@ -1,0 +1,135 @@
+// GM-only optional encounters. The two ledgers are independent of Elvard and
+// the original save. Defeating Nerevas does not require the forest trial.
+import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
+import {cityGuardianRecord681} from './CityGuardian681.js';
+const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
+export const REGIONAL_FRAMES686=Object.freeze(['idle1','idle2','idle3','walk1','walk2','attack','damage','down']);
+export const REGIONAL_IDLE686=Object.freeze(['idle1','idle2','idle3','idle2']);
+export function regionalFrameUrl686(id,frame='idle1'){return ['nerevas','valgrow'].includes(id)?'assets/chapter-three/guardians686/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+'.svg':null;}
+const skill=(id,name,fields)=>({id,name,type:'attack',power:1,mp:8,cooldown:0,damageClass:'physical',target:'敵単体',...fields});
+export const REGIONAL_TRIALS686=freeze({
+ nerevas:{
+  id:'nerevas',name:'蒼海竜ネレヴァス',title:'東門・蒼海竜の試練',contact:'gate:harbor_road',route:'harbor_road',element:'water',role:'mage',race:'dragon',rarity:'神話',asset:regionalFrameUrl686('nerevas'),theme:'蒼海の守護者 ／ 水・氷',
+  quote:'海は奪う者にも、守る者にも同じ波を返す。お前たちがこの街を守る力を持つか、潮に問おう。',
+  passive:{name:'蒼潮の水膜',description:'満潮（1・4・7…ターン）中は被ダメージ55%軽減・攻撃30%増加。中潮は軽減30%、干潮は軽減10%。雷の直撃3回（同じ仲間は1ターン1回）で水膜崩壊、2ターン被ダメージ40%増加・満潮補正停止。HP35%以下で攻撃25%増加。四神話共鳴の無敵にも直接攻撃の35%が通る。'},
+  skills:[
+   skill('nerevas686-fang','蒼潮の牙',{element:'water',power:1.65,mp:7,description:'水属性物理1.65倍。'}),
+   skill('nerevas686-tide','深海の逆巻き',{element:'water',damageClass:'magic',power:1.25,mp:18,cooldown:1,allEnemies:true,slow:.28,description:'水属性全体魔法1.25倍、SPD28%低下・3ターン。'}),
+   skill('nerevas686-ice','氷鱗の鎖',{element:'ice',damageClass:'magic',power:1.55,mp:12,cooldown:1,status:{id:'freeze',name:'凍結',chance:.45,turns:2,power:0},description:'氷属性単体魔法1.55倍、凍結45%。'}),
+   skill('nerevas686-storm','海神の奔流',{element:'water',damageClass:'magic',power:1.5,mp:25,cooldown:2,allEnemies:true,slow:.35,description:'満潮またはHP35%以下に解禁。水属性全体魔法1.5倍・SPD35%低下。'})
+  ],
+  hints:['雷で水膜を崩すか、干潮で攻める。','満潮の全体攻撃はガード・障壁・速度対策で耐える。','HP35%以下は奔流が増え、回復を怠ると押し切られる。'],
+  scale:{hp:8.2,atk:2.0,matk:2.45,def:1.15,mdef:1.45,spd:1.18},pierce:.35,weak:['shock'],resistant:['freeze','sleep','charm','confusion','fear']
+ },
+ valgrow:{
+  id:'valgrow',name:'古森の暴獣ヴァルグロウ',title:'フィルネア・古森の暴獣',contact:'filnea:boss-valgrow',element:'earth',role:'tank',race:'beast',rarity:'深淵',asset:regionalFrameUrl686('valgrow'),theme:'森林地域ボス ／ 土・毒',
+  quote:'……樹の奥から唸り声が響く。古森の力を暴走させる巨獣が、旅人の道を塞いでいる。',
+  passive:{name:'棘殻の反動',description:'通常は被ダメージ35%軽減。同じ味方の連続した直撃は2撃目以降さらに35%軽減（1ターン内）。風・炎属性の直撃は30%増加。異なる仲間3体の直撃で殻を崩し、2ターン被ダメージ35%増加。HP40%以下で攻撃30%増加。四神話共鳴の無敵にも直接攻撃の25%が通る。'},
+  skills:[
+   skill('valgrow686-claw','裂樹の爪',{element:'earth',power:1.5,mp:6,description:'土属性単体物理1.5倍。'}),
+   skill('valgrow686-thorns','棘牙の嵐',{element:'earth',power:1.12,mp:16,cooldown:1,allEnemies:true,description:'土属性全体物理1.12倍。'}),
+   skill('valgrow686-mist','腐樹の瘴霧',{element:'poison',damageClass:'magic',power:.85,mp:15,cooldown:2,allEnemies:true,status:{id:'poison',name:'毒',chance:.75,turns:3,power:.035},description:'毒属性全体魔法0.85倍、毒75%。'}),
+   skill('valgrow686-rampage','古森の暴走',{element:'earth',power:1.15,hits:2,mp:20,cooldown:1,description:'HP40%以下に解禁。土属性単体物理1.15倍×2。'})
+  ],
+  hints:['同じ仲間の連撃だけに頼らず複数の仲間で攻撃する。','炎・風の攻撃が有効。','地域攻略は任意。勝利すると専用アクセサリーを一度獲得できる。'],
+  scale:{hp:4.2,atk:1.65,matk:1.35,def:1.1,mdef:1.0,spd:.83},pierce:.25,weak:['burn'],resistant:['poison','sleep','charm','confusion','fear']
+ }
+});
+const ledgers=new WeakMap(),same=(a,b)=>a?.x===b?.x&&a?.y===b?.y;
+const read=(r,id)=>r&&ledgers.get(r)?.get(id);
+const record=(r,id)=>{let m=ledgers.get(r);if(!m){m=new Map();ledgers.set(r,m);}if(!m.has(id))m.set(id,{attempts:0,opponent:null,pending:null,cleared:false,last:null,rewarded:false});return m.get(id);};
+function isolated(s,b){
+ return Boolean(b?.preview634===true&&b.city649===true&&s&&s!==b.state&&chapterThreeUnlocked632(s)&&chapterThreeUnlocked632(b.state)&&s.player&&s.player!==b.state.player&&s.inventory&&s.inventory!==b.state.inventory&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&!s.monsters.some(m=>b.state.monsters?.includes(m))&&Array.isArray(s.party)&&s.party!==b.state.party&&Array.isArray(s.equipment)&&s.equipment!==b.state.equipment&&!s.equipment.some(i=>b.state.equipment?.includes(i)));
+}
+function allowed(s,r,b,id){
+ const d=REGIONAL_TRIALS686[id];if(!d||!r||r.interiorId||!isolated(s,b))return false;
+ if(id==='nerevas'){if(r.world!==r.exterior||!r.routeBriefings680?.includes(d.route))return false;}
+ else if(r.world?.region686!=='filnea'||r.world.indoors||!cityGuardianRecord681(r).cleared)return false;
+ return same(r.position,r.world?.objects?.find(o=>o.id===d.contact));
+}
+export function regionalTrialRecord686(r,id){
+ const l=read(r,id);return {attempts:l?.attempts??0,cleared:l?.cleared===true,pending:Boolean(l?.pending),last:l?.last??null,rewarded:l?.rewarded===true};
+}
+export function regionalTrialStatus686(s,r,b,id){
+ const receipt=regionalTrialRecord686(r,id);return {...receipt,status:!allowed(s,r,b,id)?'locked':receipt.pending?'fighting':receipt.cleared?'cleared':'ready'};
+}
+const bounded=(n,min=1,max=1e12)=>Math.max(min,Math.min(max,Math.floor(Number.isFinite(Number(n))?Number(n):min)));
+export function regionalTrialPreview686(s,r,{boot,statsFor,mpFor,id}={}){
+ const d=REGIONAL_TRIALS686[id],status=regionalTrialStatus686(s,r,boot,id);if(!d||!['ready','cleared'].includes(status.status))return null;
+ const party=s.party.map(k=>s.monsters.find(m=>m.id===k));
+ if(!party.length||party.length>4||new Set(s.party).size!==party.length||party.some(m=>!m)||!party.some(m=>m.currentHp>0))return null;
+ const prior=read(r,id)?.opponent;if(prior)return prior;
+ if(typeof statsFor!=='function'||typeof mpFor!=='function')return null;
+ // Initial GM snapshot fixes difficulty across first-challenge order and retries.
+ // Later equipment, level-ups and reward claims cannot raise it.
+ const base=structuredClone(boot.state.party.map(k=>boot.state.monsters.find(m=>m.id===k)).filter(Boolean));if(!base.length||base.length>4)return null;
+ const stats=base.map(statsFor);if(stats.some(x=>!x||!['hp','atk','matk','def','mdef','spd'].every(k=>Number.isFinite(x[k])&&x[k]>=0)))return null;
+ const sum=k=>stats.reduce((n,x)=>n+bounded(x[k],0),0),avg=k=>sum(k)/base.length;
+ const level=bounded(base.reduce((n,m)=>n+bounded(m.level,1,99999),0)/base.length,1,99999);
+ return freeze({displayName:d.name,party:[{speciesId:'slime',cityGuardian681:d.id,name:d.name,role:d.role,race:d.race,rarity:d.rarity,level,customVisualAsset:d.asset,duel:{version:1,stats:{hp:bounded(sum('hp')*d.scale.hp),atk:bounded(avg('atk')*d.scale.atk),matk:bounded(avg('matk')*d.scale.matk),def:bounded(avg('def')*d.scale.def,0),mdef:bounded(avg('mdef')*d.scale.mdef,0),spd:bounded(Math.max(...stats.map(x=>x.spd))*d.scale.spd),crit:0,evasion:0,accuracy:105},maxMp:bounded(Math.max(120,...base.map(mpFor))),plus:0,rank:1,affection:0,skills:structuredClone(d.skills),circleId:'none',circleLevel:0,goldRate:1,affixes:{},signature:null,abyss:{},element:d.element}}]});
+}
+export function beginRegionalTrial686(s,r,options={}){
+ const opponent=regionalTrialPreview686(s,r,options);if(!opponent)return null;
+ const l=record(r,options.id);if(l.pending)return null;l.opponent??=opponent;
+ const ticket=Object.freeze({guardianId:options.id,attempt:l.attempts+1});l.pending=ticket;return {ticket,opponent:structuredClone(l.opponent)};
+}
+export function cancelRegionalTrial686(s,r,ticket,{boot}={}){
+ const l=read(r,ticket?.guardianId);if(!ticket||!allowed(s,r,boot,ticket.guardianId)||l?.pending!==ticket)return false;l.pending=null;return true;
+}
+export function settleRegionalTrial686(s,r,ticket,battle,result,{boot}={}){
+ const id=ticket?.guardianId,l=read(r,id),none={ok:false,won:false,cleared:l?.cleared===true};
+ if(!allowed(s,r,boot,id)||!ticket||l?.pending!==ticket||battle?.cityGuardianTicket681!==ticket||battle.specialBattleType!=='practice450'||battle.resultSettled!==true||!['勝利','敗北','撤退','引き分け'].includes(result)||battle.enemies?.length!==1||battle.enemies[0]?.cityGuardian681!==id)return none;
+ if(result==='勝利'&&(!Number.isFinite(battle.enemies[0].hp)||battle.enemies[0].hp>0||!battle.party?.some(m=>s.monsters.includes(m)&&s.party.includes(m.id)&&m.currentHp>0)))return none;
+ l.pending=null;l.attempts++;l.last=result;const first=result==='勝利'&&!l.cleared;if(result==='勝利')l.cleared=true;return {ok:true,won:result==='勝利',first,cleared:l.cleared,attempts:l.attempts};
+}
+export const VALGROW_REWARD686=freeze({name:'古森の獣牙首飾り',visualAsset:'assets/chapter-three/guardians686/valgrow-amulet.svg',stats:{hp:85,atk:40,spd:12},affixes:[{id:'hpPct',value:18,quality:'legendary',locked:false},{id:'windDamage',value:20,quality:'legendary',locked:false},{id:'critRate',value:9,quality:'legendary',locked:false},{id:'regen',value:6,quality:'legendary',locked:false}]});
+export function claimValgrowReward686(s,r,b,{createEquipment,equipmentLimit=500}={}){
+ const l=read(r,'valgrow'),d=VALGROW_REWARD686;const no=reason=>({ok:false,reason});
+ if(!allowed(s,r,b,'valgrow')||!l?.cleared||l.pending)return no('locked');
+ if(l.rewarded)return no('claimed');if(s.equipment.length>=equipmentLimit)return no('full');
+ if(typeof createEquipment!=='function'||s.equipment.some(i=>i.regionalReward686==='valgrow'))return no('conflict');
+ const members=s.party.map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean);if(!members.length)return no('invalid');
+ const item=createEquipment('accessory',{rarity:'深淵',base:{name:d.name,stats:{...d.stats}},ruleOverrides:{subslot:'accessoryNeck',unsellable:true},affixes:structuredClone(d.affixes)});
+ if(!item?.id||item.name!==d.name||item.slot!=='accessory'||s.equipment.some(i=>i.id===item.id))return no('invalid');
+ Object.assign(item,{level:Math.max(1,Math.min(1000,...members.map(m=>bounded(m.level)))),regionalReward686:'valgrow',visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);l.rewarded=true;return {ok:true,name:d.name};
+}
+export function isRegionalTrial686(b,e){return Boolean(e&&REGIONAL_TRIALS686[e.cityGuardian681]&&b?.specialBattleType==='practice450'&&b.cityGuardianTicket681?.guardianId===e.cityGuardian681&&b.enemies?.includes(e));}
+const turn=b=>Math.max(1,Math.floor(Number(b.turn)||1));
+const mem=e=>e.regionalCombat686??(e.regionalCombat686={phase:1,round:0,sources:[],charge:0,breakUntil:0});
+export function regionalPhase686(b,e,log=()=>{}){
+ if(!isRegionalTrial686(b,e))return 0;const m=mem(e),threshold=e.cityGuardian681==='nerevas'?.35:.4;
+ if(e.hp/Math.max(1,e.maxHp)<=threshold&&m.phase===1){m.phase=2;log(e.cityGuardian681==='nerevas'?'深海の怒り：海神の奔流を解放。':'古森の暴走：攻撃が激化。');}
+ return m.phase;
+}
+export const tide686=b=>(turn(b)-1)%3;
+export function regionalBroken686(b,e){return isRegionalTrial686(b,e)&&mem(e).breakUntil>=turn(b);}
+export function regionalIncoming686(b,e,amount,{sourceId,element,log=()=>{},direct=true}={}){
+ if(!isRegionalTrial686(b,e)||!(amount>0))return amount;
+ const m=mem(e),round=turn(b),sea=e.cityGuardian681==='nerevas',thunder=element==='lightning'||element==='thunder',source=direct&&b.party?.some(p=>p.id===sourceId&&p.currentHp>0);
+ if(m.round!==round){m.round=round;m.sources=[];if(!sea)m.charge=0;}
+ const repeated=source&&m.sources.includes(sourceId);
+ if(source&&!repeated&&!regionalBroken686(b,e)&&(!sea||thunder)){
+  m.sources.push(sourceId);m.charge++;log((sea?'水膜放電 ':'棘殻への連携 ')+m.charge+'/3');
+  if(m.charge>=3){m.charge=0;m.breakUntil=round+1;log(sea?'蒼潮水膜崩壊！ 2ターン攻勢の好機。':'棘殻崩壊！ 2ターン攻勢の好機。');}
+ }
+ const broken=regionalBroken686(b,e),affinity=sea?(thunder?1.25:1):(['wind','fire'].includes(element)?1.30:1);
+ const armor=sea?[.55,.30,.10][tide686(b)]:.35;
+ const factor=affinity*(broken?(sea?1.40:1.35):(1-armor)*(!sea&&repeated?.65:1));
+ const cap=broken?.30:sea?.17:.22;
+ return Math.max(1,Math.min(Math.max(1,Math.floor(e.maxHp*cap)),Math.floor(amount*factor)));
+}
+export function regionalOffense686(b,e,invincible=false){
+ if(!isRegionalTrial686(b,e))return invincible?0:1;const sea=e.cityGuardian681==='nerevas',phase=regionalPhase686(b,e),factor=(sea&&!regionalBroken686(b,e)&&tide686(b)===0?1.30:1)*(phase===2?(sea?1.25:1.30):1);
+ return factor*(invincible?REGIONAL_TRIALS686[e.cityGuardian681].pierce:1);
+}
+export function regionalChooseAction686(b,e){
+ if(!isRegionalTrial686(b,e))return null;const sea=e.cityGuardian681==='nerevas',phase=regionalPhase686(b,e),t=turn(b);e.guard=false;e.duelReadyTurns450??={};
+ const can=suffix=>e.duel450?.skills?.find(s=>s.id===e.cityGuardian681+'686-'+suffix&&(e.duelReadyTurns450[s.id]??0)<=t&&Number(s.mp??0)<=e.currentMp);
+ let s;if(sea){if(phase===2||tide686(b)===0&&!regionalBroken686(b,e))s=can('storm');s??=tide686(b)===1?can('tide'):can('ice');s??=can('fang');}
+ else{if(phase===2)s=can('rampage');s??=t%3===0?can('mist'):t%2===0?can('thorns'):null;s??=can('claw');}
+ e.intent=s?.name??'通常攻撃';return s?'practice450:'+e.id+':'+s.id:'attack';
+}
+export function regionalSubtitle686(b,e){
+ if(!isRegionalTrial686(b,e))return null;const sea=e.cityGuardian681==='nerevas',m=mem(e),phase=regionalPhase686(b,e),broken=regionalBroken686(b,e);
+ return (phase===2?(sea?'深海の怒り':'古森の暴走'):'第1形態')+' ／ '+(broken?(sea?'水膜崩壊':'棘殻崩壊'):sea?['満潮','中潮','干潮'][tide686(b)]+'・水膜放電 '+m.charge+'/3':'棘殻連携 '+(m.round===turn(b)?m.charge:0)+'/3');
+}

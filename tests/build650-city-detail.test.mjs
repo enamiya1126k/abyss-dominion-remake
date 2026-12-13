@@ -675,7 +675,7 @@ test('Build678: the five-road prologue uses explicit free rumor records and neve
  enter('north_avenue');apply('north_avenue','story-finish');assert.equal(run.hospitality678.prologue,'complete');assert.equal(cityHospitalityQuote678(state,run,boot,'north_avenue','story-finish').ok,false);
  assert.match(cityHospitalityJournal678(run),/街道の情報：5\/5/);
  const e=run.world.objects.find(o=>o.type==='exit');cityRememberPosition649(run,e);assert.ok(cityInteract649(run,e).transition);
- for(const gate of run.world.objects.filter(o=>o.type==='gate')){cityRememberPosition649(run,gate);const result=cityInteract649(run,gate);if(gate.id==='gate:forest_road')assert.ok(result.guardian681);else assert.match(result.text,/開発中/);assert.equal(result.transition,undefined);}
+ for(const gate of run.world.objects.filter(o=>o.type==='gate')){cityRememberPosition649(run,gate);const result=cityInteract649(run,gate);if(['gate:forest_road','gate:harbor_road'].includes(gate.id))assert.ok(result.guardian681);else assert.match(result.text,/開発中/);assert.equal(result.transition,undefined);}
  assert.deepEqual(state,original);assert.deepEqual(source,original);
 });
 
@@ -702,7 +702,7 @@ test('Build683: freely record gate information before or after optional story; n
  for(const v of CITY_RUMORS678){q=cityHospitalityQuote678(state,run,boot,'tavern','rumor:'+v.id);assert.ok(cityHospitalityApply678(state,run,boot,'tavern','rumor:'+v.id,q.signature).ok);}
  assert.match(cityRoadPreparation680(run).storyNext,/案内所/);enter('north_avenue');q=cityHospitalityQuote678(state,run,boot,'north_avenue','story-finish');assert.ok(cityHospitalityApply678(state,run,boot,'north_avenue','story-finish',q.signature).ok);assert.ok(cityRoadPreparation680(run).ready);
  touch('exit:north_avenue');const gates=run.world.objects.filter(v=>v.type==='gate');
- for(const g of gates){const x=touch(g.id);if(g.id==='gate:forest_road'){assert.ok(x.guardian681);assert.equal(x.required679,false);}else{assert.ok(x.required679);assert.match(x.text,/守護者情報登録/);}assert.equal(x.transition,undefined);assert.equal(x.reward677,undefined);assert.equal(touch(g.id).required679,false);}
+ for(const g of gates){const x=touch(g.id);if(['gate:forest_road','gate:harbor_road'].includes(g.id)){assert.ok(x.guardian681);assert.equal(x.required679,false);}else{assert.ok(x.required679);assert.match(x.text,/守護者情報登録/);}assert.equal(x.transition,undefined);assert.equal(x.reward677,undefined);assert.equal(touch(g.id).required679,false);}
  const j=cityJournal680(run);assert.equal(j.road.count,5);assert.ok(j.road.routes.every(v=>v.briefed&&v.role&&v.trial));assert.equal(run.defeated.length,0);assert.equal(run.interiorId,null);assert.deepEqual(state,original);assert.deepEqual(source,original);assert.equal(cityRoadPreparation680(createCityRun649()).count,0);
 });
 
@@ -769,7 +769,7 @@ test('Build683: main guardian marker and optional story marker independently fol
  const intro=touch('gate:forest_road');assert.ok(intro.guardian681);
  const options={boot,statsFor:calculatedStats,mpFor:maxMp},fight=beginCityGuardian681(state,run,options);assert.ok(fight);
  const enemy={cityGuardian681:'elvard',hp:0};assert.ok(settleCityGuardian681(state,run,fight.ticket,{cityGuardianTicket681:fight.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[enemy],party:state.monsters},'勝利',{boot}).ok);
- assert.equal(main(),undefined);assert.deepEqual(source,original);
+ assert.equal(main().objectId,'gate:harbor_road');assert.deepEqual(source,original);
 });
 test('Build682: only discovered active side quests are shown; correct next object, shared targets and exits',()=>{
  const run=createCityRun649(),touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
@@ -824,7 +824,7 @@ test('Build684: only a settled Elvard victory unlocks Filnea; round trip and dis
  assert.ok(touch('gate:forest_road').guardian681);assert.ok(enterForest684(state,run,boot));assert.equal(run.world,region);
  assert.equal(forestRegionRecord684(run).visits,2);assert.equal(forestRegionRecord684(run).discoveries.length,2);
  assert.equal(forestRegionRecord684(createCityRun649()).discoveries.length,0);
- assert.ok(cityJournal680(run).road.routes.filter(v=>v.id!=='forest_road').every(v=>v.trialStatus==='development'));
+ assert.ok(cityJournal680(run).road.routes.filter(v=>!['forest_road','harbor_road'].includes(v.id)).every(v=>v.trialStatus==='development'));
  assert.deepEqual(source,original);assert.deepEqual(state,before);
 });
 
@@ -890,4 +890,81 @@ test('Build685: three physical facilities, optional quests, genuine exclusive it
  assert.equal(cityJournal680(run).forest.complete.length,3);
  assert.deepEqual(forestRegionRecord684(run).claimed,['branch','canopy','bark']);
  assert.ok(touch('exit:filnea').transition);assert.ok(touch('gate:forest_road').guardian681);assert.ok(enterForest684(state,run,boot));assert.equal(forestRegionRecord684(run).claimed.length,3);assert.equal(state.player.gold,wallet);assert.deepEqual(source,before);
+});
+
+import {REGIONAL_TRIALS686,REGIONAL_FRAMES686,regionalFrameUrl686,regionalTrialRecord686,regionalTrialStatus686,regionalTrialPreview686,beginRegionalTrial686,cancelRegionalTrial686,settleRegionalTrial686,claimValgrowReward686,regionalIncoming686,regionalBroken686,regionalOffense686,regionalChooseAction686,regionalSubtitle686} from '../src/chapterThree/RegionalTrials686.js';
+
+test('Build686: Nerevas is independently available at east gate; fixed initial stats, authentic result receipts and no reward leakage',()=>{
+ const {source,state,boot,run}=fixture678(),original=structuredClone(source),options={boot,statsFor:calculatedStats,mpFor:maxMp,id:'nerevas'};
+ const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ assert.equal(regionalTrialStatus686(state,run,boot,'nerevas').status,'locked');
+ assert.equal(touch('gate:harbor_road').guardian681,'nerevas');
+ assert.equal(cityGuardianRecord681(run).cleared,false);
+ assert.equal(regionalTrialStatus686(state,run,boot,'nerevas').status,'ready');
+ assert.equal(beginRegionalTrial686(source,run,options),null);
+ assert.equal(beginRegionalTrial686(state,run,{...options,boot:{...boot,city649:false}}),null);
+ const preview=regionalTrialPreview686(state,run,options);assert.ok(duelReady450(preview.party));
+ const oldLevel=state.monsters[0].level;state.monsters[0].level+=100;
+ assert.deepEqual(regionalTrialPreview686(state,run,options),preview,'GM progression does not increase encounter difficulty');state.monsters[0].level=oldLevel;
+ const a=beginRegionalTrial686(state,run,options);assert.ok(a);assert.equal(beginRegionalTrial686(state,run,options),null);
+ const receipt={cityGuardianTicket681:a.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:'nerevas',hp:1}],party:state.monsters};
+ assert.equal(settleRegionalTrial686(state,run,a.ticket,receipt,'勝利',{boot}).ok,false);
+ assert.equal(settleRegionalTrial686(state,run,{...a.ticket},receipt,'撤退',{boot}).ok,false);
+ assert.ok(settleRegionalTrial686(state,run,a.ticket,receipt,'撤退',{boot}).ok);
+ assert.equal(regionalTrialRecord686(run,'nerevas').cleared,false);
+ const b=beginRegionalTrial686(state,run,options);assert.ok(b);assert.deepEqual(b.opponent,a.opponent);
+ const win={...receipt,cityGuardianTicket681:b.ticket,enemies:[{cityGuardian681:'nerevas',hp:0}]};
+ assert.ok(settleRegionalTrial686(state,run,b.ticket,win,'勝利',{boot}).first);
+ assert.equal(settleRegionalTrial686(state,run,b.ticket,win,'勝利',{boot}).ok,false);
+ assert.equal(cityGuardianRecord681(run).cleared,false);
+ assert.equal(cityRoadPreparation680(run).routes.find(v=>v.id==='harbor_road').trialStatus,'cleared');
+ assert.equal(cityQuestDestinations682(run).some(d=>d.target==='gate:harbor_road'),false);
+ assert.match(touch('gate:harbor_road').text,/港湾都市は開発中/);
+ assert.equal(state.equipment.length,source.equipment.length);assert.deepEqual(source,original);
+ const c=beginRegionalTrial686(state,run,options);assert.ok(c);assert.ok(cancelRegionalTrial686(state,run,c.ticket,{boot}));assert.equal(regionalTrialRecord686(run,'nerevas').pending,false);
+});
+
+test('Build686: optional forest beast, first victory accessory, full inventory retry, no duplicate awards',()=>{
+ const {source,state,boot,run}=fixture678(),original=structuredClone(source),options={boot,statsFor:calculatedStats,mpFor:maxMp,id:'valgrow'};
+ const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ assert.equal(regionalTrialStatus686(state,run,boot,'valgrow').status,'locked');
+ assert.ok(touch('gate:forest_road').guardian681);
+ const el=beginCityGuardian681(state,run,options);assert.ok(el);assert.ok(settleCityGuardian681(state,run,el.ticket,{cityGuardianTicket681:el.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:'elvard',hp:0}],party:state.monsters},'勝利',{boot}).ok);
+ assert.ok(enterForest684(state,run,boot));const before=cityQuestDestinations682(run);assert.equal(before.some(d=>d.id==='filnea-valgrow'),false);
+ touch('filnea:keeper');assert.ok(cityQuestDestinations682(run).some(d=>d.target==='filnea:boss-valgrow'));
+ assert.equal(touch('filnea:boss-valgrow').guardian681,'valgrow');
+ assert.equal(claimValgrowReward686(state,run,boot,{createEquipment}).ok,false);
+ const t=beginRegionalTrial686(state,run,options);assert.ok(t);assert.ok(duelReady450(t.opponent.party));
+ const battle={cityGuardianTicket681:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:'valgrow',hp:0}],party:state.monsters};
+ assert.ok(settleRegionalTrial686(state,run,t.ticket,battle,'勝利',{boot}).first);
+ assert.equal(claimValgrowReward686(source,run,boot,{createEquipment}).ok,false);
+ assert.equal(claimValgrowReward686(state,run,boot,{createEquipment,equipmentLimit:0}).reason,'full');
+ assert.ok(claimValgrowReward686(state,run,boot,{createEquipment}).ok);
+ assert.equal(claimValgrowReward686(state,run,boot,{createEquipment}).reason,'claimed');
+ const item=state.equipment.find(i=>i.regionalReward686==='valgrow');assert.equal(item.slot,'accessory');assert.equal(item.rarity,'深淵');assert.equal(item.affixes.length,4);
+ assert.equal(cityQuestDestinations682(run).some(d=>d.id==='filnea-valgrow'),false);
+ assert.ok(cityJournal680(run).forest.complete.some(q=>q.id==='filnea-valgrow'));assert.deepEqual(source,original);
+});
+
+test('Build686: tide and shell tactics, unique source hits, phase thresholds, ordinary combat unmodified',()=>{
+ const party=['a','b','c'].map(id=>({id,currentHp:1000})),mk=id=>{
+  const e={cityGuardian681:id,id,hp:10000,maxHp:10000,currentMp:100,duel450:{skills:structuredClone(REGIONAL_TRIALS686[id].skills)}};
+  return {e,b:{specialBattleType:'practice450',cityGuardianTicket681:{guardianId:id},enemies:[e],party,turn:1}};
+ };
+ const n=mk('nerevas'),e=n.e,b=n.b,hit=(sourceId,element='lightning',direct=true)=>regionalIncoming686(b,e,1000,{sourceId,element,direct});
+ assert.match(regionalSubtitle686(b,e),/満潮/);assert.ok([449,450].includes(hit('a','neutral')));
+ // 45% of 1000 can floor to 449 due to binary floating-point; permit one point.
+ const first=hit('a');assert.ok(first>=561&&first<=563);
+ const repeated=hit('a');assert.ok(repeated>=561&&repeated<=563);assert.equal(e.regionalCombat686.charge,1);
+ hit('b','lightning',false);assert.equal(e.regionalCombat686.charge,1);
+ b.turn=2;assert.match(regionalSubtitle686(b,e),/中潮/);hit('a');assert.equal(e.regionalCombat686.charge,2);assert.equal(hit('b'),1750);
+ assert.ok(regionalBroken686(b,e));assert.match(regionalSubtitle686(b,e),/水膜崩壊/);
+ assert.equal(regionalOffense686(b,e,false),1);b.turn=4;assert.equal(regionalBroken686(b,e),false);assert.equal(regionalOffense686(b,e,false),1.3);assert.match(regionalChooseAction686(b,e),/storm$/);
+ e.hp=3500;assert.match(regionalSubtitle686(b,e),/深海の怒り/);assert.equal(regionalOffense686(b,e,false),1.625);
+ const v=mk('valgrow'),h=(id,element='neutral')=>regionalIncoming686(v.b,v.e,1000,{sourceId:id,element});
+ assert.equal(h('a'),650);assert.ok(h('a')>=421&&h('a')<=423);assert.equal(h('b'),650);assert.equal(h('c'),1350);assert.ok(regionalBroken686(v.b,v.e));
+ v.b.turn=3;assert.equal(regionalBroken686(v.b,v.e),false);assert.match(regionalChooseAction686(v.b,v.e),/mist$/);v.e.hp=4000;assert.match(regionalChooseAction686(v.b,v.e),/rampage$/);
+ assert.equal(regionalIncoming686({...v.b,cityGuardianTicket681:null},v.e,1000,{sourceId:'a',element:'fire'}),1000);
+ assert.equal(regionalOffense686({...v.b,cityGuardianTicket681:null},v.e,true),0);
+ assert.equal(REGIONAL_FRAMES686.length,8);for(const id of ['nerevas','valgrow'])for(const frame of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({speciesId:'slime',cityGuardian681:id},frame),regionalFrameUrl686(id,frame));
 });
