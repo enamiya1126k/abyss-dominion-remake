@@ -17,8 +17,8 @@ const roles=freeze({
 export const ROYAL_WAVES691=freeze([
  {title:'第一部隊・先遣近衛',scale:1.00,roles:['blade','shield','mage','hunter']},
  {title:'第二部隊・攻城騎士',scale:1.16,roles:['shield','shield','blade','mage']},
- {title:'第三部隊・宮廷術団',scale:1.32,roles:['mage','mage','medic','shield']},
- {title:'第四部隊・王国精鋭',scale:1.48,roles:['hunter','blade','mage','medic']},
+ {title:'第三部隊・宮廷術団',scale:1.38,roles:['mage','mage','medic','shield']},
+ {title:'第四部隊・王国精鋭',scale:1.56,roles:['hunter','blade','mage','medic']},
  {title:'第五部隊・王直属護衛',scale:1.68,roles:['shield','blade','mage','medic']}
 ]);
 export const ROYAL_INTRO691=freeze([
