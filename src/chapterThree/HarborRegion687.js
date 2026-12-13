@@ -1,7 +1,7 @@
 // GM-only coastal exploration. No writes to the original save, server or
 // ordinary Chapter I/II progression. Independent of Filnea and its quest ledger.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
-import {regionalTrialRecord686,regionalTrialStatus686} from './RegionalTrials686.js';
+import {regionalTrialRecord686,regionalTrialStatus686,REGIONAL_TRIALS686} from './RegionalTrials686.js';
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 export const RIVERIA687=freeze({id:'riveria',name:'港湾都市リヴェリア',route:'harbor_road'});
 export const RIVERIA_ROOMS687=freeze({shipyard:'潮鋼の造船工房',lighthouse:'蒼潮の灯台',inn:'潮風亭'});
@@ -64,6 +64,7 @@ export function createRiveriaWorld687(){
  npc(w,'riveria:fisher','漁師の魔物',36,18,'traveler','北の桟橋に流れ着いた積荷がある。潮位標を見れば、流されてきた道筋も分かるぞ。','monster');
  npc(w,'riveria:merchant','交易商人',19,17,'merchant','灯台が消えてから、船の帰りが遅くなった。航海図と灯台の装置を確かめてくれ。');
  npc(w,'riveria:warden','港の監視兵',30,29,'guard','桟橋の外は深い海だ。足場のある場所だけを進もう。');
+ add(w,{id:'riveria:boss-thalass',type:'gate',label:REGIONAL_TRIALS686.thalass.name,text:'南の桟橋に深海甲獣が現れた。討伐は任意。',x:40,y:29,kind:'guardian'});
  inspect(w,'riveria:cargo',RIVERIA_DISCOVERIES687['riveria:cargo'],40,8,'park_box','積荷の木箱に造船工房の印がある。船から流れ着いた部品を確認した。');
  inspect(w,'riveria:tide-mark',RIVERIA_DISCOVERIES687['riveria:tide-mark'],33,29,'stone','石柱に満潮と干潮の高さが刻まれている。古い水路の入り口を示す記号も見つけた。');
  return w;
@@ -114,6 +115,7 @@ export function harborInteract687(run,requested){
   const gate=run.exterior.objects.find(v=>v.id==='gate:harbor_road'),p=gate&&{x:gate.x-1,y:gate.y};if(!p||run.exterior.tiles[p.y]?.[p.x]!==0)return {ok:false};
   l.active=false;run.world=run.exterior;run.room=0;run.position=p;return {ok:true,transition:true};
  }
+ if(o.id==='riveria:boss-thalass'&&!l.room){l.bossHint687=true;return {ok:true,title:o.label,text:o.text,guardian681:'thalass',required679:false};}
  if(o.id===hidden)return {ok:l.hiddenRevealed,title:o.label,text:l.claimed.includes('scale')?'箱はすでに開けた。':o.text,...(!l.claimed.includes('scale')&&l.hiddenRevealed?{harborReward687:'scale',art677:'medallion',required679:true}:{})};
  if(o.type==='inspect'){
   if(!Object.hasOwn(RIVERIA_DISCOVERIES687,o.id))return {ok:false};
@@ -128,12 +130,14 @@ export function harborInteract687(run,requested){
    if(ready(l,id))return {ok:true,title:o.label,text:'必要な準備は整った。蒼海竜の力を授けよう。',harborReward687:id,required679:true,art677:q.art};
    return {ok:true,title:o.label,text:'未確認：'+q.needs.filter(k=>!l.discoveries.includes(k)).map(k=>RIVERIA_DISCOVERIES687[k]).join('、')};
   }
+  if(o.id==='riveria:warden'){l.bossHint687=true;return {ok:true,title:o.label,text:o.text+'\n【任意依頼】南の桟橋に深海甲獣タラッサがいる。討伐報酬は深海の真珠環だ。',required679:true};}
   return {ok:true,title:o.label,text:o.text,...(o.id==='riveria:innkeeper'?{harborRest687:true}:{})};
  }
  return {ok:false};
 }
 export function harborDestinations687(run){
  if(!harborActive687(run))return [];const l=ledgers.get(run),out=[{id:'return-aurecia',kind:'side',title:'アウレシアへ戻る（任意）',target:'exit:riveria',room:null}];
+ if(l.bossHint687&&!regionalTrialRecord686(run,'thalass').cleared)out.push({id:'riveria-thalass',kind:'side',title:'任意・深海甲獣タラッサ',target:'riveria:boss-thalass',room:null});
  for(const [id,q] of Object.entries(quests)){
   if(l.quests[id]!=='accepted')continue;const missing=q.needs.filter(k=>!l.discoveries.includes(k));
   if(!missing.length)out.push({id:'riveria-'+id,kind:'side',title:q.title+'・報告',target:q.npc,room:roomId(q.room)});
@@ -147,6 +151,7 @@ export function harborJournal687(run){
   if(l.claimed.includes(id))complete.push({id:'riveria-'+id,title:q.title,next:'完了・'+RIVERIA_REWARDS687[id].name,art:q.art});
   else if(l.quests[id]==='accepted')active.push({id:'riveria-'+id,title:q.title,next:(ready(l,id)?RIVERIA_ROOMS687[q.room]+'へ報告':q.needs.filter(k=>!l.discoveries.includes(k)).map(k=>RIVERIA_DISCOVERIES687[k]).join('、')+'を確認')+'\n報酬：'+RIVERIA_REWARDS687[id].name,art:q.art});
  }
+ if(l.bossHint687){const v=regionalTrialRecord686(run,'thalass');if(v.cleared)complete.push({id:'riveria-thalass',title:'深海甲獣の討伐',next:v.rewarded?'討伐・深海の真珠環獲得':'討伐済み・現地で報酬受領可能',art:'medallion'});else active.push({id:'riveria-thalass',title:'深海甲獣の討伐',next:'南の桟橋にいるタラッサに挑戦（任意）',art:'water'});}
  if(l.claimed.includes('scale'))complete.push({id:'riveria-scale',title:'潮に隠された贈り物',next:'発見済み・'+RIVERIA_REWARDS687.scale.name,art:'medallion'});
  return {active,complete,discoveries:l.discoveries.map(id=>({id,title:RIVERIA_DISCOVERIES687[id],place:RIVERIA687.name,art:'water'})),entered:l.entered.length,visits:l.visits,claimed:[...l.claimed]};
 }
