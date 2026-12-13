@@ -63,7 +63,7 @@ export function applyEnemyDamage(battle,enemy,amount,{sourceId=null,bypassMimicA
  const ordinaryFactor631=ordinaryDirect631?(1-equipmentResistance631(enemy,element))*ordinaryTimed631:1;
  let damage=mitigateHeroDamage(battle,"enemy",enemy,duelIncoming450(battle,enemy,Math.floor(requested*(1-heroEquipmentReduction)*ordinaryFactor631),{source:source358})),convertedFortressShield=0,armorLayersAtHit=0;
  damage=elvardIncoming681(battle,enemy,damage,{sourceId,element,log:message=>addBattleLog(battle,enemy.name+'：'+message)});
- damage=regionalIncoming686(battle,enemy,damage,{sourceId,element,direct:kind394==='direct'&&traitCause410!=='dot',log:message=>addBattleLog(battle,enemy.name+'：'+message)});
+ damage=regionalIncoming686(battle,enemy,damage,{sourceId,element,damageClass,direct:kind394==='direct'&&traitCause410!=='dot',log:message=>addBattleLog(battle,enemy.name+'：'+message)});
  const passive=enemy.floorBossPassive??{},domain=enemy.floorBossDomain??{},round=Math.max(0,Number(battle?.turn??battle?.round)||0),damageSource=String(sourceId??""),directDamageSource=Boolean(damageSource&&!damageSource.startsWith("status:")),prismClass=["physical","magic"].includes(damageClass)?damageClass:null;
  if(damage>0&&Number(passive.firstHitReduction)>0&&enemy._floorBossGuardRound!==round){enemy._floorBossGuardRound=round;damage=Math.max(1,Math.floor(damage*(1-Math.min(.85,passive.firstHitReduction))));addBattleLog(battle,`${enemy.name}：${passive.name}で初撃を軽減`)}
 	 const reduction=passive.incomingReduction,hpRate=beforeHp/Math.max(1,enemy.maxHp);
