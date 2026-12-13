@@ -5,7 +5,7 @@ import {cityGuardianRecord681} from './CityGuardian681.js';
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 export const REGIONAL_FRAMES686=Object.freeze(['idle1','idle2','idle3','walk1','walk2','attack','damage','down']);
 export const REGIONAL_IDLE686=Object.freeze(['idle1','idle2','idle3','idle2']);
-export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':['gradios','ferrogon'].includes(id)?'granbel688':['velx','mercadia_mimic'].includes(id)?'mercadia689':['alzeon','valdia_wraith','royal_marshal'].includes(id)?'valdia690':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+'.svg':null;}
+export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':['gradios','ferrogon'].includes(id)?'granbel688':['velx','mercadia_mimic'].includes(id)?'mercadia689':['alzeon','valdia_wraith','royal_marshal'].includes(id)?'valdia690':['royal_king','royal_blade','royal_shield','royal_mage','royal_medic','royal_hunter'].includes(id)?'finale691':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+'.svg':null;}
 const skill=(id,name,fields)=>({id,name,type:'attack',power:1,mp:8,cooldown:0,damageClass:'physical',target:'敵単体',...fields});
 export const REGIONAL_TRIALS686=freeze({
  nerevas:{
@@ -137,6 +137,19 @@ export const REGIONAL_TRIALS686=freeze({
   ],
   hints:['防衛戦は任意のタイミングで開始できる。','未撃破の守護者は各持ち場を守り、元帥の戦力を削る。','異なる3体の直撃で包囲陣を崩す。'],
   scale:{hp:12,atk:3.0,matk:2.4,def:1.65,mdef:1.6,spd:1.2},pierce:.40,weak:[],resistant:['sleep','charm','confusion','fear']
+ },
+ royal_king:{
+  id:'royal_king',name:'人間界の国王',title:'終戦・王冠の権能',contact:'defense:royal_marshal',element:'light',role:'attacker',race:'human',rarity:'神話',asset:regionalFrameUrl686('royal_king'),theme:'第三章最終戦 ／ 王権・光と闇',
+  quote:'魔物が力を持つ世界など認めぬ。王たる私が、この世界の秩序を決める。',
+  passive:{name:'偽りの王権',description:'HP65%・25%で不可逆の形態変化。通常被ダメージ65%／55%／40%軽減。奇数ターンは闇、偶数ターンは光の直撃が30%増加。異なる2体の有利属性直撃で2ターン王権崩壊、被ダメージ50%増加。最終形態は属性不問で異なる2体の直撃。3ターンごとの強化奪取（80%複写、崩壊中は使用しない）。第2／3形態の攻撃30%／60%増加。四神話共鳴にも直接攻撃45%貫通。'},
+  skills:[
+   skill('royal_king686-slash','王剣・断絶',{element:'light',power:1.7,mp:8,description:'光属性単体物理1.7倍。'}),
+   skill('royal_king686-usurp','偽王の勅命',{type:'buff',element:'dark',mp:18,cooldown:1,dispelOne:true,stealOneBuffRate:.80,description:'味方の強化を1つ奪い、80%で複写。'}),
+   skill('royal_king686-judgment','光闇の王裁',{element:'dark',damageClass:'magic',power:1.40,mp:22,cooldown:1,allEnemies:true,description:'闇属性全体魔法1.4倍。'}),
+   skill('royal_king686-last','滅国の勅令',{element:'light',damageClass:'magic',power:1.30,hits:2,mp:30,cooldown:2,allEnemies:true,description:'最終形態で解禁。光属性全体魔法1.3倍×2。'})
+  ],
+  hints:['奇数ターンは闇、偶数ターンは光を異なる2体で当てる。','最終形態では属性不問の連携が有効。','王権崩壊中に集中攻撃。HP・MPは連戦から持ち越される。'],
+  scale:{hp:15,atk:3.25,matk:3.0,def:1.8,mdef:1.85,spd:1.24},pierce:.45,weak:[],resistant:['poison','sleep','freeze','charm','confusion','fear']
  }
 });
 const ledgers=new WeakMap(),same=(a,b)=>a?.x===b?.x&&a?.y===b?.y;
@@ -226,11 +239,17 @@ export function claimRegionalReward687(s,r,b,id,{createEquipment,equipmentLimit=
  if(!item?.id||item.name!==d.name||item.slot!=='accessory'||s.equipment.some(i=>i.id===item.id))return no('invalid');
  Object.assign(item,{level:Math.max(1,Math.min(1000,...members.map(m=>bounded(m.level)))),regionalReward686:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);l.rewarded=true;return {ok:true,name:d.name};
 }
-export function isRegionalTrial686(b,e){return Boolean(e&&REGIONAL_TRIALS686[e.cityGuardian681]&&b?.specialBattleType==='practice450'&&b.cityGuardianTicket681?.guardianId===e.cityGuardian681&&b.enemies?.includes(e));}
+export function isRegionalTrial686(b,e){return Boolean(e&&REGIONAL_TRIALS686[e.cityGuardian681]&&b?.specialBattleType==='practice450'&&b.cityGuardianTicket681?.guardianId===e.cityGuardian681&&(e.cityGuardian681!=='royal_king'||b.royalCampaignTicket691===b.cityGuardianTicket681)&&b.enemies?.includes(e));}
 const turn=b=>Math.max(1,Math.floor(Number(b.turn)||1));
 const mem=e=>e.regionalCombat686??(e.regionalCombat686={phase:1,round:0,sources:[],charge:0,breakUntil:0});
 export function regionalPhase686(b,e,log=()=>{}){
  if(!isRegionalTrial686(b,e))return 0;const m=mem(e),threshold=e.cityGuardian681==='nerevas'?.35:.4;
+ if(e.cityGuardian681==='royal_king'){
+  const rate=e.hp/Math.max(1,e.maxHp);
+  if(rate<=.25&&m.phase<3){m.phase=3;log('滅国の勅令：偽りの王権が暴走。');}
+  else if(rate<=.65&&m.phase<2){m.phase=2;log('王権顕現：国王の力が増幅した。');}
+  return m.phase;
+ }
  if(e.hp/Math.max(1,e.maxHp)<=threshold&&m.phase===1){m.phase=2;log(e.cityGuardian681==='nerevas'?'深海の怒り：海神の奔流を解放。':e.cityGuardian681==='thalass'?'反転潮流：深海甲獣が攻撃を激化。':e.cityGuardian681==='gradios'?'鋼王の震撃：装甲上限2層、攻撃激化。':e.cityGuardian681==='ferrogon'?'熔核暴走：攻撃激化。':e.cityGuardian681==='velx'?'反故の審判：契約魔の攻撃激化。':e.cityGuardian681==='mercadia_mimic'?'契約破棄：魔櫃の攻撃激化。':e.cityGuardian681==='alzeon'?'終誓の刃：聖騎士の攻撃激化。':e.cityGuardian681==='valdia_wraith'?'滅びの王冠：残影の攻撃激化。':e.cityGuardian681==='royal_marshal'?'最後通牒：王軍の総攻撃。':'古森の暴走：攻撃が激化。');}
  return m.phase;
 }
@@ -307,9 +326,24 @@ function historyIncoming690(b,e,amount,{sourceId,element,source,log}){
  const broken=regionalBroken686(b,e),factor=(weak?(knight?1.25:1.30):1)*(broken?(knight?1.45:1.4):royal?.50:knight?.40:.55),cap=broken?.30:royal?.15:knight?.17:.22;
  return Math.max(1,Math.min(Math.max(1,Math.floor(e.maxHp*cap)),Math.floor(amount*factor+1e-9)));
 }
+function kingMemory691(b,e){
+ const m=mem(e),round=turn(b);
+ if(m.kingRound!==round){m.kingRound=round;m.kingSources=[];}
+ return m;
+}
+function kingIncoming691(b,e,amount,{sourceId,element,source,log}){
+ const m=kingMemory691(b,e),phase=regionalPhase686(b,e,log),weak=source&&element===(turn(b)%2===1?'dark':'light');
+ if(source&&(phase===3||weak)&&!m.kingSources.includes(sourceId)&&!regionalBroken686(b,e)){
+  m.kingSources.push(sourceId);log('王権への連携 '+m.kingSources.length+'/2');
+  if(m.kingSources.length>=2){m.breakUntil=turn(b)+1;log('偽りの王権崩壊！ 2ターン攻勢の好機。');}
+ }
+ const broken=regionalBroken686(b,e),factor=(weak?1.30:1)*(broken?1.50:[.35,.45,.60][phase-1]),cap=broken?.30:phase===3?.20:.14;
+ return Math.max(1,Math.min(Math.max(1,Math.floor(e.maxHp*cap)),Math.floor(amount*factor+1e-9)));
+}
 export function regionalIncoming686(b,e,amount,{sourceId,element,damageClass,log=()=>{},direct=true}={}){
  if(!isRegionalTrial686(b,e)||!(amount>0))return amount;
  const m=mem(e),round=turn(b),sea=e.cityGuardian681==='nerevas',thunder=element==='lightning'||element==='thunder',source=direct&&b.party?.some(p=>p.id===sourceId&&p.currentHp>0);
+ if(e.cityGuardian681==='royal_king')return kingIncoming691(b,e,amount,{sourceId,element,source,log});
  if(['alzeon','valdia_wraith','royal_marshal'].includes(e.cityGuardian681))return historyIncoming690(b,e,amount,{sourceId,element,source,log});
  if(['velx','mercadia_mimic'].includes(e.cityGuardian681))return tradeIncoming689(b,e,amount,{sourceId,element,damageClass,source,log});
  if(['gradios','ferrogon'].includes(e.cityGuardian681))return mineIncoming688(b,e,amount,{sourceId,element,damageClass,source,log});
@@ -332,7 +366,7 @@ export function regionalIncoming686(b,e,amount,{sourceId,element,damageClass,log
  return Math.max(1,Math.min(Math.max(1,Math.floor(e.maxHp*cap)),Math.floor(amount*factor)));
 }
 export function regionalOffense686(b,e,invincible=false){
- if(!isRegionalTrial686(b,e))return invincible?0:1;const sea=e.cityGuardian681==='nerevas',phase=regionalPhase686(b,e),heat=e.cityGuardian681==='ferrogon'?heatMemory688(b,e).heat:0,factor=(sea&&!regionalBroken686(b,e)&&tide686(b)===0?1.30:1)*(phase===2?(sea?1.25:1.30):1)*(1+.10*heat);
+ if(!isRegionalTrial686(b,e))return invincible?0:1;const sea=e.cityGuardian681==='nerevas',phase=regionalPhase686(b,e),heat=e.cityGuardian681==='ferrogon'?heatMemory688(b,e).heat:0,factor=(sea&&!regionalBroken686(b,e)&&tide686(b)===0?1.30:1)*(phase===3?1.60:phase===2?(sea?1.25:1.30):1)*(1+.10*heat);
  return factor*(invincible?REGIONAL_TRIALS686[e.cityGuardian681].pierce:1);
 }
 export function regionalChooseAction686(b,e){
@@ -342,6 +376,7 @@ export function regionalChooseAction686(b,e){
  else if(e.cityGuardian681==='thalass'){if(phase===2)s=can('fury');s??=t%2===0?can('jet'):can('anchor');s??=can('claw');}
  else if(e.cityGuardian681==='gradios'){const m=steelMemory688(b,e);if(m.counter>=2&&!regionalBroken686(b,e)){s=can('riposte');if(s)m.counter=0;}if(!s&&phase===2)s=can('overdrive');s??=t%3===0?can('thunder'):null;s??=can('crush');}
  else if(e.cityGuardian681==='ferrogon'){const m=heatMemory688(b,e);if(!regionalBroken686(b,e)&&(m.heat>=4||phase===2))s=can('eruption');s??=t%2===0?can('spark'):can('ram');s??=can('claw');}
+ else if(e.cityGuardian681==='royal_king'){if(t%3===0&&!regionalBroken686(b,e))s=can('usurp');if(!s&&phase===3)s=can('last');if(!s&&(phase>=2||t%2===0))s=can('judgment');s??=can('slash');}
  else if(e.cityGuardian681==='alzeon'||e.cityGuardian681==='royal_marshal'){if(t%3===0&&!regionalBroken686(b,e))s=can('dispel');if(!s&&phase===2)s=can('final');s??=t%2===0?can(e.cityGuardian681==='alzeon'?'wave':'volley'):null;s??=can('slash');}
  else if(e.cityGuardian681==='valdia_wraith'){if(phase===2)s=can('ruin');s??=t%2===0?can('curse'):can('light');s??=can('claw');}
  else if(e.cityGuardian681==='velx'){if(t%3===0&&!regionalBroken686(b,e))s=can('seize');if(!s&&phase===2)s=can('judgment');s??=t%2===0?can('chain'):null;s??=can('claw');}
@@ -351,6 +386,7 @@ export function regionalChooseAction686(b,e){
 }
 export function regionalSubtitle686(b,e){
  if(!isRegionalTrial686(b,e))return null;const sea=e.cityGuardian681==='nerevas',m=mem(e),phase=regionalPhase686(b,e),broken=regionalBroken686(b,e);
+ if(e.cityGuardian681==='royal_king'){const m=kingMemory691(b,e);return '最終戦 6/6 ／ '+['第1形態','王権顕現','滅国の勅令'][phase-1]+' ／ '+(broken?'王権崩壊':(phase===3?'属性不問':turn(b)%2===1?'闇有利':'光有利')+'・連携 '+m.kingSources.length+'/2')+' ／ 守護者援軍 '+(b.cityGuardianTicket681.defenseSupport690?.count??0)+'/5';}
  if(e.cityGuardian681==='gradios'){const m=steelMemory688(b,e);return (phase===2?'鋼王の震撃':'第1形態')+' ／ '+(broken?'鋼殻崩壊':('鋼殻 '+m.plates+'層 ／ 反撃 '+m.counter+'/2'));}
  if(e.cityGuardian681==='ferrogon'){const m=heatMemory688(b,e);return (phase===2?'熔核暴走':'第1形態')+' ／ '+(broken?'炉心冷却崩壊':'熱量 '+m.heat+'/5'+(m.heat>=4?'・過熱':'') );}
  if(['alzeon','valdia_wraith','royal_marshal'].includes(e.cityGuardian681)){const m=historyMemory690(b,e),royal=e.cityGuardian681==='royal_marshal',knight=e.cityGuardian681==='alzeon',aid=royal?' ／ 守護者援軍 '+(b.cityGuardianTicket681.defenseSupport690?.count??0)+'/5':'';return (phase===2?(royal?'最後通牒':knight?'終誓の刃':'滅びの王冠'):'第1形態')+' ／ '+(broken?(royal?'包囲陣崩壊':knight?'聖鎧崩壊':'残響崩壊'):(royal?'包囲陣連携 ':knight?'聖鎧暗撃 ':'残響光撃 ')+m.historySources.length+'/'+(royal?3:2))+aid;}
