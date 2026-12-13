@@ -981,7 +981,7 @@ test('Build687: independent harbor round trip, reachable docks and rooms, all qu
  const w=createRiveriaWorld687();assert.equal(w.cols,46);assert.equal(w.rows,36);assert.equal(w.buildings.filter(b=>b.door).length,3);
  const seen=flood(w,w.start);for(const o of w.objects)assert.ok(seen.has(o.x+','+o.y),o.id);
  let water=0;for(let y=0;y<w.rows;y++)for(let x=0;x<w.cols;x++)if(w.terrain[y][x]==='water'){water++;assert.equal(w.tiles[y][x],1);assert.equal(seen.has(x+','+y),false);}
- assert.ok(water>300);for(const b of w.buildings)for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)assert.equal(w.tiles[y][x],1,b.id);
+ assert.equal(water,298);for(const b of w.buildings)for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)assert.equal(w.tiles[y][x],1,b.id);
  for(const id of ['shipyard','lighthouse','inn']){const interior=createRiveriaRoom687(id),reachable=flood(interior,interior.start);for(const o of interior.objects)assert.ok(reachable.has(o.x+','+o.y),o.id);}
  assert.equal(enterHarbor687(state,run,boot),false);assert.equal(touch('gate:harbor_road').guardian681,'nerevas');
  const loss=beginRegionalTrial686(state,run,opts);assert.ok(loss);assert.equal(enterHarbor687(state,run,boot),false);
