@@ -265,6 +265,7 @@ try{
    const during=await read();assert.ok(await child.evaluate(()=>document.querySelector('.explore-nav').inert));await page.keyboard.press('ArrowLeft');assert.deepEqual((await read()).position,during.position);
    await shot('npc');await dismissDialogue();assert.ok(!(await child.evaluate(()=>document.querySelector('.explore-nav').inert)));
    if(spec.width===390){
+    const guardian=frame.locator('[data-city-guardian681]');await walkTo(await getObject('gate:forest_road'),guardian);assert.equal((await read()).hospitality678,null);assert.equal(await guardian.locator('[data-city-guardian-fight681]').isEnabled(),true);assert.equal(await frame.locator('.battle-screen').count(),0);await guardian.getByRole('button',{name:'探索へ戻る'}).tap();await guardian.waitFor({state:'detached'});await walkTo(await getObject('gate:forest_road'),guardian);assert.equal(await frame.locator('.battle-screen').count(),0);await guardian.getByRole('button',{name:'探索へ戻る'}).tap();await guardian.waitFor({state:'detached'});
     await walkTo(await getObject('resident659:elma'));assert.match(await dialogue.textContent(),/案内人 エルマ/);assert.match(await dialogue.textContent(),/ようこそ/);await shot('resident659-first');await dismissDialogue();
     await walkTo(await getObject('resident659:elma'));assert.match(await dialogue.textContent(),/東西の商店街/);const outside=frame.locator('[data-city-dialogue-backdrop679]');await outside.tap({position:{x:10,y:10}});await dialogue.waitFor({state:'detached'});assert.equal(await outside.count(),0);assert.ok(!(await child.evaluate(()=>document.querySelector('.explore-nav').inert)));
     await walkTo(await getObject('discovery666:plaza_bowl'));assert.match(await dialogue.textContent(),/噴水脇の石皿/);assert.equal(await dialogue.locator('[data-city-quest-art677="water"]').count(),1);await shot('water-token677');await dismissDialogue();
@@ -336,10 +337,10 @@ try{
     await frame.locator('#resourceHelp').tap();assert.match(await journal.textContent(),/旅人の昼食/);assert.match(await journal.textContent(),/街道情報 1\/5/);await journal.locator('[data-city-journal-tab680="roads"]').tap();assert.match(await journal.textContent(),/蒼海竜ネレヴァス/);await shot('roads680');await closeJournal();
     await useFacility('tavern');for(const id of ['forest','mine','trade','history'])await chooseHospitality('rumor:'+id);await leaveFacility('tavern');
     await useFacility('north_avenue');await chooseHospitality('story-finish');assert.equal((await read()).hospitality678.prologue,'complete');await leaveFacility('north_avenue');assert.equal((await read()).markers682.find(m=>m.kind==='main').objectId,'gate:forest_road');
-    const guardian=frame.locator('[data-city-guardian681]');await walkTo(await getObject('gate:forest_road'),guardian);await guardian.getByRole('button',{name:'探索へ戻る'}).tap();await guardian.waitFor({state:'detached'});
+    await walkTo(await getObject('gate:forest_road'),guardian);assert.equal(await frame.locator('.battle-screen').count(),0);await guardian.getByRole('button',{name:'探索へ戻る'}).tap();await guardian.waitFor({state:'detached'});
     await frame.locator('#resourceHelp').tap();await journal.locator('[data-city-journal-tab680="roads"]').tap();assert.match(await journal.textContent(),/情報登録 1\/5/);assert.match(await journal.textContent(),/再生・毒・持久戦/);await shot('guardian-brief680');await closeJournal();
     const gateBefore=(await read()).position;
-    await walkTo(await getObject('gate:forest_road'),guardian);assert.match(await guardian.textContent(),/樹冠の守り/);
+    await walkTo(await getObject('gate:forest_road'),guardian);assert.equal(await frame.locator('.battle-screen').count(),0);assert.match(await guardian.textContent(),/樹冠の守り/);
     await child.waitForFunction(()=>{const i=document.querySelector('[data-city-guardian-art681]');return i?.complete&&i.naturalWidth===256&&i.naturalHeight===256;});
     assert.equal(await guardian.locator('[data-city-guardian-fight681]').isEnabled(),true);await shot('elvard681-preview');
     await guardian.getByRole('button',{name:'探索へ戻る'}).tap();await guardian.waitFor({state:'detached'});assert.deepEqual((await read()).position,gateBefore);

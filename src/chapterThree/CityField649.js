@@ -159,6 +159,16 @@ export function openCityJournal680(g,run,initial='quests'){
  for(const [n] of inert)n.inert=true;g.cityService662={close};exit.addEventListener('click',()=>close());doc.addEventListener('keydown',key);
  panel.append(title,exit,tabs,content);stage.append(panel);render();exit.focus?.({preventScroll:true});return true;
 }
+// The pointerup on the map can create a panel synchronously. A following
+// compatibility click is not an intentional button press. Keyboard and
+// assistive technology activation (detail 0) still work.
+export function bindCityFreshActivation684(button,action){
+ let pointer=null,armed=false;
+ button.addEventListener('pointerdown',e=>{armed=false;pointer=e.isPrimary===false||e.button>0?null:{id:e.pointerId,x:e.clientX,y:e.clientY};});
+ button.addEventListener('pointerup',e=>{armed=Boolean(pointer&&pointer.id===e.pointerId&&Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)<=18);pointer=null;});
+ button.addEventListener('pointercancel',()=>{pointer=null;armed=false;});
+ button.addEventListener('click',e=>{const ok=armed||e.detail===0;armed=false;pointer=null;if(!ok){e.preventDefault();e.stopPropagation();return;}action(e);});
+}
 // Guardian confirmation and result share the town's dark gold panel.
 export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=>false,result=null}={}){
  const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
@@ -187,7 +197,7 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=
  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
  g.paused=true;g.player?.setPath?.([]);g.input?.pts?.clear();if(g.input){g.input.pinch=null;g.input.drag=false;}
  for(const [n] of inert)n.inert=true;g.cityService662={close};
- exit.addEventListener('click',()=>close());back.addEventListener('click',()=>close());fight.addEventListener('click',()=>{if(closed||fight.disabled)return;close(false);onFight();});doc.addEventListener('keydown',key);
+ bindCityFreshActivation684(exit,()=>close());bindCityFreshActivation684(back,()=>close());bindCityFreshActivation684(fight,()=>{if(closed||fight.disabled)return;close(false);onFight();});doc.addEventListener('keydown',key);
  stage.append(panel);exit.focus?.({preventScroll:true});return true;
 }
 export function splitCityDialogue657(text,limit=48){

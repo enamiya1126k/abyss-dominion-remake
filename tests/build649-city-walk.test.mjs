@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {cityCanvasSize652,cityNavInset653,cityCanvasClip657,splitCityDialogue657,openCityDialogue657,installCityLayout657,citySceneCache673,cityVisibleScene673,cityDrawOrdered673,cityPaintClock673,cityQuestScreenMarker682,cityInitialZoom675} from '../src/chapterThree/CityField649.js';
+import {cityCanvasSize652,cityNavInset653,cityCanvasClip657,splitCityDialogue657,openCityDialogue657,installCityLayout657,citySceneCache673,cityVisibleScene673,cityDrawOrdered673,cityPaintClock673,cityQuestScreenMarker682,cityInitialZoom675,bindCityFreshActivation684} from '../src/chapterThree/CityField649.js';
 import {createCityExterior649,createCityRun649,cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityMapMarkup649} from '../src/chapterThree/CityWorld649.js';
 const reach=(w,start)=>{
  const seen=new Set([start.x+','+start.y]),q=[start];
@@ -156,4 +156,17 @@ test('Build682: field marker stays on screen for a distant main destination, but
  assert.deepEqual(cityQuestScreenMarker682(main,{x:150,y:130},300,400),{x:150,y:130,off:false,angle:0});
  const off=cityQuestScreenMarker682(main,{x:600,y:-250},300,400);assert.ok(off.off&&off.x<=283&&off.y>=17);
  assert.equal(cityQuestScreenMarker682(side,{x:600,y:-250},300,400),null);
+});
+
+test('Build683 follow-up: a newly opened guardian action rejects the opening map tap and canceled gestures',()=>{
+ const handlers={},button={addEventListener:(k,v)=>{handlers[k]=v;}};let count=0,blocked=0;
+ bindCityFreshActivation684(button,()=>count++);
+ const click=detail=>handlers.click({detail,preventDefault(){blocked++},stopPropagation(){}});
+ const p={pointerId:1,clientX:30,clientY:45,button:0,isPrimary:true};
+ click(1);assert.equal(count,0);assert.equal(blocked,1);
+ handlers.pointerup(p);click(1);assert.equal(count,0);
+ handlers.pointerdown(p);handlers.pointercancel();handlers.pointerup(p);click(1);assert.equal(count,0);
+ handlers.pointerdown(p);handlers.pointerup({...p,clientY:100});click(1);assert.equal(count,0);
+ handlers.pointerdown(p);handlers.pointerup(p);click(1);assert.equal(count,1);
+ click(1);assert.equal(count,1);click(0);assert.equal(count,2);
 });
