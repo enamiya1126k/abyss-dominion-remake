@@ -126,7 +126,7 @@ try{
     window.__cityPointerTrace652=[];
     for(const type of ['pointerdown','pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,e=>{
      window.__cityPointerTrace652.push({type,target:e.target?.id||e.target?.tagName||'',x:e.clientX,y:e.clientY,pointerType:e.pointerType});
-     if(window.__cityPointerTrace652.length>24)window.__cityPointerTrace652.shift();
+     if(window.__cityPointerTrace652.length>40)window.__cityPointerTrace652.shift();
     },true);
    });
    // Compact controls above the walkable area; no AUTO button or permanent combat-power panel.
@@ -351,7 +351,14 @@ try{
     assert.equal(await frame.locator('.city-elvard-unit681.floor-boss-enemy').count(),1);assert.equal(await frame.locator('[data-elvard-sprite681]').count(),1);
     const frames=await child.evaluate(async()=>Promise.all(['idle1','idle2','idle3','walk1','walk2','attack','slash','cast','damage','special','break','down'].map(async name=>{const i=new Image();i.src='assets/chapter-three/guardians681/elvard-'+name+'.webp';await i.decode();return [name,i.naturalWidth,i.naturalHeight];})));assert.ok(frames.every(([,w,h])=>w===256&&h===256));await shot('elvard683-battle');assert.equal(await frame.locator('.elvard-circle683').count(),1);
     await child.evaluate(()=>{window.__poses683=new Set();const observe=()=>{for(const i of document.querySelectorAll('.city-elvard-unit681 [data-elvard-sprite681]'))window.__poses683.add(i.dataset.frame);};new MutationObserver(observe).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-frame']});observe();});
-    await child.waitForFunction(()=>window.__poses683?.has('idle2')&&window.__poses683?.has('idle3'),null,{timeout:15000});
+    // This fixture normally emulates reduced motion. Verify that it suppresses
+     // automatic idle cycling, then enable normal motion for the animation test.
+     assert.equal(await child.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),true);
+     await child.waitForTimeout(1100);
+     assert.equal(await child.evaluate(()=>window.__poses683.has('idle2')&&window.__poses683.has('idle3')),false,'reduced motion must not run idle animation');
+     await page.emulateMedia({reducedMotion:'no-preference'});
+     await child.waitForFunction(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches);
+     await child.waitForFunction(()=>window.__poses683?.has('idle2')&&window.__poses683?.has('idle3'),null,{timeout:15000});
     await child.waitForFunction(()=>window.__cityBattle681()?.ready,null,{timeout:30000});
     assert.equal(await frame.locator('[data-command="capture"]').isDisabled(),true);
     let sawBreak=false;
