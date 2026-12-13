@@ -98,6 +98,10 @@ jobs:
             /assets/magic-circles/**
             /assets/monsters/001_slime/**
             /assets/monsters/008_acid_slime/**
+            /assets/monsters/myth_enami/idle1.png
+            /assets/monsters/myth_yori/idle1.png
+            /assets/monsters/myth_hide/idle1.png
+            /assets/monsters/myth_rion/idle1.png
             /assets/story/**
             /tools/build631/native-harness.mjs
             /tools/build655/**

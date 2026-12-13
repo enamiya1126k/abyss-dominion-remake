@@ -1236,3 +1236,38 @@ test('Build691: royal king has irreversible three phases, turn weakness, no fake
  e.hp=9000;assert.equal(regionalPhase686(b,e),3);assert.match(regionalSubtitle686(b,e),/6\/6.*4\/5/);
  for(const id of ['royal_king','royal_blade','royal_shield','royal_mage','royal_medic','royal_hunter'])for(const pose of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),regionalFrameUrl686(id,pose));
 });
+
+import {ROYAL_STORY_CAST692,royalStoryCast692} from '../src/chapterThree/RoyalCampaign691.js';
+import {cityRoyalDamage692} from '../src/chapterThree/CityField649.js';
+test('Build692: final story uses established portraits and Ionea atlas; ruined city appearance never changes collision',()=>{
+ const {run,state,boot,opts,touch,members,settle}=royalFixture691();touch();
+ const heroes=royalStoryCast692(ROYAL_INTRO691[2]);assert.deepEqual(heroes.map(c=>c.id),['myth_enami','myth_yori','myth_hide','myth_rion']);assert.ok(heroes.every(c=>c.asset.includes('/assets/monsters/myth_')));
+ assert.equal(ROYAL_STORY_CAST692.ionea.asset,'assets/ui/primordial/ionea422.png');assert.deepEqual(ROYAL_STORY_CAST692.ionea.atlas.box,[450,0,824,416]);
+ const layout=JSON.stringify({tiles:run.world.tiles,buildings:run.world.buildings,objects:run.world.objects});assert.ok(run.world.buildings.every(b=>cityRoyalDamage692(run.world,b)===null));
+ const t=beginRoyalCampaign691(state,run,opts);assert.ok(t);assert.ok(run.world.buildings.filter(b=>cityRoyalDamage692(run.world,b)).length>0);
+ assert.ok(run.world.buildings.filter(b=>!b.door).every(b=>cityRoyalDamage692(run.world,b)===null));
+ assert.deepEqual(JSON.stringify({tiles:run.world.tiles,buildings:run.world.buildings,objects:run.world.objects}),layout);
+ for(const m of members())m.currentHp=0;assert.ok(settle(t,'敗北',100).ok);
+ const pages=royalEndingPages691(state,run,boot);assert.deepEqual(royalStoryCast692(pages[2]).map(c=>c.id),['ionea']);assert.deepEqual(royalStoryCast692(pages[3]).map(c=>c.id),['lionel','sairan']);
+ assert.ok(completeRoyalEnding691(state,run,boot));assert.ok(run.world.buildings.every(b=>cityRoyalDamage692(run.world,b)===null));assert.deepEqual(JSON.stringify({tiles:run.world.tiles,buildings:run.world.buildings,objects:run.world.objects}),layout);
+});
+test('Build692: all 32 guardian support combinations reduce every stage monotonically without overflow',()=>{
+ const base={hp:10000,partyHp:40000,atk:1000,matk:900,def:700,mdef:650,spd:500,mp:120,level:300},stats=new Map();
+ const routes=[['forest_road','elvard'],['harbor_road','nerevas'],['mine_road','gradios'],['trade_road','velx'],['historic_road','alzeon']];
+ for(let mask=0;mask<32;mask++){
+  const {run,state,boot}=fixture678(),opts={boot,statsFor:calculatedStats,mpFor:maxMp},touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+  for(let i=0;i<5;i++)if(mask&(1<<i)){
+   const [route,id]=routes[i];touch('gate:'+route);
+   const t=id==='elvard'?beginCityGuardian681(state,run,opts):beginRegionalTrial686(state,run,{...opts,id});assert.ok(t);
+   const b={cityGuardianTicket681:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:id,hp:0}],party:state.monsters};
+   assert.ok((id==='elvard'?settleCityGuardian681:settleRegionalTrial686)(state,run,t.ticket,b,'勝利',{boot}).ok);
+  }
+  const support=defenseSupport690(run),waves=Array.from({length:6},(_,i)=>createRoyalStage691(i+1,base,support));assert.equal(support.count,5-mask.toString(2).replaceAll('0','').length);
+  for(const [i,w] of waves.entries()){assert.equal(w.party.length,i===5?1:4);assert.ok(duelReady450(w.party));assert.ok(w.party.every(p=>Object.values(p.duel.stats).every(v=>Number.isFinite(v)&&v>=0&&v<=1e12)));}
+  stats.set(mask,waves);
+ }
+ for(let mask=0;mask<32;mask++)for(let i=0;i<5;i++)if(!(mask&(1<<i))){
+  const a=stats.get(mask),b=stats.get(mask|(1<<i));
+  for(let w=0;w<6;w++)for(let j=0;j<a[w].party.length;j++)for(const k of ['hp','atk','matk','def','mdef'])assert.ok(a[w].party[j].duel.stats[k]<=b[w].party[j].duel.stats[k],mask+':'+i+':'+w+':'+k);
+ }
+});

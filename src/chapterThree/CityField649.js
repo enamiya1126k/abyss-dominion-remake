@@ -7,7 +7,7 @@ export {openCityHospitality678,cityHospitalityActionLabel678} from './CityHospit
 
 import {ELVARD681,cityGuardianStatus681,cityGuardianPreview681} from './CityGuardian681.js';
 import {REGIONAL_TRIALS686,regionalTrialStatus686,regionalTrialPreview686,defenseBrief690} from './RegionalTrials686.js';
-import {ROYAL_INTRO691,royalCampaignStatus691,canBeginRoyalCampaign691,royalEndingPages691,completeRoyalEnding691} from './RoyalCampaign691.js';
+import {ROYAL_INTRO691,royalCampaignStatus691,canBeginRoyalCampaign691,royalEndingPages691,completeRoyalEnding691,royalStoryCast692} from './RoyalCampaign691.js';
 
 // City-only presentation; keep Chapters I/II and the native exploration engine intact.
 const CITY_CONTROL_STRIP652 = `
@@ -241,17 +241,38 @@ export function openRoyalStory691(g,{state,run,boot,mode='intro',onStart=()=>fal
  panel.className='city-dialogue657 city-guardian681';panel.dataset.royalStory691=mode;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',intro?'第三章・国王軍総攻撃':'第三章・エンディング');
  const tag=el('div',intro?'CHAPTER III / INVASION':'CHAPTER III / FINALE','font-size:11px;letter-spacing:2px;color:#c4a56f;');
  const title=el('h2',undefined,'font:700 20px serif;margin:6px 0;color:#f7dfaa;');
- const image=el('img',undefined,'display:block;width:100%;height:clamp(105px,24vh,180px);object-fit:contain;background:#121211;border:1px solid #78613d;');image.alt='';
+ const scene=el('div',undefined,'position:relative;width:100%;height:clamp(125px,28vh,205px);overflow:hidden;background:#121211;border:1px solid #78613d;');
+ const image=el('img',undefined,'display:block;width:100%;height:100%;object-fit:cover;');image.alt='';
+ const cast=el('div',undefined,'position:absolute;inset:5px 5px 3px;display:flex;gap:3px;align-items:stretch;justify-content:center;');cast.dataset.royalCast692='';
+ scene.append(image,cast);
+ const renderCast=p=>{
+  cast.replaceChildren();const people=royalStoryCast692(p);cast.hidden=people.length===0;cast.style.display=people.length?'flex':'none';
+  for(const person of people){
+   const figure=el('figure',undefined,'display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;width:min(48%,160px);flex:1;margin:0;');
+   figure.dataset.royalCharacter692=person.id;
+   const art=el('div',undefined,'display:flex;justify-content:center;align-items:flex-end;min-height:0;width:100%;flex:1;overflow:hidden;');
+   if(person.atlas){
+    const {width,height,box}=person.atlas,[left,top,right,bottom]=box,bw=right-left,bh=bottom-top;
+    const crop=el('div',undefined,'position:relative;height:100%;max-width:100%;aspect-ratio:'+bw+'/'+bh+';overflow:hidden;');
+    const pic=el('img',undefined,'position:absolute;max-width:none;max-height:none;width:'+(width/bw*100)+'%;height:'+(height/bh*100)+'%;left:'+(-left/bw*100)+'%;top:'+(-top/bh*100)+'%;object-fit:fill;');
+    pic.src=person.asset;pic.alt=person.name;crop.append(pic);art.append(crop);
+   }else{
+    const pic=el('img',undefined,'display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 4px #111);');pic.src=person.asset;pic.alt=person.name;art.append(pic);
+   }
+   const label=el('figcaption',person.name,'width:100%;text-align:center;font-size:10px;padding:2px 1px;background:#211b18dc;color:#f4e0b5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;');
+   figure.append(art,label);cast.append(figure);
+  }
+ };
  const speaker=el('strong',undefined,'display:block;margin:10px 0 5px;font:700 13px serif;color:#e3b971;');
  const body=el('p',undefined,'white-space:pre-line;font-size:14px;line-height:1.75;margin:0 0 12px;');
  const progress=el('div',undefined,'font-size:11px;color:#cfb88c;text-align:right;');
  const next=el('button',undefined,'display:block;width:100%;min-height:48px;margin-top:6px;background:#4a3120;color:#f7e2b7;border:1px solid #c9a66a;font-weight:bold;');next.type='button';next.dataset.royalStoryNext691='';
  const back=el('button','前のページ','display:block;width:100%;min-height:40px;margin-top:5px;');back.type='button';back.dataset.royalStoryPrev691='';
  const leave=el('button',intro?'準備に戻る':'後で読む','display:block;width:100%;min-height:40px;margin-top:5px;');leave.type='button';leave.dataset.royalStoryClose691='';
- panel.append(tag,title,image,speaker,body,progress,next,back,leave);
+ panel.append(tag,title,scene,speaker,body,progress,next,back,leave);
  const inert=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
  let page=0,closed=false;
- const renderPage=()=>{const p=pages[page];title.textContent=p.title;image.src=p.art;speaker.textContent=p.speaker;body.textContent=p.text;progress.textContent=(page+1)+' / '+pages.length;next.textContent=page===pages.length-1?(intro?'迎撃を開始する':'終幕を記録して探索へ戻る'):'次へ';back.disabled=page===0;panel.scrollTop=0;};
+ const renderPage=()=>{const p=pages[page];title.textContent=p.title;image.src=p.art;renderCast(p);speaker.textContent=p.speaker;body.textContent=p.text;progress.textContent=(page+1)+' / '+pages.length;next.textContent=page===pages.length-1?(intro?'迎撃を開始する':'終幕を記録して探索へ戻る'):'次へ';back.disabled=page===0;panel.scrollTop=0;};
  const close=(restore=true)=>{if(closed)return;closed=true;doc.removeEventListener('keydown',key);panel.remove();for(const [n,v] of inert)n.inert=v;g.paused=paused;if(g.cityService662?.close===close)delete g.cityService662;if(restore&&focus?.isConnected)focus.focus?.({preventScroll:true});};
  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
  bindCityFreshActivation684(next,()=>{if(closed)return;if(page<pages.length-1){page++;renderPage();return;}if(intro){close(false);onStart();}else if(completeRoyalEnding691(state,run,boot)){close();g.cityQuestMarkers682=cityQuestMarkers682(run);g.cityMiniLayer=null;}});
@@ -498,6 +519,25 @@ function drawCityQuestMarkers682(g,p,s){
  }
 }
 
+export function cityRoyalDamage692(w,b){
+ if(!w?.royalAttack691||w.indoors||!b?.door)return null;
+ const seed=(b.x*31+b.y*17)%13;
+ if(seed%3===0)return null;
+ return {seed,heavy:seed%2===0};
+}
+function drawRoyalDamage692(c,w,b,p,s){
+ const damage=cityRoyalDamage692(w,b);if(!damage)return;
+ const width=b.w*s,height=b.h*s,x=p.x,y=p.y;
+ const {seed,heavy}=damage,q=Math.max(1,s/8);
+ // Charred roof, broken masonry and fixed smoke silhouettes, all inside the building footprint.
+ c.save();
+ const bx=x+width*(.22+(seed%4)*.07),by=y+height*.28;
+ rect(c,bx,by,width*.33,height*.22,'#292526c9');
+ rect(c,bx+q,by+q,width*.26,q,'#58433b');
+ for(let i=0;i<5;i++){const xx=x+width*(.18+((seed+i*5)%12)/18),yy=y+height*(.80+((seed+i)%3)*.035);rect(c,xx,yy,q*(2+(i%2)),q*2,'#49413b');rect(c,xx,yy,q*2,q,'#8b7560');}
+ if(heavy){rect(c,x+width*.44,y+height*.54,width*.14,height*.25,'#32282a');rect(c,x+width*.48,y+height*.70,width*.08,q,'#a95e3e');}
+ c.restore();
+}
 export function drawCityField649(g,{TILE,drawParty}){
  const c=g.ctx,w=g.world,s=TILE*g.camera.z,p=(x,y)=>g.camera.world(x*TILE,y*TILE);
  c.imageSmoothingEnabled=false;rect(c,0,0,g.canvas.width,g.canvas.height,w.indoors?'#25221d':'#33382d');
@@ -506,7 +546,7 @@ export function drawCityField649(g,{TILE,drawParty}){
  const scene=cityVisibleScene673(g.cityScene673??(g.cityScene673=citySceneCache673()),w,{minX,minY,maxX,maxY});
  cityDrawOrdered673(scene.entries,drawParty(),entry=>{
   const o=entry.entity,a=p(o.x,o.y);
-  if(entry.kind==='building')cityBuilding650(c,o,a,s);
+  if(entry.kind==='building'){cityBuilding650(c,o,a,s);drawRoyalDamage692(c,w,o,a,s);}
   else if(!cityProp650(c,o,a,s))prop(c,o,a,s);
  });
  if(w.royalAttack691&&!w.indoors){c.save();rect(c,0,0,g.canvas.width,g.canvas.height,'rgba(88,35,20,.28)');c.restore();}

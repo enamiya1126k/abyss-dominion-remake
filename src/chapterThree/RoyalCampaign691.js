@@ -2,6 +2,8 @@
 // Nothing in this module writes the original save, server or Chapter I/II flags.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 import {defenseSupport690,REGIONAL_TRIALS686,regionalFrameUrl686} from './RegionalTrials686.js';
+import {CAMPAIGN_STORY_CHARACTERS} from '../core/CampaignStorySystem.js';
+import {MOTHER_ATLAS422} from '../primordial/Mother422.js';
 const freeze=v=>{if(v&&typeof v==='object'&&!Object.isFrozen(v)){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;};
 export const ROYAL_CAMPAIGN_STAGES691=6;
 export const ROYAL_CAMPAIGN_CONTACT691='defense:royal_marshal';
@@ -21,10 +23,17 @@ export const ROYAL_WAVES691=freeze([
  {title:'第四部隊・王国精鋭',scale:1.48,roles:['hunter','blade','mage','medic']},
  {title:'第五部隊・王直属護衛',scale:1.68,roles:['shield','blade','mage','medic']}
 ]);
+// Reuse the established Chapter I/II portraits; no duplicated binary assets.
+const storyCharacter692=id=>({id,name:CAMPAIGN_STORY_CHARACTERS[id].name,asset:CAMPAIGN_STORY_CHARACTERS[id].portrait.asset});
+export const ROYAL_STORY_CAST692=freeze({
+ ...Object.fromEntries(['myth_enami','myth_yori','myth_hide','myth_rion','lionel','sairan'].map(id=>[id,storyCharacter692(id)])),
+ ionea:{id:'ionea',name:'原母イオネア',asset:MOTHER_ATLAS422.url,atlas:{width:MOTHER_ATLAS422.width,height:MOTHER_ATLAS422.height,box:[...MOTHER_ATLAS422.frames.idle1.box]}}
+});
+export const royalStoryCast692=page=>(page?.cast??[]).map(id=>ROYAL_STORY_CAST692[id]).filter(Boolean);
 export const ROYAL_INTRO691=freeze([
  {title:'国王の恐れ',art:asset('royal-standard'),speaker:'語り',text:'魔物軍の力は増し、人間と魔物が共に暮らす街は栄えていった。だが、その未来を脅威と見なした人間界の国王は、共存を終わらせるため全軍に進撃を命じた。'},
  {title:'アウレシア襲撃',art:asset('ruined-city'),speaker:'防衛隊長',text:'王国軍だ！ 市街地まで攻撃している。人間も魔物も、まだ逃げ切れていない。残っている守護者には各方面の防衛を頼む。'},
- {title:'勇者たちの選択',art:asset('royal-standard'),speaker:'勇者一行',text:'民を守るための剣を、民に向ける命令には従えない。俺たちは魔物軍と共に戦う。王命よりも、ここで生きる者たちを守る。'},
+ {title:'勇者たちの選択',art:asset('royal-standard'),cast:['myth_enami','myth_yori','myth_hide','myth_rion'],speaker:'勇者一行',text:'えなみ「民を守るはずの剣を、民に向けるんですか。僕らはそんな命令には従えない。」\nより「うん。目の前の人を守る。それだけやな。」\nひで「魔物軍の防衛線に合流しましょう。まだ間に合います。」\nりおん「いこうぜ！ 逃げる道はオレらが確保する。」'},
  {title:'最後の戦線',art:asset('royal-standard'),speaker:'防衛隊長',text:'国王軍五部隊、そして国王本人が待っている。連戦中はHP・MPを引き継ぐ。勝っても敗れても、物語は続く。準備が整ったら迎撃を開始しよう。'}
 ]);
 const sessions=new WeakMap();
@@ -113,10 +122,10 @@ export function royalEndingPages691(s,r,b){
  const won=e.outcome==='victory',support=e.support.count,location=e.stage===6?'国王本人との決戦':'国王軍第'+e.stage+'部隊';
  return [
   {title:won?'王冠の落日':'敗れた戦線',art:asset('ruined-city'),speaker:'語り',text:won?'ついに国王は倒れた。だが、街は焼かれ、罪なき者たちの犠牲は取り戻せない。':'戦線は崩れた。'+location+'で力尽き、勇者一行と魔物軍の抵抗は終わりを迎えようとしていた。'},
-  {title:'守り抜けなかったもの',art:asset('ruined-city'),speaker:'勇者一行',text:(support?'温存した'+support+'体の守護者は各地で民を守り、最後まで戦った。':'守護者の援軍はなく、自らの力で戦い抜いた。')+' それでも失われた命がある。なぜ国王はあれほどの力を得たのか。その答えも、まだ見つからない。'},
-  {title:'原母の声',art:asset('time-rift'),speaker:'原母イオネア',text:'あなたたちの歩みは無駄ではありません。しかし、まだ変えられるものがあります。時をさかのぼりましょう。失われた命と、あの力の根源を知るために。'},
-  {title:'時を越えて',art:asset('time-rift'),speaker:'語り',text:'光が世界を包み、時間が逆流する。目を開くと、そこはリオネルとサイラーンが現役だった旧魔王軍の時代。まだ何も失われていない、かつての世界だった。'},
-  {title:'CHAPTER IV — 旧魔王軍の時代',art:asset('time-rift'),speaker:'第3章・終幕',text:'過去を変える旅が始まる。第4章への導入はここまで。GM試遊ではアウレシアの探索・再挑戦に戻れる。本編セーブと第4章の通常解禁には影響しない。'}
+  {title:'守り抜けなかったもの',art:asset('ruined-city'),cast:['myth_enami','myth_yori','myth_hide','myth_rion'],speaker:'勇者一行',text:(support?'温存した'+support+'体の守護者は各地で民を守り、最後まで戦った。':'守護者の援軍はなく、自らの力で戦い抜いた。')+' それでも失われた命がある。なぜ国王はあれほどの力を得たのか。その答えも、まだ見つからない。'},
+  {title:'原母の声',art:asset('time-rift'),cast:['ionea'],speaker:'原母イオネア',text:'あなたたちの歩みは無駄ではありません。しかし、まだ変えられるものがあります。時をさかのぼりましょう。失われた命と、あの力の根源を知るために。'},
+  {title:'時を越えて',art:asset('time-rift'),cast:['lionel','sairan'],speaker:'語り',text:'光が世界を包み、時間が逆流する。目を開くと、そこはリオネルとサイラーンが現役だった旧魔王軍の時代。まだ何も失われていない、かつての世界だった。'},
+  {title:'CHAPTER IV — 旧魔王軍の時代',art:asset('time-rift'),cast:['lionel','sairan'],speaker:'第3章・終幕',text:'過去を変える旅が始まる。第4章への導入はここまで。GM試遊ではアウレシアの探索・再挑戦に戻れる。本編セーブと第4章の通常解禁には影響しない。'}
  ];
 }
 export function completeRoyalEnding691(s,r,b){
