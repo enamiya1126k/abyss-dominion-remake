@@ -612,7 +612,9 @@ function drawRiveriaArt687(c,b,p,s){
   return false;
  }
  const size=(id==='ship'?b.h:b.w)*s,anchor=id==='ship'?p.x+b.w*s/2:p.x+(b.door.x-b.x+.5)*s,bottom=p.y+(b.h+.10)*s;
- c.imageSmoothingEnabled=false;c.drawImage(img,anchor-size/2,bottom-size*.95,size,size);return true;
+ c.imageSmoothingEnabled=false;c.drawImage(img,anchor-size/2,bottom-size*.95,size,size);
+ if(id==='lighthouse'&&b.beaconLit687){const x=anchor-size/2,y=bottom-size*.95;c.save();c.fillStyle='#e9d18b';for(const [px,py,pw,ph] of [[49,19,11,10],[68,19,11,10],[61,19,5,10]])c.fillRect(x+px*size/128,y+py*size/128,pw*size/128,ph*size/128);const glow=c.createRadialGradient(anchor,y+24*size/128,0,anchor,y+24*size/128,size*.29);glow.addColorStop(0,'#ffe4a388');glow.addColorStop(1,'#ffe4a300');c.fillStyle=glow;c.fillRect(anchor-size*.29,y-size*.11,size*.58,size*.58);c.restore();}
+ return true;
 }
 export function cityBuilding650(c,b,p,s){
  if(drawRiveriaArt687(c,b,p,s)||drawFilneaFacade685(c,b,p,s)||drawCityDetail672(c,b,p,s)||drawCityOutdoorAtlas670(c,b,p,s)||drawCityGenerated667(c,b,p,s)||drawCityFurniture669(c,b,p,s))return;
