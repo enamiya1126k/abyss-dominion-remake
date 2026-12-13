@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import {cityExchangeQuote662,cityExchangeApply662,cityTrainingOptions662,cityTrainingQuote662,cityTrainingApply662,citySupplyQuote664,citySupplyApply664,cityApplyFixtureReward677} from '../src/chapterThree/CityServices662.js';
 import {cityWorkshopQuote661,cityWorkshopApply661,cityWorkshopOptions661,cityWorkshopAllowed661} from '../src/chapterThree/CityWorkshop661.js';
 import {cityArtPalette658,cityTile650,cityBuilding650,cityProp650,npcAppearance659,createCityGround667,drawCityGround667,cityGeneratedSprite667,cityGeneratedRect667,cityGeneratedAssetPath668,cityGroundTerrain668,cityTextureRect669,cityGroundRevision669,cityFurnitureSpec669,cityFurnitureLayout669,CITY_ATLAS_ASSETS669,CITY_OUTDOOR_ATLASES670,cityOutdoorAtlasSpec670,cityOutdoorRect670,CITY_NPC_ATLASES671,cityNPCSpec671,cityNPCRect671,CITY_DETAIL_ATLASES672,cityDetailSpec672,cityDetailLayout672,cityDetailGroundRect672,CITY_INSPECT_ATLASES675,cityInspectSpec675,cityInspectRect675,cityPlazaAccent675,CITY_QUEST_ATLASES677,cityQuestArtSpec677,cityExitArtSpec677,cityExitRect677} from '../src/chapterThree/CityArt650.js';
-import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649,cityFixtureCells677,cityFixtureTarget677,cityFixtureJournal677,CITY_FIXTURE_QUESTS677,cityJournal680,cityRoadPreparation680,cityQuestDestinations682,cityQuestMarkers682,cityMapMarkup649} from '../src/chapterThree/CityWorld649.js';
+import {createCityRun649,createCityInterior649,cityRememberPosition649,cityInteract649,cityContact649,cityTarget649,cityFixtureCells677,cityFixtureTarget677,cityFixtureJournal677,CITY_FIXTURE_QUESTS677,cityJournal680,cityRoadPreparation680,cityQuestDestinations682,cityQuestMarkers682,cityMapMarkup649,cityDistrict649,enterForest684,forestRegionActive684,forestRegionRecord684} from '../src/chapterThree/CityWorld649.js';
 const flood=(w,start,excludeDoors=false)=>{
  const seen=new Set([start.x+','+start.y]),queue=[start],doors=new Set(excludeDoors?w.objects.filter(o=>o.type==='door'||o.type==='exit').map(o=>o.x+','+o.y):[]);
  for(let i=0;i<queue.length;i++)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=queue[i].x+dx,y=queue[i].y+dy,k=x+','+y;if(w.tiles[y]?.[x]===0&&!seen.has(k)&&!doors.has(k)){seen.add(k);queue.push({x,y})}}
@@ -785,4 +785,45 @@ test('Build682: only discovered active side quests are shown; correct next objec
  touch('exit:residence_e');touch('door:west_market');touch('npc:inside:west_market');assert.equal(find('delivery'),undefined);
  touch('exit:west_market');touch('door:church');touch('npc:inside:church');assert.ok(cityQuestDestinations682(run).some(d=>d.id==='history'&&d.target==='prop:inside:memorial:portrait'));assert.equal(cityQuestDestinations682(run).some(d=>d.target==='prop:inside:memorial:record'),false);
  for(const m of cityQuestMarkers682(run))assert.ok(run.world.objects.some(o=>o.id===m.objectId));
+});
+
+// A synthetic settled victory exercises the actual GM receipt validator, not a
+// production shortcut. The original save and all other route gates are intact.
+test('Build684: only a settled Elvard victory unlocks Filnea; round trip and discoveries remain in the same GM run',()=>{
+ const {source,state,boot,run}=fixture678(),original=structuredClone(source),before=structuredClone(state);
+ const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ const options={boot,statsFor:calculatedStats,mpFor:maxMp};
+ const exterior=run.exterior;const visited=run.visited.slice();
+ assert.equal(enterForest684(state,run,boot),false);
+ assert.ok(touch('gate:forest_road').guardian681);
+ assert.equal(enterForest684(state,run,boot),false);
+ const loss=beginCityGuardian681(state,run,options);assert.ok(loss);
+ const battle={cityGuardianTicket681:loss.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:'elvard',hp:100}],party:state.monsters};
+ assert.ok(settleCityGuardian681(state,run,loss.ticket,battle,'撤退',{boot}).ok);
+ assert.equal(enterForest684(state,run,boot),false);
+ const won=beginCityGuardian681(state,run,options);assert.ok(won);
+ assert.ok(settleCityGuardian681(state,run,won.ticket,{...battle,cityGuardianTicket681:won.ticket,enemies:[{cityGuardian681:'elvard',hp:0}]},'勝利',{boot}).ok);
+ assert.equal(enterForest684(source,run,boot),false);
+ assert.equal(enterForest684(state,run,{...boot,city649:false}),false);
+ const outsideVisited=run.visited.slice();
+ assert.ok(enterForest684(state,run,boot));assert.ok(forestRegionActive684(run));assert.notEqual(run.world,exterior);
+ assert.equal(enterForest684(state,run,boot),false);assert.equal(cityDistrict649(run),'森林都市フィルネア');
+ assert.equal(cityGuardianStatus681(state,run,boot).status,'locked');
+ assert.match(cityMapMarkup649(run),/森林都市フィルネア/);
+ assert.ok(cityQuestMarkers682(run).some(v=>v.objectId==='exit:filnea'));
+ const region=run.world,reachable=flood(region,run.position);
+ for(const o of region.objects)assert.ok(reachable.has(o.x+','+o.y),o.id);
+ for(const b of region.buildings)for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)assert.equal(region.tiles[y][x],1);
+ assert.equal(cityInteract649(run,{id:'exit:filnea'}).ok,false);
+ assert.ok(touch('filnea:guide').ok);assert.ok(touch('filnea:stone').ok);assert.ok(touch('filnea:stone').ok);assert.ok(touch('filnea:spring').ok);
+ assert.deepEqual(forestRegionRecord684(run).discoveries,['filnea:stone','filnea:spring']);assert.deepEqual(run.visited,outsideVisited);
+ assert.equal(cityInteract649(run,{id:'gate:forest_road'}).ok,false);
+ assert.ok(touch('exit:filnea').transition);assert.equal(run.world,exterior);assert.equal(forestRegionActive684(run),false);
+ assert.deepEqual(run.position,{x:2,y:36});assert.ok(cityMapMarkup649(run).includes('中央都市アウレシア'));
+ assert.equal(enterForest684(state,run,boot),false,'travel requires contact with actual west gate');
+ assert.ok(touch('gate:forest_road').guardian681);assert.ok(enterForest684(state,run,boot));assert.equal(run.world,region);
+ assert.equal(forestRegionRecord684(run).visits,2);assert.equal(forestRegionRecord684(run).discoveries.length,2);
+ assert.equal(forestRegionRecord684(createCityRun649()).discoveries.length,0);
+ assert.ok(cityJournal680(run).road.routes.filter(v=>v.id!=='forest_road').every(v=>v.trialStatus==='development'));
+ assert.deepEqual(source,original);assert.deepEqual(state,before);
 });
