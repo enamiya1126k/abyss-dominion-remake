@@ -8094,6 +8094,7 @@ function startCityGuardianPractice681(guardianId='elvard'){
   game.saveChapterTwo();stopGame();
   startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:elvard?ELVARD681.name+'・森護神の試練':def.name+'・'+def.title,specialSubtitle:elvard?'第1形態 ／ 樹皮炭化 0/3・再生 ／ 根印 0体':guardianId==='nerevas'?'第1形態 ／ 満潮・水膜放電 0/3':guardianId==='thalass'?'第1形態 ／ 物理耐性・魔法有利 ／ 亀裂 0/2':guardianId==='gradios'?'第1形態 ／ 鋼殻 3層 ／ 反撃 0/2':guardianId==='ferrogon'?'第1形態 ／ 熱量 2/5':guardianId==='velx'?'第1形態 ／ 双印連携 0/2':guardianId==='mercadia_mimic'?'第1形態 ／ 偽印放電 0/2':guardianId==='alzeon'?'第1形態 ／ 聖鎧暗撃 0/2':guardianId==='valdia_wraith'?'第1形態 ／ 残響光撃 0/2':guardianId==='royal_marshal'?'第1形態 ／ 包囲陣連携 0/3 ／ 守護者援軍 '+(ticket.defenseSupport690?.count??0)+'/5':'第1形態 ／ 棘殻連携 0/3',cityGuardianTicket681:ticket,auto:false});
   if(battle?.cityGuardianTicket681!==ticket)throw Error('試練を開始できませんでした');
+  if(guardianId==='royal_marshal'){const aid=ticket.defenseSupport690;if(aid)for(const ally of aid.allies)addBattleLog(battle,ally.name+'：'+ally.aid+'。');}
   return true;
  }catch(error){
   if(battle?.cityGuardianTicket681===ticket){battle.resultSettled=true;clearPartySynergy();clearBattleCheckpoint({saveNow:false});battle=null;}

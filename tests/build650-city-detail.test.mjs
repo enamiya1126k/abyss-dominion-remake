@@ -462,7 +462,7 @@ test('Build670: all sixteen facility entrances have generated exteriors, with ni
 test('Build671: all residents and gates receive a bounded generated sprite without changing their world coordinates',()=>{
  const outside=createCityRun649().world,worlds=[outside,...outside.objects.filter(o=>o.type==='door').map(o=>createCityInterior649(o.district))];
  const original=worlds.flatMap(w=>w.objects).filter(o=>o.type==='npc'||o.type==='gate'),seen=new Set();
- assert.equal(original.filter(o=>o.type==='npc').length,83);
+ assert.equal(original.filter(o=>o.type==='npc').length,84);
  assert.deepEqual(CITY_NPC_ATLASES671,['npc-0','npc-1','npc-2','npc-3']);
  for(const o of original){
   const before=JSON.stringify(o),spec=cityNPCSpec671(o),appearance=npcAppearance659(o);
@@ -675,7 +675,7 @@ test('Build678: the five-road prologue uses explicit free rumor records and neve
  enter('north_avenue');apply('north_avenue','story-finish');assert.equal(run.hospitality678.prologue,'complete');assert.equal(cityHospitalityQuote678(state,run,boot,'north_avenue','story-finish').ok,false);
  assert.match(cityHospitalityJournal678(run),/街道の情報：5\/5/);
  const e=run.world.objects.find(o=>o.type==='exit');cityRememberPosition649(run,e);assert.ok(cityInteract649(run,e).transition);
- for(const gate of run.world.objects.filter(o=>o.type==='gate')){cityRememberPosition649(run,gate);const result=cityInteract649(run,gate);if(['gate:forest_road','gate:harbor_road','gate:mine_road','gate:trade_road'].includes(gate.id))assert.ok(result.guardian681);else assert.match(result.text,/開発中/);assert.equal(result.transition,undefined);}
+ for(const gate of run.world.objects.filter(o=>o.type==='gate')){cityRememberPosition649(run,gate);const result=cityInteract649(run,gate);if(['gate:forest_road','gate:harbor_road','gate:mine_road','gate:trade_road','gate:historic_road'].includes(gate.id))assert.ok(result.guardian681);else assert.match(result.text,/開発中/);assert.equal(result.transition,undefined);}
  assert.deepEqual(state,original);assert.deepEqual(source,original);
 });
 
@@ -702,7 +702,7 @@ test('Build683: freely record gate information before or after optional story; n
  for(const v of CITY_RUMORS678){q=cityHospitalityQuote678(state,run,boot,'tavern','rumor:'+v.id);assert.ok(cityHospitalityApply678(state,run,boot,'tavern','rumor:'+v.id,q.signature).ok);}
  assert.match(cityRoadPreparation680(run).storyNext,/案内所/);enter('north_avenue');q=cityHospitalityQuote678(state,run,boot,'north_avenue','story-finish');assert.ok(cityHospitalityApply678(state,run,boot,'north_avenue','story-finish',q.signature).ok);assert.ok(cityRoadPreparation680(run).ready);
  touch('exit:north_avenue');const gates=run.world.objects.filter(v=>v.type==='gate');
- for(const g of gates){const x=touch(g.id);if(['gate:forest_road','gate:harbor_road','gate:mine_road','gate:trade_road'].includes(g.id)){assert.ok(x.guardian681);assert.equal(x.required679,false);}else{assert.ok(x.required679);assert.match(x.text,/守護者情報登録/);}assert.equal(x.transition,undefined);assert.equal(x.reward677,undefined);assert.equal(touch(g.id).required679,false);}
+ for(const g of gates){const x=touch(g.id);if(['gate:forest_road','gate:harbor_road','gate:mine_road','gate:trade_road','gate:historic_road'].includes(g.id)){assert.ok(x.guardian681);assert.equal(x.required679,false);}else{assert.ok(x.required679);assert.match(x.text,/守護者情報登録/);}assert.equal(x.transition,undefined);assert.equal(x.reward677,undefined);assert.equal(touch(g.id).required679,false);}
  const j=cityJournal680(run);assert.equal(j.road.count,5);assert.ok(j.road.routes.every(v=>v.briefed&&v.role&&v.trial));assert.equal(run.defeated.length,0);assert.equal(run.interiorId,null);assert.deepEqual(state,original);assert.deepEqual(source,original);assert.equal(cityRoadPreparation680(createCityRun649()).count,0);
 });
 
@@ -824,7 +824,7 @@ test('Build684: only a settled Elvard victory unlocks Filnea; round trip and dis
  assert.ok(touch('gate:forest_road').guardian681);assert.ok(enterForest684(state,run,boot));assert.equal(run.world,region);
  assert.equal(forestRegionRecord684(run).visits,2);assert.equal(forestRegionRecord684(run).discoveries.length,2);
  assert.equal(forestRegionRecord684(createCityRun649()).discoveries.length,0);
- assert.ok(cityJournal680(run).road.routes.filter(v=>!['forest_road','harbor_road','mine_road','trade_road'].includes(v.id)).every(v=>v.trialStatus==='development'));
+ assert.ok(cityJournal680(run).road.routes.every(v=>['ready','cleared'].includes(v.trialStatus)));
  assert.deepEqual(source,original);assert.deepEqual(state,before);
 });
 
@@ -1136,4 +1136,53 @@ test('Build689: distinct physical/magic sources break Velx and light/lightning b
  const x=mk('mercadia_mimic'),strike=(id,element,direct=true)=>regionalIncoming686(x.b,x.e,1000,{sourceId:id,element,damageClass:'magic',direct});
  assert.equal(strike('a','light'),687);assert.equal(strike('a','thunder'),687);assert.equal(strike('b','light',false),550);assert.equal(strike('b','thunder'),1750);assert.ok(regionalBroken686(x.b,x.e));
  for(const id of ['velx','mercadia_mimic'])for(const frame of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},frame),regionalFrameUrl686(id,frame));
+});
+
+import {createValdiaWorld690,createValdiaRoom690,enterHistory690,historyActive690,historyRecord690,claimHistoryReward690,historyRestAllowed690,HISTORY_ROOMS690,HISTORY_CIRCLE690} from '../src/chapterThree/HistoryRegion690.js';
+import {defenseSupport690,defenseBrief690} from '../src/chapterThree/RegionalTrials686.js';
+
+test('Build690: Alzeon independent access, authentic palace seal, exclusive gear, circle and repeatable travel',()=>{
+ const {source,state,boot,run}=fixture678();source.magicCircles={version:4,unlocked:{},instances:[],owned:{},goldSpent:0};state.magicCircles=structuredClone(source.magicCircles);const original=structuredClone(source);
+ const opts={boot,statsFor:calculatedStats,mpFor:maxMp,id:'alzeon'},grant={createEquipment,createMagicCircleInstance};
+ const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ const settle=(id,t,hp=0,result='勝利')=>settleRegionalTrial686(state,run,t.ticket,{cityGuardianTicket681:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:id,hp}],party:state.monsters},result,{boot});
+ const fresh=createValdiaWorld690(),reach=flood(fresh,fresh.start);assert.equal(fresh.cols,46);assert.equal(fresh.rows,42);for(const o of fresh.objects)assert.equal(reach.has(o.x+','+o.y),o.id!=='valdia:boss-wraith',o.id);for(const key of Object.keys(HISTORY_ROOMS690)){const room=createValdiaRoom690(key),f=flood(room,room.start);for(const o of room.objects)assert.ok(f.has(o.x+','+o.y),o.id);}
+ assert.equal(enterHistory690(state,run,boot),false);assert.equal(touch('gate:historic_road').guardian681,'alzeon');assert.equal(regionalTrialRecord686(run,'velx').cleared,false);
+ const fail=beginRegionalTrial686(state,run,opts);assert.ok(fail);assert.ok(settle('alzeon',fail,1,'撤退').ok);assert.equal(enterHistory690(state,run,boot),false);
+ const win=beginRegionalTrial686(state,run,opts);assert.ok(win);assert.deepEqual(win.opponent,fail.opponent);assert.ok(settle('alzeon',win).ok);assert.equal(enterHistory690(source,run,boot),false);assert.ok(enterHistory690(state,run,boot));assert.ok(historyActive690(run));const world=run.world;
+ assert.equal(cityRegionalProgress687(run).name,'古王都ヴァルディア');assert.equal(regionalTrialStatus686(state,run,boot,'valdia_wraith').status,'locked');assert.equal(cityRememberPosition649(run,{x:23,y:15}),false);
+ touch('valdia:warden');assert.ok(cityQuestDestinations682(run).some(q=>q.target==='valdia:chronicle'));assert.ok(!cityQuestDestinations682(run).some(q=>q.target==='valdia:boss-wraith'));
+ touch('door:valdia-sanctuary');touch('valdia:armorer');assert.equal(claimHistoryReward690(state,run,boot,'sword',grant).ok,false);touch('exit:valdia-sanctuary');
+ touch('valdia:crest');touch('valdia:epitaph');touch('door:valdia-sanctuary');assert.equal(touch('valdia:armorer').historyReward690,'sword');assert.equal(claimHistoryReward690(state,run,boot,'sword',{...grant,equipmentLimit:0}).reason,'full');assert.ok(claimHistoryReward690(state,run,boot,'sword',grant).ok);assert.equal(claimHistoryReward690(state,run,boot,'sword',grant).reason,'claimed');touch('exit:valdia-sanctuary');
+ touch('door:valdia-memorial');touch('valdia:historian');touch('valdia:reconcile');assert.equal(world.historyOpened690,false);touch('valdia:chronicle');touch('valdia:reconcile');assert.equal(world.historyOpened690,true);assert.ok(flood(world,world.start).has('23,6'));
+ assert.equal(touch('valdia:historian').historyReward690,'remembrance');const prev=globalThis.__practiceBoot450;globalThis.__practiceBoot450=boot;
+ try{assert.ok(!MAGIC_CIRCLES.some(c=>c.id===HISTORY_CIRCLE690));assert.equal(createMagicCircleInstance(source,HISTORY_CIRCLE690),null);assert.ok(claimHistoryReward690(state,run,boot,'remembrance',grant).ok);assert.equal(magicCircleLevelEffect(HISTORY_CIRCLE690,1).surviveHpRate,.25);}finally{if(prev===undefined)delete globalThis.__practiceBoot450;else globalThis.__practiceBoot450=prev;}
+ touch('exit:valdia-memorial');assert.ok(!cityQuestDestinations682(run).some(q=>q.target==='valdia:sealed-cache'));assert.equal(touch('valdia:sealed-cache').historyReward690,'armor');assert.ok(claimHistoryReward690(state,run,boot,'armor',grant).ok);
+ assert.equal(touch('valdia:boss-wraith').guardian681,'valdia_wraith');const boss=beginRegionalTrial686(state,run,{...opts,id:'valdia_wraith'});assert.ok(boss);assert.ok(settle('valdia_wraith',boss).ok);assert.ok(claimRegionalReward687(state,run,boot,'valdia_wraith',{createEquipment}).ok);assert.equal(claimRegionalReward687(state,run,boot,'valdia_wraith',{createEquipment}).reason,'claimed');
+ touch('door:valdia-inn');touch('valdia:innkeeper');assert.ok(historyRestAllowed690(state,run,boot));touch('exit:valdia-inn');assert.ok(touch('exit:valdia').transition);assert.equal(historyActive690(run),false);assert.deepEqual(run.position,{x:36,y:2});touch('gate:historic_road');assert.ok(enterHistory690(state,run,boot));assert.equal(run.world,world);assert.deepEqual(historyRecord690(run).claimed,['sword','remembrance','armor']);assert.deepEqual(source,original);
+});
+test('Build690: defense is voluntary, real gate receipts remove support, retry recalculates, reward stays GM-only',()=>{
+ const {source,state,boot,run}=fixture678(),original=structuredClone(source),opts={boot,statsFor:calculatedStats,mpFor:maxMp,id:'royal_marshal'};
+ const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ const settle=(id,t,hp=0,result='勝利')=>settleRegionalTrial686(state,run,t.ticket,{cityGuardianTicket681:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:id,hp}],party:state.monsters},result,{boot});
+ const fresh=defenseSupport690(run);assert.equal(fresh.count,5);assert.ok(Math.abs(fresh.hpRate-.60)<1e-8);assert.ok(Math.abs(fresh.attackRate-.70)<1e-8);assert.ok(Math.abs(fresh.defenseRate-.86)<1e-8);assert.equal(defenseBrief690(run).briefed,false);assert.equal(beginRegionalTrial686(state,run,opts),null);
+ assert.equal(touch('defense:royal_marshal').guardian681,'royal_marshal');assert.equal(defenseBrief690(run).briefed,true);assert.equal(regionalTrialRecord686(run,'royal_marshal').attempts,0);
+ assert.equal(beginRegionalTrial686(source,run,opts),null);const first=beginRegionalTrial686(state,run,opts);assert.ok(first);assert.equal(first.ticket.defenseSupport690.count,5);assert.ok(Object.isFrozen(first.ticket.defenseSupport690.allies));assert.ok(settle('royal_marshal',first,100,'撤退').ok);assert.equal(defenseBrief690(run).cleared,false);
+ assert.equal(claimRegionalReward687(state,run,boot,'royal_marshal',{createEquipment}).ok,false);
+ touch('gate:forest_road');const el=beginCityGuardian681(state,run,{boot,statsFor:calculatedStats,mpFor:maxMp});assert.ok(el);assert.ok(settleCityGuardian681(state,run,el.ticket,{cityGuardianTicket681:el.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:'elvard',hp:0}],party:state.monsters},'勝利',{boot}).ok);
+ for(const [route,id] of [['harbor_road','nerevas'],['mine_road','gradios'],['trade_road','velx'],['historic_road','alzeon']]){touch('gate:'+route);const t=beginRegionalTrial686(state,run,{...opts,id});assert.ok(t);assert.ok(settle(id,t).ok);}
+ assert.equal(defenseSupport690(run).count,0);assert.equal(defenseBrief690(run).lastSupport.count,5);
+ touch('defense:royal_marshal');const last=beginRegionalTrial686(state,run,opts);assert.ok(last);assert.equal(last.ticket.defenseSupport690.count,0);assert.ok(last.opponent.party[0].duel.stats.hp>first.opponent.party[0].duel.stats.hp);assert.ok(last.opponent.party[0].duel.stats.atk>first.opponent.party[0].duel.stats.atk);assert.ok(last.opponent.party[0].duel.stats.def>first.opponent.party[0].duel.stats.def);
+ assert.equal(settle('royal_marshal',last,1).ok,false);assert.ok(settle('royal_marshal',last).ok);assert.equal(defenseBrief690(run).cleared,true);
+ assert.equal(claimRegionalReward687(state,run,boot,'royal_marshal',{createEquipment,equipmentLimit:0}).reason,'full');assert.ok(claimRegionalReward687(state,run,boot,'royal_marshal',{createEquipment}).ok);assert.equal(claimRegionalReward687(state,run,boot,'royal_marshal',{createEquipment}).reason,'claimed');assert.equal(run.world,run.exterior);assert.ok(cityJournal680(run).complete.some(q=>q.id==='defense690'));assert.deepEqual(source,original);
+});
+test('Build690: knight dark counters, wraith light counters, royal formation requires three distinct actors',()=>{
+ const party=['a','b','c'].map(id=>({id,currentHp:1000})),mk=id=>{const e={cityGuardian681:id,id,hp:10000,maxHp:10000,currentMp:100,duel450:{skills:structuredClone(REGIONAL_TRIALS686[id].skills)}};return {e,b:{specialBattleType:'practice450',cityGuardianTicket681:{guardianId:id},enemies:[e],party,turn:1}};};
+ const a=mk('alzeon'),hit=(id,element,direct=true)=>regionalIncoming686(a.b,a.e,1000,{sourceId:id,element,damageClass:'physical',direct});
+ assert.equal(hit('a','dark'),500);assert.equal(hit('a','dark'),500);assert.equal(hit('b','dark',false),400);assert.equal(hit('b','dark'),1812);assert.ok(regionalBroken686(a.b,a.e));a.b.turn=3;assert.match(regionalChooseAction686(a.b,a.e),/dispel$/);
+ const x=mk('valdia_wraith'),strike=(id,element)=>regionalIncoming686(x.b,x.e,1000,{sourceId:id,element,damageClass:'magic'});
+ assert.equal(strike('a','light'),715);assert.equal(strike('b','light'),1820);assert.ok(regionalBroken686(x.b,x.e));
+ const y=mk('royal_marshal'),attack=(id,direct=true)=>regionalIncoming686(y.b,y.e,1000,{sourceId:id,element:'neutral',damageClass:'physical',direct});
+ assert.equal(attack('a'),500);assert.equal(attack('a'),500);assert.equal(attack('b'),500);assert.equal(attack('c',false),500);assert.equal(attack('c'),1400);assert.ok(regionalBroken686(y.b,y.e));assert.equal(regionalOffense686(y.b,y.e,true),.4);
+ for(const id of ['alzeon','valdia_wraith','royal_marshal'])for(const frame of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},frame),regionalFrameUrl686(id,frame));
 });

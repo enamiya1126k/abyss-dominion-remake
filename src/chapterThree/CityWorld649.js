@@ -131,7 +131,10 @@ export function createCityExterior649(){
  scenery(w,'fountain-basin','basin',34,30,3,2); // the front water rim (35,32) is the inspection point
  for(const [i,[x,y]] of [[32,1],[39,1],[1,34],[1,41],[70,34],[70,41],[32,70],[39,70],[70,63],[70,67]].entries())scenery(w,'gatepost:'+i,'gatepost',x,y,1,1);
  for(const o of w.objects)if(w.tiles[o.y]?.[o.x]!==0)throw Error('Scenery blocks '+o.id);
- w.start={x:36,y:37};addResidents659(w,CITY_RESIDENTS659.outdoor);for(const d of discoveries666)addDiscovery666(w,d);return w;
+ w.start={x:36,y:37};addResidents659(w,CITY_RESIDENTS659.outdoor);for(const d of discoveries666)addDiscovery666(w,d);
+ const defenseSlot=[[37,40],[37,39],[36,40],[38,39],[34,39],[34,38]].map(([x,y])=>({x,y})).find(p=>w.tiles[p.y]?.[p.x]===0&&!same(w.start,p)&&!w.objects.some(o=>o.x===p.x&&Math.abs(o.y-p.y)<=1));
+ if(!defenseSlot)throw Error('No available defense commander tile');
+ object(w,{id:'defense:royal_marshal',type:'npc',district:'plaza',label:'アウレシア防衛隊長',text:'国王軍が進軍している。準備が整ったら、防衛戦の指揮を執ってほしい。',...defenseSlot,kind:'human',species659:'human',role659:'guard',look659:3});return w;
 }
 const interiors650={
  church:{size:[23,21],floor:'stone',fixtures:[[9,2,5,2,'altar'],[3,7,6,1,'pew'],[14,7,6,1,'pew'],[3,10,6,1,'pew'],[14,10,6,1,'pew'],[3,13,6,1,'pew'],[14,13,6,1,'pew']],npc:[11,6],props:[[11,4],[17,4]],carpet:[10,5,3,14]},
@@ -344,6 +347,10 @@ export function cityInteract649(run,requested){
  if(requested?.type==='fixture')return cityFixtureInteract677(run,requested);
  const o=run.world.objects.find(o=>o.id===requested?.id);
  if(!o||!same(run.position,o))return {ok:false};
+ if(o.id==='defense:royal_marshal'&&run.world===run.exterior&&!run.interiorId){
+  run.defenseBriefed690=true;const p=defenseBrief690(run);
+  return {ok:true,title:o.label,text:p.cleared?'防衛成功。探索と模擬再戦は引き続き自由だ。':'国王軍が迫っている。開戦は自分で選べる。温存した守護者 '+p.count+'/5体が各方面を守ってくれる。',guardian681:'royal_marshal',required679:false,art677:'banner'};
+ }
  if(o.type==='door'){
   if(run.interiorId)return {ok:false};
   run.returnPoint={x:o.x,y:o.y+1};run.interiorId=o.district;run.world=createCityInterior649(o.district,{archiveOpen:run.archiveOpen,prayerOpen665:['opened','complete'].includes(run.history665)});run.room=1;run.position={...run.world.start};
@@ -448,7 +455,7 @@ export function cityJournal680(run){
  const mine=mineJournal688(run);if(mine){active.push(...mine.active);complete.push(...mine.complete);}
  const trade=tradeJournal689(run);if(trade){active.push(...trade.active);complete.push(...trade.complete);}
  const historyRegion=historyJournal690(run);if(historyRegion){active.push(...historyRegion.active);complete.push(...historyRegion.complete);}
- const defense=defenseBrief690(run);if(defense.briefed){(defense.cleared?complete:active).push({id:'defense690',title:'アウレシア防衛戦',next:defense.cleared?'防衛成功・探索は継続可能':'中央広場の防衛隊長へ／守護者援軍 '+defense.count+'/5（任意）',art:'banner'});}
+ const defense=defenseBrief690(run);if(defense.briefed||defense.cleared){(defense.cleared?complete:active).push({id:'defense690',title:'アウレシア防衛戦',next:defense.cleared?'防衛成功・探索は継続可能':'中央広場の防衛隊長へ／守護者援軍 '+defense.count+'/5（任意）',art:'banner'});}
  return {road,active,complete,discoveries,forest,harbor,mine,trade,historyRegion,defense,found:found.length,total:allDiscoveries666.length,tokens:tokenCount666(run),tokenHint:tokenCount666(run)===3&&!foundDiscovery666(run,'garden_cache')?(run.cacheRevealed666?'南庭園の石箱を調べる':'石工オットに話す'):'',inspected:run.fixture677?.inspected?.length??0,visited:run.visited.length,entered:run.entered.length,bread:h.bread??0};
 }
 // Build682: navigation derived exclusively from the existing quest flags.
@@ -469,6 +476,7 @@ export function cityQuestDestinations682(run){
  if(!regionalTrialRecord686(run,'gradios').cleared)main('南門・グラディオス','gate:mine_road');
  if(!regionalTrialRecord686(run,'velx').cleared)main('旧街道口・ヴェルクス','gate:trade_road');
  if(!regionalTrialRecord686(run,'alzeon').cleared)main('北門・アルゼオン','gate:historic_road');
+ if(!defenseBrief690(run).cleared)side('defense690','任意・アウレシア防衛戦','defense:royal_marshal');
  const guide=()=>side('story','任意・旅人案内所／ミレイ','npc:inside:north_avenue','north_avenue');
  if(h.prologue!=='started'&&h.prologue!=='complete')guide();
  else if(road.rumors<5)side('story','任意・酒場／街道情報 '+road.rumors+'/5','npc:inside:tavern','tavern');

@@ -174,7 +174,7 @@ export function defenseSupport690(run){
 }
 export function defenseBrief690(run){
  const plan=defenseSupport690(run),record=regionalTrialRecord686(run,'royal_marshal');
- return {briefed:run?.defenseBriefed690===true,cleared:record.cleared,attempts:record.attempts,...plan};
+ return {briefed:run?.defenseBriefed690===true,cleared:record.cleared,attempts:record.attempts,...plan,lastSupport:read(run,'royal_marshal')?.lastSupport690??null};
 }
 export function regionalTrialStatus686(s,r,b,id){
  const receipt=regionalTrialRecord686(r,id);return {...receipt,status:!allowed(s,r,b,id)?'locked':receipt.pending?'fighting':receipt.cleared?'cleared':'ready'};
@@ -207,7 +207,7 @@ export function settleRegionalTrial686(s,r,ticket,battle,result,{boot}={}){
  const id=ticket?.guardianId,l=read(r,id),none={ok:false,won:false,cleared:l?.cleared===true};
  if(!allowed(s,r,boot,id)||!ticket||l?.pending!==ticket||battle?.cityGuardianTicket681!==ticket||battle.specialBattleType!=='practice450'||battle.resultSettled!==true||!['勝利','敗北','撤退','引き分け'].includes(result)||battle.enemies?.length!==1||battle.enemies[0]?.cityGuardian681!==id)return none;
  if(result==='勝利'&&(!Number.isFinite(battle.enemies[0].hp)||battle.enemies[0].hp>0||!battle.party?.some(m=>s.monsters.includes(m)&&s.party.includes(m.id)&&m.currentHp>0)))return none;
- l.pending=null;l.attempts++;l.last=result;const first=result==='勝利'&&!l.cleared;if(result==='勝利')l.cleared=true;return {ok:true,won:result==='勝利',first,cleared:l.cleared,attempts:l.attempts};
+ l.pending=null;l.attempts++;l.last=result;if(id==='royal_marshal')l.lastSupport690=ticket.defenseSupport690;const first=result==='勝利'&&!l.cleared;if(result==='勝利')l.cleared=true;return {ok:true,won:result==='勝利',first,cleared:l.cleared,attempts:l.attempts};
 }
 export const VALGROW_REWARD686=freeze({name:'古森の獣牙首飾り',visualAsset:'assets/chapter-three/guardians686/valgrow-amulet.svg',stats:{hp:85,atk:40,spd:12},affixes:[{id:'hpPct',value:18,quality:'legendary',locked:false},{id:'windDamage',value:20,quality:'legendary',locked:false},{id:'critRate',value:9,quality:'legendary',locked:false},{id:'regen',value:6,quality:'legendary',locked:false}]});
 export const THALASS_REWARD687=freeze({name:'深海の真珠環',visualAsset:'assets/chapter-three/riveria687/pearl.svg',stats:{mp:75,matk:45,spd:12},affixes:[{id:'thunderDamage',value:20,quality:'legendary',locked:false},{id:'critDamage',value:35,quality:'legendary',locked:false},{id:'bossDamage',value:18,quality:'legendary',locked:false},{id:'mpCostReduction',value:12,quality:'legendary',locked:false}]});
