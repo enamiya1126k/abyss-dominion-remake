@@ -6,6 +6,7 @@ export {cityFixtureCells677,cityFixtureTarget677,cityFixtureJournal677,CITY_FIXT
 import {cityHospitalityOffer678,cityHospitalityNpc678,cityHospitalityJournal678,CITY_RUMORS678} from './CityHospitality678.js?v=3.1.349-build678';
 
 import {ELVARD681,cityGuardianRecord681} from './CityGuardian681.js';
+import {REGIONAL_TRIALS686,regionalTrialRecord686} from './RegionalTrials686.js';
 import {FOREST_REGION684,FILNEA_DISCOVERIES685,forestRegionActive684,forestInteract684,enterForest684,forestRegionRecord684,forestDistrict685,forestMapContext685,forestQuestDestinations685,forestJournal685,claimForestReward685,forestRestAllowed685} from './CityRegion684.js';
 export {enterForest684,forestRegionActive684,forestRegionRecord684,forestMapContext685,claimForestReward685,forestRestAllowed685,FILNEA_DISCOVERIES685};
 
@@ -389,6 +390,7 @@ export function cityInteract649(run,requested){
    const record=cityGuardianRecord681(run);
    return {ok:true,title:o.label,text:record.cleared?'森護神の試練はクリア済み。フィルネアへの通行とGM再戦が可能。':'森護神の試練に挑戦できる。序章の攻略は不要。',art677:'ledger',required679:false,guardian681:true};
   }
+  if(route.id==='harbor_road'){const record=regionalTrialRecord686(run,'nerevas');return {ok:true,title:o.label,text:record.cleared?'蒼海竜の試練はクリア済み。港湾都市は開発中。':'蒼海竜の試練に挑戦できる。西門・序章の攻略は不要。',art677:'ledger',required679:false,guardian681:'nerevas'};}
   return {ok:true,title:o.label,text:o.text+'。\n戦闘の特徴：'+route.guardian.role+'。\n'+(first?'【守護者情報登録】冒険手帳で確認できる。':'この守護者の情報は冒険手帳に記録済み。')+'\n守護者との戦闘・街道の先は現在開発中。',art677:'ledger',required679:first};
  }
  return {ok:false};
@@ -403,10 +405,11 @@ export function cityRoadPreparation680(run){
  const forestRecord=cityGuardianRecord681(run);
  const routes=CITY_ROUTES648.map(v=>{
   const [gate,city,rumor]=routeLabels680[v.id];
-  return {id:v.id,gate,city,guardian:v.guardian.name,known:heard.has(rumor),briefed:briefed.has(v.id),role:briefed.has(v.id)?v.guardian.role:null,trial:briefed.has(v.id)?v.guardian.trial:null,trialStatus:v.id===ELVARD681.route?(forestRecord.cleared?'cleared':'ready'):'development',portrait:v.id===ELVARD681.route?ELVARD681.asset:null};
+  return {id:v.id,gate,city,guardian:v.guardian.name,known:heard.has(rumor),briefed:briefed.has(v.id),role:briefed.has(v.id)?v.guardian.role:null,trial:briefed.has(v.id)?v.guardian.trial:null,trialStatus:v.id===ELVARD681.route?(forestRecord.cleared?'cleared':'ready'):v.id==='harbor_road'?(regionalTrialRecord686(run,'nerevas').cleared?'cleared':'ready'):'development',portrait:v.id===ELVARD681.route?ELVARD681.asset:v.id==='harbor_road'?REGIONAL_TRIALS686.nerevas.asset:null};
  });
  const count=routes.filter(v=>v.briefed).length;
- const next=!forestRecord.cleared?'西門で森護神エルヴァードに挑戦（序章は任意）':forestRegionActive684(run)?'フィルネアを自由に探索／アウレシアへは東の出口から帰還':'西門から森林都市フィルネアへ（任意）／他の試練は開発中';
+ const seaRecord=regionalTrialRecord686(run,'nerevas');
+ const next=forestRegionActive684(run)?'フィルネアを自由に探索／アウレシアへは東の出口から帰還':!forestRecord.cleared&&!seaRecord.cleared?'西門・東門の試練に自由挑戦（序章は任意）':!forestRecord.cleared?'西門・森護神エルヴァードに挑戦':!seaRecord.cleared?'東門・蒼海竜ネレヴァスに挑戦／西側探索は任意':'西側探索・守護者再戦は自由／他の試練は開発中';
  const storyNext=h.prologue!=='started'&&h.prologue!=='complete'?'旅人案内所のミレイに話す':rumors<5?'酒場で未確認の街道情報を集める':!ready?'旅人案内所に戻り情報を報告する':'旅立ちの記録・完了';
  return {ready,rumors,count,next,storyNext,routes,phase:ready?'preparation':h.prologue==='started'?'started':'unseen'};
 }
@@ -436,6 +439,7 @@ export function cityQuestDestinations682(run){
  const side=(id,title,target,room=null)=>add(id,'side',title,target,room);
  // One real challenge is currently implemented. Story information is optional.
  if(!cityGuardianRecord681(run).cleared)main('西門・エルヴァード','gate:forest_road');
+ if(!regionalTrialRecord686(run,'nerevas').cleared)main('東門・ネレヴァス','gate:harbor_road');
  const guide=()=>side('story','任意・旅人案内所／ミレイ','npc:inside:north_avenue','north_avenue');
  if(h.prologue!=='started'&&h.prologue!=='complete')guide();
  else if(road.rumors<5)side('story','任意・酒場／街道情報 '+road.rumors+'/5','npc:inside:tavern','tavern');
