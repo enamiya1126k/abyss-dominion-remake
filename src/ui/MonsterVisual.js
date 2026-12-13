@@ -1,4 +1,4 @@
-import {ELVARD_FRAMES681,elvardFrameUrl681} from '../chapterThree/ElvardCombat681.js';
+import {ELVARD_FRAMES681,ELVARD_IDLE683,elvardFrameUrl681} from '../chapterThree/ElvardCombat681.js';
 import {endgameSpriteBounds399,ENDGAME_SPRITE_VERSION399} from './EndgameSprite399.js?v=3.1.79-build399';
 import {chapterTwoSprite383,chapterTwoAtlasHtml383,setChapterTwoAtlasFrame383} from './ChapterTwoSprite383.js?v=3.1.82-build402';
 import{RAID_VAJRA_SPRITE}from"../core/RaidPresentation.js?v=3.1.48-build368";
@@ -64,8 +64,8 @@ export function monsterVisual(subject,fallbackEmoji="👹",{frame="idle",classNa
   const classes=["monster-visual",url?"has-pixel-sprite":"emoji-only",className,enlarged?"party-floor-boss-art":"",endgame?"has-endgame-sprite399":""].filter(Boolean).join(" ");
   const art=content=>enlarged?`<span class="party-monster-art-layer">${content}</span>`:content;
   if(subject?.cityGuardian681==="elvard"){
-   const pose=ELVARD_FRAMES681.includes(frame)?frame:subject.elvardBroken681?"break":"idle1",src=elvardFrameUrl681(pose);
-   return `<span class="${classes} has-custom-sprite" data-monster-species="elvard"><img src="${src}" alt="" draggable="false" data-monster-custom data-monster-sprite data-elvard-sprite681 data-elvard-idle681="${subject.elvardBroken681?"break":"idle1"}" data-frame="${pose}" data-animation-state="static" onerror="this.dataset.spriteFailed=\'1\';this.hidden=true;this.nextElementSibling.hidden=false"><span class="monster-visual-fallback" hidden>${escapeHtml(fallbackEmoji)}</span></span>`;
+   const animated=frame==="idle"&&!subject.elvardBroken681,pose=ELVARD_FRAMES681.includes(frame)?frame:subject.elvardBroken681?"break":ELVARD_IDLE683[idleStep],src=elvardFrameUrl681(pose);
+   return `<span class="${classes} has-custom-sprite" data-monster-species="elvard"><img src="${src}" alt="" draggable="false" data-monster-custom data-monster-sprite data-elvard-sprite681 data-elvard-idle681="${subject.elvardBroken681?"break":"idle1"}" data-frame="${pose}" data-animation-state="${animated?"idle":"static"}" onerror="this.dataset.spriteFailed=\'1\';this.hidden=true;this.nextElementSibling.hidden=false"><span class="monster-visual-fallback" hidden>${escapeHtml(fallbackEmoji)}</span></span>`;
   }
   const fallback=`<span class="monster-visual-fallback"${url?" hidden":""}>${escapeHtml(fallbackEmoji)}</span>`;
   if(!url)return`<span class="${classes}" data-monster-species="${escapeHtml(visualId)}">${art(fallback)}</span>`;
@@ -85,8 +85,8 @@ export function setMonsterVisualFrame(root,frame="idle"){
   images.push(...(root.querySelectorAll?.("[data-monster-sprite]")??[]));
   for(const image of images){
     if(image.dataset.elvardSprite681!==undefined){
-     const pose=ELVARD_FRAMES681.includes(frame)?frame:(image.dataset.elvardIdle681??"idle1");
-     image.hidden=false;if(image.nextElementSibling)image.nextElementSibling.hidden=true;delete image.dataset.spriteFailed;image.dataset.frame=pose;image.dataset.animationState="static";image.src=elvardFrameUrl681(pose);continue;
+     const animated=frame==="idle"&&image.dataset.elvardIdle681!=="break",pose=ELVARD_FRAMES681.includes(frame)?frame:animated?ELVARD_IDLE683[idleStep]:(image.dataset.elvardIdle681??"idle1");
+     image.hidden=false;if(image.nextElementSibling)image.nextElementSibling.hidden=true;delete image.dataset.spriteFailed;image.dataset.frame=pose;image.dataset.animationState=animated?"idle":"static";if(!image.src.endsWith(elvardFrameUrl681(pose)))image.src=elvardFrameUrl681(pose);continue;
     }
     if(image.dataset.monsterAtlas){setChapterTwoAtlasFrame383(image,normalizedFrame,requestedFrame==="idle"?"idle":"static");continue;}
     const base=image.dataset.spriteBase??image.dataset.customSpriteBase;
@@ -111,6 +111,7 @@ if(typeof window!=="undefined"&&typeof document!=="undefined"){
       if(!image.isConnected||image.dataset.spriteFailed==="1"||(!image.dataset.monsterAtlas&&image.offsetParent===null))continue;
       const rect=image.getBoundingClientRect();
       if(rect.bottom<0||rect.top>window.innerHeight||rect.right<0||rect.left>window.innerWidth)continue;
+      if(image.dataset.elvardSprite681!==undefined){const pose=ELVARD_IDLE683[idleStep];if(image.dataset.frame!==pose){image.dataset.frame=pose;image.src=elvardFrameUrl681(pose);}continue;}
       if(image.dataset.monsterAtlas){setChapterTwoAtlasFrame383(image,frame,"idle");continue;}
       const base=image.dataset.spriteBase??image.dataset.customSpriteBase;
       if(!base||image.dataset.frame===frame)continue;

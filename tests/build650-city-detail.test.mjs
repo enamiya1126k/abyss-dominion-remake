@@ -1,4 +1,4 @@
-import {ELVARD_FRAMES681,elvardFrameUrl681,elvardIncoming681,elvardBroken681,elvardPhase681,elvardRegen681,elvardChooseAction681,elvardCommitAction681,elvardSubtitle681} from '../src/chapterThree/ElvardCombat681.js';
+import {ELVARD_FRAMES681,ELVARD_NATIVE_FRAMES683,ELVARD_IDLE683,elvardOffense683,elvardFrameUrl681,elvardIncoming681,elvardBroken681,elvardPhase681,elvardRegen681,elvardChooseAction681,elvardCommitAction681,elvardSubtitle681} from '../src/chapterThree/ElvardCombat681.js';
 import {monsterSpriteUrl} from '../src/ui/MonsterVisual.js';
 import {ELVARD681,cityGuardianRecord681,cityGuardianStatus681,cityGuardianPreview681,beginCityGuardian681,cancelCityGuardian681,settleCityGuardian681} from '../src/chapterThree/CityGuardian681.js';
 import {duelReady450,makeDuelEnemy450} from '../src/practice/PracticeSnapshot450.js';
@@ -675,13 +675,13 @@ test('Build678: the five-road prologue uses explicit free rumor records and neve
  enter('north_avenue');apply('north_avenue','story-finish');assert.equal(run.hospitality678.prologue,'complete');assert.equal(cityHospitalityQuote678(state,run,boot,'north_avenue','story-finish').ok,false);
  assert.match(cityHospitalityJournal678(run),/街道の情報：5\/5/);
  const e=run.world.objects.find(o=>o.type==='exit');cityRememberPosition649(run,e);assert.ok(cityInteract649(run,e).transition);
- for(const gate of run.world.objects.filter(o=>o.type==='gate')){cityRememberPosition649(run,gate);const result=cityInteract649(run,gate);assert.match(result.text,/開発中/);assert.equal(result.transition,undefined);}
+ for(const gate of run.world.objects.filter(o=>o.type==='gate')){cityRememberPosition649(run,gate);const result=cityInteract649(run,gate);if(gate.id==='gate:forest_road')assert.ok(result.guardian681);else assert.match(result.text,/開発中/);assert.equal(result.transition,undefined);}
  assert.deepEqual(state,original);assert.deepEqual(source,original);
 });
 
 test('Build680: journal shows actual quest state, next steps and discovered items without mutating the run',()=>{
  const run=createCityRun649(),snapshot=JSON.stringify(run),j=cityJournal680(run);
- assert.equal(j.active.length,0);assert.equal(j.complete.length,0);assert.equal(j.found,0);assert.equal(j.road.rumors,0);assert.match(j.road.next,/案内所/);assert.equal(JSON.stringify(run),snapshot);
+ assert.equal(j.active.length,0);assert.equal(j.complete.length,0);assert.equal(j.found,0);assert.equal(j.road.rumors,0);assert.match(j.road.storyNext,/案内所/);assert.match(j.road.next,/西門/);assert.equal(JSON.stringify(run),snapshot);
  const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
  touch('prop:park:root');assert.match(cityJournal680(run).active.find(q=>q.id==='necklace').next,/西住宅街/);
  touch('npc:residence_w');assert.equal(cityJournal680(run).complete.find(q=>q.id==='necklace').title,'落とし物の首飾り');
@@ -693,36 +693,32 @@ test('Build680: journal shows actual quest state, next steps and discovered item
  assert.ok(!cityJournal680(run).active.some(q=>q.id==='archive-copy'));
  assert.equal(cityJournal680(createCityRun649()).complete.length,0);
 });
-test('Build680: road briefings require complete prologue and all five records, never unlock or grant rewards',()=>{
+test('Build683: freely record gate information before or after optional story; no fabricated victory or reward',()=>{
  const {source,state,boot,run,enter}=fixture678(),original=structuredClone(source);
  const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
- const first=touch('gate:forest_road');assert.match(first.text,/案内所/);assert.equal(run.routeBriefings680,undefined);
+ const first=touch('gate:forest_road');assert.ok(first.guardian681);assert.equal(run.routeBriefings680[0],'forest_road');assert.equal(run.hospitality678,undefined);
  enter('north_avenue');let q=cityHospitalityQuote678(state,run,boot,'north_avenue','story-start');assert.ok(cityHospitalityApply678(state,run,boot,'north_avenue','story-start',q.signature).ok);
- assert.match(cityRoadPreparation680(run).next,/酒場/);enter('tavern');
+ assert.match(cityRoadPreparation680(run).storyNext,/酒場/);enter('tavern');
  for(const v of CITY_RUMORS678){q=cityHospitalityQuote678(state,run,boot,'tavern','rumor:'+v.id);assert.ok(cityHospitalityApply678(state,run,boot,'tavern','rumor:'+v.id,q.signature).ok);}
- assert.match(cityRoadPreparation680(run).next,/案内所/);enter('north_avenue');q=cityHospitalityQuote678(state,run,boot,'north_avenue','story-finish');assert.ok(cityHospitalityApply678(state,run,boot,'north_avenue','story-finish',q.signature).ok);assert.ok(cityRoadPreparation680(run).ready);
+ assert.match(cityRoadPreparation680(run).storyNext,/案内所/);enter('north_avenue');q=cityHospitalityQuote678(state,run,boot,'north_avenue','story-finish');assert.ok(cityHospitalityApply678(state,run,boot,'north_avenue','story-finish',q.signature).ok);assert.ok(cityRoadPreparation680(run).ready);
  touch('exit:north_avenue');const gates=run.world.objects.filter(v=>v.type==='gate');
- for(const g of gates){const x=touch(g.id);assert.ok(x.required679);assert.match(x.text,/守護者情報登録/);assert.equal(x.transition,undefined);assert.equal(x.reward677,undefined);assert.equal(touch(g.id).required679,false);}
+ for(const g of gates){const x=touch(g.id);if(g.id==='gate:forest_road'){assert.ok(x.guardian681);assert.equal(x.required679,false);}else{assert.ok(x.required679);assert.match(x.text,/守護者情報登録/);}assert.equal(x.transition,undefined);assert.equal(x.reward677,undefined);assert.equal(touch(g.id).required679,false);}
  const j=cityJournal680(run);assert.equal(j.road.count,5);assert.ok(j.road.routes.every(v=>v.briefed&&v.role&&v.trial));assert.equal(run.defeated.length,0);assert.equal(run.interiorId,null);assert.deepEqual(state,original);assert.deepEqual(source,original);assert.equal(cityRoadPreparation680(createCityRun649()).count,0);
 });
 
-test('Build681: forest guardian requires authenticated cloned state, completed prologue and real gate contact',()=>{
+test('Build683: forest guardian requires authenticated cloned state and real gate contact, not story completion',()=>{
  const {source,state,boot,run,enter}=fixture678(),original=structuredClone(source);
  const options={boot,statsFor:calculatedStats,mpFor:maxMp};
  const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
- touch('gate:forest_road');assert.equal(cityGuardianStatus681(state,run,boot).status,'locked');assert.equal(beginCityGuardian681(state,run,options),null);
- const apply=(room,id)=>{const q=cityHospitalityQuote678(state,run,boot,room,id);assert.ok(q.ok,q.message);assert.ok(cityHospitalityApply678(state,run,boot,room,id,q.signature).ok);};
- enter('north_avenue');apply('north_avenue','story-start');enter('tavern');for(const rumor of CITY_RUMORS678)apply('tavern','rumor:'+rumor.id);
- enter('north_avenue');apply('north_avenue','story-finish');touch('exit:north_avenue');
- assert.equal(beginCityGuardian681(state,run,options),null);
- const intro=touch('gate:forest_road');assert.ok(intro.required679);assert.equal(intro.guardian681,false);assert.ok(touch('gate:forest_road').guardian681);
+ assert.equal(cityGuardianStatus681(state,run,boot).status,'locked');assert.equal(beginCityGuardian681(state,run,options),null);
+ const intro=touch('gate:forest_road');assert.equal(intro.required679,false);assert.equal(intro.guardian681,true);assert.equal(run.hospitality678,undefined);
  assert.equal(cityGuardianStatus681(state,run,boot).status,'ready');
  for(const [s,b] of [[source,boot],[state,{...boot,preview634:false}],[state,{...boot,city649:false}],[{...state,monsters:source.monsters},boot],[{...state,party:source.party},boot],[{...state,player:source.player},boot],[{...state,inventory:source.inventory},boot]])assert.equal(beginCityGuardian681(s,run,{...options,boot:b}),null);
- const preview=cityGuardianPreview681(state,run,options);assert.ok(duelReady450(preview.party));assert.equal(preview.party[0].customVisualAsset,ELVARD681.asset);assert.equal(cityGuardianRecord681(run).attempts,0);
+ const preview=cityGuardianPreview681(state,run,options);assert.ok(duelReady450(preview.party));assert.equal(preview.party[0].customVisualAsset,ELVARD681.asset);assert.equal(preview.party[0].duel.stats.hp,Math.floor(state.party.map(id=>calculatedStats(state.monsters.find(m=>m.id===id)).hp).reduce((x,y)=>x+y,0)*7.5));assert.equal(cityGuardianRecord681(run).attempts,0);
  const first=beginCityGuardian681(state,run,options);assert.ok(first);assert.equal(beginCityGuardian681(state,run,options),null);
  const enemy=makeDuelEnemy450(first.opponent.party[0],0,{species:{role:'tank',race:'construct',emoji:'?'},circle:null});enemy.cityGuardian681=ELVARD681.id;enemy.floorBossPassive={...ELVARD681.passive};
  assert.ok(enemy.uncapturable&&enemy.noItemDrops);enemy.duel450.skills=structuredClone(ELVARD681.skills);registerDuelSkills450(enemy);
- const garden=duelActionInfo450('practice450:'+enemy.id+':elvard681-garden');assert.equal(garden.pattern,'all');assert.equal(garden.status.id,'poison');assert.equal(garden.status.chance,.65);assert.equal(ELVARD681.passive.name,'樹冠の守り');assert.equal(ELVARD681.skills.length,5);
+ const garden=duelActionInfo450('practice450:'+enemy.id+':elvard681-garden');assert.equal(garden.pattern,'all');assert.equal(garden.status.id,'poison');assert.equal(garden.status.chance,.80);assert.equal(ELVARD681.passive.name,'樹冠の守り');assert.equal(ELVARD681.skills.length,5);
  const battle={specialBattleType:'practice450',cityGuardianTicket681:first.ticket,resultSettled:true,enemies:[enemy],party:state.monsters};
  assert.equal(settleCityGuardian681(state,run,first.ticket,battle,'勝利',{boot}).ok,false);
  assert.equal(settleCityGuardian681(state,run,{},battle,'撤退',{boot}).ok,false);
@@ -736,7 +732,7 @@ test('Build681: forest guardian requires authenticated cloned state, completed p
 });
 
 test('Build681: eight generated frames resolve through native visuals; ordinary sprites unchanged',()=>{
- assert.equal(ELVARD_FRAMES681.length,8);assert.equal(new Set(ELVARD_FRAMES681).size,8);
+ assert.equal(ELVARD_NATIVE_FRAMES683.length,8);assert.equal(ELVARD_FRAMES681.length,12);assert.equal(new Set(ELVARD_FRAMES681).size,12);assert.deepEqual(ELVARD_IDLE683,['idle1','idle2','idle3','idle2']);
  for(const frame of ELVARD_FRAMES681){assert.equal(monsterSpriteUrl({speciesId:'slime',cityGuardian681:'elvard'},frame),elvardFrameUrl681(frame));}
  assert.equal(monsterSpriteUrl({speciesId:'slime',cityGuardian681:'elvard',elvardBroken681:true},'idle'),elvardFrameUrl681('break'));
  assert.match(monsterSpriteUrl('slime','attack'),/001_slime\/attack\.png/);
@@ -745,36 +741,35 @@ test('Build681: fire marks are once per source per round; third mark breaks defe
  const e={id:'elvard',cityGuardian681:'elvard',hp:10000,maxHp:10000,currentMp:100,duel450:{skills:structuredClone(ELVARD681.skills)}};
  const party=['a','b','c'].map(id=>({id,currentHp:100})),b={specialBattleType:'practice450',cityGuardianTicket681:{guardianId:'elvard'},enemies:[e],party,turn:1},log=[];
  const hit=(sourceId,element='fire')=>elvardIncoming681(b,e,100,{sourceId,element,log:t=>log.push(t)});
- assert.equal(hit('a','earth'),55);assert.equal(hit('a'),66);assert.equal(hit('a'),66);assert.equal(e.elvardCombat681.char,1);
- assert.equal(hit('b'),66);assert.equal(e.elvardCombat681.char,2);
- assert.equal(hit('c'),156);assert.ok(elvardBroken681(b,e));assert.equal(hit('a','earth'),130);assert.equal(elvardRegen681(b,e,4),0);assert.match(elvardSubtitle681(b,e),/再生停止/);assert.ok(log.some(t=>t.includes('ブレイク')));
- b.turn=2;assert.ok(elvardBroken681(b,e));b.turn=3;assert.equal(elvardBroken681(b,e),false);assert.equal(elvardRegen681(b,e,4),.11);assert.equal(hit('a','earth'),55);
+ assert.equal(hit('a','earth'),40);assert.equal(hit('a'),54);assert.equal(hit('a'),54);assert.equal(e.elvardCombat681.char,1);
+ assert.equal(hit('b'),54);assert.equal(e.elvardCombat681.char,2);
+ assert.equal(hit('c'),216);assert.ok(elvardBroken681(b,e));assert.equal(hit('a','earth'),160);assert.equal(elvardIncoming681(b,e,1000000,{sourceId:'a',element:'earth'}),3000);assert.equal(elvardRegen681(b,e,4),0);assert.match(elvardSubtitle681(b,e),/再生停止/);assert.ok(log.some(t=>t.includes('ブレイク')));
+ b.turn=2;assert.ok(elvardBroken681(b,e));b.turn=3;assert.equal(elvardBroken681(b,e),false);assert.equal(elvardRegen681(b,e,4),.12);assert.equal(hit('a','earth'),40);assert.equal(elvardIncoming681(b,e,1000000,{sourceId:'a',element:'earth'}),1200);assert.equal(elvardOffense683(b,e,true),.35);
  e.hp=5900;assert.equal(elvardPhase681(b,e),2);assert.match(elvardChooseAction681(b,e),/judgment$/);assert.equal(elvardCommitAction681(b,e,ELVARD681.skills.find(s=>s.id.endsWith('judgment'))),'special');
- b.turn=4;assert.match(elvardChooseAction681(b,e),/renew$/);assert.equal(elvardCommitAction681(b,e,ELVARD681.skills.find(s=>s.id.endsWith('renew'))),'cast');assert.ok(hit('a','earth')>55);
- b.turn=6;e.hp=2400;assert.equal(elvardPhase681(b,e),3);assert.match(elvardChooseAction681(b,e),/rebirth$/);assert.equal(elvardRegen681(b,e,3),.04);assert.equal(hit('a','earth'),80);
+ b.turn=4;assert.match(elvardChooseAction681(b,e),/renew$/);assert.equal(elvardCommitAction681(b,e,ELVARD681.skills.find(s=>s.id.endsWith('renew'))),'cast');assert.ok(hit('a','earth')>40);
+ b.turn=6;e.hp=2400;assert.equal(elvardPhase681(b,e),3);assert.match(elvardChooseAction681(b,e),/rebirth$/);assert.equal(elvardRegen681(b,e,3),.04);assert.equal(hit('a','earth'),65);assert.equal(elvardOffense683(b,e,false),1.4);assert.ok(Math.abs(elvardOffense683(b,e,true)-.49)<1e-9);
  e.hp=9000;assert.equal(elvardPhase681(b,e),3,'phase never rolls back after healing');
- const live={...b,cityGuardianTicket681:null};assert.equal(elvardIncoming681(live,e,100,{sourceId:'a',element:'fire'}),100);assert.equal(elvardChooseAction681(live,e),null);assert.equal(elvardRegen681(live,e,4),0);
+ const live={...b,cityGuardianTicket681:null};assert.equal(elvardIncoming681(live,e,100,{sourceId:'a',element:'fire'}),100);assert.equal(elvardChooseAction681(live,e),null);assert.equal(elvardRegen681(live,e,4),0);assert.equal(elvardOffense683(live,e,true),0);assert.equal(elvardOffense683(live,e,false),1);
 });
 
-test('Build682: main marker follows actual prologue and room boundaries, and never mutates quest flags',()=>{
+test('Build683: main guardian marker and optional story marker independently follow room boundaries',()=>{
  const {source,state,boot,run,enter}=fixture678(),original=structuredClone(source);
  const main=options=>cityQuestMarkers682(run,options).find(m=>m.kind==='main');
+ const story=options=>cityQuestMarkers682(run,options).find(m=>m.quests.includes('story'));
  const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
  const apply=(room,id)=>{const q=cityHospitalityQuote678(state,run,boot,room,id);assert.ok(q.ok,q.message);assert.ok(cityHospitalityApply678(state,run,boot,room,id,q.signature).ok);};
- assert.equal(main().objectId,'door:north_avenue');assert.equal(main().x,41);assert.equal(main().y,22);assert.equal(cityQuestMarkers682(run).length,1);
- const before=JSON.stringify(run);const map=cityMapMarkup649(run);assert.match(map,/data-city-facility682="north_avenue"/);assert.match(map,/data-city-map-marker682="main"/);assert.match(map,/案内所/);assert.equal(JSON.stringify(run),before);
- enter('north_avenue');assert.equal(main().objectId,'npc:inside:north_avenue');assert.equal(main({overview:true}).objectId,'door:north_avenue');
- apply('north_avenue','story-start');assert.equal(main().objectId,'exit:north_avenue');assert.equal(main({overview:true}).objectId,'door:tavern');assert.equal(main().viaExit,true);
- touch('exit:north_avenue');assert.equal(main().objectId,'door:tavern');enter('tavern');assert.equal(main().objectId,'npc:inside:tavern');
+ assert.equal(main().objectId,'gate:forest_road');assert.equal(story().objectId,'door:north_avenue');assert.equal(story().kind,'side');
+ const before=JSON.stringify(run);const map=cityMapMarkup649(run);assert.match(map,/data-city-facility682="north_avenue"/);assert.match(map,/data-city-map-marker682="main"/);assert.match(map,/data-city-map-marker682="side"/);assert.equal(JSON.stringify(run),before);
+ enter('north_avenue');assert.equal(main().objectId,'exit:north_avenue');assert.equal(story().objectId,'npc:inside:north_avenue');
+ apply('north_avenue','story-start');assert.equal(story({overview:true}).objectId,'door:tavern');
+ touch('exit:north_avenue');assert.equal(main().objectId,'gate:forest_road');assert.equal(story().objectId,'door:tavern');enter('tavern');assert.equal(story().objectId,'npc:inside:tavern');
  for(const rumor of CITY_RUMORS678)apply('tavern','rumor:'+rumor.id);
- assert.equal(main().objectId,'exit:tavern');assert.equal(main({overview:true}).objectId,'door:north_avenue');
- enter('north_avenue');apply('north_avenue','story-finish');assert.equal(main().objectId,'exit:north_avenue');touch('exit:north_avenue');assert.equal(main().objectId,'gate:forest_road');
- const intro=touch('gate:forest_road');assert.ok(intro.required679);assert.equal(main().objectId,'gate:forest_road');assert.ok(touch('gate:forest_road').guardian681);
+ assert.equal(story({overview:true}).objectId,'door:north_avenue');
+ enter('north_avenue');apply('north_avenue','story-finish');assert.equal(story(),undefined);touch('exit:north_avenue');assert.equal(main().objectId,'gate:forest_road');
+ const intro=touch('gate:forest_road');assert.ok(intro.guardian681);
  const options={boot,statsFor:calculatedStats,mpFor:maxMp},fight=beginCityGuardian681(state,run,options);assert.ok(fight);
  const enemy={cityGuardian681:'elvard',hp:0};assert.ok(settleCityGuardian681(state,run,fight.ticket,{cityGuardianTicket681:fight.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[enemy],party:state.monsters},'勝利',{boot}).ok);
- assert.notEqual(main().objectId,'gate:forest_road');assert.deepEqual(source,original);
- for(const gate of run.world.objects.filter(o=>o.type==='gate'&&o.id!=='gate:forest_road'))touch(gate.id);
- assert.equal(main(),undefined);assert.equal(cityQuestDestinations682(run).some(d=>d.id==='main'),false);
+ assert.equal(main(),undefined);assert.deepEqual(source,original);
 });
 test('Build682: only discovered active side quests are shown; correct next object, shared targets and exits',()=>{
  const run=createCityRun649(),touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};

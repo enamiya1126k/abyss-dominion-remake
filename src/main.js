@@ -47,7 +47,7 @@ import {AQUEDUCT_ENEMIES646,aqueductEncounter646} from './chapterThree/AqueductE
 import {aqueductCombatProfile646,aqueductProgress646,beginAqueductCombat646,cancelAqueductCombat646,settleAqueductCombat646,activateAqueductCombatRecord646} from './chapterThree/AqueductCombat646.js';
 import {AQUEDUCT_BOSS_NAME647,AQUEDUCT_BOSS_PARTS647,aqueductBossState647,aqueductBossCleared647,aqueductBossProfile647,beginAqueductBoss647,cancelAqueductBoss647,settleAqueductBoss647,aqueductBossSubtitle647} from './chapterThree/AqueductBoss647.js';
 import {ELVARD681,beginCityGuardian681,cancelCityGuardian681,settleCityGuardian681} from './chapterThree/CityGuardian681.js';
-import {isElvardTrial681,elvardBroken681,elvardChooseAction681,elvardCommitAction681,elvardRegen681,elvardSubtitle681} from './chapterThree/ElvardCombat681.js';
+import {isElvardTrial681,elvardBroken681,elvardChooseAction681,elvardCommitAction681,elvardRegen681,elvardSubtitle681,elvardOffense683,elvardFrameUrl681,ELVARD_FRAMES681} from './chapterThree/ElvardCombat681.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
 import {prepareTrial415,snapshotTrial415,cleanupTrial415,trialTier415,contextKey415,battleAdaptationDescription415} from './battle/TrialAdaptation415.js';
@@ -6158,12 +6158,34 @@ function triggerBattleImpact(element,critical=false){
  if(element){const flash=document.createElement("span");flash.className=`battle-unit-hit-flash ${critical?"critical":""}`;flash.setAttribute("aria-hidden","true");element.appendChild(flash);setTimeout(()=>flash.remove(),scaledBattleDelay(critical?440:320))}
  battleFlash(critical?"critical":"hit");
 }
+// Native guardian frames are held in battle state so rerenders cannot reset a pose.
+function elvardPose683(actor,frame){
+ if(!isElvardTrial681(battle,actor))return;
+ if(frame==="idle")delete actor.visualFrame;else actor.visualFrame=frame;
+ setMonsterVisualFrame(battleTarget(actor.id),frame);
+}
+function elvardEffect683(actor,kind){
+ if(!isElvardTrial681(battle,actor))return;
+ const el=battleTarget(actor.id);if(!el)return;
+ const node=document.createElement("span");node.className="elvard-effect683 "+kind;node.setAttribute("aria-hidden","true");el.append(node);
+ setTimeout(()=>node.remove(),Math.max(300,scaledBattleDelay(1100)));
+}
 async function animateAttack(from,skill=false){
  const actor=battle?.party?.find(m=>m.id===from)??battle?.enemies?.find(e=>e.id===from),detail=typeof skill==='object'?skill:null;
  setBattleAction441(battle,{element:detail?.element??actor?.attribute??actor?.element??SPECIES[actor?.speciesId]?.element??'neutral',magic:detail?detail.damageClass==='magic':Boolean(skill),ultimate:Boolean(detail&&(isEndgameUltimate(detail)||detail.equipmentGranted)),circle:actor?.magicCircleId&&actor.magicCircleId!=="none"?magicCircleById(actor.magicCircleId)?.asset:null,speed:battleSpeed()});
  const el=battleTarget(from);if(!el)return;
  audio.sfx("attack");
- setMonsterVisualFrame(el,isElvardTrial681(battle,actor)&&skill?(actor.elvardPose681??"attack"):"attack");
+ if(isElvardTrial681(battle,actor)){
+  const owner=battle,pose=skill?(actor.elvardPose681??"attack"):"attack";
+  elvardPose683(actor,pose==="cast"||pose==="special"?"cast":"walk1");
+  await wait(Math.max(180,battleSpeed()*80));if(battle!==owner||owner.resultSettled)return;
+  elvardPose683(actor,pose);elvardEffect683(actor,pose==="special"?"judgment":pose==="slash"?"roots":"strike");
+  const current=battleTarget(actor.id);current?.classList.add("fx-skill-lunge");
+  await wait(Math.max(320,battleSpeed()*110));if(battle!==owner||owner.resultSettled)return;
+  current?.classList.remove("fx-skill-lunge");elvardPose683(actor,"walk2");await wait(Math.max(130,battleSpeed()*65));
+  if(battle===owner&&!owner.resultSettled)elvardPose683(actor,elvardBroken681(battle,actor)?"break":"idle");return;
+ }
+ setMonsterVisualFrame(el,"attack");
  el.classList.remove("fx-lunge","fx-skill-lunge");void el.offsetWidth;
  el.classList.add(skill?"fx-skill-lunge":"fx-lunge");
  await wait(skill?300:220);
@@ -6175,17 +6197,25 @@ async function animateHit(target,critical=false){
  playBattleEffect441(el,{...battleAction441(battle),critical});
  audio.sfx("hit");
  const guardian=battle?.enemies?.find(e=>e.id===target);
- setMonsterVisualFrame(el,elvardBroken681(battle,guardian)?"break":"damage");
+ if(isElvardTrial681(battle,guardian)){
+  const broken=elvardBroken681(battle,guardian),phase=guardian.elvardCombat681?.phase??1;
+  elvardPose683(guardian,broken?"break":"damage");
+  if(broken&&!guardian.elvardBreakShown683){guardian.elvardBreakShown683=true;elvardEffect683(guardian,"shatter");}
+  if(!broken)guardian.elvardBreakShown683=false;
+  if(phase>(guardian.elvardPhaseShown683??1)){guardian.elvardPhaseShown683=phase;elvardEffect683(guardian,"phase");}
+ }else setMonsterVisualFrame(el,"damage");
  el.classList.remove("fx-hit","fx-critical-hit");void el.offsetWidth;
  el.classList.add(critical?"fx-critical-hit":"fx-hit");
  triggerBattleImpact(el,critical);
  await Promise.all([wait(critical?320:280),animateBattleHpGauge(target,el)]);
  el.classList.remove("fx-hit","fx-critical-hit");
- if((battleHpState(target)?.current??1)>0)setMonsterVisualFrame(el,"idle");
+ if((battleHpState(target)?.current??1)>0){if(isElvardTrial681(battle,guardian))elvardPose683(guardian,elvardBroken681(battle,guardian)?"break":"idle");else setMonsterVisualFrame(el,"idle");}
 }
 async function animateDefeat(target,captured=false){
  const el=battleTarget(target);if(!el)return;
- setMonsterVisualFrame(el,"down");
+ const guardian=battle?.enemies?.find(e=>e.id===target);
+ if(isElvardTrial681(battle,guardian)){elvardPose683(guardian,"down");elvardEffect683(guardian,"shatter");}
+ else setMonsterVisualFrame(el,"down");
  el.classList.add(captured?"fx-captured":"fx-defeat");
  await wait(500);
 }
@@ -6808,7 +6838,7 @@ function renderBattle(){
  refreshBattleHpTrails();
  const subtitle642=frontierBossSubtitle642(globalThis.__practiceBoot450,battle);if(subtitle642)battle.specialSubtitle=subtitle642;
  const subtitle647=aqueductBossSubtitle647(globalThis.__practiceBoot450,battle);if(subtitle647)battle.specialSubtitle=subtitle647;
- const subtitle681=elvardSubtitle681(battle,battle.enemies?.[0]);if(subtitle681)battle.specialSubtitle=subtitle681;
+ const subtitle681=elvardSubtitle681(battle,battle.enemies?.[0]);if(subtitle681){battle.specialSubtitle=subtitle681;const e=battle.enemies[0];if(!e.elvardBroken681&&e.visualFrame==="break")delete e.visualFrame;if(!e.elvardBroken681)e.elvardBreakShown683=false;}
  app.classList.add("battle-active");mountBattleScreen(app,BattleScreen(battle,save.state.inventory,save.state.settings,save.state.player.currentFloor));
  mountBattleBossLayout(document.querySelector('.battle-screen'));
  if(battle.heroFortitudeCue361?.length){showToast(battle.heroFortitudeCue361.splice(0).join(' ／ '));}
@@ -7367,7 +7397,7 @@ async function dealEnemyHit(e,target,multiplier=1,label="",criticalChance=.08,el
  if(!rules.pair409&&battle._pairNaturalEnemy409===e.id)recordNaturalPairAction409(battle,e,'enemy',target);
  const pairShieldBefore409=Number(battle.circleShields?.[target.id])||0;
  const st=calculatedStats(target),guard=Boolean(battle.guards[target.id]),endgameNoCrit=hasCircleEffect(target,"endgameNoCrit")&&Boolean(e.endgameBossId||["abyss","tenGod"].includes(e.faction)),endgameCircleReduction=endgameNoCrit?circleEffectNumber(target,"damageReductionRate",0):0,criticalStatus=e.floorBossPassive?.criticalAgainstStatus,criticalEffects=e.floorBossPassive?.criticalAgainstEffects,critical=!endgameNoCrit&&(Boolean(rules.guaranteedCritical)||hasEffect(battle,e.id,"guaranteedCritical","enemy")||Boolean(e._floorBossForceCritical)||Boolean(criticalStatus&&allyAilment(target,criticalStatus))||Boolean(Array.isArray(criticalEffects)&&criticalEffects.length&&criticalEffects.every(kind=>hasEffect(battle,target.id,kind)))||Math.random()<(e.build631?.version===631?criticalChance631({crit:(e.crit??0)*100},{buff:effectValue(battle,e.id,"critUp","enemy"),skillBonus:rules.critBonus}):Math.min(.9,(e.duel450?(e.crit??0)/100:criticalChance+(e.crit??0))+effectValue(battle,e.id,"critUp","enemy"))));
- syncInvincibleAllianceState();if(battle.invincibleAlliance){addBattleLog(battle,`${displayName(target)}：四神話共鳴・無敵`);await floatText("無敵",target.id,"guard");return 0}
+ syncInvincibleAllianceState();const guardianOffense683=e.cityGuardian681==="elvard"&&battle.cityGuardianTicket681?elvardOffense683(battle,e,battle.invincibleAlliance):battle.invincibleAlliance?0:1;if(!guardianOffense683){addBattleLog(battle,`${displayName(target)}：四神話共鳴・無敵`);await floatText("無敵",target.id,"guard");return 0}if(battle.invincibleAlliance&&guardianOffense683>0)addBattleLog(battle,"森護神の権能：四神話共鳴を一部貫通");
  const guaranteedStatus=e.floorBossPassive?.guaranteedHitAgainstStatus,guaranteedBuff=e.floorBossPassive?.guaranteedHitAgainstBuff&&(battle.allyEffects?.[target.id]??[]).some(effect=>POSITIVE_ENEMY_EFFECTS.has(effect.kind));if(!attackHits({accuracy:e.accuracy??100,accuracyUp:effectValue(battle,e.id,"accuracyUp","enemy")+(rules.accuracyBonus415??0),accuracyDown:effectValue(battle,e.id,"accuracyDown","enemy"),evasion:st.evasion??0,evasionUp:effectValue(battle,target.id,"evasionUp"),evasionDown:effectValue(battle,target.id,"evasionDown"),guaranteedHit:Boolean(rules.guaranteedHit||hasEffect(battle,e.id,"guaranteedHit","enemy")||e.endgameUnavoidable||guaranteedBuff||(guaranteedStatus&&allyAilment(target,guaranteedStatus)))})){addBattleLog(battle,`${displayName(target)}が攻撃を回避した`);await floatText("MISS / 回避",target.id,"miss");return 0}
  const protector=battle.party.find(monster=>monster.id!==target.id&&monster.currentHp>0&&signatureResonance(monster)?.id==="hide-guardian"&&target.currentHp/Math.max(1,st.hp)<=signatureResonance(monster).lowHpThreshold),protection=protector?1-(signatureResonance(protector).damageReduction??.4):1;
  const ailmentIgnore=allyAilment(target)?Number(e.floorBossPassive?.defenseIgnoreAgainstAilment)||0:0,ignore=Math.max(0,Math.min(.9,(Number(rules.defenseIgnore)||0)+(Number(e.floorBossPassive?.defenseIgnoreBonus)||0)+ailmentIgnore)),execute=rules.execute&&target.currentHp/Math.max(1,st.hp)<=rules.execute?2:1;
@@ -7375,7 +7405,7 @@ async function dealEnemyHit(e,target,multiplier=1,label="",criticalChance=.08,el
  const vulnerable=effectValue(battle,target.id,"vulnerable"),reduction=Math.min(.75,affixValue(target,"damageReduction",75)/100+(signatureResonance(target)?.damageReduction??0)),attackElement=element??(e.frontierId637||e.aqueductId646?e.element:SPECIES[e.speciesId]?.element)??null,targetElement=target.attribute??SPECIES[target.speciesId]?.element??"neutral",resistance=e.build631?.version===631?equipmentResistance631(target,attackElement):elementalResistance(target,attackElement),magic=rules.damageClass==="magic",hybrid=rules.damageClass==="hybrid",split=rules.damageClass==="split",conversionRate=e.endgameBossId?Math.max(0,Math.min(1,effectValue(battle,e.id,"magicToPhysical","enemy"))):0,convertedAtk=e.atk+(e.matk??e.atk)*conversionRate,convertedMatk=(e.matk??e.atk)*(1-conversionRate),attackValue=split?((convertedAtk+convertedMatk)/2):hybrid?Math.max(convertedAtk,convertedMatk):magic?convertedMatk:convertedAtk,defenseValue=split?((st.def+(st.mdef??st.def))/2):hybrid?Math.min(st.def,st.mdef??st.def):magic?(st.mdef??st.def):st.def,debuffPursuit=e.floorBossDomain?.effect==="debuffPursuit"&&hasEffect(battle,target.id,e.floorBossDomain.kind)?Math.max(1,Number(e.floorBossDomain.powerMultiplier)||1):1,convergenceDomain=e.floorBossDomain?.effect==="dualDebuffConvergence"?e.floorBossDomain:null,convergenceBonus=convergenceDomain?Math.min(Number(convergenceDomain.maxPower)||.26,(convergenceDomain.kinds??[]).filter(kind=>hasEffect(battle,target.id,kind)).length*Math.max(0,Number(convergenceDomain.perEffect)||0)):0,gravityBonus=e.floorBossDomain?.effect==="gravityPressure"?Math.min(Number(e.floorBossDomain.maxPower)||.30,(1-target.currentHp/Math.max(1,st.hp))*Math.max(0,Number(e.floorBossDomain.maxPower)||.30)):0,frozenBonus=e.floorBossDomain?.effect==="frozenShatter"&&allyAilment(target,"freeze")?Math.max(1,Number(e.floorBossDomain.powerMultiplier)||1):1,defenseImbalance=e.floorBossDomain?.effect==="defenseImbalance"?Math.min(Number(e.floorBossDomain.maxPower)||.26,Math.abs(st.def-(st.mdef??st.def))/Math.max(1,st.def,st.mdef??st.def)*Math.max(0,Number(e.floorBossDomain.maxPower)||.26)):0;
  const attackPower=attackValue*enemyAttackFactor(e.id),defensePower=defenseValue*(1-ignore)*allyDefenseFactor(target.id)*.55,baseDamage=enemyDamageAfterDefense(attackPower,defensePower);
  const affinityBase620=attributeDamageMultiplier(attackElement,targetElement),affinity620=rules.currentHpDamage?1:effectiveHitAffinity620(battle,target,affinityBase620,battle._ultimateAction358?.element);
- let d=Math.max(1,Math.floor(baseDamage*multiplier*debuffPursuit*(1+convergenceBonus)*(1+gravityBonus)*(1+defenseImbalance)*frozenBonus*affinityBase620*execute*guardMultiplier*(1-guardFx)*(1+vulnerable)*(1-reduction)*(1-resistance)*(1-endgameCircleReduction)*abyssBattleMultiplier(target,"partyDamageTakenRate")*protection));if(rules.currentHpDamage)d+=Math.max(1,Math.floor(target.currentHp*Math.min(.25,rules.currentHpDamage))*protection);if(e.duel450)d=Math.max(1,Math.floor(d*duelOffense450(battle,e,target)*affixOutgoingDamageMultiplier({...e,_currentHpRatio:e.hp/Math.max(1,e.maxHp)},target,attackElement)*abyssBattleMultiplier(e,"partyDamageRate")*(e.heroSignature348?.damageMultiplier??1)*(rules.id?1+affixValue(e,"skillPower",200)/100:1)));if(e.build631?.version===631)d=Math.max(1,Math.floor(d*ordinaryEnemyDamageFactor631(e,target,attackElement,Boolean(rules.skill631))));if(critical)d=Math.floor(d*(e.build631?.version===631?criticalMultiplier631(e,Boolean(rules.skill631)):e.duel450?1.65+affixValue(e,"critDamage",150)/100:Math.max(1,Number(e.floorBossPassive?.critDamageMultiplier)||1.55)));if(hasCircleEffect(target,"soleSurvivor")&&battle.party.filter(member=>member.currentHp>0).length===1)d=Math.max(1,Math.floor(d*(1-circleEffectNumber(target,"damageReductionRate",.4))));d=Math.floor(d*relicIncomingMultiplier394(battle,target)*(rules.damageMultiplier409??1));d=consumePairGuard409(battle,target,'ally',d,guardFx);d=absorbSignatureShield(target,d);d=absorbMagicCircleShield(target,d);if(critical&&d>0&&e.floorBossDomain?.effect==="criticalCharge")e._floorBossCriticalReady=true;
+ let d=Math.max(1,Math.floor(baseDamage*multiplier*guardianOffense683*debuffPursuit*(1+convergenceBonus)*(1+gravityBonus)*(1+defenseImbalance)*frozenBonus*affinityBase620*execute*guardMultiplier*(1-guardFx)*(1+vulnerable)*(1-reduction)*(1-resistance)*(1-endgameCircleReduction)*abyssBattleMultiplier(target,"partyDamageTakenRate")*protection));if(rules.currentHpDamage)d+=Math.max(1,Math.floor(target.currentHp*Math.min(.25,rules.currentHpDamage))*protection);if(e.duel450)d=Math.max(1,Math.floor(d*duelOffense450(battle,e,target)*affixOutgoingDamageMultiplier({...e,_currentHpRatio:e.hp/Math.max(1,e.maxHp)},target,attackElement)*abyssBattleMultiplier(e,"partyDamageRate")*(e.heroSignature348?.damageMultiplier??1)*(rules.id?1+affixValue(e,"skillPower",200)/100:1)));if(e.build631?.version===631)d=Math.max(1,Math.floor(d*ordinaryEnemyDamageFactor631(e,target,attackElement,Boolean(rules.skill631))));if(critical)d=Math.floor(d*(e.build631?.version===631?criticalMultiplier631(e,Boolean(rules.skill631)):e.duel450?1.65+affixValue(e,"critDamage",150)/100:Math.max(1,Number(e.floorBossPassive?.critDamageMultiplier)||1.55)));if(hasCircleEffect(target,"soleSurvivor")&&battle.party.filter(member=>member.currentHp>0).length===1)d=Math.max(1,Math.floor(d*(1-circleEffectNumber(target,"damageReductionRate",.4))));d=Math.floor(d*relicIncomingMultiplier394(battle,target)*(rules.damageMultiplier409??1));d=consumePairGuard409(battle,target,'ally',d,guardFx);d=absorbSignatureShield(target,d);d=absorbMagicCircleShield(target,d);if(critical&&d>0&&e.floorBossDomain?.effect==="criticalCharge")e._floorBossCriticalReady=true;
  const heroBefore348=target.currentHp;d=mitigateHeroDamage(battle,"ally",target,d);target.currentHp=Math.max(0,target.currentHp-d);tryHeroLastStand(battle,"ally",target,heroBefore348);d=Math.max(0,heroBefore348-target.currentHp);recordBattleTaken(target,d);if((e.duel450||e.build631?.version===631)&&d>0&&outgoingLifeSteal(e)&&!rules.noLifeSteal)recoverFloorBossHp(e,Math.max(1,Math.floor(d*outgoingLifeSteal(e))));if(hasCircleEffect(target,"rage")&&d>0){const rage=rageCircleValues(target),cap=Math.max(rage.secondChainHits,Math.ceil(rage.maxDamageBonus/Math.max(.001,rage.damagePerHit)));target._circleRage=Math.min(cap,(target._circleRage??0)+1)}if(target.currentHp<=0&&tryUnyielding(target))addBattleLog(battle,`${displayName(target)}の復活・耐久効果が発動（${battle.reviveCount}/99）`);else addBattleLog(battle,`${displayName(target)}に${d}ダメージ`);await flushMagicCircleEvents();
  noteSingleDamage410(battle,target,e,{kind:rules.pair409?'followup':'primary'});observePairImpact409(battle,target,'ally',{beforeShield:pairShieldBefore409,afterShield:Number(battle.circleShields?.[target.id])||0,direct:true});
  if(guard&&d>0&&e.floorBossDomain?.effect==="curtainGuardOpening"){const hits=Math.max(1,Math.floor(Number(e.floorBossDomain.openHits)||2));e._floorBossCurtainOpenHits=Math.max(Math.max(0,Math.floor(Number(e._floorBossCurtainOpenHits)||0)),hits);addBattleLog(battle,`${e.floorBossDomain.name}：${displayName(target)}のガードで聖幕開放・反撃${hits}撃`)}
@@ -7595,7 +7625,7 @@ async function enemyTurn({skipUltimate=false}={}){
  else if(action===ENEMY_ACTIONS.heal){const h=recoverFloorBossHp(e,enemyHealAmount(e));await flushBattleRecoveries();await floatText(`+${h}`,e.id,"heal")}
  else if(action===ENEMY_ACTIONS.enrage){e.atk=Math.floor(e.atk*1.18);e.def=Math.floor(e.def*1.08);await battleBanner(e.endgameBossId?"権能解放":"狂暴化",e.intent,e.faction==="tenGod"?"boss":"skill",620);await floatText("狂暴化",e.id,"enrage");await animateHit(e.id,true)}
  else if(action===ENEMY_ACTIONS.divineBarrier){await battleBanner("神域障壁","受けるダメージを大幅軽減","boss",650);await floatText("障壁",e.id,"guard")}
- else if(specialActionInfo(action)){const ordinary358=specialActionInfo(action);beginUltimateAction(battle,e,ordinary358);commitCampaignHeroSkill(e,action,battle.turn);if(e.duel450)commitDuelAction450(e,action,battle.turn);const pose681=elvardCommitAction681(battle,e,ordinary358);if(pose681)setMonsterVisualFrame(battleTarget(e.id),pose681);await resolveEnemySpecialAction(e,action);if(pose681)setMonsterVisualFrame(battleTarget(e.id),elvardBroken681(battle,e)?'break':'idle');afterUltimateOrdinary(battle,e,{...ordinary358,id:ordinary358.id??action,name:ordinary358.name??ordinary358.label,_cost358:mpCost});await flushUltimateEvents358()}
+ else if(specialActionInfo(action)){const ordinary358=specialActionInfo(action);beginUltimateAction(battle,e,ordinary358);commitCampaignHeroSkill(e,action,battle.turn);if(e.duel450)commitDuelAction450(e,action,battle.turn);const pose681=elvardCommitAction681(battle,e,ordinary358);if(pose681){elvardPose683(e,ordinary358.utility?"cast":pose681);if(ordinary358.utility)elvardEffect683(e,"renew");}await resolveEnemySpecialAction(e,action);if(pose681)elvardPose683(e,elvardBroken681(battle,e)?"break":"idle");afterUltimateOrdinary(battle,e,{...ordinary358,id:ordinary358.id??action,name:ordinary358.name??ordinary358.label,_cost358:mpCost});await flushUltimateEvents358()}
  else{
   const target=chooseEnemyTarget(e,e.teamBattleTargetMode??e.campaignHeroTargetMode??(e.endgameBossId?"threat":"normal"));if(!target){battle.busy=false;if(!battle.party.some(u=>u.currentHp>0))return lose();return finishCurrentAction()};await animateAttack(e.id,action===ENEMY_ACTIONS.power);
   await dealEnemyHit(e,target,enemyAttackMultiplier(e,action)*Math.max(.5,Number(e._circleActionMultiplier)||1),action===ENEMY_ACTIONS.power?"強撃 ":"",e.enraged?.13:.08,null,e.build631?.version===631?{damageClass:ordinaryEnemyBasicClass631(e)}:{});
@@ -8027,6 +8057,8 @@ function startCityGuardianPractice681(){
    e.duel450.skills=structuredClone(ELVARD681.skills);e.statusProfile={resistant:['poison','sleep','paralysis','freeze','charm','confusion','fear'],weak:['burn']};
    registerDuelSkills450(e);return e;
   });
+  // Preload native and special poses; images are small and share the browser cache.
+  for(const frame of ELVARD_FRAMES681){const img=new Image();img.src=elvardFrameUrl681(frame);}
   game.saveChapterTwo();stopGame();
   startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:ELVARD681.name+'・森護神の試練',specialSubtitle:'第1形態 ／ 樹皮炭化 0/3・再生 ／ 根印 0体',cityGuardianTicket681:ticket,auto:false});
   if(battle?.cityGuardianTicket681!==ticket)throw Error('森護神の試練を開始できませんでした');
