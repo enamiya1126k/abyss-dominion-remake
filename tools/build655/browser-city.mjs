@@ -245,7 +245,7 @@ try{
      // auto-scrolling a canvas between coordinate sampling and dispatch.
      await page.touchscreen.tap(box.x+tap.x,box.y+tap.y);
      if(tap.final){
-      if(['door','exit'].includes(destination.type))await child.waitForFunction(old=>{const n=window.__cityObserve651();return n&&(n.interior!==old.interior||n.region684.active!==old.region||n.region684.room!==old.room||n.harbor687.active!==old.harbor||n.harbor687.room!==old.harborRoom||n.mine688.active!==old.mine||n.mine688.room!==old.mineRoom);},{interior:v.interior,region:v.region684.active,room:v.region684.room,harbor:v.harbor687.active,harborRoom:v.harbor687.room,mine:v.mine688.active,mineRoom:v.mine688.room},{timeout:25000});
+      if(['door','exit'].includes(destination.type))await child.waitForFunction(old=>{const n=window.__cityObserve651();return n&&(n.interior!==old.interior||n.region684.active!==old.region||n.region684.room!==old.room||n.harbor687.active!==old.harbor||n.harbor687.room!==old.harborRoom||n.mine688.active!==old.mine||n.mine688.room!==old.mineRoom||n.trade689.active!==old.trade||n.trade689.room!==old.tradeRoom);},{interior:v.interior,region:v.region684.active,room:v.region684.room,harbor:v.harbor687.active,harborRoom:v.harbor687.room,mine:v.mine688.active,mineRoom:v.mine688.room,trade:v.trade689.active,tradeRoom:v.trade689.room},{timeout:25000});
       else if(destination.id)await interaction.waitFor({timeout:25000});
       else await child.waitForFunction(p=>{const n=window.__cityObserve651();return n&&!n.moving&&n.position.x===p.x&&n.position.y===p.y},tap.world,{timeout:25000});
       return;
