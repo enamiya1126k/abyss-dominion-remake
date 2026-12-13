@@ -47,7 +47,7 @@ import {AQUEDUCT_ENEMIES646,aqueductEncounter646} from './chapterThree/AqueductE
 import {aqueductCombatProfile646,aqueductProgress646,beginAqueductCombat646,cancelAqueductCombat646,settleAqueductCombat646,activateAqueductCombatRecord646} from './chapterThree/AqueductCombat646.js';
 import {AQUEDUCT_BOSS_NAME647,AQUEDUCT_BOSS_PARTS647,aqueductBossState647,aqueductBossCleared647,aqueductBossProfile647,beginAqueductBoss647,cancelAqueductBoss647,settleAqueductBoss647,aqueductBossSubtitle647} from './chapterThree/AqueductBoss647.js';
 import {ELVARD681,beginCityGuardian681,cancelCityGuardian681,settleCityGuardian681} from './chapterThree/CityGuardian681.js';
-import {REGIONAL_TRIALS686,REGIONAL_FRAMES686,regionalFrameUrl686,beginRegionalTrial686,cancelRegionalTrial686,settleRegionalTrial686,claimValgrowReward686,isRegionalTrial686,regionalOffense686,regionalChooseAction686,regionalSubtitle686} from './chapterThree/RegionalTrials686.js';
+import {REGIONAL_TRIALS686,REGIONAL_FRAMES686,regionalFrameUrl686,beginRegionalTrial686,cancelRegionalTrial686,settleRegionalTrial686,claimRegionalReward687,isRegionalTrial686,regionalOffense686,regionalChooseAction686,regionalSubtitle686} from './chapterThree/RegionalTrials686.js';
 import {isElvardTrial681,elvardBroken681,elvardChooseAction681,elvardCommitAction681,elvardRegen681,elvardSubtitle681,elvardOffense683,elvardFrameUrl681,ELVARD_FRAMES681} from './chapterThree/ElvardCombat681.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
@@ -1586,7 +1586,7 @@ function renderChapterThreeCity649(){
  game={preview634:true,city649:true};
  fieldModule.mountCityField649(game,{canvas:document.getElementById('gameCanvas'),Entity,Camera,findPath:path,bindInput,updateTrail:updateExplorationPartyTrail,drawParty:explorationPartySceneObjects,TILE,run,onPosition,blocked:()=>Boolean(battle||document.querySelector('.game-modal')),onResult:result=>{
   if(result.transition){render();return;}
-  if(result.guardian681&&fieldModule.openCityGuardian681(game,{state:save.state,run,boot:globalThis.__practiceBoot450,statsFor:calculatedStats,mpFor:maxMp,guardianId:result.guardian681===true?'elvard':result.guardian681,onFight:startCityGuardianPractice681,onTravel:travelCityRegion687,onReward:receiveValgrowReward686}))return;
+  if(result.guardian681&&fieldModule.openCityGuardian681(game,{state:save.state,run,boot:globalThis.__practiceBoot450,statsFor:calculatedStats,mpFor:maxMp,guardianId:result.guardian681===true?'elvard':result.guardian681,onFight:startCityGuardianPractice681,onTravel:travelCityRegion687,onReward:receiveRegionalReward687}))return;
   if(result.workshop661&&fieldModule.openCityWorkshop661(game,{state:save.state,run,boot:globalThis.__practiceBoot450,slot:result.workshop661,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
   if(result.service662&&fieldModule.openCityService662(game,{state:save.state,run,boot:globalThis.__practiceBoot450,service:result.service662,monsterName:displayName,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
   if(result.forestReward685||result.harborReward687){
@@ -8068,9 +8068,9 @@ function travelCityRegion687(guardianId='elvard'){
  if(!enter?.(save.state,run,boot)){showToast('地域へ移動できませんでした。');return false;}
  screen='chapterTwoField';render();return true;
 }
-function receiveValgrowReward686(){
+function receiveRegionalReward687(id='valgrow'){
  const run=chapterThreeCityRun649,boot=globalThis.__practiceBoot450;if(battle||!game?.city649||!game.running||saveProtectionPaused621)return false;
- const result=claimValgrowReward686(save.state,run,boot,{createEquipment});render();
+ const result=claimRegionalReward687(save.state,run,boot,id,{createEquipment});render();
  showToast(result.ok?result.name+'を獲得！':result.reason==='full'?'装備欄が満杯です。空きを作って再訪してください。':'報酬受領条件を確認してください。');return result.ok;
 }
 function startCityGuardianPractice681(guardianId='elvard'){
@@ -8092,7 +8092,7 @@ function startCityGuardianPractice681(guardianId='elvard'){
   // Preload native and special poses; images are small and share the browser cache.
   for(const frame of elvard?ELVARD_FRAMES681:REGIONAL_FRAMES686){const img=new Image();img.src=elvard?elvardFrameUrl681(frame):regionalFrameUrl686(guardianId,frame);}
   game.saveChapterTwo();stopGame();
-  startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:elvard?ELVARD681.name+'・森護神の試練':def.name+'・'+def.title,specialSubtitle:elvard?'第1形態 ／ 樹皮炭化 0/3・再生 ／ 根印 0体':guardianId==='nerevas'?'第1形態 ／ 満潮・水膜放電 0/3':'第1形態 ／ 棘殻連携 0/3',cityGuardianTicket681:ticket,auto:false});
+  startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:elvard?ELVARD681.name+'・森護神の試練':def.name+'・'+def.title,specialSubtitle:elvard?'第1形態 ／ 樹皮炭化 0/3・再生 ／ 根印 0体':guardianId==='nerevas'?'第1形態 ／ 満潮・水膜放電 0/3':guardianId==='thalass'?'第1形態 ／ 物理耐性・魔法有利 ／ 亀裂 0/2':'第1形態 ／ 棘殻連携 0/3',cityGuardianTicket681:ticket,auto:false});
   if(battle?.cityGuardianTicket681!==ticket)throw Error('試練を開始できませんでした');
   return true;
  }catch(error){
@@ -8106,12 +8106,12 @@ function finishCityGuardianPractice681(current,result){
  const id=ticket?.guardianId,elvard=id==='elvard';
  const receipt=(elvard?settleCityGuardian681:settleRegionalTrial686)(save.state,run,ticket,current,result,{boot});
  if(!receipt.ok)(elvard?cancelCityGuardian681:cancelRegionalTrial686)(save.state,run,ticket,{boot});
- if(id==='valgrow'&&receipt.ok&&receipt.won){const reward=claimValgrowReward686(save.state,run,boot,{createEquipment});if(reward.ok)showToast(reward.name+'を獲得！');}
+ if(['valgrow','thalass'].includes(id)&&receipt.ok&&receipt.won){const reward=claimRegionalReward687(save.state,run,boot,id,{createEquipment});if(reward.ok)showToast(reward.name+'を獲得！');}
  clearPartySynergy();clearBattleCheckpoint({saveNow:false});
  if(result==='敗北')fullyRecoverParty();
  document.querySelector('.battle-screen')?.remove();app.classList.remove('battle-active');battle=null;
  screen='chapterTwoField';render();
- if(game?.city649&&chapterThreeCityRun649===run)chapterThreeCityModules649?.fieldModule.openCityGuardian681(game,{state:save.state,run,boot,statsFor:calculatedStats,mpFor:maxMp,guardianId:id,onFight:startCityGuardianPractice681,onTravel:travelCityRegion687,onReward:receiveValgrowReward686,result:receipt.ok?result:'記録失敗'});
+ if(game?.city649&&chapterThreeCityRun649===run)chapterThreeCityModules649?.fieldModule.openCityGuardian681(game,{state:save.state,run,boot,statsFor:calculatedStats,mpFor:maxMp,guardianId:id,onFight:startCityGuardianPractice681,onTravel:travelCityRegion687,onReward:receiveRegionalReward687,result:receipt.ok?result:'記録失敗'});
 }
 function startAqueductBossPractice647(){
  const boot=globalThis.__practiceBoot450,run=chapterThreeAqueductRun643,frontier=chapterThreePreviewRun634;
