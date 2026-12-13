@@ -57,6 +57,7 @@ jobs:
           node --check src/chapterThree/MineRegion688.js
           node --check src/chapterThree/TradeRegion689.js
           node --check src/chapterThree/HistoryRegion690.js
+          node --check src/chapterThree/RoyalCampaign691.js
           node --check src/core/MagicCircleSystem.js
           node --check src/chapterThree/ElvardCombat681.js
           node --check src/ui/MonsterVisual.js
@@ -65,7 +66,7 @@ jobs:
           node --experimental-vm-modules --test tests/build633-gm-preview.test.mjs tests/build649-city-walk.test.mjs tests/build650-city-detail.test.mjs tests/build655-gm-integration.test.mjs tests/build689-trade-draft.test.mjs
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -89,6 +90,7 @@ jobs:
             /assets/chapter-three/granbel688/**
             /assets/chapter-three/mercadia689/**
             /assets/chapter-three/valdia690/**
+            /assets/chapter-three/finale691/**
             /assets/ui/**
             /assets/icons/**
             /assets/fonts/**

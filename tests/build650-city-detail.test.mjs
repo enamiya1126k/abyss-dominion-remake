@@ -1186,3 +1186,53 @@ test('Build690: knight dark counters, wraith light counters, royal formation req
  assert.equal(attack('a'),500);assert.equal(attack('a'),500);assert.equal(attack('b'),500);assert.equal(attack('c',false),500);assert.equal(attack('c'),1400);assert.ok(regionalBroken686(y.b,y.e));assert.equal(regionalOffense686(y.b,y.e,true),.4);
  for(const id of ['alzeon','valdia_wraith','royal_marshal'])for(const frame of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},frame),regionalFrameUrl686(id,frame));
 });
+
+import {ROYAL_WAVES691,ROYAL_INTRO691,ROYAL_CAMPAIGN_STAGES691,royalEnemyId691,beginRoyalCampaign691,settleRoyalCampaign691,cancelRoyalCampaign691,royalCampaignStatus691,royalEndingPages691,completeRoyalEnding691,canBeginRoyalCampaign691,createRoyalStage691} from '../src/chapterThree/RoyalCampaign691.js';
+import {regionalPhase686} from '../src/chapterThree/RegionalTrials686.js';
+function royalFixture691(){
+ const f=fixture678(),{run,state,boot}=f,o=run.world.objects.find(o=>o.id==='defense:royal_marshal'),opts={boot,statsFor:calculatedStats,mpFor:maxMp};
+ const touch=()=>{assert.ok(cityRememberPosition649(run,o));assert.equal(cityInteract649(run,o).guardian681,'royal_marshal');};
+ const members=()=>state.party.map(id=>state.monsters.find(m=>m.id===id));
+ const battle=(t,hp=0)=>({royalCampaignTicket691:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:t.opponent.party.map((p,i)=>({id:royalEnemyId691(t.ticket.stage,i),cityGuardian681:p.cityGuardian681,hp})),party:members()});
+ const settle=(t,result='勝利',hp=0)=>settleRoyalCampaign691(state,run,t.ticket,battle(t,hp),result,{boot});
+ return {...f,opts,touch,members,battle,settle};
+}
+test('Build691: five four-unit waves then king, immutable support, no fake victory or normal save effects',()=>{
+ const {source,state,run,boot,opts,touch,members,battle,settle}=royalFixture691(),before=structuredClone(source);
+ assert.equal(ROYAL_CAMPAIGN_STAGES691,6);assert.equal(ROYAL_WAVES691.length,5);assert.ok(ROYAL_WAVES691.every(w=>w.roles.length===4));assert.equal(ROYAL_INTRO691.length,4);
+ assert.equal(beginRoyalCampaign691(state,run,opts),null);touch();assert.equal(beginRoyalCampaign691(source,run,opts),null);assert.equal(beginRoyalCampaign691(state,run,{...opts,boot:{...boot,city649:false}}),null);
+ assert.equal(regionalTrialRecord686(run,'royal_marshal').cleared,false);assert.equal(regionalTrialStatus686(state,run,boot,'royal_king').status,'locked');
+ let t=beginRoyalCampaign691(state,run,opts);assert.ok(t);assert.equal(t.ticket.defenseSupport690.count,5);assert.ok(Object.isFrozen(t.ticket.defenseSupport690));assert.equal(run.exterior.royalAttack691,true);assert.equal(beginRoyalCampaign691(state,run,opts),null);
+ const hp=members()[0].currentHp,mp=members()[0].currentMp;
+ assert.equal(settle(t,'勝利',1).ok,false);assert.equal(settleRoyalCampaign691(state,run,{...t.ticket},battle(t),'勝利',{boot}).ok,false);
+ const wrong=battle(t);wrong.enemies[0].id='forged';assert.equal(settleRoyalCampaign691(state,run,t.ticket,wrong,'勝利',{boot}).ok,false);
+ for(let stage=1;stage<=6;stage++){
+  assert.equal(t.ticket.stage,stage);assert.equal(t.opponent.party.length,stage===6?1:4);assert.ok(duelReady450(t.opponent.party));assert.equal(t.ticket.defenseSupport690.count,5);assert.equal(members()[0].currentHp,hp);assert.equal(members()[0].currentMp,mp);
+  const prev=t,v=settle(t);assert.ok(v.ok);assert.equal(settle(prev).ok,false);
+  if(stage<6){assert.ok(v.next);assert.equal(royalCampaignStatus691(run).ending,null);t=v.next;}
+  else{assert.equal(v.ending.outcome,'victory');assert.equal(v.ending.stage,6);assert.equal(royalCampaignStatus691(run).wins,1);}
+ }
+ assert.equal(royalCampaignStatus691(run).active,false);assert.equal(royalCampaignStatus691(run).endingRead,false);assert.equal(canBeginRoyalCampaign691(state,run,boot),false);assert.equal(royalEndingPages691(source,run,boot),null);assert.ok(royalEndingPages691(state,run,boot).some(p=>/イオネア/.test(p.speaker)));assert.ok(royalEndingPages691(state,run,boot).some(p=>/リオネルとサイラーン/.test(p.text)));
+ assert.ok(cityJournal680(run).active.some(q=>q.id==='finale691'));assert.ok(completeRoyalEnding691(state,run,boot));assert.equal(run.exterior.royalAttack691,false);assert.equal(royalCampaignStatus691(run).endingRead,true);assert.ok(cityJournal680(run).complete.some(q=>q.id==='finale691'));assert.deepEqual(source,before);
+});
+test('Build691: defeat reaches the same chapter IV hook; retreat is not a story ending; replay support is recomputed',()=>{
+ const {source,state,run,boot,opts,touch,members,settle}=royalFixture691(),before=structuredClone(source);touch();
+ let t=beginRoyalCampaign691(state,run,opts);assert.ok(t);assert.equal(settle(t,'敗北',10).ok,false);assert.ok(settle(t,'撤退',10).retreated);assert.equal(royalCampaignStatus691(run).ending,null);assert.equal(run.exterior.royalAttack691,false);assert.equal(completeRoyalEnding691(state,run,boot),false);
+ t=beginRoyalCampaign691(state,run,opts);assert.ok(t);const firstStats=t.opponent.party[0].duel.stats;const vitals=members().map(m=>m.currentHp);
+ for(const m of members())m.currentHp=0;
+ const end=settle(t,'敗北',10);assert.ok(end.ok);assert.equal(end.ending.outcome,'defeat');assert.equal(end.ending.stage,1);assert.equal(royalCampaignStatus691(run).wins,0);assert.ok(royalEndingPages691(state,run,boot).at(-1).title.includes('CHAPTER IV'));assert.ok(completeRoyalEnding691(state,run,boot));
+ members().forEach((m,i)=>m.currentHp=vitals[i]);
+ const gate=run.world.objects.find(o=>o.id==='gate:historic_road');assert.ok(cityRememberPosition649(run,gate));cityInteract649(run,gate);
+ const trial=beginRegionalTrial686(state,run,{...opts,id:'alzeon'});assert.ok(trial);assert.ok(settleRegionalTrial686(state,run,trial.ticket,{cityGuardianTicket681:trial.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:'alzeon',hp:0}],party:members()},'勝利',{boot}).ok);
+ touch();const replay=beginRoyalCampaign691(state,run,opts);assert.ok(replay);assert.equal(replay.ticket.defenseSupport690.count,4);assert.ok(replay.opponent.party[0].duel.stats.hp>firstStats.hp);assert.ok(Object.isFrozen(replay.ticket.defenseSupport690));assert.ok(cancelRoyalCampaign691(state,run,replay.ticket,{boot}));assert.equal(royalCampaignStatus691(run).firstEnding.outcome,'defeat');assert.deepEqual(source,before);
+});
+test('Build691: royal king has irreversible three phases, turn weakness, no fake campaign, final counter and sprite coverage',()=>{
+ const ticket={guardianId:'royal_king',defenseSupport690:{count:4}},e={id:'king',cityGuardian681:'royal_king',hp:10000,maxHp:10000,currentMp:200,duel450:{skills:structuredClone(REGIONAL_TRIALS686.royal_king.skills)}},party=['a','b','c'].map(id=>({id,currentHp:1000})),b={specialBattleType:'practice450',cityGuardianTicket681:ticket,royalCampaignTicket691:ticket,enemies:[e],party,turn:1};
+ const hit=(id,element,direct=true)=>regionalIncoming686(b,e,1000,{sourceId:id,element,damageClass:'magic',direct});
+ assert.equal(regionalIncoming686({...b,royalCampaignTicket691:null},e,1000,{sourceId:'a',element:'dark'}),1000);
+ assert.equal(regionalPhase686(b,e),1);assert.equal(hit('a','dark'),455);assert.equal(hit('a','dark'),455);assert.equal(hit('b','light'),350);assert.equal(hit('b','dark'),1950>3000?3000:1950);assert.ok(regionalBroken686(b,e));
+ b.turn=3;e.hp=6500;assert.equal(regionalPhase686(b,e),2);assert.equal(regionalOffense686(b,e),1.3);assert.match(regionalChooseAction686(b,e),/usurp$/);
+ b.turn=4;e.hp=2500;assert.equal(regionalPhase686(b,e),3);assert.equal(regionalOffense686(b,e),1.6);assert.equal(hit('a','fire'),600);assert.equal(hit('b','earth'),1500);assert.ok(regionalBroken686(b,e));assert.match(regionalChooseAction686(b,e),/last$/);
+ e.hp=9000;assert.equal(regionalPhase686(b,e),3);assert.match(regionalSubtitle686(b,e),/6\/6.*4\/5/);
+ for(const id of ['royal_king','royal_blade','royal_shield','royal_mage','royal_medic','royal_hunter'])for(const pose of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),regionalFrameUrl686(id,pose));
+});
