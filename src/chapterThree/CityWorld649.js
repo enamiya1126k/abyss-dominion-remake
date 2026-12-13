@@ -9,9 +9,10 @@ import {ELVARD681,cityGuardianRecord681} from './CityGuardian681.js';
 import {REGIONAL_TRIALS686,regionalTrialRecord686} from './RegionalTrials686.js';
 import {FOREST_REGION684,FILNEA_DISCOVERIES685,forestRegionActive684,forestInteract684,enterForest684,forestRegionRecord684,forestDistrict685,forestMapContext685,forestQuestDestinations685,forestJournal685,claimForestReward685,forestRestAllowed685} from './CityRegion684.js';
 import {RIVERIA687,RIVERIA_DISCOVERIES687,enterHarbor687,harborActive687,harborRecord687,harborContext687,harborInteract687,harborDestinations687,harborJournal687,claimHarborReward687,harborRestAllowed687} from './HarborRegion687.js';
-export {enterForest684,forestRegionActive684,forestRegionRecord684,forestMapContext685,claimForestReward685,forestRestAllowed685,FILNEA_DISCOVERIES685,enterHarbor687,harborActive687,harborRecord687,claimHarborReward687,harborRestAllowed687,RIVERIA_DISCOVERIES687};
-export const cityRegionalContext687=(run,overview=false)=>forestMapContext685(run,overview)??harborContext687(run,overview);
-export const cityRegionalProgress687=run=>forestRegionActive684(run)?{name:FOREST_REGION684.name,found:forestRegionRecord684(run).discoveries.length,total:Object.keys(FILNEA_DISCOVERIES685).length}:harborActive687(run)?{name:RIVERIA687.name,found:harborRecord687(run).discoveries.length,total:Object.keys(RIVERIA_DISCOVERIES687).length}:null;
+import {GRANBEL688,GRANBEL_DISCOVERIES688,enterMine688,mineActive688,mineRecord688,mineContext688,mineInteract688,mineDestinations688,mineJournal688,claimMineReward688,mineRestAllowed688} from './MineRegion688.js';
+export {enterForest684,forestRegionActive684,forestRegionRecord684,forestMapContext685,claimForestReward685,forestRestAllowed685,FILNEA_DISCOVERIES685,enterHarbor687,harborActive687,harborRecord687,claimHarborReward687,harborRestAllowed687,RIVERIA_DISCOVERIES687,enterMine688,mineActive688,mineRecord688,claimMineReward688,mineRestAllowed688,GRANBEL_DISCOVERIES688};
+export const cityRegionalContext687=(run,overview=false)=>forestMapContext685(run,overview)??harborContext687(run,overview)??mineContext688(run,overview);
+export const cityRegionalProgress687=run=>forestRegionActive684(run)?{name:FOREST_REGION684.name,found:forestRegionRecord684(run).discoveries.length,total:Object.keys(FILNEA_DISCOVERIES685).length}:harborActive687(run)?{name:RIVERIA687.name,found:harborRecord687(run).discoveries.length,total:Object.keys(RIVERIA_DISCOVERIES687).length}:mineActive688(run)?{name:GRANBEL688.name,found:mineRecord688(run).discoveries.length,total:Object.keys(GRANBEL_DISCOVERIES688).length}:null;
 
 export const CITY_SIZE649=72;
 const unit=14;
@@ -333,6 +334,7 @@ function discoveryDialogue666(run,o,text){
 export function cityInteract649(run,requested){
  if(forestRegionActive684(run))return forestInteract684(run,requested);
  if(harborActive687(run))return harborInteract687(run,requested);
+ if(mineActive688(run))return mineInteract688(run,requested);
  if(requested?.type==='fixture')return cityFixtureInteract677(run,requested);
  const o=run.world.objects.find(o=>o.id===requested?.id);
  if(!o||!same(run.position,o))return {ok:false};
@@ -395,6 +397,7 @@ export function cityInteract649(run,requested){
    return {ok:true,title:o.label,text:record.cleared?'森護神の試練はクリア済み。フィルネアへの通行とGM再戦が可能。':'森護神の試練に挑戦できる。序章の攻略は不要。',art677:'ledger',required679:false,guardian681:true};
   }
   if(route.id==='harbor_road'){const record=regionalTrialRecord686(run,'nerevas');return {ok:true,title:o.label,text:record.cleared?'蒼海竜の試練はクリア済み。港湾都市リヴェリアへの通行とGM再戦が可能。':'蒼海竜の試練に挑戦できる。西門・序章の攻略は不要。',art677:'ledger',required679:false,guardian681:'nerevas'};}
+  if(route.id==='mine_road'){const record=regionalTrialRecord686(run,'gradios');return {ok:true,title:o.label,text:record.cleared?'鋼殻機兵の試練はクリア済み。鉱山都市グランベルへの通行とGM再戦が可能。':'鋼殻機兵の試練に挑戦できる。他の守護者・序章の攻略は不要。',art677:'ledger',required679:false,guardian681:'gradios'};}
   return {ok:true,title:o.label,text:o.text+'。\n戦闘の特徴：'+route.guardian.role+'。\n'+(first?'【守護者情報登録】冒険手帳で確認できる。':'この守護者の情報は冒険手帳に記録済み。')+'\n守護者との戦闘・街道の先は現在開発中。',art677:'ledger',required679:first};
  }
  return {ok:false};
@@ -409,11 +412,13 @@ export function cityRoadPreparation680(run){
  const forestRecord=cityGuardianRecord681(run);
  const routes=CITY_ROUTES648.map(v=>{
   const [gate,city,rumor]=routeLabels680[v.id];
-  return {id:v.id,gate,city,guardian:v.guardian.name,known:heard.has(rumor),briefed:briefed.has(v.id),role:briefed.has(v.id)?v.guardian.role:null,trial:briefed.has(v.id)?v.guardian.trial:null,trialStatus:v.id===ELVARD681.route?(forestRecord.cleared?'cleared':'ready'):v.id==='harbor_road'?(regionalTrialRecord686(run,'nerevas').cleared?'cleared':'ready'):'development',portrait:v.id===ELVARD681.route?ELVARD681.asset:v.id==='harbor_road'?REGIONAL_TRIALS686.nerevas.asset:null};
+  return {id:v.id,gate,city,guardian:v.guardian.name,known:heard.has(rumor),briefed:briefed.has(v.id),role:briefed.has(v.id)?v.guardian.role:null,trial:briefed.has(v.id)?v.guardian.trial:null,trialStatus:v.id===ELVARD681.route?(forestRecord.cleared?'cleared':'ready'):v.id==='harbor_road'?(regionalTrialRecord686(run,'nerevas').cleared?'cleared':'ready'):v.id==='mine_road'?(regionalTrialRecord686(run,'gradios').cleared?'cleared':'ready'):'development',portrait:v.id===ELVARD681.route?ELVARD681.asset:v.id==='harbor_road'?REGIONAL_TRIALS686.nerevas.asset:v.id==='mine_road'?REGIONAL_TRIALS686.gradios.asset:null};
  });
  const count=routes.filter(v=>v.briefed).length;
  const seaRecord=regionalTrialRecord686(run,'nerevas');
- const next=harborActive687(run)?'リヴェリアを自由に探索／アウレシアへは西の出口から帰還':forestRegionActive684(run)?'フィルネアを自由に探索／アウレシアへは東の出口から帰還':!forestRecord.cleared&&!seaRecord.cleared?'西門・東門の試練に自由挑戦（序章は任意）':!forestRecord.cleared?'西門・森護神エルヴァードに挑戦':!seaRecord.cleared?'東門・蒼海竜ネレヴァスに挑戦／西側探索は任意':'東西の地域探索・守護者再戦は自由／他の試練は開発中';
+ const mineRecord=regionalTrialRecord686(run,'gradios');
+ const outstanding=[!forestRecord.cleared?'西門':null,!seaRecord.cleared?'東門':null,!mineRecord.cleared?'南門':null].filter(Boolean);
+ const next=mineActive688(run)?'グランベルを自由に探索／アウレシアへは北の出口から帰還':harborActive687(run)?'リヴェリアを自由に探索／アウレシアへは西の出口から帰還':forestRegionActive684(run)?'フィルネアを自由に探索／アウレシアへは東の出口から帰還':outstanding.length?outstanding.join('・')+'の試練に自由挑戦（序章・地域攻略は任意）':'三地域の探索・守護者再戦は自由／他の試練は開発中';
  const storyNext=h.prologue!=='started'&&h.prologue!=='complete'?'旅人案内所のミレイに話す':rumors<5?'酒場で未確認の街道情報を集める':!ready?'旅人案内所に戻り情報を報告する':'旅立ちの記録・完了';
  return {ready,rumors,count,next,storyNext,routes,phase:ready?'preparation':h.prologue==='started'?'started':'unseen'};
 }
@@ -432,13 +437,15 @@ export function cityJournal680(run){
  const discoveries=found.map(d=>({id:d.key,title:d.name,place:districts.get(d.district)?.name??'',art:({park_box:'leaf',plaza_bowl:'water',garden_tag:'flower',garden_cache:'medallion'})[d.key]??'ledger'}));
  const forest=forestJournal685(run);if(forest){active.push(...forest.active);complete.push(...forest.complete);}
  const harbor=harborJournal687(run);if(harbor){active.push(...harbor.active);complete.push(...harbor.complete);}
- return {road,active,complete,discoveries,forest,harbor,found:found.length,total:allDiscoveries666.length,tokens:tokenCount666(run),tokenHint:tokenCount666(run)===3&&!foundDiscovery666(run,'garden_cache')?(run.cacheRevealed666?'南庭園の石箱を調べる':'石工オットに話す'):'',inspected:run.fixture677?.inspected?.length??0,visited:run.visited.length,entered:run.entered.length,bread:h.bread??0};
+ const mine=mineJournal688(run);if(mine){active.push(...mine.active);complete.push(...mine.complete);}
+ return {road,active,complete,discoveries,forest,harbor,mine,found:found.length,total:allDiscoveries666.length,tokens:tokenCount666(run),tokenHint:tokenCount666(run)===3&&!foundDiscovery666(run,'garden_cache')?(run.cacheRevealed666?'南庭園の石箱を調べる':'石工オットに話す'):'',inspected:run.fixture677?.inspected?.length??0,visited:run.visited.length,entered:run.entered.length,bread:h.bread??0};
 }
 // Build682: navigation derived exclusively from the existing quest flags.
 // A destination names the real interaction object, not an invented map coordinate.
 export function cityQuestDestinations682(run){
  if(forestRegionActive684(run))return forestQuestDestinations685(run);
  if(harborActive687(run))return harborDestinations687(run);
+ if(mineActive688(run))return mineDestinations688(run);
  const h=run.hospitality678??{},road=cityRoadPreparation680(run),out=[];
  const add=(id,kind,title,target,room=null)=>out.push({id,kind,title,target,room});
  const main=(title,target,room=null)=>add('main','main',title,target,room);
@@ -446,6 +453,7 @@ export function cityQuestDestinations682(run){
  // One real challenge is currently implemented. Story information is optional.
  if(!cityGuardianRecord681(run).cleared)main('西門・エルヴァード','gate:forest_road');
  if(!regionalTrialRecord686(run,'nerevas').cleared)main('東門・ネレヴァス','gate:harbor_road');
+ if(!regionalTrialRecord686(run,'gradios').cleared)main('南門・グラディオス','gate:mine_road');
  const guide=()=>side('story','任意・旅人案内所／ミレイ','npc:inside:north_avenue','north_avenue');
  if(h.prologue!=='started'&&h.prologue!=='complete')guide();
  else if(road.rumors<5)side('story','任意・酒場／街道情報 '+road.rumors+'/5','npc:inside:tavern','tavern');
@@ -517,7 +525,7 @@ export function cityMapMarkup649(run,{overview=false,focus=null}={}){
   const x=o.x*scale+2,y=o.y*scale+2,m=o.kind==='main',r=room?(m?3:1.7):(m?6:3),selected=focus&&o.quests.includes(focus);
   return '<g data-city-map-marker682="'+o.kind+'" data-city-marker-object682="'+mapEscape682(o.objectId)+'" transform="translate('+x+' '+y+')"><title>'+mapEscape682(o.titles.join('／'))+'</title>'+(selected?'<circle r="'+(r*2.3)+'" fill="none" stroke="#fff2aa" stroke-width="'+(room?.6:1.4)+'" stroke-dasharray="2 1"/>':'')+(m?'<circle class="city-main-pulse682" r="'+(r*1.7)+'" fill="#ff4545" opacity=".36"/>':'')+'<circle r="'+r+'" fill="'+(m?'#e63232':'#42adff')+'" stroke="#fff" stroke-width="'+(room?.65:1.1)+'"/>'+(m?'<text y="'+(r*.57)+'" text-anchor="middle" font-size="'+(r*1.65)+'" font-weight="bold" fill="#fff">!</text>':'')+'</g>';
  });
- if(forest&&!room){const exit=w.objects.find(o=>o.id==='exit:filnea'||o.id==='exit:riveria');if(exit){const east=exit.x>w.cols/2;labels.push('<text x="'+((exit.x+(east?-1:1))*scale)+'" y="'+((exit.y-2)*scale)+'" text-anchor="'+(east?'end':'start')+'" font-size="6" fill="#fff5d9" stroke="#201b14" stroke-width="1.5" paint-order="stroke">アウレシアへ</text>');}}
+ if(forest&&!room){const exit=w.objects.find(o=>o.id==='exit:filnea'||o.id==='exit:riveria'||o.id==='exit:granbel');if(exit){const east=exit.x>w.cols/2;labels.push('<text x="'+((exit.x+(east?-1:1))*scale)+'" y="'+((exit.y-2)*scale)+'" text-anchor="'+(east?'end':'start')+'" font-size="6" fill="#fff5d9" stroke="#201b14" stroke-width="1.5" paint-order="stroke">アウレシアへ</text>');}}
  const title=forest?.title??(room?CITY_INTERIORS648[room].name:'中央都市アウレシア');
  return '<div class="chapter-two-map-dialog"><p style="margin:3px 0;color:#f0d3a0;font-weight:bold">'+mapEscape682(title)+'</p><svg viewBox="0 0 '+w.cols*scale+' '+w.rows*scale+'" role="img" aria-label="'+mapEscape682(title)+'の地図" style="background:#28251d;border:1px solid #8a7650;border-radius:4px">'+tiles.join('')+entrances.join('')+labels.join('')+here+markers.join('')+'</svg><p style="font-size:11px;line-height:1.6;margin:5px 0"><b style="color:#ff7770">●！ メイン</b>　<b style="color:#64b9ff">● サブ</b>　<b style="color:#78f8a6">● 現在地</b>　<span style="color:#f2d583">● 入口</span></p></div>';
 }
