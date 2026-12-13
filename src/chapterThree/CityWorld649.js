@@ -503,7 +503,7 @@ export function cityMapMarkup649(run,{overview=false,focus=null}={}){
    const x=(b.x+b.w/2)*scale,y=(b.y+b.h/2)*scale;
    labels.push('<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="bold" fill="#fff5d9" stroke="#201b14" stroke-width="2.4" paint-order="stroke" data-city-facility682="'+b.id+'">'+mapEscape682(shortFacility682[b.id]??b.label)+'</text>');
   }
-  for(const o of w.objects.filter(o=>o.type==='gate')){
+  for(const o of w.objects.filter(o=>o.type==='gate'&&o.district)){
    const x=clamp(o.x*scale+2,15,w.cols*scale-15),y=clamp(o.y*scale+(o.y<2?11:-5),10,w.rows*scale-4);
    labels.push('<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="8" font-weight="bold" fill="#fff5d9" stroke="#201b14" stroke-width="2" paint-order="stroke">'+mapEscape682(districts.get(o.district)?.name??'門')+'</text>');
   }
