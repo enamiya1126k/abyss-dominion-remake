@@ -8,6 +8,7 @@ export {openCityHospitality678,cityHospitalityActionLabel678} from './CityHospit
 import {ELVARD681,cityGuardianStatus681,cityGuardianPreview681} from './CityGuardian681.js';
 import {REGIONAL_TRIALS686,regionalTrialStatus686,regionalTrialPreview686,defenseBrief690} from './RegionalTrials686.js';
 import {ROYAL_INTRO691,royalCampaignStatus691,canBeginRoyalCampaign691,royalEndingPages691,completeRoyalEnding691} from './RoyalCampaign691.js';
+import {MOTHER_ATLAS422} from '../primordial/Mother422.js';
 
 // City-only presentation; keep Chapters I/II and the native exploration engine intact.
 const CITY_CONTROL_STRIP652 = `
@@ -215,7 +216,7 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=
   if(typeof onRoyalCampaign==='function'){
    const campaign=el('button',finale.endingRead?'国王軍総攻撃・再挑戦':'国王軍総攻撃に挑む','display:block;width:100%;min-height:50px;margin:6px 0;color:#fce6b5;background:#4a3120;border:1px solid #d9b36e;font-size:15px;font-weight:bold;');campaign.type='button';campaign.dataset.royalCampaignOpen691='';campaign.disabled=!canBeginRoyalCampaign691(state,run,boot);
    bindCityFreshActivation684(campaign,()=>{if(closed||campaign.disabled)return;close(false);openRoyalStory691(g,{state,run,boot,mode:'intro',onStart:onRoyalCampaign});});
-   panel.append(campaign,el('p','全5部隊（各4体）＋国王本人。HP・MPを引き継ぐ。前哨戦の勝利も守護者撃破も必須ではない。勝敗いずれも物語の終幕へ進む。','font-size:12px;color:#d8c6a4;margin:5px 0 9px;line-height:1.5;'));
+   panel.append(campaign,el('p','全5部隊（各4体）＋国王本人。HP・MPを引き継ぐ。王軍は四神話共鳴の無敵にも10〜22%の直接攻撃が通る。前哨戦・守護者撃破は必須ではない。勝敗とも終幕へ進む。','font-size:12px;color:#d8c6a4;margin:5px 0 9px;line-height:1.5;'));
   }
  }
  if((isElvard||guardianId==='nerevas'||guardianId==='gradios'||guardianId==='velx'||guardianId==='alzeon')&&status.cleared&&typeof onTravel==='function'){const travel=el('button',isElvard?'森林都市フィルネアへ':guardianId==='nerevas'?'港湾都市リヴェリアへ':guardianId==='gradios'?'鉱山都市グランベルへ':guardianId==='velx'?'交易都市メルカディアへ':'古王都ヴァルディアへ','display:block;width:100%;min-height:46px;margin:6px 0;font-size:15px;');travel.type='button';travel.dataset.cityGuardianTravel684='';bindCityFreshActivation684(travel,()=>{if(closed)return;close(false);onTravel(guardianId);});panel.append(travel);}
@@ -242,16 +243,30 @@ export function openRoyalStory691(g,{state,run,boot,mode='intro',onStart=()=>fal
  const tag=el('div',intro?'CHAPTER III / INVASION':'CHAPTER III / FINALE','font-size:11px;letter-spacing:2px;color:#c4a56f;');
  const title=el('h2',undefined,'font:700 20px serif;margin:6px 0;color:#f7dfaa;');
  const image=el('img',undefined,'display:block;width:100%;height:clamp(105px,24vh,180px);object-fit:contain;background:#121211;border:1px solid #78613d;');image.alt='';
+ const artStage=el('div',undefined,'position:relative;isolation:isolate;overflow:hidden;');
+ const portraits=el('div',undefined,'position:absolute;inset:6px 5% 3px;display:flex;justify-content:center;gap:5%;align-items:flex-end;pointer-events:none;');portraits.dataset.royalStoryPortraits691='';
+ artStage.append(image,portraits);
  const speaker=el('strong',undefined,'display:block;margin:10px 0 5px;font:700 13px serif;color:#e3b971;');
  const body=el('p',undefined,'white-space:pre-line;font-size:14px;line-height:1.75;margin:0 0 12px;');
  const progress=el('div',undefined,'font-size:11px;color:#cfb88c;text-align:right;');
  const next=el('button',undefined,'display:block;width:100%;min-height:48px;margin-top:6px;background:#4a3120;color:#f7e2b7;border:1px solid #c9a66a;font-weight:bold;');next.type='button';next.dataset.royalStoryNext691='';
  const back=el('button','前のページ','display:block;width:100%;min-height:40px;margin-top:5px;');back.type='button';back.dataset.royalStoryPrev691='';
  const leave=el('button',intro?'準備に戻る':'後で読む','display:block;width:100%;min-height:40px;margin-top:5px;');leave.type='button';leave.dataset.royalStoryClose691='';
- panel.append(tag,title,image,speaker,body,progress,next,back,leave);
+ panel.append(tag,title,artStage,speaker,body,progress,next,back,leave);
  const inert=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
  let page=0,closed=false;
- const renderPage=()=>{const p=pages[page];title.textContent=p.title;image.src=p.art;speaker.textContent=p.speaker;body.textContent=p.text;progress.textContent=(page+1)+' / '+pages.length;next.textContent=page===pages.length-1?(intro?'迎撃を開始する':'終幕を記録して探索へ戻る'):'次へ';back.disabled=page===0;panel.scrollTop=0;};
+ const renderPortraits=p=>{
+  portraits.replaceChildren();for(const id of p.portraits??[]){
+   if(id==='ionea'){
+    const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg'),img=doc.createElementNS(ns,'image'),[l,t,r,b]=MOTHER_ATLAS422.frames.idle1.box;
+    svg.setAttribute('viewBox',[l,t,r-l,b-t].join(' '));svg.setAttribute('role','img');svg.setAttribute('aria-label','原母イオネア');svg.dataset.royalStoryPortrait691=id;svg.style.cssText='height:100%;max-width:72%;filter:drop-shadow(0 2px 7px #0009);';
+    img.setAttribute('href',MOTHER_ATLAS422.url);img.setAttribute('width',String(MOTHER_ATLAS422.width));img.setAttribute('height',String(MOTHER_ATLAS422.height));svg.append(img);portraits.append(svg);
+   }else if(id==='lionel'||id==='sairan'){
+    const img=el('img',undefined,'height:100%;max-width:45%;min-width:0;object-fit:contain;object-position:bottom;filter:drop-shadow(0 2px 6px #000b);');img.alt=id==='lionel'?'リオネル':'サイラーン';img.src=id==='lionel'?'assets/story/campaign-lionel.png':'assets/story/campaign-sairan.png';img.dataset.royalStoryPortrait691=id;portraits.append(img);
+   }
+  }
+ };
+ const renderPage=()=>{const p=pages[page];title.textContent=p.title;image.src=p.art;renderPortraits(p);speaker.textContent=p.speaker;body.textContent=p.text;progress.textContent=(page+1)+' / '+pages.length;next.textContent=page===pages.length-1?(intro?'迎撃を開始する':'終幕を記録して探索へ戻る'):'次へ';back.disabled=page===0;panel.scrollTop=0;};
  const close=(restore=true)=>{if(closed)return;closed=true;doc.removeEventListener('keydown',key);panel.remove();for(const [n,v] of inert)n.inert=v;g.paused=paused;if(g.cityService662?.close===close)delete g.cityService662;if(restore&&focus?.isConnected)focus.focus?.({preventScroll:true});};
  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
  bindCityFreshActivation684(next,()=>{if(closed)return;if(page<pages.length-1){page++;renderPage();return;}if(intro){close(false);onStart();}else if(completeRoyalEnding691(state,run,boot)){close();g.cityQuestMarkers682=cityQuestMarkers682(run);g.cityMiniLayer=null;}});
@@ -506,7 +521,17 @@ export function drawCityField649(g,{TILE,drawParty}){
  const scene=cityVisibleScene673(g.cityScene673??(g.cityScene673=citySceneCache673()),w,{minX,minY,maxX,maxY});
  cityDrawOrdered673(scene.entries,drawParty(),entry=>{
   const o=entry.entity,a=p(o.x,o.y);
-  if(entry.kind==='building')cityBuilding650(c,o,a,s);
+  if(entry.kind==='building'){
+   cityBuilding650(c,o,a,s);
+   if(w.royalAttack691&&!w.indoors&&o.door){
+    const seed=Array.from(String(o.id??'')).reduce((n,x)=>(n*31+x.charCodeAt(0))>>>0,0);
+    if(seed%3!==1){
+     const bx=a.x+s*(o.w*.17),by=a.y+s*(o.h*.42),bw=Math.max(s*.4,s*o.w*.22),bh=Math.max(s*.35,s*o.h*.29);
+     c.save();c.fillStyle='#2b2422aa';c.beginPath();c.moveTo(bx,by);c.lineTo(bx+bw*.7,by-bh*.23);c.lineTo(bx+bw,by+bh*.37);c.lineTo(bx+bw*.55,by+bh);c.lineTo(bx+bw*.12,by+bh*.78);c.closePath();c.fill();
+     c.strokeStyle='#59443b';c.lineWidth=Math.max(1,s*.055);c.beginPath();c.moveTo(bx+bw*.42,by);c.lineTo(bx+bw*.59,by+bh*.32);c.lineTo(bx+bw*.28,by+bh*.72);c.stroke();c.restore();
+    }
+   }
+  }
   else if(!cityProp650(c,o,a,s))prop(c,o,a,s);
  });
  if(w.royalAttack691&&!w.indoors){c.save();rect(c,0,0,g.canvas.width,g.canvas.height,'rgba(88,35,20,.28)');c.restore();}

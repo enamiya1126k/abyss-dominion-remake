@@ -1187,7 +1187,7 @@ test('Build690: knight dark counters, wraith light counters, royal formation req
  for(const id of ['alzeon','valdia_wraith','royal_marshal'])for(const frame of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},frame),regionalFrameUrl686(id,frame));
 });
 
-import {ROYAL_WAVES691,ROYAL_INTRO691,ROYAL_CAMPAIGN_STAGES691,royalEnemyId691,beginRoyalCampaign691,settleRoyalCampaign691,cancelRoyalCampaign691,royalCampaignStatus691,royalEndingPages691,completeRoyalEnding691,canBeginRoyalCampaign691,createRoyalStage691} from '../src/chapterThree/RoyalCampaign691.js';
+import {ROYAL_WAVES691,ROYAL_INTRO691,ROYAL_CAMPAIGN_STAGES691,royalEnemyId691,beginRoyalCampaign691,settleRoyalCampaign691,cancelRoyalCampaign691,royalCampaignStatus691,royalEndingPages691,completeRoyalEnding691,canBeginRoyalCampaign691,createRoyalStage691,royalWaveOffense691} from '../src/chapterThree/RoyalCampaign691.js';
 import {regionalPhase686} from '../src/chapterThree/RegionalTrials686.js';
 function royalFixture691(){
  const f=fixture678(),{run,state,boot}=f,o=run.world.objects.find(o=>o.id==='defense:royal_marshal'),opts={boot,statsFor:calculatedStats,mpFor:maxMp};
@@ -1235,4 +1235,28 @@ test('Build691: royal king has irreversible three phases, turn weakness, no fake
  b.turn=4;e.hp=2500;assert.equal(regionalPhase686(b,e),3);assert.equal(regionalOffense686(b,e),1.6);assert.equal(hit('a','fire'),600);assert.equal(hit('b','earth'),1500);assert.ok(regionalBroken686(b,e));assert.match(regionalChooseAction686(b,e),/last$/);
  e.hp=9000;assert.equal(regionalPhase686(b,e),3);assert.match(regionalSubtitle686(b,e),/6\/6.*4\/5/);
  for(const id of ['royal_king','royal_blade','royal_shield','royal_mage','royal_medic','royal_hunter'])for(const pose of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),regionalFrameUrl686(id,pose));
+});
+
+test('Build691 polish: royal troops pierce only authenticated wave invulnerability, retained guardians lower each stage and final king',()=>{
+ const {source,state,run,boot,opts,touch}=royalFixture691();touch();
+ const start=beginRoyalCampaign691(state,run,opts);assert.ok(start);
+ const enemy={id:royalEnemyId691(1,0),cityGuardian681:start.opponent.party[0].cityGuardian681};
+ for(let n=1;n<=5;n++){
+  const e={...enemy,id:royalEnemyId691(n,0)},battle={specialBattleType:'practice450',royalCampaignTicket691:{guardianId:'royal_wave',stage:n},enemies:[e]};
+  assert.equal(royalWaveOffense691(battle,e,true),[.10,.13,.16,.19,.22][n-1]);assert.equal(royalWaveOffense691(battle,e,false),1);
+  assert.equal(royalWaveOffense691({...battle,royalCampaignTicket691:null},e,true),null);assert.equal(royalWaveOffense691({...battle,specialBattleType:'chapterTwo'},e,true),null);assert.equal(royalWaveOffense691(battle,{...e},true),null);
+ }
+ const base={hp:1000,partyHp:4000,atk:200,matk:200,def:150,mdef:150,spd:100,mp:120,level:100};
+ let total=0;for(let stage=1;stage<=6;stage++){
+  const full=createRoyalStage691(stage,base,{hpRate:1,attackRate:1,defenseRate:1}),aid=createRoyalStage691(stage,base,{hpRate:.60,attackRate:.70,defenseRate:.86});
+  assert.ok(duelReady450(full.party)&&duelReady450(aid.party));
+  for(let i=0;i<full.party.length;i++){const f=full.party[i].duel.stats,a=aid.party[i].duel.stats;assert.ok(f.hp>a.hp&&f.atk>a.atk&&f.def>a.def);assert.equal(f.spd,a.spd);}
+  const sum=full.party.reduce((v,m)=>v+m.duel.stats.hp,0);assert.ok(sum>total);total=sum;
+ }
+ assert.equal(createRoyalStage691(7,base,{hpRate:1,attackRate:1,defenseRate:1}),null);
+ assert.ok(cancelRoyalCampaign691(state,run,start.ticket,{boot}));
+});
+test('Build691 polish: ending uses canonical character art',()=>{
+ const {state,run,boot,opts,touch,members,settle}=royalFixture691();touch();const t=beginRoyalCampaign691(state,run,opts);for(const m of members())m.currentHp=0;assert.ok(settle(t,'敗北',10).ok);
+ const pages=royalEndingPages691(state,run,boot);assert.deepEqual(pages[2].portraits,['ionea']);assert.deepEqual(pages[3].portraits,['lionel','sairan']);
 });

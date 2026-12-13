@@ -25,7 +25,7 @@ export const ROYAL_INTRO691=freeze([
  {title:'国王の恐れ',art:asset('royal-standard'),speaker:'語り',text:'魔物軍の力は増し、人間と魔物が共に暮らす街は栄えていった。だが、その未来を脅威と見なした人間界の国王は、共存を終わらせるため全軍に進撃を命じた。'},
  {title:'アウレシア襲撃',art:asset('ruined-city'),speaker:'防衛隊長',text:'王国軍だ！ 市街地まで攻撃している。人間も魔物も、まだ逃げ切れていない。残っている守護者には各方面の防衛を頼む。'},
  {title:'勇者たちの選択',art:asset('royal-standard'),speaker:'勇者一行',text:'民を守るための剣を、民に向ける命令には従えない。俺たちは魔物軍と共に戦う。王命よりも、ここで生きる者たちを守る。'},
- {title:'最後の戦線',art:asset('royal-standard'),speaker:'防衛隊長',text:'国王軍五部隊、そして国王本人が待っている。連戦中はHP・MPを引き継ぐ。勝っても敗れても、物語は続く。準備が整ったら迎撃を開始しよう。'}
+ {title:'最後の戦線',art:asset('royal-standard'),speaker:'防衛隊長',text:'国王軍五部隊、そして国王本人が待っている。連戦中はHP・MPを引き継ぐ。王国軍は四神話共鳴の無敵にも攻撃の一部を通す。勝っても敗れても、物語は続く。準備が整ったら迎撃を開始しよう。'}
 ]);
 const sessions=new WeakMap();
 const clamp=(n,min=1,max=1e12)=>Math.max(min,Math.min(max,Math.floor(Number.isFinite(Number(n))?Number(n):min)));
@@ -69,6 +69,13 @@ export function createRoyalStage691(stage,base,support){
  return freeze({title:wave.title,party});
 }
 export const royalEnemyId691=(stage,index)=>'royal691-'+stage+'-'+index;
+// Separate from ordinary battle rules: late royal waves still threaten an invincible mythic party.
+// The boss uses its own regionalOffense686 rule, not this troop rule.
+export function royalWaveOffense691(battle,enemy,invincible=false){
+ const t=battle?.royalCampaignTicket691,stage=t?.stage;
+ if(battle?.specialBattleType!=='practice450'||t?.guardianId!=='royal_wave'||!Number.isInteger(stage)||stage<1||stage>5||!battle.enemies?.includes(enemy)||!Object.values(roles).some(r=>r.visual===enemy?.cityGuardian681)||![0,1,2,3].some(i=>enemy.id===royalEnemyId691(stage,i)))return null;
+ return invincible?([.10,.13,.16,.19,.22][stage-1]):1;
+}
 function prepare(l,stage){
  const a=l.active,opponent=createRoyalStage691(stage,a.base,a.support);
  if(!opponent)return null;
@@ -114,9 +121,9 @@ export function royalEndingPages691(s,r,b){
  return [
   {title:won?'王冠の落日':'敗れた戦線',art:asset('ruined-city'),speaker:'語り',text:won?'ついに国王は倒れた。だが、街は焼かれ、罪なき者たちの犠牲は取り戻せない。':'戦線は崩れた。'+location+'で力尽き、勇者一行と魔物軍の抵抗は終わりを迎えようとしていた。'},
   {title:'守り抜けなかったもの',art:asset('ruined-city'),speaker:'勇者一行',text:(support?'温存した'+support+'体の守護者は各地で民を守り、最後まで戦った。':'守護者の援軍はなく、自らの力で戦い抜いた。')+' それでも失われた命がある。なぜ国王はあれほどの力を得たのか。その答えも、まだ見つからない。'},
-  {title:'原母の声',art:asset('time-rift'),speaker:'原母イオネア',text:'あなたたちの歩みは無駄ではありません。しかし、まだ変えられるものがあります。時をさかのぼりましょう。失われた命と、あの力の根源を知るために。'},
-  {title:'時を越えて',art:asset('time-rift'),speaker:'語り',text:'光が世界を包み、時間が逆流する。目を開くと、そこはリオネルとサイラーンが現役だった旧魔王軍の時代。まだ何も失われていない、かつての世界だった。'},
-  {title:'CHAPTER IV — 旧魔王軍の時代',art:asset('time-rift'),speaker:'第3章・終幕',text:'過去を変える旅が始まる。第4章への導入はここまで。GM試遊ではアウレシアの探索・再挑戦に戻れる。本編セーブと第4章の通常解禁には影響しない。'}
+  {title:'原母の声',art:asset('time-rift'),portraits:['ionea'],speaker:'原母イオネア',text:'あなたたちの歩みは無駄ではありません。しかし、まだ変えられるものがあります。時をさかのぼりましょう。失われた命と、あの力の根源を知るために。'},
+  {title:'時を越えて',art:asset('time-rift'),portraits:['lionel','sairan'],speaker:'語り',text:'光が世界を包み、時間が逆流する。目を開くと、そこはリオネルとサイラーンが現役だった旧魔王軍の時代。まだ何も失われていない、かつての世界だった。'},
+  {title:'CHAPTER IV — 旧魔王軍の時代',art:asset('time-rift'),portraits:['lionel','sairan'],speaker:'第3章・終幕',text:'過去を変える旅が始まる。第4章への導入はここまで。GM試遊ではアウレシアの探索・再挑戦に戻れる。本編セーブと第4章の通常解禁には影響しない。'}
  ];
 }
 export function completeRoyalEnding691(s,r,b){
