@@ -591,8 +591,16 @@ function drawCityOutdoorAtlas670(c,b,p,s){
  return true;
 }
 
+const filneaArt685=new Map();
+function drawFilneaFacade685(c,b,p,s){
+ const id=b.forestFacade685;if(!['workshop','shrine','lodge'].includes(id)||typeof Image!=='function')return false;
+ if(!filneaArt685.has(id)){const img=new Image();img.decoding='async';filneaArt685.set(id,img);img.src=new URL('../../assets/chapter-three/filnea685/'+id+'.svg',import.meta.url).href;}
+ const img=filneaArt685.get(id);if(!img.complete||img.naturalWidth!==96||img.naturalHeight!==96)return false;
+ const size=b.w*s,x=p.x+(b.door.x-b.x+.5)*s-size/2,y=p.y+(b.h+.12)*s-size*.93;
+ c.imageSmoothingEnabled=false;c.drawImage(img,x,y,size,size);return true;
+}
 export function cityBuilding650(c,b,p,s){
- if(drawCityDetail672(c,b,p,s)||drawCityOutdoorAtlas670(c,b,p,s)||drawCityGenerated667(c,b,p,s)||drawCityFurniture669(c,b,p,s))return;
+ if(drawFilneaFacade685(c,b,p,s)||drawCityDetail672(c,b,p,s)||drawCityOutdoorAtlas670(c,b,p,s)||drawCityGenerated667(c,b,p,s)||drawCityFurniture669(c,b,p,s))return;
  const key=[b.id,b.kind,b.w,b.h,b.variant??0,b.x,b.y,b.door?.x,b.room658??'out'].join(':');let a=cacheRead658(spriteCache,key);
  const pad=16,top=40,w=b.w*P+pad*2,h=b.h*P+top+pad;
  if(!a){a=canvas(w*2,h*2);const q=a.getContext('2d');q.imageSmoothingEnabled=false;q.save();q.scale(2,2);q.translate(0,top-pad-12);
