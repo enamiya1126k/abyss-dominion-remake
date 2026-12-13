@@ -4,10 +4,8 @@ import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 import {cityGuardianRecord681} from './CityGuardian681.js';
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 export const REGIONAL_FRAMES686=Object.freeze(['idle1','idle2','idle3','walk1','walk2','attack','damage','down']);
-export const GRADIOS_FRAMES691=Object.freeze([...REGIONAL_FRAMES686,'riposte','thunder','overdrive','break','bind']);
-export const regionalFrames691=id=>id==='gradios'?GRADIOS_FRAMES691:REGIONAL_FRAMES686;
 export const REGIONAL_IDLE686=Object.freeze(['idle1','idle2','idle3','idle2']);
-export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':['gradios','ferrogon'].includes(id)?'granbel688':['velx','mercadia_mimic'].includes(id)?'mercadia689':['alzeon','valdia_wraith','royal_marshal'].includes(id)?'valdia690':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(regionalFrames691(id).includes(frame)?frame:'idle1')+'.svg':null;}
+export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':['gradios','ferrogon'].includes(id)?'granbel688':['velx','mercadia_mimic'].includes(id)?'mercadia689':['alzeon','valdia_wraith','royal_marshal'].includes(id)?'valdia690':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+(id==='gradios'?'.webp?v=3.1.362-build691':'.svg'):null;}
 const skill=(id,name,fields)=>({id,name,type:'attack',power:1,mp:8,cooldown:0,damageClass:'physical',target:'敵単体',...fields});
 export const REGIONAL_TRIALS686=freeze({
  nerevas:{

@@ -43,10 +43,8 @@ const ELVARD_PRESENTATION683=`
 @media(prefers-reduced-motion:reduce){.city-elvard-battle681 .elvard-circle683 svg,.city-elvard-battle681 .elvard-effect683{animation:none!important}}
 `;
 const GUARDIAN_PRESENTATION691=`
-.battle-screen .city-elvard-unit681 .battle-enemy-visual,.battle-screen .city-gradios-unit691 .battle-enemy-visual{transform:scaleX(-1)!important;transform-origin:50% 50%!important;isolation:isolate}
+.battle-screen .city-elvard-unit681 .battle-enemy-visual,.battle-screen .city-gradios-unit691 .battle-enemy-visual{transform:scaleX(-1)!important;transform-origin:50% 100%!important;isolation:isolate}
 .battle-screen .city-elvard-unit681 .battle-enemy-visual img,.battle-screen .city-gradios-unit691 .battle-enemy-visual img{transform:none!important;image-rendering:auto!important}
-.battle-screen .city-elvard-unit681 img[data-animation-state="idle"],.battle-screen .city-gradios-unit691 img[data-animation-state="idle"]{animation:guardianBreath691 2.1s ease-in-out infinite!important;transform-origin:50% 85%!important;will-change:translate,scale}
-@keyframes guardianBreath691{0%,100%{translate:0 0;scale:1 1}50%{translate:0 -5px;scale:1.025 1.04}}
 .city-elvard-battle681 .elvard-circle683,.city-gradios-battle691 .gradios-circle691{position:absolute;left:50%;top:47%;width:106%;height:106%;transform:translate(-50%,-50%);pointer-events:none;z-index:0;opacity:.88;filter:drop-shadow(0 0 5px #b4d879)}
 .city-elvard-battle681 .elvard-circle683 img,.city-gradios-battle691 .gradios-circle691 img{width:100%;height:100%;object-fit:contain;animation:guardianOrbit691 24s linear infinite;transform-origin:center}
 @keyframes guardianOrbit691{to{transform:rotate(360deg)}}
@@ -63,14 +61,14 @@ const GUARDIAN_PRESENTATION691=`
 .city-gradios-battle691 .gradios-fx691{position:absolute;inset:0;z-index:9;pointer-events:none;border-radius:50%;animation:guardianBurst691 .64s ease-out both}
 .gradios-fx691.crush{background:repeating-conic-gradient(from 12deg,transparent 0 42deg,#ffd67b99 43deg 46deg,transparent 48deg 60deg);box-shadow:inset 0 -15px 18px #c28e45}
 .gradios-fx691.riposte{border:4px double #f1cd83;box-shadow:0 0 19px #dba343,inset 0 0 17px #ead085;background:radial-gradient(ellipse,#f8c96966,transparent 70%)}
-.gradios-fx691.thunder,.gradios-fx691.bind{background:repeating-conic-gradient(from 10deg,transparent 0 25deg,#80f7ef99 26deg 29deg,transparent 30deg 45deg);box-shadow:0 0 14px #5cdee2,inset 0 0 18px #a1ffff}
+.gradios-fx691.thunder{background:repeating-conic-gradient(from 10deg,transparent 0 25deg,#80f7ef99 26deg 29deg,transparent 30deg 45deg);box-shadow:0 0 14px #5cdee2,inset 0 0 18px #a1ffff}
+.gradios-fx691.bind{border:3px double #83f9f0;background:repeating-conic-gradient(#a4fff133 0 7deg,transparent 8deg 29deg);box-shadow:inset 0 0 16px #6ee9ed,0 0 14px #6ee9ed}
 .gradios-fx691.overdrive{border:4px double #fff1a6;background:radial-gradient(ellipse,#ffc366aa,transparent 65%);box-shadow:0 0 24px #f5a34f,inset 0 0 20px #f5aa52}
 .gradios-fx691.break{background:repeating-conic-gradient(transparent 0 17deg,#ff8a5599 18deg 22deg,transparent 23deg 45deg);box-shadow:inset 0 0 18px #f07846}
 @keyframes guardianBurst691{0%{opacity:0;transform:scale(.7)}28%{opacity:.95}100%{opacity:0;transform:scale(1.28)}}
 @media(prefers-reduced-motion:reduce){.battle-screen .city-elvard-unit681 img,.battle-screen .city-gradios-unit691 img,.elvard-circle683:after,.gradios-circle691:after,.gradios-fx691{animation:none!important;will-change:auto}}
 `;
 function gradiosCircle691(enemy){const plates=enemy.regionalCombat686?.plates??3,cap=enemy.regionalCombat686?.phase===2?2:3;return '<span class="gradios-circle691" aria-hidden="true"><img src="assets/chapter-three/granbel688/circle.svg?v=3.1.362-build691" alt=""></span><span class="steel-plates691" aria-hidden="true">'+Array.from({length:cap},(_,i)=>'<i class="'+(i>=plates?'lost691':'')+'"></i>').join('')+'</span>';}
-function legacyElvardCircle683(){const rays=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,x=Math.sin(a)*74,y=Math.cos(a)*74;return '<path d="M100 100 Q'+(100+x*.4+y*.14).toFixed(1)+' '+(100+y*.4-x*.14).toFixed(1)+' '+(100+x).toFixed(1)+' '+(100+y).toFixed(1)+'" fill="none" stroke="#81a94d" stroke-width="2"/><path d="M'+(100+x*.95).toFixed(1)+' '+(100+y*.95).toFixed(1)+' l'+(y*.09).toFixed(1)+' '+(-x*.09).toFixed(1)+' l'+(x*.12).toFixed(1)+' '+(y*.12).toFixed(1)+' l'+(-y*.09).toFixed(1)+' '+(x*.09).toFixed(1)+'z" fill="#b6ca77"/>';}).join('');return '<span class="elvard-circle683" aria-hidden="true"><svg viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="94" stroke="#a6bd64" stroke-width="2"/><circle cx="100" cy="100" r="87" stroke="#7d9f45" stroke-dasharray="2 5"/><circle cx="100" cy="100" r="74" stroke="#c8b972" stroke-width="1.5"/><circle cx="100" cy="100" r="51" stroke="#87ac50" stroke-dasharray="6 4"/>'+rays+'<path d="M100 15 173 142 27 142Z M100 185 27 58 173 58Z" stroke="#bec579" opacity=".6"/></svg></span>';}
 
 function elvardCircle683(){return '<span class="elvard-circle683" aria-hidden="true"><img src="assets/chapter-three/filnea685/circle.svg?v=3.1.362-build691" alt=""></span>';}
 function battleInteger(value){return Math.round(Number(value)||0).toLocaleString("ja-JP")}

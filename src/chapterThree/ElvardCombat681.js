@@ -1,9 +1,9 @@
 // The only consumers are the authenticated GM forest guardian trial.
 // No ordinary enemy, catalog record, save schema or combat formula is altered.
 export const ELVARD_NATIVE_FRAMES683=Object.freeze(['idle1','idle2','idle3','walk1','walk2','attack','damage','down']);
-export const ELVARD_FRAMES681=Object.freeze([...ELVARD_NATIVE_FRAMES683,'slash','cast','special','break']);
+export const ELVARD_FRAMES681=ELVARD_NATIVE_FRAMES683;
 export const ELVARD_IDLE683=Object.freeze(['idle1','idle2','idle3','idle2']);
-export const elvardFrameUrl681=frame=>'assets/chapter-three/guardians681/elvard-'+(ELVARD_FRAMES681.includes(frame)?frame:'idle1')+'.webp?v=3.1.354-build683';
+export const elvardFrameUrl681=frame=>'assets/chapter-three/guardians681/elvard-'+(ELVARD_FRAMES681.includes(frame)?frame:'idle1')+'.webp?v=3.1.362-build691';
 export const ELVARD_RULES681=Object.freeze({fireHits:3,fireBonus:.35,armor:.60,finalArmor:.35,breakBonus:.60,breakRounds:2,armorHitCap:.12,finalHitCap:.18,breakHitCap:.30,invinciblePierce:.35});
 export function isElvardTrial681(b,e){return Boolean(b?.specialBattleType==='practice450'&&b.cityGuardianTicket681?.guardianId==='elvard'&&e?.cityGuardian681==='elvard'&&b.enemies?.includes(e));}
 const turnOf=b=>Math.max(1,Math.floor(Number(b.turn)||1));
@@ -57,8 +57,9 @@ export function elvardCommitAction681(b,e,info){
  const m=memory(e),id=String(info?.id??'').replace('elvard681-','');
  if(id==='renew')m.renewUntil=turnOf(b)+1;
  if(id==='rebirth')m.finalUsed=true;
- e.elvardPose681=({root:'attack',garden:'slash',renew:'cast',judgment:'special',rebirth:'special'})[id]??'attack';
- return e.elvardPose681;
+ // Eight native poses only; the skill-specific art is a separate overlay.
+ e.elvardEffectKind691=({root:'strike',garden:'roots',renew:'renew',judgment:'judgment',rebirth:'judgment'})[id]??'strike';
+ return id==='renew'?'idle3':'attack';
 }
 // Only this new guardian's attacks can partly penetrate the chapter-I/II immunity.
 export function elvardOffense683(b,e,invincible=false){
