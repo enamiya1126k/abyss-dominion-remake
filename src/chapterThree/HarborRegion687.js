@@ -120,7 +120,9 @@ export function harborInteract687(run,requested){
  if(o.type==='inspect'){
   if(!Object.hasOwn(RIVERIA_DISCOVERIES687,o.id))return {ok:false};
   if(o.id==='riveria:beacon'&&!l.discoveries.includes('riveria:chart'))return {ok:true,title:o.label,text:'装置の合わせ方が分からない。近くにある航海図を調べてみよう。'};
-  const first=!l.discoveries.includes(o.id);if(first)l.discoveries.push(o.id);const opened=reveal(l);
+  const first=!l.discoveries.includes(o.id);if(first)l.discoveries.push(o.id);
+  if(o.id==='riveria:beacon'){const tower=l.world.buildings.find(b=>b.harborFacade687==='lighthouse');if(tower)tower.beaconLit687=true;}
+  const opened=reveal(l);
   return {ok:true,title:o.label,text:o.text+(first?'\n【リヴェリア・発見記録】':'')+(opened?'\n海の方で、古い竜鱗の紋様が光った。':''),required679:first};
  }
  if(o.type==='npc'){
