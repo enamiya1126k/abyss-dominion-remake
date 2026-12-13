@@ -5,7 +5,7 @@ import {cityGuardianRecord681} from './CityGuardian681.js';
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 export const REGIONAL_FRAMES686=Object.freeze(['idle1','idle2','idle3','walk1','walk2','attack','damage','down']);
 export const REGIONAL_IDLE686=Object.freeze(['idle1','idle2','idle3','idle2']);
-export function regionalFrameUrl686(id,frame='idle1'){return ['nerevas','valgrow'].includes(id)?'assets/chapter-three/guardians686/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+'.svg':null;}
+export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+'.svg':null;}
 const skill=(id,name,fields)=>({id,name,type:'attack',power:1,mp:8,cooldown:0,damageClass:'physical',target:'敵単体',...fields});
 export const REGIONAL_TRIALS686=freeze({
  nerevas:{
@@ -33,6 +33,19 @@ export const REGIONAL_TRIALS686=freeze({
   ],
   hints:['同じ仲間の連撃だけに頼らず複数の仲間で攻撃する。','炎・風の攻撃が有効。','地域攻略は任意。勝利すると専用アクセサリーを一度獲得できる。'],
   scale:{hp:4.2,atk:1.65,matk:1.35,def:1.1,mdef:1.0,spd:.83},pierce:.25,weak:['burn'],resistant:['poison','sleep','charm','confusion','fear']
+ },
+ thalass:{
+  id:'thalass',name:'深海甲獣タラッサ',title:'リヴェリア・深海甲獣',contact:'riveria:boss-thalass',element:'water',role:'tank',race:'beast',rarity:'深淵',asset:regionalFrameUrl686('thalass'),theme:'港湾地域ボス ／ 水・土',
+  quote:'海底の鎖を引きずる巨甲獣が、桟橋の先で待ち構えている。',
+  passive:{name:'反転潮殻',description:'奇数ターンは物理を65%軽減・魔法を15%軽減。偶数ターンは魔法を65%軽減・物理を15%軽減。その他の攻撃は35%軽減。有利な攻撃種別で異なる味方2体が直撃すると、2ターン殻崩壊・被ダメージ40%増加。雷の直撃は25%増加。HP40%以下で攻撃30%増加。四神話共鳴の無敵に直接攻撃25%貫通。'},
+  skills:[
+   skill('thalass686-claw','碧殻の鋏',{element:'water',power:1.55,mp:7,description:'水属性単体物理1.55倍。'}),
+   skill('thalass686-jet','深海水圧砲',{element:'water',damageClass:'magic',power:1.25,mp:18,cooldown:1,allEnemies:true,slow:.20,description:'水属性全体魔法1.25倍・SPD20%低下。'}),
+   skill('thalass686-anchor','錨砕き',{element:'earth',power:1.8,mp:12,cooldown:1,description:'土属性単体物理1.8倍。'}),
+   skill('thalass686-fury','反転潮流',{element:'water',damageClass:'magic',power:1.1,hits:2,mp:24,cooldown:2,description:'HP40%以下で解禁。水属性単体魔法1.1倍×2。'})
+  ],
+  hints:['奇数ターンは魔法、偶数ターンは物理で攻める。','有利な攻撃種別を異なる2体で当て、殻を崩して集中攻撃する。','雷属性が有効。討伐は任意で、初勝利時に専用アクセサリーを獲得できる。'],
+  scale:{hp:4.8,atk:1.7,matk:1.65,def:1.25,mdef:1.25,spd:.92},pierce:.25,weak:['shock'],resistant:['freeze','sleep','charm','confusion','fear']
  }
 });
 const ledgers=new WeakMap(),same=(a,b)=>a?.x===b?.x&&a?.y===b?.y;
@@ -44,7 +57,9 @@ function isolated(s,b){
 function allowed(s,r,b,id){
  const d=REGIONAL_TRIALS686[id];if(!d||!r||r.interiorId||!isolated(s,b))return false;
  if(id==='nerevas'){if(r.world!==r.exterior||!r.routeBriefings680?.includes(d.route))return false;}
- else if(r.world?.region686!=='filnea'||r.world.indoors||!cityGuardianRecord681(r).cleared)return false;
+ else if(id==='valgrow'){if(r.world?.region686!=='filnea'||r.world.indoors||!cityGuardianRecord681(r).cleared)return false;}
+ else if(id==='thalass'){if(r.world?.region687!=='riveria'||r.world.indoors||!regionalTrialRecord686(r,'nerevas').cleared)return false;}
+ else return false;
  return same(r.position,r.world?.objects?.find(o=>o.id===d.contact));
 }
 export function regionalTrialRecord686(r,id){
@@ -83,31 +98,39 @@ export function settleRegionalTrial686(s,r,ticket,battle,result,{boot}={}){
  l.pending=null;l.attempts++;l.last=result;const first=result==='勝利'&&!l.cleared;if(result==='勝利')l.cleared=true;return {ok:true,won:result==='勝利',first,cleared:l.cleared,attempts:l.attempts};
 }
 export const VALGROW_REWARD686=freeze({name:'古森の獣牙首飾り',visualAsset:'assets/chapter-three/guardians686/valgrow-amulet.svg',stats:{hp:85,atk:40,spd:12},affixes:[{id:'hpPct',value:18,quality:'legendary',locked:false},{id:'windDamage',value:20,quality:'legendary',locked:false},{id:'critRate',value:9,quality:'legendary',locked:false},{id:'regen',value:6,quality:'legendary',locked:false}]});
-export function claimValgrowReward686(s,r,b,{createEquipment,equipmentLimit=500}={}){
- const l=read(r,'valgrow'),d=VALGROW_REWARD686;const no=reason=>({ok:false,reason});
- if(!allowed(s,r,b,'valgrow')||!l?.cleared||l.pending)return no('locked');
+export const THALASS_REWARD687=freeze({name:'深海の真珠環',visualAsset:'assets/chapter-three/riveria687/pearl.svg',stats:{mp:75,matk:45,spd:12},affixes:[{id:'thunderDamage',value:20,quality:'legendary',locked:false},{id:'critDamage',value:35,quality:'legendary',locked:false},{id:'bossDamage',value:18,quality:'legendary',locked:false},{id:'mpCostReduction',value:12,quality:'legendary',locked:false}]});
+export function claimValgrowReward686(s,r,b,options={}){return claimRegionalReward687(s,r,b,'valgrow',options);}
+export function claimRegionalReward687(s,r,b,id,{createEquipment,equipmentLimit=500}={}){
+ const l=read(r,id),d=id==='valgrow'?VALGROW_REWARD686:id==='thalass'?THALASS_REWARD687:null;const no=reason=>({ok:false,reason});
+ if(!d||!allowed(s,r,b,id)||!l?.cleared||l.pending)return no('locked');
  if(l.rewarded)return no('claimed');if(s.equipment.length>=equipmentLimit)return no('full');
- if(typeof createEquipment!=='function'||s.equipment.some(i=>i.regionalReward686==='valgrow'))return no('conflict');
+ if(typeof createEquipment!=='function'||s.equipment.some(i=>i.regionalReward686===id))return no('conflict');
  const members=s.party.map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean);if(!members.length)return no('invalid');
- const item=createEquipment('accessory',{rarity:'深淵',base:{name:d.name,stats:{...d.stats}},ruleOverrides:{subslot:'accessoryNeck',unsellable:true},affixes:structuredClone(d.affixes)});
+ const item=createEquipment('accessory',{rarity:'深淵',base:{name:d.name,stats:{...d.stats}},ruleOverrides:{subslot:id==='thalass'?'accessoryFinger':'accessoryNeck',unsellable:true},affixes:structuredClone(d.affixes)});
  if(!item?.id||item.name!==d.name||item.slot!=='accessory'||s.equipment.some(i=>i.id===item.id))return no('invalid');
- Object.assign(item,{level:Math.max(1,Math.min(1000,...members.map(m=>bounded(m.level)))),regionalReward686:'valgrow',visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);l.rewarded=true;return {ok:true,name:d.name};
+ Object.assign(item,{level:Math.max(1,Math.min(1000,...members.map(m=>bounded(m.level)))),regionalReward686:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);l.rewarded=true;return {ok:true,name:d.name};
 }
 export function isRegionalTrial686(b,e){return Boolean(e&&REGIONAL_TRIALS686[e.cityGuardian681]&&b?.specialBattleType==='practice450'&&b.cityGuardianTicket681?.guardianId===e.cityGuardian681&&b.enemies?.includes(e));}
 const turn=b=>Math.max(1,Math.floor(Number(b.turn)||1));
 const mem=e=>e.regionalCombat686??(e.regionalCombat686={phase:1,round:0,sources:[],charge:0,breakUntil:0});
 export function regionalPhase686(b,e,log=()=>{}){
  if(!isRegionalTrial686(b,e))return 0;const m=mem(e),threshold=e.cityGuardian681==='nerevas'?.35:.4;
- if(e.hp/Math.max(1,e.maxHp)<=threshold&&m.phase===1){m.phase=2;log(e.cityGuardian681==='nerevas'?'深海の怒り：海神の奔流を解放。':'古森の暴走：攻撃が激化。');}
+ if(e.hp/Math.max(1,e.maxHp)<=threshold&&m.phase===1){m.phase=2;log(e.cityGuardian681==='nerevas'?'深海の怒り：海神の奔流を解放。':e.cityGuardian681==='thalass'?'反転潮流：深海甲獣が攻撃を激化。':'古森の暴走：攻撃が激化。');}
  return m.phase;
 }
 export const tide686=b=>(turn(b)-1)%3;
 export function regionalBroken686(b,e){return isRegionalTrial686(b,e)&&mem(e).breakUntil>=turn(b);}
-export function regionalIncoming686(b,e,amount,{sourceId,element,log=()=>{},direct=true}={}){
+export function regionalIncoming686(b,e,amount,{sourceId,element,damageClass,log=()=>{},direct=true}={}){
  if(!isRegionalTrial686(b,e)||!(amount>0))return amount;
  const m=mem(e),round=turn(b),sea=e.cityGuardian681==='nerevas',thunder=element==='lightning'||element==='thunder',source=direct&&b.party?.some(p=>p.id===sourceId&&p.currentHp>0);
  if(m.round!==round){m.round=round;m.sources=[];if(!sea)m.charge=0;}
  const repeated=source&&m.sources.includes(sourceId);
+ if(e.cityGuardian681==='thalass'){
+  const weakClass=round%2===1?'magic':'physical',strongClass=weakClass==='magic'?'physical':'magic';
+  if(source&&damageClass===weakClass&&!repeated&&!regionalBroken686(b,e)){m.sources.push(sourceId);m.charge++;log('反転潮殻の亀裂 '+m.charge+'/2');if(m.charge>=2){m.charge=0;m.breakUntil=round+1;log('反転潮殻崩壊！ 2ターン攻勢の好機。');}}
+  const broken=regionalBroken686(b,e),factor=(thunder&&source?1.25:1)*(broken?1.4:damageClass===strongClass?.35:damageClass===weakClass?.85:.65),cap=broken?.30:.22;
+  return Math.max(1,Math.min(Math.max(1,Math.floor(e.maxHp*cap)),Math.floor(amount*factor)));
+ }
  if(source&&!repeated&&!regionalBroken686(b,e)&&(!sea||thunder)){
   m.sources.push(sourceId);m.charge++;log((sea?'水膜放電 ':'棘殻への連携 ')+m.charge+'/3');
   if(m.charge>=3){m.charge=0;m.breakUntil=round+1;log(sea?'蒼潮水膜崩壊！ 2ターン攻勢の好機。':'棘殻崩壊！ 2ターン攻勢の好機。');}
@@ -126,10 +149,12 @@ export function regionalChooseAction686(b,e){
  if(!isRegionalTrial686(b,e))return null;const sea=e.cityGuardian681==='nerevas',phase=regionalPhase686(b,e),t=turn(b);e.guard=false;e.duelReadyTurns450??={};
  const can=suffix=>e.duel450?.skills?.find(s=>s.id===e.cityGuardian681+'686-'+suffix&&(e.duelReadyTurns450[s.id]??0)<=t&&Number(s.mp??0)<=e.currentMp);
  let s;if(sea){if(phase===2||tide686(b)===0&&!regionalBroken686(b,e))s=can('storm');s??=tide686(b)===1?can('tide'):can('ice');s??=can('fang');}
+ else if(e.cityGuardian681==='thalass'){if(phase===2)s=can('fury');s??=t%2===0?can('jet'):can('anchor');s??=can('claw');}
  else{if(phase===2)s=can('rampage');s??=t%3===0?can('mist'):t%2===0?can('thorns'):null;s??=can('claw');}
  e.intent=s?.name??'通常攻撃';return s?'practice450:'+e.id+':'+s.id:'attack';
 }
 export function regionalSubtitle686(b,e){
  if(!isRegionalTrial686(b,e))return null;const sea=e.cityGuardian681==='nerevas',m=mem(e),phase=regionalPhase686(b,e),broken=regionalBroken686(b,e);
+ if(e.cityGuardian681==='thalass')return (phase===2?'反転潮流':'第1形態')+' ／ '+(broken?'潮殻崩壊':(turn(b)%2===1?'物理耐性・魔法有利':'魔法耐性・物理有利')+' ／ 亀裂 '+(m.round===turn(b)?m.charge:0)+'/2');
  return (phase===2?(sea?'深海の怒り':'古森の暴走'):'第1形態')+' ／ '+(broken?(sea?'水膜崩壊':'棘殻崩壊'):sea?['満潮','中潮','干潮'][tide686(b)]+'・水膜放電 '+m.charge+'/3':'棘殻連携 '+(m.round===turn(b)?m.charge:0)+'/3');
 }

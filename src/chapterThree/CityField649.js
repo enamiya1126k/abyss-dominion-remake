@@ -1,5 +1,5 @@
 import {createCityGround667,drawCityGround667,cityBuilding650,cityProp650,cityQuestArtSpec677} from './CityArt650.js?v=city650';
-import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityJournal680,cityMapMarkup649,cityQuestDestinations682,cityQuestMarkers682,forestMapContext685,forestRegionActive684} from './CityWorld649.js?v=city649';
+import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityJournal680,cityMapMarkup649,cityQuestDestinations682,cityQuestMarkers682,cityRegionalContext687,cityRegionalProgress687} from './CityWorld649.js?v=city649';
 
 export {openCityWorkshop661} from './CityWorkshop661.js';
 export {openCityService662,cityApplyFixtureReward677} from './CityServices662.js';
@@ -113,7 +113,7 @@ export function openCityJournal680(g,run,initial='quests'){
   a.append(el('strong',head,'font-size:14px;color:#f6d8a0;display:block;'),el('div',detail,'font-size:12px;color:#e7dac5;white-space:pre-line;overflow-wrap:anywhere;'));
   if(questId&&cityQuestDestinations682(run).some(d=>d.id===questId)){
    const b=el('button','地図で目的地を確認');b.type='button';b.className='city-quest-map-link682';b.dataset.cityQuestLocate682=questId;
-   b.addEventListener('click',()=>{mapFocus=questId;const room=forestMapContext685(run)?.room??run.interiorId;overview=!!room&&!cityQuestDestinations682(run).some(d=>d.id===questId&&d.room===room);selected='map';render();panel.scrollTop=0;});
+   b.addEventListener('click',()=>{mapFocus=questId;const room=cityRegionalContext687(run)?.room??run.interiorId;overview=!!room&&!cityQuestDestinations682(run).some(d=>d.id===questId&&d.room===room);selected='map';render();panel.scrollTop=0;});
    a.append(b);
   }
   content.append(a);
@@ -124,20 +124,21 @@ export function openCityJournal680(g,run,initial='quests'){
   for(const [id,label] of Object.entries(sections)){const b=el('button',label,'min-height:40px;font-size:13px;padding:4px;');b.type='button';b.dataset.cityJournalTab680=id;b.setAttribute('aria-pressed',String(id===selected));if(id===selected)b.style.outline='2px solid #e5c58c';b.addEventListener('click',()=>{selected=id;mapFocus=null;overview=false;render();panel.scrollTop=0;});tabs.append(b);}
   panel.dataset.cityJournalSection680=selected;
   if(selected==='quests'){
-   if(forestRegionActive684(run))tile('森林都市フィルネア','施設を訪ね、任意依頼や隠された力を探す。帰還は自由。','leaf',null,'return-aurecia');
+   if(cityRegionalProgress687(run))tile(cityRegionalProgress687(run).name,'施設を訪ね、任意依頼や隠された力を探す。帰還は自由。','ledger',null,'return-aurecia');
    else tile('メイン・守護者の試練',j.road.next+'\n守護者情報 '+j.road.count+'/5','ledger',null,'main');
-   if(!forestRegionActive684(run))tile('任意・旅立ちの記録',j.road.storyNext+'\n街道情報 '+j.road.rumors+'/5','ledger',null,'story');
+   if(!cityRegionalProgress687(run))tile('任意・旅立ちの記録',j.road.storyNext+'\n街道情報 '+j.road.rumors+'/5','ledger',null,'story');
    heading('進行中 '+j.active.length+'件');if(!j.active.length)tile('まだ依頼を受けていない','街の住民や気になる物を調べてみよう。');for(const q of j.active)tile(q.title,q.next,q.art,null,q.id);
    heading('完了 '+j.complete.length+'件');for(const q of j.complete)tile(q.title,q.next,q.art);
   }else if(selected==='roads'){
    tile('旅立ちの準備',j.road.next+'\n情報登録 '+j.road.count+'/5','ledger');
-   for(const v of j.road.routes)tile(v.gate+'・'+v.city,v.guardian+'\n'+(v.briefed?'記録済み ／ '+v.role+'\n'+v.trial:v.known?'酒場の情報あり・門で確認':'酒場で情報を確認')+'\n'+(v.trialStatus==='cleared'?(v.id==='forest_road'?'試練クリア済み・再戦可能／フィルネアへ通行可能':'試練クリア済み・再戦可能／港湾都市は開発中'):v.trialStatus==='ready'?(v.id==='forest_road'?'西門で自由に挑戦可能／撃破でフィルネア解放':'東門で自由に挑戦可能／港湾都市は開発中'):v.trialStatus==='locked'?'現在は挑戦できない':'戦闘・通行は開発中'),'banner',v.portrait);
+   for(const v of j.road.routes)tile(v.gate+'・'+v.city,v.guardian+'\n'+(v.briefed?'記録済み ／ '+v.role+'\n'+v.trial:v.known?'酒場の情報あり・門で確認':'酒場で情報を確認')+'\n'+(v.trialStatus==='cleared'?(v.id==='forest_road'?'試練クリア済み・再戦可能／フィルネアへ通行可能':'試練クリア済み・再戦可能／リヴェリアへ通行可能'):v.trialStatus==='ready'?(v.id==='forest_road'?'西門で自由に挑戦可能／撃破でフィルネア解放':'東門で自由に挑戦可能／撃破でリヴェリア解放'):v.trialStatus==='locked'?'現在は挑戦できない':'戦闘・通行は開発中'),'banner',v.portrait);
   }else if(selected==='discoveries'){
+   if(j.harbor){tile('リヴェリアの探索記録','発見 '+j.harbor.discoveries.length+'/4 ／ 施設 '+j.harbor.entered+'/3 ／ 訪問 '+j.harbor.visits+'回','water');for(const d of j.harbor.discoveries)tile(d.title,d.place,d.art);}
    if(j.forest){tile('フィルネアの探索記録','発見 '+j.forest.discoveries.length+'/3 ／ 施設 '+j.forest.entered+'/3 ／ 訪問 '+j.forest.visits+'回','leaf');for(const d of j.forest.discoveries)tile(d.title,d.place,d.art);}
    tile('街の探索記録','発見 '+j.found+'/'+j.total+' ／ 木札 '+j.tokens+'/3\n家具・景観 '+j.inspected+'件 ／ 区画 '+j.visited+'/25'+(j.tokenHint?'\n'+j.tokenHint:''),'medallion');
    if(!j.discoveries.length)tile('まだ発見はありません','街を自由に歩いてみよう。');for(const d of j.discoveries)tile(d.title,d.place,d.art);
   }else{
-   if(run.interiorId||forestMapContext685(run)?.room){
+   if(run.interiorId||cityRegionalContext687(run)?.room){
     const choices=el('div',undefined,'display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px;');
     for(const [label,whole] of [['現在の建物',false],['街全体',true]]){const b=el('button',label,'min-height:36px;font-size:12px;');b.type='button';b.dataset.cityMapScope682=whole?'overview':'room';b.setAttribute('aria-pressed',String(overview===whole));b.addEventListener('click',()=>{overview=whole;render();});choices.append(b);}content.append(choices);
    }
@@ -148,7 +149,7 @@ export function openCityJournal680(g,run,initial='quests'){
     const header=el('strong','次の目的地','font-size:14px;color:#f6d8a0;');list.append(header);
     for(const d of destinations){
      const b=el('button',(d.kind==='main'?'！ ':'● ')+d.title,'display:block;text-align:left;width:100%;min-height:36px;margin:4px 0;font-size:12px;');
-     b.type='button';b.dataset.cityQuestDestination682=d.id;b.setAttribute('aria-pressed',String(mapFocus===d.id));b.addEventListener('click',()=>{mapFocus=d.id;const room=forestMapContext685(run)?.room??run.interiorId;overview=!!room&&d.room!==room;render();panel.scrollTop=0;});list.append(b);
+     b.type='button';b.dataset.cityQuestDestination682=d.id;b.setAttribute('aria-pressed',String(mapFocus===d.id));b.addEventListener('click',()=>{mapFocus=d.id;const room=cityRegionalContext687(run)?.room??run.interiorId;overview=!!room&&d.room!==room;render();panel.scrollTop=0;});list.append(b);
     }
     content.append(list);
    }else content.append(el('p','現在、案内できるメイン・サブクエストはありません。','font-size:12px;color:#d0c1a5;'));
@@ -187,17 +188,17 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=
  const hero=el('div',undefined,'position:relative;text-align:center;padding:6px 0 8px;background:radial-gradient(ellipse at 50% 47%,#46533b88,#17191244 55%,#100f0c 85%);border:1px solid #80694488;');
  const img=el('img',undefined,'display:block;width:min(100%,200px);height:clamp(110px,23vh,172px);object-fit:contain;margin:auto;');img.src=def.asset;img.alt=def.name;img.dataset.cityGuardianArt681='';hero.append(img,el('strong',def.name,'font:700 17px serif;color:#e8d4a8;display:block;'),el('div',def.theme??'森羅の守護者 ／ 土・毒','font-size:12px;color:#c7d2a6;'));
  const detail=el('div',undefined,'padding:7px;border:1px solid #80694466;margin:8px 0;font-size:12px;white-space:pre-line;color:#e7dac5;');
- const resultText=result==='勝利'?(isElvard?'【試練達成】森の守護神に力を認められた。':guardianId==='nerevas'?'【試練達成】蒼海竜に力を認められた。':'【討伐成功】古森の暴走を鎮めた。'):result==='敗北'?'試練に敗れた。部隊はGM内で回復した。':result==='撤退'?'試練から撤退した。':result==='引き分け'?'試練は引き分けとなった。':result?'戦闘結果を記録できなかった。':null;
+ const resultText=result==='勝利'?(isElvard?'【試練達成】森の守護神に力を認められた。':guardianId==='nerevas'?'【試練達成】蒼海竜に力を認められた。':guardianId==='thalass'?'【討伐成功】港の航路を取り戻した。':'【討伐成功】古森の暴走を鎮めた。'):result==='敗北'?'試練に敗れた。部隊はGM内で回復した。':result==='撤退'?'試練から撤退した。':result==='引き分け'?'試練は引き分けとなった。':result?'戦闘結果を記録できなかった。':null;
  const record=el('p',resultText??def.quote,'font:700 13px/1.55 serif;color:#f0dfb7;margin:8px 0;');record.dataset.cityGuardianResult681=result??'';
  detail.textContent='固有能力：'+def.passive.name+'\n'+def.passive.description+'\n'+def.skills.map(k=>k.name+'：'+k.description).join('\n')+'\n攻略のヒント：'+def.hints.join('\n')+(preview?'\n対戦Lv.'+preview.party[0].level+' ／ HP '+preview.party[0].duel.stats.hp.toLocaleString('ja-JP'):'\n生存中の仲間を編成してください。');
- const extra=isElvard?(status.cleared?'\n西側の地域探索を解放済み。':'\n撃破で森林都市への通行を解放。'):guardianId==='nerevas'?'\n港湾都市は開発中。試練は再戦可能。':status.rewarded?'\n専用アクセサリー受領済み。':'\n初勝利で古森の獣牙首飾りを獲得（GM試遊限定）。';
+ const extra=isElvard?(status.cleared?'\n西側の地域探索を解放済み。':'\n撃破で森林都市への通行を解放。'):guardianId==='nerevas'?(status.cleared?'\n東側の地域探索を解放済み。':'\n撃破で港湾都市への通行を解放。'):status.rewarded?'\n専用アクセサリー受領済み。':guardianId==='thalass'?'\n初勝利で深海の真珠環を獲得（GM試遊限定）。':'\n初勝利で古森の獣牙首飾りを獲得（GM試遊限定）。';
  const note=el('p',(status.cleared?'クリア済み ／ 再戦可能':'未クリア')+' ／ 挑戦 '+status.attempts+'回\nGM試遊のみ。通常報酬・捕獲なし。'+extra,'font-size:11px;white-space:pre-line;color:#c9ae80;margin:6px 0;');
  const fight=el('button',status.cleared?'再戦する':'試練に挑む','display:block;width:100%;min-height:46px;font-size:15px;margin-top:6px;');fight.type='button';fight.dataset.cityGuardianFight681='';fight.disabled=!preview;
  const back=el('button','探索へ戻る','display:block;width:100%;min-height:42px;font-size:13px;margin-top:5px;');back.type='button';
  const details=el('details',undefined,'border:1px solid #80694466;margin:8px 0;padding:7px;');const summary=el('summary','固有能力・攻略のヒント（開く）','color:#e8c88e;font-weight:bold;font-size:13px;cursor:pointer;');details.append(summary,detail);
  panel.append(title,exit,hero,record);
- if(isElvard&&status.cleared&&typeof onTravel==='function'){const travel=el('button','森林都市フィルネアへ','display:block;width:100%;min-height:46px;margin:6px 0;font-size:15px;');travel.type='button';travel.dataset.cityGuardianTravel684='';bindCityFreshActivation684(travel,()=>{if(closed)return;close(false);onTravel();});panel.append(travel);}
- if(guardianId==='valgrow'&&status.cleared&&!status.rewarded&&typeof onReward==='function'){const reward=el('button','討伐報酬を受け取る','display:block;width:100%;min-height:46px;margin:6px 0;');reward.type='button';reward.dataset.valgrowReward686='';bindCityFreshActivation684(reward,()=>{if(closed)return;close(false);onReward();});panel.append(reward);}
+ if((isElvard||guardianId==='nerevas')&&status.cleared&&typeof onTravel==='function'){const travel=el('button',isElvard?'森林都市フィルネアへ':'港湾都市リヴェリアへ','display:block;width:100%;min-height:46px;margin:6px 0;font-size:15px;');travel.type='button';travel.dataset.cityGuardianTravel684='';bindCityFreshActivation684(travel,()=>{if(closed)return;close(false);onTravel(guardianId);});panel.append(travel);}
+ if(['valgrow','thalass'].includes(guardianId)&&status.cleared&&!status.rewarded&&typeof onReward==='function'){const reward=el('button','討伐報酬を受け取る','display:block;width:100%;min-height:46px;margin:6px 0;');reward.type='button';if(guardianId==='valgrow')reward.dataset.valgrowReward686='';else reward.dataset.thalassReward687='';bindCityFreshActivation684(reward,()=>{if(closed)return;close(false);onReward(guardianId);});panel.append(reward);}
  panel.append(fight,note,details,back);
  const inert=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
  let closed=false;
@@ -462,7 +463,7 @@ export function drawCityField649(g,{TILE,drawParty}){
  drawCityQuestMarkers682(g,p,s);
  const mini=document.getElementById('miniMap');
  if(mini&&!mini.hidden&&g.miniPaint!==false){const mc=mini.getContext('2d'),m=Math.min(mini.width/w.cols,mini.height/w.rows),ox=(mini.width-w.cols*m)/2,oy=(mini.height-w.rows*m)/2;
-  if(!g.cityMiniLayer||g.cityMiniWorld673!==w||g.cityMiniLayer.width!==mini.width||g.cityMiniLayer.height!==mini.height){g.cityMiniWorld673=w;const layer=document.createElement('canvas');layer.width=mini.width;layer.height=mini.height;const lc=layer.getContext('2d');rect(lc,0,0,layer.width,layer.height,'#26382a');for(let y=0;y<w.rows;y++)for(let x=0;x<w.cols;x++)rect(lc,ox+x*m,oy+y*m,m,m,w.tiles[y][x]?'#544d40':w.terrain[y][x]==='grass'?'#63784a':'#b3a17e');g.cityMiniLayer=layer;}
+  if(!g.cityMiniLayer||g.cityMiniWorld673!==w||g.cityMiniLayer.width!==mini.width||g.cityMiniLayer.height!==mini.height){g.cityMiniWorld673=w;const layer=document.createElement('canvas');layer.width=mini.width;layer.height=mini.height;const lc=layer.getContext('2d');rect(lc,0,0,layer.width,layer.height,'#26382a');for(let y=0;y<w.rows;y++)for(let x=0;x<w.cols;x++)rect(lc,ox+x*m,oy+y*m,m,m,w.terrain[y][x]==='water'?'#387b95':w.tiles[y][x]?'#544d40':w.terrain[y][x]==='grass'?'#63784a':'#b3a17e');g.cityMiniLayer=layer;}
   mc.drawImage(g.cityMiniLayer,0,0);rect(mc,ox+g.player.rx*m,oy+g.player.ry*m,Math.max(3,m),Math.max(3,m),'#7bffad');
  }
 }

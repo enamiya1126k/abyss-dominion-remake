@@ -831,7 +831,7 @@ test('Build684: only a settled Elvard victory unlocks Filnea; round trip and dis
 import {createEquipment} from '../src/models/Equipment.js';
 import {claimForestReward685,forestRestAllowed685,FILNEA_REWARDS685,FILNEA_CIRCLE_ID685,createForestRoom685} from '../src/chapterThree/CityRegion684.js';
 import {MAGIC_CIRCLES,magicCircleById,magicCircleCatalogForState685,createMagicCircleInstance,normalizeMagicCircleState,equipMagicCircle,equippedMagicCircle,magicCircleLevelEffect} from '../src/core/MagicCircleSystem.js';
-import {circleOffense443} from '../src/battle/MagicCircleBalance443.js';
+import {circleOffense443,circleExtraHits443} from '../src/battle/MagicCircleBalance443.js';
 
 test('Build685: three physical facilities, optional quests, genuine exclusive items and one-time cache; original save remains unchanged',()=>{
  const {source,state,boot,run}=fixture678();source.magicCircles={version:4,unlocked:{},instances:[],owned:{},goldSpent:0};state.magicCircles=structuredClone(source.magicCircles);
@@ -919,7 +919,7 @@ test('Build686: Nerevas is independently available at east gate; fixed initial s
  assert.equal(cityGuardianRecord681(run).cleared,false);
  assert.equal(cityRoadPreparation680(run).routes.find(v=>v.id==='harbor_road').trialStatus,'cleared');
  assert.equal(cityQuestDestinations682(run).some(d=>d.target==='gate:harbor_road'),false);
- assert.match(touch('gate:harbor_road').text,/港湾都市は開発中/);
+ assert.match(touch('gate:harbor_road').text,/リヴェリアへの通行/);
  assert.equal(state.equipment.length,source.equipment.length);assert.deepEqual(source,original);
  const c=beginRegionalTrial686(state,run,options);assert.ok(c);assert.ok(cancelRegionalTrial686(state,run,c.ticket,{boot}));assert.equal(regionalTrialRecord686(run,'nerevas').pending,false);
 });
@@ -967,4 +967,79 @@ test('Build686: tide and shell tactics, unique source hits, phase thresholds, or
  assert.equal(regionalIncoming686({...v.b,cityGuardianTicket681:null},v.e,1000,{sourceId:'a',element:'fire'}),1000);
  assert.equal(regionalOffense686({...v.b,cityGuardianTicket681:null},v.e,true),0);
  assert.equal(REGIONAL_FRAMES686.length,8);for(const id of ['nerevas','valgrow'])for(const frame of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({speciesId:'slime',cityGuardian681:id},frame),regionalFrameUrl686(id,frame));
+});
+
+import {createRiveriaWorld687,createRiveriaRoom687,enterHarbor687,harborActive687,harborRecord687,harborRestAllowed687,claimHarborReward687,RIVERIA_CIRCLE687,RIVERIA_REWARDS687} from '../src/chapterThree/HarborRegion687.js';
+import {claimRegionalReward687} from '../src/chapterThree/RegionalTrials686.js';
+import {cityRegionalProgress687,cityRegionalContext687} from '../src/chapterThree/CityWorld649.js';
+
+test('Build687: independent harbor round trip, reachable docks and rooms, all quests, hidden cache, actual circle and native rewards',()=>{
+ const {source,state,boot,run}=fixture678();source.magicCircles={version:4,unlocked:{},instances:[],owned:{},goldSpent:0};state.magicCircles=structuredClone(source.magicCircles);
+ const original=structuredClone(source),gold=state.player.gold,opts={boot,statsFor:calculatedStats,mpFor:maxMp,id:'nerevas'},grant={createEquipment,createMagicCircleInstance};
+ const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ const claim=id=>claimHarborReward687(state,run,boot,id,grant);
+ const w=createRiveriaWorld687();assert.equal(w.cols,46);assert.equal(w.rows,36);assert.equal(w.buildings.filter(b=>b.door).length,3);
+ const seen=flood(w,w.start);for(const o of w.objects)assert.ok(seen.has(o.x+','+o.y),o.id);
+ let water=0;for(let y=0;y<w.rows;y++)for(let x=0;x<w.cols;x++)if(w.terrain[y][x]==='water'){water++;assert.equal(w.tiles[y][x],1);assert.equal(seen.has(x+','+y),false);}
+ assert.equal(water,298);for(const b of w.buildings)for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)assert.equal(w.tiles[y][x],1,b.id);
+ for(const id of ['shipyard','lighthouse','inn']){const interior=createRiveriaRoom687(id),reachable=flood(interior,interior.start);for(const o of interior.objects)assert.ok(reachable.has(o.x+','+o.y),o.id);}
+ assert.equal(enterHarbor687(state,run,boot),false);assert.equal(touch('gate:harbor_road').guardian681,'nerevas');
+ const loss=beginRegionalTrial686(state,run,opts);assert.ok(loss);assert.equal(enterHarbor687(state,run,boot),false);
+ const settle=(t,hp,result)=>settleRegionalTrial686(state,run,t.ticket,{cityGuardianTicket681:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:'nerevas',hp}],party:state.monsters},result,{boot});
+ assert.ok(settle(loss,1,'撤退').ok);assert.equal(enterHarbor687(state,run,boot),false);
+ const win=beginRegionalTrial686(state,run,opts);assert.ok(settle(win,0,'勝利').ok);
+ assert.equal(enterHarbor687(source,run,boot),false);assert.equal(enterHarbor687(state,run,{...boot,city649:false}),false);
+ assert.equal(cityGuardianRecord681(run).cleared,false);
+ const exterior=run.exterior,gate=exterior.objects.find(o=>o.id==='gate:harbor_road'),visited=run.visited.slice();
+ assert.ok(enterHarbor687(state,run,boot));assert.ok(harborActive687(run));assert.equal(forestRegionActive684(run),false);
+ assert.equal(enterHarbor687(state,run,boot),false);assert.equal(cityDistrict649(run),'港湾都市リヴェリア');assert.deepEqual(cityRegionalProgress687(run),{name:'港湾都市リヴェリア',found:0,total:4});
+ const harbor=run.world;assert.ok(!harbor.objects.some(o=>o.id==='riveria:sunken-cache'));assert.equal(cityQuestDestinations682(run).length,1);assert.equal(claim('scale').ok,false);
+ assert.equal(cityRememberPosition649(run,{x:44,y:4}),false);assert.match(cityMapMarkup649(run),/#387b95/);
+ assert.ok(touch('door:riveria-shipyard').transition);assert.equal(cityDistrict649(run),'潮鋼の造船工房');assert.match(cityMapMarkup649(run,{overview:true}),/港湾都市リヴェリア/);assert.equal(cityRegionalContext687(run).room,'riveria-shipyard');
+ assert.equal(touch('riveria:shipwright').required679,true);assert.ok(cityQuestMarkers682(run).some(m=>m.objectId==='exit:riveria-shipyard'));assert.equal(claim('trident').ok,false);
+ touch('exit:riveria-shipyard');touch('riveria:cargo');touch('riveria:tide-mark');
+ assert.ok(cityQuestMarkers682(run).some(m=>m.objectId==='door:riveria-shipyard'));touch('door:riveria-shipyard');assert.equal(touch('riveria:shipwright').harborReward687,'trident');
+ assert.equal(claimHarborReward687(source,run,boot,'trident',grant).ok,false);assert.equal(claimHarborReward687(state,run,boot,'trident',{...grant,equipmentLimit:0}).reason,'full');
+ assert.ok(claim('trident').ok);assert.equal(claim('trident').reason,'claimed');assert.equal(state.equipment[0].name,RIVERIA_REWARDS687.trident.name);assert.equal(state.equipment[0].affixes.length,4);
+ touch('exit:riveria-shipyard');touch('door:riveria-lighthouse');touch('riveria:lighthouse-keeper');
+ assert.equal(cityQuestDestinations682(run).some(d=>d.target==='riveria:beacon'),false);
+ assert.match(touch('riveria:beacon').text,/航海図/);assert.equal(harborRecord687(run).beaconLit,false);
+ touch('riveria:chart');assert.ok(cityQuestDestinations682(run).some(d=>d.target==='riveria:beacon'));assert.equal(harbor.objects.some(o=>o.id==='riveria:sunken-cache'),false);
+ touch('riveria:beacon');assert.equal(harborRecord687(run).beaconLit,true);assert.ok(harbor.objects.some(o=>o.id==='riveria:sunken-cache'));assert.equal(cityQuestDestinations682(run).some(d=>d.target==='riveria:sunken-cache'),false);
+ assert.equal(touch('riveria:lighthouse-keeper').harborReward687,'tide');assert.equal(createMagicCircleInstance(state,RIVERIA_CIRCLE687),null);
+ const previous=globalThis.__practiceBoot450;globalThis.__practiceBoot450=boot;
+ try{
+  assert.ok(!MAGIC_CIRCLES.some(c=>c.id===RIVERIA_CIRCLE687));assert.equal(magicCircleCatalogForState685(source),MAGIC_CIRCLES);
+  assert.equal(createMagicCircleInstance(source,RIVERIA_CIRCLE687),null);assert.ok(claim('tide').ok);assert.equal(claim('tide').reason,'claimed');
+  normalizeMagicCircleState(state);assert.ok(equipMagicCircle(state,state.monsters[0],state.magicCircles.instances[0].instanceId).ok);
+  const p=equippedMagicCircle(state.monsters[0],state);assert.equal(p.id,RIVERIA_CIRCLE687);
+  assert.equal(magicCircleLevelEffect(p,1).baseDamageRate,.28);assert.equal(magicCircleLevelEffect(p,99).maxDamageBonus,.70);
+  assert.ok(Math.abs(circleOffense443(p,{hits:6})-1.70)<1e-9);assert.equal(circleExtraHits443(p,3),1);assert.equal(circleExtraHits443(p,7),2);
+ }finally{if(previous===undefined)delete globalThis.__practiceBoot450;else globalThis.__practiceBoot450=previous;}
+ touch('exit:riveria-lighthouse');assert.equal(touch('riveria:sunken-cache').harborReward687,'scale');assert.ok(claim('scale').ok);assert.equal(claim('scale').reason,'claimed');
+ touch('door:riveria-inn');assert.equal(harborRestAllowed687(state,run,boot),false);assert.equal(touch('riveria:innkeeper').harborRest687,true);assert.ok(harborRestAllowed687(state,run,boot));touch('exit:riveria-inn');assert.equal(harborRestAllowed687(state,run,boot),false);
+ assert.equal(cityJournal680(run).harbor.complete.length,3);assert.deepEqual(run.visited,visited);assert.equal(state.player.gold,gold);
+ assert.ok(touch('exit:riveria').transition);assert.equal(run.world,exterior);assert.equal(harborActive687(run),false);assert.deepEqual(run.position,{x:gate.x-1,y:gate.y});
+ assert.equal(enterHarbor687(state,run,boot),false);touch('gate:harbor_road');assert.ok(enterHarbor687(state,run,boot));assert.equal(run.world,harbor);assert.equal(harborRecord687(run).visits,2);assert.deepEqual(harborRecord687(run).claimed,['trident','tide','scale']);assert.deepEqual(harborRecord687(createCityRun649()).claimed,[]);assert.deepEqual(source,original);
+});
+
+test('Build687: optional Thalass contact, victory-only ring, separate ledgers and alternating damage class',()=>{
+ const {source,state,boot,run}=fixture678(),original=structuredClone(source),opts={boot,statsFor:calculatedStats,mpFor:maxMp};
+ const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ assert.equal(regionalTrialStatus686(state,run,boot,'thalass').status,'locked');touch('gate:harbor_road');
+ const first=beginRegionalTrial686(state,run,{...opts,id:'nerevas'});
+ assert.ok(settleRegionalTrial686(state,run,first.ticket,{cityGuardianTicket681:first.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:'nerevas',hp:0}],party:state.monsters},'勝利',{boot}).ok);assert.ok(enterHarbor687(state,run,boot));
+ assert.equal(cityQuestDestinations682(run).some(q=>q.id==='riveria-thalass'),false);touch('riveria:warden');assert.ok(cityQuestDestinations682(run).some(q=>q.target==='riveria:boss-thalass'));
+ assert.equal(touch('riveria:boss-thalass').guardian681,'thalass');assert.equal(claimRegionalReward687(state,run,boot,'thalass',{createEquipment}).ok,false);
+ const trial=beginRegionalTrial686(state,run,{...opts,id:'thalass'});assert.ok(duelReady450(trial.opponent.party));assert.equal(beginRegionalTrial686(state,run,{...opts,id:'thalass'}),null);
+ const battle={cityGuardianTicket681:trial.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:'thalass',hp:0}],party:state.monsters};
+ assert.ok(settleRegionalTrial686(state,run,trial.ticket,battle,'勝利',{boot}).first);assert.equal(claimRegionalReward687(state,run,boot,'thalass',{createEquipment,equipmentLimit:0}).reason,'full');
+ assert.ok(claimRegionalReward687(state,run,boot,'thalass',{createEquipment}).ok);assert.equal(claimRegionalReward687(state,run,boot,'thalass',{createEquipment}).reason,'claimed');
+ assert.equal(state.equipment[0].name,'深海の真珠環');assert.equal(state.equipment[0].affixes.length,4);assert.equal(regionalTrialRecord686(run,'valgrow').cleared,false);assert.equal(cityGuardianRecord681(run).cleared,false);assert.deepEqual(source,original);
+ const e={cityGuardian681:'thalass',id:'thalass',hp:10000,maxHp:10000,currentMp:100,duel450:{skills:structuredClone(REGIONAL_TRIALS686.thalass.skills)}},b={specialBattleType:'practice450',cityGuardianTicket681:{guardianId:'thalass'},enemies:[e],party:[{id:'a',currentHp:1000},{id:'b',currentHp:1000}],turn:1};
+ const hit=(id,damageClass,direct=true)=>regionalIncoming686(b,e,1000,{sourceId:id,damageClass,direct,element:'neutral'});
+ assert.match(regionalSubtitle686(b,e),/物理耐性/);assert.equal(hit('a','physical'),350);assert.equal(hit('a','magic'),850);assert.equal(hit('a','magic'),850);assert.equal(hit('b','magic',false),850);assert.equal(hit('b','magic'),1400);assert.ok(regionalBroken686(b,e));
+ b.turn=3;assert.equal(regionalBroken686(b,e),false);b.turn=4;assert.match(regionalSubtitle686(b,e),/魔法耐性/);assert.equal(hit('a','magic'),350);assert.equal(hit('a','physical'),850);
+ e.hp=4000;assert.match(regionalChooseAction686(b,e),/fury$/);assert.equal(regionalOffense686(b,e,false),1.3);assert.equal(regionalIncoming686({...b,cityGuardianTicket681:null},e,1000,{damageClass:'magic',sourceId:'a'}),1000);
+ for(const f of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:'thalass',speciesId:'slime'},f),regionalFrameUrl686('thalass',f));
 });
