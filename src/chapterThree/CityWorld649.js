@@ -503,7 +503,7 @@ export function cityMapMarkup649(run,{overview=false,focus=null}={}){
  const forest=cityRegionalContext687(run,overview),w=forest?.world??(overview?run.exterior:run.world),scale=4,tiles=[],labels=[],room=forest?forest.room:overview?null:run.interiorId;
  // Compress adjacent identical ground tiles into runs (no new images).
  for(let y=0;y<w.rows;y++){
-  const color=x=>w.terrain[y][x]==='water'?'#387b95':w.tiles[y][x]?'#544d40':w.terrain[y][x]==='grass'||w.terrain[y][x]==='garden'?'#516346':w.terrain[y][x]==='wood'?'#ac8255':'#b1a180';
+  const color=x=>w.terrain[y][x]==='water'?'#387b95':w.terrain[y][x]==='mine_gate'?'#a57d45':w.terrain[y][x]==='rail'?'#91765b':w.tiles[y][x]?'#544d40':w.terrain[y][x]==='grass'||w.terrain[y][x]==='garden'?'#516346':w.terrain[y][x]==='wood'?'#ac8255':'#b1a180';
   for(let x=0;x<w.cols;){const fill=color(x);let end=x+1;while(end<w.cols&&color(end)===fill)end++;tiles.push('<rect x="'+(x*scale)+'" y="'+(y*scale)+'" width="'+((end-x)*scale)+'" height="4" fill="'+fill+'"/>');x=end;}
  }
  if(!room){
@@ -525,7 +525,7 @@ export function cityMapMarkup649(run,{overview=false,focus=null}={}){
   const x=o.x*scale+2,y=o.y*scale+2,m=o.kind==='main',r=room?(m?3:1.7):(m?6:3),selected=focus&&o.quests.includes(focus);
   return '<g data-city-map-marker682="'+o.kind+'" data-city-marker-object682="'+mapEscape682(o.objectId)+'" transform="translate('+x+' '+y+')"><title>'+mapEscape682(o.titles.join('／'))+'</title>'+(selected?'<circle r="'+(r*2.3)+'" fill="none" stroke="#fff2aa" stroke-width="'+(room?.6:1.4)+'" stroke-dasharray="2 1"/>':'')+(m?'<circle class="city-main-pulse682" r="'+(r*1.7)+'" fill="#ff4545" opacity=".36"/>':'')+'<circle r="'+r+'" fill="'+(m?'#e63232':'#42adff')+'" stroke="#fff" stroke-width="'+(room?.65:1.1)+'"/>'+(m?'<text y="'+(r*.57)+'" text-anchor="middle" font-size="'+(r*1.65)+'" font-weight="bold" fill="#fff">!</text>':'')+'</g>';
  });
- if(forest&&!room){const exit=w.objects.find(o=>o.id==='exit:filnea'||o.id==='exit:riveria'||o.id==='exit:granbel');if(exit){const east=exit.x>w.cols/2;labels.push('<text x="'+((exit.x+(east?-1:1))*scale)+'" y="'+((exit.y-2)*scale)+'" text-anchor="'+(east?'end':'start')+'" font-size="6" fill="#fff5d9" stroke="#201b14" stroke-width="1.5" paint-order="stroke">アウレシアへ</text>');}}
+ if(forest&&!room){const exit=w.objects.find(o=>o.id==='exit:filnea'||o.id==='exit:riveria'||o.id==='exit:granbel');if(exit){const east=exit.x>w.cols/2;labels.push('<text x="'+((exit.x+(east?-1:1))*scale)+'" y="'+((exit.y<4?exit.y+3:exit.y-2)*scale)+'" text-anchor="'+(east?'end':'start')+'" font-size="6" fill="#fff5d9" stroke="#201b14" stroke-width="1.5" paint-order="stroke">アウレシアへ</text>');}}
  const title=forest?.title??(room?CITY_INTERIORS648[room].name:'中央都市アウレシア');
  return '<div class="chapter-two-map-dialog"><p style="margin:3px 0;color:#f0d3a0;font-weight:bold">'+mapEscape682(title)+'</p><svg viewBox="0 0 '+w.cols*scale+' '+w.rows*scale+'" role="img" aria-label="'+mapEscape682(title)+'の地図" style="background:#28251d;border:1px solid #8a7650;border-radius:4px">'+tiles.join('')+entrances.join('')+labels.join('')+here+markers.join('')+'</svg><p style="font-size:11px;line-height:1.6;margin:5px 0"><b style="color:#ff7770">●！ メイン</b>　<b style="color:#64b9ff">● サブ</b>　<b style="color:#78f8a6">● 現在地</b>　<span style="color:#f2d583">● 入口</span></p></div>';
 }
