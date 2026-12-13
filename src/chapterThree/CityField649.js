@@ -129,7 +129,7 @@ export function openCityJournal680(g,run,initial='quests'){
    heading('完了 '+j.complete.length+'件');for(const q of j.complete)tile(q.title,q.next,q.art);
   }else if(selected==='roads'){
    tile('旅立ちの準備',j.road.next+'\n情報登録 '+j.road.count+'/5','ledger');
-   for(const v of j.road.routes)tile(v.gate+'・'+v.city,v.guardian+'\n'+(v.briefed?'記録済み ／ '+v.role+'\n'+v.trial:v.known?'酒場の情報あり・門で確認':'酒場で情報を確認')+'\n'+(v.trialStatus==='cleared'?'試練クリア済み・再戦可能／通行は開発中':v.trialStatus==='ready'?'西門で自由に挑戦可能／通行は開発中':v.trialStatus==='locked'?'現在は挑戦できない':'戦闘・通行は開発中'),'banner',v.portrait);
+   for(const v of j.road.routes)tile(v.gate+'・'+v.city,v.guardian+'\n'+(v.briefed?'記録済み ／ '+v.role+'\n'+v.trial:v.known?'酒場の情報あり・門で確認':'酒場で情報を確認')+'\n'+(v.trialStatus==='cleared'?'試練クリア済み・再戦可能／フィルネアへ通行可能':v.trialStatus==='ready'?'西門で自由に挑戦可能／撃破でフィルネア解放':v.trialStatus==='locked'?'現在は挑戦できない':'戦闘・通行は開発中'),'banner',v.portrait);
   }else if(selected==='discoveries'){
    tile('街の探索記録','発見 '+j.found+'/'+j.total+' ／ 木札 '+j.tokens+'/3\n家具・景観 '+j.inspected+'件 ／ 区画 '+j.visited+'/25'+(j.tokenHint?'\n'+j.tokenHint:''),'medallion');
    if(!j.discoveries.length)tile('まだ発見はありません','街を自由に歩いてみよう。');for(const d of j.discoveries)tile(d.title,d.place,d.art);
@@ -170,7 +170,7 @@ export function bindCityFreshActivation684(button,action){
  button.addEventListener('click',e=>{const ok=armed||e.detail===0;armed=false;pointer=null;if(!ok){e.preventDefault();e.stopPropagation();return;}action(e);});
 }
 // Guardian confirmation and result share the town's dark gold panel.
-export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=>false,result=null}={}){
+export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=>false,onTravel=null,result=null}={}){
  const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
  if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657||g.cityWorkshop661||g.cityService662)return false;
  const status=cityGuardianStatus681(state,run,boot);
@@ -186,11 +186,13 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=
  const resultText=result==='勝利'?'【試練達成】森の守護神に力を認められた。':result==='敗北'?'試練に敗れた。部隊はGM内で回復した。':result==='撤退'?'試練から撤退した。':result==='引き分け'?'試練は引き分けとなった。':result?'戦闘結果を記録できなかった。':null;
  const record=el('p',resultText??ELVARD681.quote,'font:700 13px/1.55 serif;color:#f0dfb7;margin:8px 0;');record.dataset.cityGuardianResult681=result??'';
  detail.textContent='固有能力：'+ELVARD681.passive.name+'\n'+ELVARD681.passive.description+'\n'+ELVARD681.skills.map(k=>k.name+'：'+k.description).join('\n')+'\n攻略のヒント：'+ELVARD681.hints.join('\n')+(preview?'\n対戦Lv.'+preview.party[0].level+' ／ HP '+preview.party[0].duel.stats.hp.toLocaleString('ja-JP'):'\n生存中の仲間を編成してください。');
- const note=el('p',(status.cleared?'クリア済み ／ 再戦可能':'未クリア')+' ／ 挑戦 '+status.attempts+'回\nGM試遊のみ。正式報酬・捕獲・街道解放なし。','font-size:11px;white-space:pre-line;color:#c9ae80;margin:6px 0;');
+ const note=el('p',(status.cleared?'クリア済み ／ 再戦可能':'未クリア')+' ／ 挑戦 '+status.attempts+'回\nGM試遊のみ。正式報酬・捕獲なし。'+(status.cleared?'\n西側の地域探索を解放済み。':'\n撃破で森林都市への通行を解放。')+'','font-size:11px;white-space:pre-line;color:#c9ae80;margin:6px 0;');
  const fight=el('button',status.cleared?'再戦する':'試練に挑む','display:block;width:100%;min-height:46px;font-size:15px;margin-top:6px;');fight.type='button';fight.dataset.cityGuardianFight681='';fight.disabled=!preview;
  const back=el('button','探索へ戻る','display:block;width:100%;min-height:42px;font-size:13px;margin-top:5px;');back.type='button';
  const details=el('details',undefined,'border:1px solid #80694466;margin:8px 0;padding:7px;');const summary=el('summary','固有能力・攻略のヒント（開く）','color:#e8c88e;font-weight:bold;font-size:13px;cursor:pointer;');details.append(summary,detail);
- panel.append(title,exit,hero,record,fight,note,details,back);
+ panel.append(title,exit,hero,record);
+ if(status.cleared&&typeof onTravel==='function'){const travel=el('button','森林都市フィルネアへ','display:block;width:100%;min-height:46px;margin:6px 0;font-size:15px;');travel.type='button';travel.dataset.cityGuardianTravel684='';bindCityFreshActivation684(travel,()=>{if(closed)return;close(false);onTravel();});panel.append(travel);}
+ panel.append(fight,note,details,back);
  const inert=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
  let closed=false;
  const close=(restore=true)=>{if(closed)return;closed=true;doc.removeEventListener('keydown',key);panel.remove();for(const [n,v] of inert)n.inert=v;g.paused=paused;if(g.cityService662?.close===close)delete g.cityService662;if(restore&&focus?.isConnected)focus.focus?.({preventScroll:true});};
