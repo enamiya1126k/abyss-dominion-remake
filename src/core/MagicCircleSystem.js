@@ -4,7 +4,8 @@ import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
 const freeze=value=>Object.freeze(value);
 const filneaCircle685=freeze({id:'ch3_elvard_canopy685',name:'森護神・樹冠結界陣',glyph:'樹',tone:'gold',effect:'shield',baseUpgrade:320000000,summary:'開戦時、味方全体に樹冠の障壁を展開し、装着者の与ダメージを増加。',asset:'./assets/chapter-three/filnea685/circle.svg',frames:freeze(['./assets/chapter-three/filnea685/circle.svg'])});
 const riveriaCircle687=freeze({id:'ch3_nerevas_tide687',name:'蒼海竜・逆潮の奔流陣',glyph:'潮',tone:'cyan',effect:'rage',baseUpgrade:360000000,summary:'装着者の与ダメージを増加。被弾を重ねるほど火力が上がり、追加連撃を得る。',asset:'./assets/chapter-three/riveria687/circle.svg',frames:freeze(['./assets/chapter-three/riveria687/circle.svg'])});
-const gmCircles687=freeze([filneaCircle685,riveriaCircle687]);
+const granbelCircle688=freeze({id:'ch3_gradios_oath688',name:'鋼殻機兵・不壊の鋼誓陣',glyph:'鋼',tone:'gold',effect:'lastLife',baseUpgrade:400000000,summary:'装着者の与ダメージを増加。戦闘中1回、致死ダメージを受けても最大HPの一部で踏みとどまる。',asset:'./assets/chapter-three/granbel688/circle.svg',frames:freeze(['./assets/chapter-three/granbel688/circle.svg'])});
+const gmCircles687=freeze([filneaCircle685,riveriaCircle687,granbelCircle688]);
 const isGmCircle687=id=>gmCircles687.some(c=>c.id===id);
 const filneaRealm685=()=>{const b=globalThis.__practiceBoot450;return b?.preview634===true&&b.city649===true&&chapterThreeUnlocked632(b.state)?b:null;};
 const filneaCircleAllowed685=s=>{const b=filneaRealm685();return Boolean(b&&s&&s!==b.state&&chapterThreeUnlocked632(s)&&s.player&&s.player!==b.state.player&&s.magicCircles!==b.state.magicCircles&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&Array.isArray(s.party)&&s.party!==b.state.party);};
@@ -85,6 +86,11 @@ export function magicCircleLevelEffect(entryOrId,level=1){
  if(entry.id===filneaCircle685.id&&filneaRealm685()){
   const shieldRate=roundedRate(.80+.30*progress),baseDamageRate=roundedRate(.32+.18*progress);
   return freeze({...base,shieldRate,baseDamageRate,summary:`味方全体に最大HP${percentText(shieldRate)}の開戦障壁 ／ 装着者 与ダメージ +${percentText(baseDamageRate)}`});
+ }
+ if(entry.id===granbelCircle688.id&&filneaRealm685()){
+  const p=(clampLevel(level)-1)/98;
+  const surviveHpRate=roundRate(.30+.20*p),baseDamageRate=roundRate(.36+.16*p);
+  return {...base,surviveHpRate,minimumHp:1,baseDamageRate};
  }
  if(entry.id===riveriaCircle687.id&&filneaRealm685()){
   const baseDamageRate=roundedRate(.28+.14*progress),damagePerHit=roundedRate(.07+.03*progress),maxDamageBonus=roundedRate(.42+.28*progress);
