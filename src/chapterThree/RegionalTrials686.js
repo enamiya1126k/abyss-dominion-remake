@@ -5,7 +5,7 @@ import {cityGuardianRecord681} from './CityGuardian681.js';
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 export const REGIONAL_FRAMES686=Object.freeze(['idle1','idle2','idle3','walk1','walk2','attack','damage','down']);
 export const REGIONAL_IDLE686=Object.freeze(['idle1','idle2','idle3','idle2']);
-export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':['gradios','ferrogon'].includes(id)?'granbel688':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+'.svg':null;}
+export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':['gradios','ferrogon'].includes(id)?'granbel688':['velx','mercadia_mimic'].includes(id)?'mercadia689':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+'.svg':null;}
 const skill=(id,name,fields)=>({id,name,type:'attack',power:1,mp:8,cooldown:0,damageClass:'physical',target:'敵単体',...fields});
 export const REGIONAL_TRIALS686=freeze({
  nerevas:{
@@ -72,6 +72,32 @@ export const REGIONAL_TRIALS686=freeze({
   ],
   hints:['水・氷を複数の仲間で当て、炉心を冷却する。','熱量4以上の大技に備え、ガードや回復を使う。','冷却崩壊中が攻撃の好機。討伐は任意。'],
   scale:{hp:5.0,atk:1.85,matk:1.8,def:1.3,mdef:1.15,spd:.96},pierce:.25,weak:['freeze'],resistant:['burn','poison','sleep','charm','confusion','fear']
+ },
+ velx:{
+  id:'velx',name:'契約魔ヴェルクス',title:'旧街道口・契約魔の試練',contact:'gate:trade_road',route:'trade_road',element:'dark',role:'mage',race:'demon',rarity:'神話',asset:regionalFrameUrl686('velx'),theme:'契約の守護者 ／ 闇・光',
+  quote:'力を借りる者よ、契約には代償がある。力を奪われても、仲間を守り抜けるか？',
+  passive:{name:'双印の契約',description:'通常は被ダメージ55%軽減。光属性の直撃は25%増加。同一ターンに異なる2体が物理・魔法の両方を直撃させると2ターン契約崩壊、被ダメージ45%増加。3ターンごとの黒印で味方の強化を1つ奪い、70%で複写する（崩壊中は不使用）。HP40%以下で攻撃30%増加。四神話共鳴に35%貫通。'},
+  skills:[
+   skill('velx686-claw','黒印の爪',{element:'dark',power:1.65,mp:8,description:'闇属性単体物理1.65倍。'}),
+   skill('velx686-seize','契約の徴収',{element:'dark',type:'buff',mp:17,cooldown:1,dispelOne:true,stealOneBuffRate:.70,description:'味方の強化を1つ解除し、70%で複写する。'}),
+   skill('velx686-chain','盟約の鎖',{element:'dark',damageClass:'magic',power:1.25,mp:18,cooldown:1,allEnemies:true,slow:.25,description:'闇属性全体魔法1.25倍、SPD25%低下。'}),
+   skill('velx686-judgment','反故の審判',{element:'light',damageClass:'magic',power:1.30,hits:2,mp:25,cooldown:2,description:'HP40%以下で解禁。光属性単体魔法1.3倍×2。'})
+  ],
+  hints:['同じ仲間に頼らず物理と魔法を別の仲間で当てる。','光の直撃が有効。強化は奪取直後や契約崩壊中に使う。','最終形態では大技に備える。'],
+  scale:{hp:8.6,atk:1.9,matk:2.45,def:1.25,mdef:1.45,spd:1.12},pierce:.35,weak:[],resistant:['sleep','charm','confusion','fear']
+ },
+ mercadia_mimic:{
+  id:'mercadia_mimic',name:'偽契約の魔櫃ヴァウル',title:'メルカディア・偽契約の魔櫃',contact:'mercadia:boss-mimic',element:'dark',role:'tank',race:'machine',rarity:'深淵',asset:regionalFrameUrl686('mercadia_mimic'),theme:'交易地域ボス ／ 闇・土',
+  quote:'破られた契約が形を得た。商人たちの積荷を守るため、偽りの印章を砕け。',
+  passive:{name:'偽印の護り',description:'通常被ダメージ45%軽減。光・雷の直撃は25%増加。同一ターンに異なる2体の光・雷直撃で2ターン崩壊、被ダメージ40%増加。HP40%以下で攻撃30%増加。四神話共鳴に25%貫通。'},
+  skills:[
+   skill('mercadia_mimic686-bite','封蝋の牙',{element:'dark',power:1.6,mp:7,description:'闇属性単体物理1.6倍。'}),
+   skill('mercadia_mimic686-coin','呪貨の雨',{element:'earth',power:1.2,mp:18,cooldown:1,allEnemies:true,description:'土属性全体物理1.2倍。'}),
+   skill('mercadia_mimic686-sigil','偽印の呪い',{element:'dark',damageClass:'magic',power:1.2,mp:14,cooldown:1,status:{id:'poison',name:'毒',chance:.55,turns:2,power:.035},description:'闇属性単体魔法1.2倍、毒55%。'}),
+   skill('mercadia_mimic686-ruin','契約破棄',{element:'dark',damageClass:'magic',power:1.4,mp:24,cooldown:2,allEnemies:true,description:'HP40%以下で解禁。闇属性全体魔法1.4倍。'})
+  ],
+  hints:['光・雷を異なる2体で当てる。','崩壊中に集中攻撃。討伐は任意。'],
+  scale:{hp:5.1,atk:1.75,matk:1.85,def:1.25,mdef:1.25,spd:.96},pierce:.25,weak:['shock'],resistant:['poison','sleep','charm','confusion','fear']
  }
 });
 const ledgers=new WeakMap(),same=(a,b)=>a?.x===b?.x&&a?.y===b?.y;
@@ -82,10 +108,11 @@ function isolated(s,b){
 }
 function allowed(s,r,b,id){
  const d=REGIONAL_TRIALS686[id];if(!d||!r||r.interiorId||!isolated(s,b))return false;
- if(id==='nerevas'||id==='gradios'){if(r.world!==r.exterior||!r.routeBriefings680?.includes(d.route))return false;}
+ if(['nerevas','gradios','velx'].includes(id)){if(r.world!==r.exterior||!r.routeBriefings680?.includes(d.route))return false;}
  else if(id==='valgrow'){if(r.world?.region686!=='filnea'||r.world.indoors||!cityGuardianRecord681(r).cleared)return false;}
  else if(id==='thalass'){if(r.world?.region687!=='riveria'||r.world.indoors||!regionalTrialRecord686(r,'nerevas').cleared)return false;}
  else if(id==='ferrogon'){if(r.world?.region688!=='granbel'||r.world.indoors||r.world.mineOpened688!==true||!regionalTrialRecord686(r,'gradios').cleared)return false;}
+ else if(id==='mercadia_mimic'){if(r.world?.region689!=='mercadia'||r.world.indoors||r.world.tradeOpened689!==true||!regionalTrialRecord686(r,'velx').cleared)return false;}
  else return false;
  const contact=r.world?.objects?.find(o=>o.id===d.contact);return Boolean(contact&&r.position&&same(r.position,contact));
 }
@@ -127,9 +154,10 @@ export function settleRegionalTrial686(s,r,ticket,battle,result,{boot}={}){
 export const VALGROW_REWARD686=freeze({name:'古森の獣牙首飾り',visualAsset:'assets/chapter-three/guardians686/valgrow-amulet.svg',stats:{hp:85,atk:40,spd:12},affixes:[{id:'hpPct',value:18,quality:'legendary',locked:false},{id:'windDamage',value:20,quality:'legendary',locked:false},{id:'critRate',value:9,quality:'legendary',locked:false},{id:'regen',value:6,quality:'legendary',locked:false}]});
 export const THALASS_REWARD687=freeze({name:'深海の真珠環',visualAsset:'assets/chapter-three/riveria687/pearl.svg',stats:{mp:75,matk:45,spd:12},affixes:[{id:'thunderDamage',value:20,quality:'legendary',locked:false},{id:'critDamage',value:35,quality:'legendary',locked:false},{id:'bossDamage',value:18,quality:'legendary',locked:false},{id:'mpCostReduction',value:12,quality:'legendary',locked:false}]});
 export const FERROGON_REWARD688=freeze({name:'熔核の歯車環',visualAsset:'assets/chapter-three/granbel688/gear.svg',stats:{hp:90,def:55,matk:40},affixes:[{id:'fireDamage',value:20,quality:'legendary',locked:false},{id:'iceDamage',value:20,quality:'legendary',locked:false},{id:'critDamage',value:35,quality:'legendary',locked:false},{id:'damageReduction',value:10,quality:'legendary',locked:false}]});
+export const MERCADIA_REWARD689=freeze({name:'真契約の印章環',visualAsset:'assets/chapter-three/mercadia689/seal.svg',stats:{mp:90,matk:55,mdef:35},affixes:[{id:'matkPct',value:15,quality:'legendary',locked:false},{id:'darkDamage',value:20,quality:'legendary',locked:false},{id:'mpCostReduction',value:12,quality:'legendary',locked:false},{id:'bossDamage',value:18,quality:'legendary',locked:false}]});
 export function claimValgrowReward686(s,r,b,options={}){return claimRegionalReward687(s,r,b,'valgrow',options);}
 export function claimRegionalReward687(s,r,b,id,{createEquipment,equipmentLimit=500}={}){
- const l=read(r,id),d=id==='valgrow'?VALGROW_REWARD686:id==='thalass'?THALASS_REWARD687:id==='ferrogon'?FERROGON_REWARD688:null;const no=reason=>({ok:false,reason});
+ const l=read(r,id),d=id==='valgrow'?VALGROW_REWARD686:id==='thalass'?THALASS_REWARD687:id==='ferrogon'?FERROGON_REWARD688:id==='mercadia_mimic'?MERCADIA_REWARD689:null;const no=reason=>({ok:false,reason});
  if(!d||!allowed(s,r,b,id)||!l?.cleared||l.pending)return no('locked');
  if(l.rewarded)return no('claimed');if(s.equipment.length>=equipmentLimit)return no('full');
  if(typeof createEquipment!=='function'||s.equipment.some(i=>i.regionalReward686===id))return no('conflict');
@@ -143,7 +171,7 @@ const turn=b=>Math.max(1,Math.floor(Number(b.turn)||1));
 const mem=e=>e.regionalCombat686??(e.regionalCombat686={phase:1,round:0,sources:[],charge:0,breakUntil:0});
 export function regionalPhase686(b,e,log=()=>{}){
  if(!isRegionalTrial686(b,e))return 0;const m=mem(e),threshold=e.cityGuardian681==='nerevas'?.35:.4;
- if(e.hp/Math.max(1,e.maxHp)<=threshold&&m.phase===1){m.phase=2;log(e.cityGuardian681==='nerevas'?'深海の怒り：海神の奔流を解放。':e.cityGuardian681==='thalass'?'反転潮流：深海甲獣が攻撃を激化。':e.cityGuardian681==='gradios'?'鋼王の震撃：装甲上限2層、攻撃激化。':e.cityGuardian681==='ferrogon'?'熔核暴走：攻撃激化。':'古森の暴走：攻撃が激化。');}
+ if(e.hp/Math.max(1,e.maxHp)<=threshold&&m.phase===1){m.phase=2;log(e.cityGuardian681==='nerevas'?'深海の怒り：海神の奔流を解放。':e.cityGuardian681==='thalass'?'反転潮流：深海甲獣が攻撃を激化。':e.cityGuardian681==='gradios'?'鋼王の震撃：装甲上限2層、攻撃激化。':e.cityGuardian681==='ferrogon'?'熔核暴走：攻撃激化。':e.cityGuardian681==='velx'?'反故の審判：契約魔の攻撃激化。':e.cityGuardian681==='mercadia_mimic'?'契約破棄：魔櫃の攻撃激化。':'古森の暴走：攻撃が激化。');}
  return m.phase;
 }
 export const tide686=b=>(turn(b)-1)%3;
@@ -191,9 +219,24 @@ function mineIncoming688(b,e,amount,{sourceId,element,damageClass,source,log}){
  const broken=regionalBroken686(b,e),factor=(weak?1.25:1)*(broken?1.4:m.heat>=4?.55:.75),cap=broken?.30:.22;
  return Math.max(1,Math.min(Math.max(1,Math.floor(e.maxHp*cap)),Math.floor(amount*factor+1e-9)));
 }
+function tradeMemory689(b,e){
+ const m=mem(e),r=turn(b);
+ if(m.tradeRound!==r){m.tradeRound=r;m.tradeSources=[];m.tradeClasses=[];}
+ return m;
+}
+function tradeIncoming689(b,e,amount,{sourceId,element,damageClass,source,log}){
+ const m=tradeMemory689(b,e),velx=e.cityGuardian681==='velx',weak=source&&(element==='light'||(!velx&&['lightning','thunder'].includes(element))),valid=source&&!m.tradeSources.includes(sourceId)&&(velx?['physical','magic'].includes(damageClass)&&!m.tradeClasses.includes(damageClass):weak);
+ if(valid&&!regionalBroken686(b,e)){
+  m.tradeSources.push(sourceId);m.tradeClasses.push(damageClass);log((velx?'双印への連携 ':'偽印への放電 ')+m.tradeSources.length+'/2');
+  if(m.tradeSources.length>=2){m.breakUntil=turn(b)+1;log('契約崩壊！ 2ターン攻勢の好機。');}
+ }
+ const broken=regionalBroken686(b,e),factor=(weak?1.25:1)*(broken?(velx?1.45:1.4):velx?.45:.55),cap=broken?.30:velx?.17:.22;
+ return Math.max(1,Math.min(Math.max(1,Math.floor(e.maxHp*cap)),Math.floor(amount*factor+1e-9)));
+}
 export function regionalIncoming686(b,e,amount,{sourceId,element,damageClass,log=()=>{},direct=true}={}){
  if(!isRegionalTrial686(b,e)||!(amount>0))return amount;
  const m=mem(e),round=turn(b),sea=e.cityGuardian681==='nerevas',thunder=element==='lightning'||element==='thunder',source=direct&&b.party?.some(p=>p.id===sourceId&&p.currentHp>0);
+ if(['velx','mercadia_mimic'].includes(e.cityGuardian681))return tradeIncoming689(b,e,amount,{sourceId,element,damageClass,source,log});
  if(['gradios','ferrogon'].includes(e.cityGuardian681))return mineIncoming688(b,e,amount,{sourceId,element,damageClass,source,log});
  if(m.round!==round){m.round=round;m.sources=[];if(!sea)m.charge=0;}
  const repeated=source&&m.sources.includes(sourceId);
@@ -224,6 +267,8 @@ export function regionalChooseAction686(b,e){
  else if(e.cityGuardian681==='thalass'){if(phase===2)s=can('fury');s??=t%2===0?can('jet'):can('anchor');s??=can('claw');}
  else if(e.cityGuardian681==='gradios'){const m=steelMemory688(b,e);if(m.counter>=2&&!regionalBroken686(b,e)){s=can('riposte');if(s)m.counter=0;}if(!s&&phase===2)s=can('overdrive');s??=t%3===0?can('thunder'):null;s??=can('crush');}
  else if(e.cityGuardian681==='ferrogon'){const m=heatMemory688(b,e);if(!regionalBroken686(b,e)&&(m.heat>=4||phase===2))s=can('eruption');s??=t%2===0?can('spark'):can('ram');s??=can('claw');}
+ else if(e.cityGuardian681==='velx'){if(t%3===0&&!regionalBroken686(b,e))s=can('seize');if(!s&&phase===2)s=can('judgment');s??=t%2===0?can('chain'):null;s??=can('claw');}
+ else if(e.cityGuardian681==='mercadia_mimic'){if(phase===2)s=can('ruin');s??=t%2===0?can('coin'):can('sigil');s??=can('bite');}
  else{if(phase===2)s=can('rampage');s??=t%3===0?can('mist'):t%2===0?can('thorns'):null;s??=can('claw');}
  e.intent=s?.name??'通常攻撃';return s?'practice450:'+e.id+':'+s.id:'attack';
 }
@@ -231,6 +276,7 @@ export function regionalSubtitle686(b,e){
  if(!isRegionalTrial686(b,e))return null;const sea=e.cityGuardian681==='nerevas',m=mem(e),phase=regionalPhase686(b,e),broken=regionalBroken686(b,e);
  if(e.cityGuardian681==='gradios'){const m=steelMemory688(b,e);return (phase===2?'鋼王の震撃':'第1形態')+' ／ '+(broken?'鋼殻崩壊':('鋼殻 '+m.plates+'層 ／ 反撃 '+m.counter+'/2'));}
  if(e.cityGuardian681==='ferrogon'){const m=heatMemory688(b,e);return (phase===2?'熔核暴走':'第1形態')+' ／ '+(broken?'炉心冷却崩壊':'熱量 '+m.heat+'/5'+(m.heat>=4?'・過熱':'') );}
+ if(['velx','mercadia_mimic'].includes(e.cityGuardian681)){const m=tradeMemory689(b,e);return (phase===2?(e.cityGuardian681==='velx'?'反故の審判':'契約破棄'):'第1形態')+' ／ '+(broken?'契約崩壊':(e.cityGuardian681==='velx'?'双印連携 ':'偽印放電 ')+m.tradeSources.length+'/2');}
  if(e.cityGuardian681==='thalass')return (phase===2?'反転潮流':'第1形態')+' ／ '+(broken?'潮殻崩壊':(turn(b)%2===1?'物理耐性・魔法有利':'魔法耐性・物理有利')+' ／ 亀裂 '+(m.round===turn(b)?m.charge:0)+'/2');
  return (phase===2?(sea?'深海の怒り':'古森の暴走'):'第1形態')+' ／ '+(broken?(sea?'水膜崩壊':'棘殻崩壊'):sea?['満潮','中潮','干潮'][tide686(b)]+'・水膜放電 '+m.charge+'/3':'棘殻連携 '+(m.round===turn(b)?m.charge:0)+'/3');
 }

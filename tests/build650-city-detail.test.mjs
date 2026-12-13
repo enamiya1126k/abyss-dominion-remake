@@ -824,7 +824,7 @@ test('Build684: only a settled Elvard victory unlocks Filnea; round trip and dis
  assert.ok(touch('gate:forest_road').guardian681);assert.ok(enterForest684(state,run,boot));assert.equal(run.world,region);
  assert.equal(forestRegionRecord684(run).visits,2);assert.equal(forestRegionRecord684(run).discoveries.length,2);
  assert.equal(forestRegionRecord684(createCityRun649()).discoveries.length,0);
- assert.ok(cityJournal680(run).road.routes.filter(v=>!['forest_road','harbor_road','mine_road'].includes(v.id)).every(v=>v.trialStatus==='development'));
+ assert.ok(cityJournal680(run).road.routes.filter(v=>!['forest_road','harbor_road','mine_road','trade_road'].includes(v.id)).every(v=>v.trialStatus==='development'));
  assert.deepEqual(source,original);assert.deepEqual(state,before);
 });
 
@@ -1104,4 +1104,36 @@ test('Build688: steel shell and heat advance once per round, counter and cooling
  touch('door:granbel-control');touch('granbel:blueprint');touch('granbel:power');touch('exit:granbel-control');assert.equal(touch('granbel:boss-ferrogon').guardian681,'ferrogon');assert.equal(claimRegionalReward687(state,run,boot,'ferrogon',{createEquipment}).ok,false);
  const t=beginRegionalTrial686(state,run,{...opts,id:'ferrogon'});assert.ok(duelReady450(t.opponent.party));assert.ok(settle('ferrogon',t).ok);assert.equal(claimRegionalReward687(state,run,boot,'ferrogon',{createEquipment,equipmentLimit:0}).reason,'full');assert.ok(claimRegionalReward687(state,run,boot,'ferrogon',{createEquipment}).ok);assert.equal(claimRegionalReward687(state,run,boot,'ferrogon',{createEquipment}).reason,'claimed');assert.equal(state.equipment[0].name,'熔核の歯車環');assert.equal(state.equipment[0].affixes.length,4);assert.deepEqual(source,original);
  for(const id of ['gradios','ferrogon'])for(const frame of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},frame),regionalFrameUrl686(id,frame));
+});
+
+import {createMercadiaWorld689,createMercadiaRoom689,enterTrade689,tradeRecord689,tradeActive689,claimTradeReward689,tradeRestAllowed689,TRADE_CIRCLE689,TRADE_REWARDS689} from '../src/chapterThree/TradeRegion689.js';
+
+test('Build689: Velx independent access, actual warehouse wall, full trade reward and return',()=>{
+ const {source,state,boot,run}=fixture678();source.magicCircles={version:4,unlocked:{},instances:[],owned:{},goldSpent:0};state.magicCircles=structuredClone(source.magicCircles);const original=structuredClone(source);
+ const opts={boot,statsFor:calculatedStats,mpFor:maxMp,id:'velx'},grant={createEquipment,createMagicCircleInstance};
+ const touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+ assert.equal(enterTrade689(state,run,boot),false);assert.equal(touch('gate:trade_road').guardian681,'velx');
+ assert.equal(cityGuardianRecord681(run).cleared,false);assert.equal(regionalTrialRecord686(run,'gradios').cleared,false);
+ const settle=(id,t,hp=0,result='勝利')=>settleRegionalTrial686(state,run,t.ticket,{cityGuardianTicket681:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:id,hp}],party:state.monsters},result,{boot});
+ const retreat=beginRegionalTrial686(state,run,opts);assert.ok(retreat);assert.ok(settle('velx',retreat,100,'撤退').ok);assert.equal(enterTrade689(state,run,boot),false);
+ const win=beginRegionalTrial686(state,run,opts);assert.ok(win);assert.deepEqual(win.opponent,retreat.opponent);assert.ok(settle('velx',win).ok);assert.equal(enterTrade689(source,run,boot),false);
+ assert.ok(enterTrade689(state,run,boot));assert.ok(tradeActive689(run));const world=run.world,initial=flood(world,world.start);
+ assert.equal(initial.has('41,18'),false);assert.equal(cityRegionalProgress687(run).name,'交易都市メルカディア');assert.equal(regionalTrialStatus686(state,run,boot,'mercadia_mimic').status,'locked');
+ touch('mercadia:warden');assert.ok(cityQuestDestinations682(run).some(v=>v.target==='mercadia:register'));assert.ok(!cityQuestDestinations682(run).some(v=>v.target==='mercadia:boss-mimic'));
+ touch('door:mercadia-guild');touch('mercadia:guildmaster');assert.equal(claimTradeReward689(state,run,boot,'staff',grant).ok,false);touch('exit:mercadia-guild');
+ touch('mercadia:invoice');touch('mercadia:seal');touch('door:mercadia-guild');assert.equal(touch('mercadia:guildmaster').tradeReward689,'staff');assert.equal(claimTradeReward689(state,run,boot,'staff',{...grant,equipmentLimit:0}).reason,'full');assert.ok(claimTradeReward689(state,run,boot,'staff',grant).ok);assert.equal(claimTradeReward689(state,run,boot,'staff',grant).reason,'claimed');touch('exit:mercadia-guild');
+ touch('door:mercadia-archive');touch('mercadia:archivist');touch('mercadia:audit');assert.equal(world.tradeOpened689,false);touch('mercadia:register');touch('mercadia:audit');assert.equal(world.tradeOpened689,true);assert.ok(flood(world,world.start).has('41,18'));
+ assert.equal(touch('mercadia:archivist').tradeReward689,'covenant');const prev=globalThis.__practiceBoot450;globalThis.__practiceBoot450=boot;
+ try{assert.ok(!MAGIC_CIRCLES.some(c=>c.id===TRADE_CIRCLE689));assert.equal(createMagicCircleInstance(source,TRADE_CIRCLE689),null);assert.ok(claimTradeReward689(state,run,boot,'covenant',grant).ok);assert.equal(magicCircleLevelEffect(TRADE_CIRCLE689,1).reviveHpRate,.35);}finally{if(prev===undefined)delete globalThis.__practiceBoot450;else globalThis.__practiceBoot450=prev;}
+ touch('exit:mercadia-archive');assert.ok(!cityQuestDestinations682(run).some(v=>v.target==='mercadia:sealed-cache'));assert.equal(touch('mercadia:sealed-cache').tradeReward689,'mantle');assert.ok(claimTradeReward689(state,run,boot,'mantle',grant).ok);
+ assert.equal(touch('mercadia:boss-mimic').guardian681,'mercadia_mimic');const boss=beginRegionalTrial686(state,run,{...opts,id:'mercadia_mimic'});assert.ok(boss);assert.ok(settle('mercadia_mimic',boss).ok);assert.ok(claimRegionalReward687(state,run,boot,'mercadia_mimic',{createEquipment}).ok);assert.equal(claimRegionalReward687(state,run,boot,'mercadia_mimic',{createEquipment}).reason,'claimed');
+ touch('door:mercadia-inn');touch('mercadia:innkeeper');assert.ok(tradeRestAllowed689(state,run,boot));touch('exit:mercadia-inn');assert.ok(touch('exit:mercadia').transition);assert.equal(tradeActive689(run),false);touch('gate:trade_road');assert.ok(enterTrade689(state,run,boot));assert.equal(run.world,world);assert.deepEqual(tradeRecord689(run).claimed,['staff','covenant','mantle']);assert.deepEqual(source,original);
+});
+test('Build689: distinct physical/magic sources break Velx and light/lightning break Vaur',()=>{
+ const party=['a','b','c'].map(id=>({id,currentHp:1000})),mk=id=>{const e={cityGuardian681:id,id,hp:10000,maxHp:10000,currentMp:100,duel450:{skills:structuredClone(REGIONAL_TRIALS686[id].skills)}};return {e,b:{specialBattleType:'practice450',cityGuardianTicket681:{guardianId:id},enemies:[e],party,turn:1}};};
+ const v=mk('velx'),hit=(id,element='neutral',damageClass='physical',direct=true)=>regionalIncoming686(v.b,v.e,1000,{sourceId:id,element,damageClass,direct});
+ assert.equal(hit('a'),450);assert.equal(hit('b'),450);assert.equal(hit('a','light','magic'),562);assert.equal(hit('c','light','magic'),1812);assert.ok(regionalBroken686(v.b,v.e));v.b.turn=3;assert.match(regionalChooseAction686(v.b,v.e),/seize$/);
+ const x=mk('mercadia_mimic'),strike=(id,element,direct=true)=>regionalIncoming686(x.b,x.e,1000,{sourceId:id,element,damageClass:'magic',direct});
+ assert.equal(strike('a','light'),687);assert.equal(strike('a','thunder'),687);assert.equal(strike('b','light',false),550);assert.equal(strike('b','thunder'),1750);assert.ok(regionalBroken686(x.b,x.e));
+ for(const id of ['velx','mercadia_mimic'])for(const frame of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},frame),regionalFrameUrl686(id,frame));
 });

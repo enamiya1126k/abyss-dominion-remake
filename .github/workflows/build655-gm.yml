@@ -42,6 +42,7 @@ jobs:
             /tests/build633-gm-preview.test.mjs
             /tests/build649-city-walk.test.mjs
             /tests/build650-city-detail.test.mjs
+            /tests/build689-trade-draft.test.mjs
             /tests/build655-gm-integration.test.mjs
       - uses: actions/setup-node@v4
         with:
@@ -53,12 +54,13 @@ jobs:
           node --check src/chapterThree/RegionalTrials686.js
           node --check src/chapterThree/HarborRegion687.js
           node --check src/chapterThree/MineRegion688.js
+          node --check src/chapterThree/TradeRegion689.js
           node --check src/core/MagicCircleSystem.js
           node --check src/chapterThree/ElvardCombat681.js
           node --check src/ui/MonsterVisual.js
           node --check src/battle/BattleRules.js
           node --check src/ui/screens/BattleScreen.js
-          node --experimental-vm-modules --test tests/build633-gm-preview.test.mjs tests/build649-city-walk.test.mjs tests/build650-city-detail.test.mjs tests/build655-gm-integration.test.mjs
+          node --experimental-vm-modules --test tests/build633-gm-preview.test.mjs tests/build649-city-walk.test.mjs tests/build650-city-detail.test.mjs tests/build655-gm-integration.test.mjs tests/build689-trade-draft.test.mjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -83,6 +85,7 @@ jobs:
             /assets/chapter-three/guardians686/**
             /assets/chapter-three/riveria687/**
             /assets/chapter-three/granbel688/**
+            /assets/chapter-three/mercadia689/**
             /assets/ui/**
             /assets/icons/**
             /assets/fonts/**
