@@ -510,7 +510,7 @@ function facade658(q,b,pad){
  export function cityGeneratedAssetPath668(name){return '../../assets/chapter-three/'+(generatedFacades668.has(name)?'aurecia668':'aurecia667')+'/'+name+'.webp';}
  export function cityGeneratedSprite667(b){
   if(b.room658)return null;
-  if(b.door&&b.kind==='house')return 'cottage';
+  if((b.door||b.decorativeHouse684===true)&&b.kind==='house')return 'cottage';
   if(b.door&&b.kind==='inn')return 'inn';
   if(b.door&&generatedFacades668.has(b.kind))return b.kind;
   if(b.kind==='tree')return 'tree';
@@ -597,6 +597,7 @@ export function cityBuilding650(c,b,p,s){
  const pad=16,top=40,w=b.w*P+pad*2,h=b.h*P+top+pad;
  if(!a){a=canvas(w*2,h*2);const q=a.getContext('2d');q.imageSmoothingEnabled=false;q.save();q.scale(2,2);q.translate(0,top-pad-12);
   if(b.door){house(q,b,w,h,pad);facade658(q,b,pad);}
+  else if(b.decorativeHouse684===true&&b.kind==='house'){const visual={...b,door:{x:b.x+Math.floor(b.w/2)}};house(q,visual,w,h,pad);facade658(q,visual,pad);}
   else if(interior.has(b.kind))furniture(q,b,w,h,pad);
   else scenery(q,b,w,h,pad);
   q.restore();cacheWrite658(spriteCache,key,a,SPRITE_CACHE_LIMIT658);
