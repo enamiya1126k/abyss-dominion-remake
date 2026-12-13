@@ -1578,19 +1578,19 @@ function renderChapterThreeCity649(){
  const onPosition=()=>{
   const card=document.querySelector('[data-ch2-help]'),small=card?.querySelectorAll('small')?.[1],bar=card?.querySelector('i em');
   if(small){
-   const destination=game?.cityQuestMarkers682?.find(m=>m.kind==='main');
-   small.textContent=worldModule.cityDistrict649(run)+(worldModule.forestRegionActive684(run)?'・発見 '+worldModule.forestRegionRecord684(run).discoveries.length+'/'+Object.keys(worldModule.FILNEA_DISCOVERIES685).length:'・発見 '+run.visited.length+'/25区画')+(destination?'\n！ '+(destination.viaExit?'外へ → ':'')+destination.title:'');
+   const destination=game?.cityQuestMarkers682?.find(m=>m.kind==='main'),region=worldModule.cityRegionalProgress687(run);
+   small.textContent=worldModule.cityDistrict649(run)+(region?'・発見 '+region.found+'/'+region.total:'・発見 '+run.visited.length+'/25区画')+(destination?'\n！ '+(destination.viaExit?'外へ → ':'')+destination.title:'');
   }
-  if(bar)bar.style.width=(worldModule.forestRegionActive684(run)?worldModule.forestRegionRecord684(run).discoveries.length/Object.keys(worldModule.FILNEA_DISCOVERIES685).length*100:run.visited.length/25*100)+'%';
+  if(bar){const region=worldModule.cityRegionalProgress687(run);bar.style.width=(region?region.found/region.total*100:run.visited.length/25*100)+'%';}
  };
  game={preview634:true,city649:true};
  fieldModule.mountCityField649(game,{canvas:document.getElementById('gameCanvas'),Entity,Camera,findPath:path,bindInput,updateTrail:updateExplorationPartyTrail,drawParty:explorationPartySceneObjects,TILE,run,onPosition,blocked:()=>Boolean(battle||document.querySelector('.game-modal')),onResult:result=>{
   if(result.transition){render();return;}
-  if(result.guardian681&&fieldModule.openCityGuardian681(game,{state:save.state,run,boot:globalThis.__practiceBoot450,statsFor:calculatedStats,mpFor:maxMp,guardianId:result.guardian681===true?'elvard':result.guardian681,onFight:startCityGuardianPractice681,onTravel:travelCityForest684,onReward:receiveValgrowReward686}))return;
+  if(result.guardian681&&fieldModule.openCityGuardian681(game,{state:save.state,run,boot:globalThis.__practiceBoot450,statsFor:calculatedStats,mpFor:maxMp,guardianId:result.guardian681===true?'elvard':result.guardian681,onFight:startCityGuardianPractice681,onTravel:travelCityRegion687,onReward:receiveValgrowReward686}))return;
   if(result.workshop661&&fieldModule.openCityWorkshop661(game,{state:save.state,run,boot:globalThis.__practiceBoot450,slot:result.workshop661,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
   if(result.service662&&fieldModule.openCityService662(game,{state:save.state,run,boot:globalThis.__practiceBoot450,service:result.service662,monsterName:displayName,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
-  if(result.forestReward685){
-   const receipt=worldModule.claimForestReward685(save.state,run,globalThis.__practiceBoot450,result.forestReward685,{createEquipment,createMagicCircleInstance});
+  if(result.forestReward685||result.harborReward687){
+   const receipt=result.harborReward687?worldModule.claimHarborReward687(save.state,run,globalThis.__practiceBoot450,result.harborReward687,{createEquipment,createMagicCircleInstance}):worldModule.claimForestReward685(save.state,run,globalThis.__practiceBoot450,result.forestReward685,{createEquipment,createMagicCircleInstance});
    if(receipt.ok){result.text+='\n【GM試遊報酬】'+receipt.name+'を獲得！ 装備画面で仲間に装着できます。';}
    else result.text+='\n'+(receipt.reason==='full'?'装備欄が満杯です。空きを作って再び訪ねてください。':'報酬を受け取れませんでした。条件を確認してもう一度訪ねてください。');
    if(game?.city649){game.cityQuestMarkers682=worldModule.cityQuestMarkers682(run);onPosition();}
@@ -1601,11 +1601,11 @@ function renderChapterThreeCity649(){
   }
   if(result.title){
    const facility=result.facility678,label=fieldModule.cityHospitalityActionLabel678(facility);
-   const action678=result.forestRest685?{label:'部隊を休ませる（無料・GM）',run:()=>{
-    if(screen!=='chapterTwoField'||chapterThreeCityRun649!==run||!worldModule.forestRestAllowed685(save.state,run,globalThis.__practiceBoot450))return;
+   const action678=(result.forestRest685||result.harborRest687)?{label:'部隊を休ませる（無料・GM）',run:()=>{
+    if(screen!=='chapterTwoField'||chapterThreeCityRun649!==run||!(result.harborRest687?worldModule.harborRestAllowed687(save.state,run,globalThis.__practiceBoot450):worldModule.forestRestAllowed685(save.state,run,globalThis.__practiceBoot450)))return;
     fullyRecoverParty();showToast('部隊のHP・MPと状態異常を回復しました。');render();
    }}:label?{label,run:()=>fieldModule.openCityHospitality678(game,{state:save.state,run,boot:globalThis.__practiceBoot450,facility,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}})}:undefined;
-   fieldModule.openCityDialogue657(game,{title:result.title,text:result.text,art677:result.art677,action678,required679:result.required679===true||Boolean(result.reward677||result.forestReward685)||String(result.text??'').includes('【依頼更新】')});
+   fieldModule.openCityDialogue657(game,{title:result.title,text:result.text,art677:result.art677,action678,required679:result.required679===true||Boolean(result.reward677||result.forestReward685||result.harborReward687)||String(result.text??'').includes('【依頼更新】')});
   }
  }});
  document.getElementById('centerCamera').onclick=()=>game?.centerChapterTwo?.();
@@ -2907,7 +2907,7 @@ function bindEquipment(){
 function magicCircleWorkshopBody(monster){
  const current=equippedMagicCircle(monster,save.state),gold=Math.max(0,Number(save.state.player.gold)||0);
  return`<div class="magic-circle-workshop"><header>${magicCircleMarkup(monster,save.state,{className:"workshop-circle"})}<div><small>装着中</small><h3>${current.name}${current.level?` Lv.${current.level}`:""}</h3><p>${current.levelEffect?.summary??current.summary}</p><strong>所持 ${gold.toLocaleString()}G</strong><output class="circle-feedback405" role="status" aria-live="polite"></output></div></header><div class="magic-circle-list" tabindex="0" aria-label="魔法陣一覧">${chapterTwoUnlocked(save.state)&&!save.state.magicCircleResearch398?.claimed?`<section class="circle-research398"><h3>第二章・新術式の研究</h3><p>異彩協奏陣・百禍織刻陣・澄明蓄魔陣を各1個受け取れます。消費なし・各セーブ1回。</p><button type="button" data-circle-research398>新しい魔法陣3個を受け取る</button></section>`:""}${magicCircleCatalogForState685(save.state).map(circle=>{
-  const level=magicCircleLevel(save.state,circle.id),owned=circle.id==="none"||level>0,price=magicCirclePrice(save.state,circle.id),equipped=current.id===circle.id,owner=magicCircleOwner(save.state,circle.id,{excludeMonsterId:monster.id}),inUse=Boolean(owner),maxed=level>=99,sourceLabel=circle.id==="ch3_elvard_canopy685"?"森林都市フィルネアの祠の依頼報酬（GM試遊）":isMagicCircle398(circle.id)?"第二章解放後、この画面の「新術式の研究」で入手":isChapterTwoCircle394(circle.id)?`第二章・${CHAPTER_TWO_AREAS[circle.area].name}の精鋭3部隊制圧`:isRaidExclusiveMagicCircle(circle.id)?"レイドボス交換所限定":"深淵ツリーで解禁";
+  const level=magicCircleLevel(save.state,circle.id),owned=circle.id==="none"||level>0,price=magicCirclePrice(save.state,circle.id),equipped=current.id===circle.id,owner=magicCircleOwner(save.state,circle.id,{excludeMonsterId:monster.id}),inUse=Boolean(owner),maxed=level>=99,sourceLabel=circle.id==="ch3_nerevas_tide687"?"港湾都市リヴェリアの灯台の依頼報酬（GM試遊）":circle.id==="ch3_elvard_canopy685"?"森林都市フィルネアの祠の依頼報酬（GM試遊）":isMagicCircle398(circle.id)?"第二章解放後、この画面の「新術式の研究」で入手":isChapterTwoCircle394(circle.id)?`第二章・${CHAPTER_TWO_AREAS[circle.area].name}の精鋭3部隊制圧`:isRaidExclusiveMagicCircle(circle.id)?"レイドボス交換所限定":"深淵ツリーで解禁";
   return`<article class="magic-circle-row tone-${circle.tone} ${equipped?"equipped":""} ${inUse?"in-use":""} ${owned?"owned":"locked"}" data-circle-row405="${circle.id}"><span class="magic-circle-list-art"><img src="${circle.asset}" alt=""></span><div class="circle-copy405"><b>${circle.name}${level?` Lv.${level}`:""}</b><small>${circle.id!=="none"?`${magicCircleTier443(circle.id).label} ／ `:""}${circle.summary}</small>${circle.id!=="none"?`<p>${level?"現在の効果":"Lv.1の効果"}：${magicCircleLevelEffect(circle,level||1).summary}</p>`:""}<em>${circle.id==="none"?"いつでも選択可能":inUse?`${displayName(owner)}が装着中`:owned?magicCircleNextEffect(circle,level):sourceLabel}</em>${owned&&circle.id!=="none"?`<strong>${maxed?"最大Lv.99・強化完了":`次の強化 ${price.toLocaleString()}G`}</strong>`:""}</div><div class="circle-actions405"><button type="button" data-circle-equip="${circle.id}" ${equipped||inUse?"disabled":""}>${equipped?"装着中":inUse?"使用中":"装着"}</button>${circle.id!=="none"&&owned?`<button type="button" data-circle-buy="${circle.id}" ${gold<price||maxed?"disabled":""}>${maxed?"最大Lv.":"GOLD強化"}</button>`:""}</div></article>`
  }).join("")}</div><p class="muted">魔法陣は1個につき1人だけ装着できます。別の仲間が使用中の魔法陣は、その仲間から外すまで選べません。</p></div>`;
 }
@@ -8061,10 +8061,11 @@ async function challengePlayer450(playerId,button){
  }catch(error){showToast(error?.message??'対戦情報を取得できませんでした')}
  finally{if(button.isConnected){button.disabled=false;if(label)label.textContent='対戦する'}}
 }
-function travelCityForest684(){
+function travelCityRegion687(guardianId='elvard'){
  const run=chapterThreeCityRun649,boot=globalThis.__practiceBoot450;
  if(battle||!game?.city649||!game.running||!run||!boot?.city649||!boot.preview634||saveProtectionPaused621)return false;
- if(!chapterThreeCityModules649?.worldModule.enterForest684(save.state,run,boot)){showToast('森林都市へ移動できませんでした。');return false;}
+ const world=chapterThreeCityModules649?.worldModule,enter=guardianId==='elvard'?world?.enterForest684:guardianId==='nerevas'?world?.enterHarbor687:null;
+ if(!enter?.(save.state,run,boot)){showToast('地域へ移動できませんでした。');return false;}
  screen='chapterTwoField';render();return true;
 }
 function receiveValgrowReward686(){
@@ -8110,7 +8111,7 @@ function finishCityGuardianPractice681(current,result){
  if(result==='敗北')fullyRecoverParty();
  document.querySelector('.battle-screen')?.remove();app.classList.remove('battle-active');battle=null;
  screen='chapterTwoField';render();
- if(game?.city649&&chapterThreeCityRun649===run)chapterThreeCityModules649?.fieldModule.openCityGuardian681(game,{state:save.state,run,boot,statsFor:calculatedStats,mpFor:maxMp,guardianId:id,onFight:startCityGuardianPractice681,onTravel:travelCityForest684,onReward:receiveValgrowReward686,result:receipt.ok?result:'記録失敗'});
+ if(game?.city649&&chapterThreeCityRun649===run)chapterThreeCityModules649?.fieldModule.openCityGuardian681(game,{state:save.state,run,boot,statsFor:calculatedStats,mpFor:maxMp,guardianId:id,onFight:startCityGuardianPractice681,onTravel:travelCityRegion687,onReward:receiveValgrowReward686,result:receipt.ok?result:'記録失敗'});
 }
 function startAqueductBossPractice647(){
  const boot=globalThis.__practiceBoot450,run=chapterThreeAqueductRun643,frontier=chapterThreePreviewRun634;
