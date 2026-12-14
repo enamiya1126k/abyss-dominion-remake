@@ -11,7 +11,7 @@ const art685=id=>'assets/chapter-three/filnea685/'+id+'.svg';
 const affix=(id,value)=>Object.freeze({id,value,quality:'legendary',locked:false});
 const rewards=Object.freeze({
  branch:Object.freeze({id:'branch',name:'森護神の古樹槍',slot:'weapon',weaponType:'spear',stats:Object.freeze({atk:85,hp:45,spd:8}),affixes:Object.freeze([affix('atkPct',15),affix('earthDamage',20),affix('bossDamage',18),affix('lifeSteal',8)]),visualAsset:art685('spear')}),
- canopy:Object.freeze({id:'canopy',name:'森護神・樹冠結界陣',circleId:FILNEA_CIRCLE_ID685,visualAsset:art685('circle')}),
+ canopy:Object.freeze({id:'canopy',name:'森護神・樹冠結界陣',circleId:FILNEA_CIRCLE_ID685,visualAsset:'assets/chapter-three/filnea685/circle.webp'}),
  bark:Object.freeze({id:'bark',name:'森護神の万年樹甲',slot:'armor',stats:Object.freeze({hp:130,def:60,mdef:45}),affixes:Object.freeze([affix('hpPct',18),affix('defPct',15),affix('damageReduction',10),affix('regen',6)]),visualAsset:art685('armor')})
 });
 export const FILNEA_REWARDS685=rewards;

@@ -11,7 +11,7 @@ const asset=id=>'assets/chapter-three/riveria687/'+id+'.svg';
 const affix=(id,value)=>({id,value,quality:'legendary',locked:false});
 export const RIVERIA_REWARDS687=freeze({
  trident:{name:'蒼海竜の潮牙槍',slot:'weapon',weaponType:'spear',stats:{atk:80,matk:75,spd:15},affixes:[affix('atkPct',15),affix('waterDamage',20),affix('critRate',9),affix('bossDamage',18)],visualAsset:asset('trident')},
- tide:{name:'蒼海竜・逆潮の奔流陣',circleId:RIVERIA_CIRCLE687,visualAsset:asset('circle')},
+ tide:{name:'蒼海竜・逆潮の奔流陣',circleId:RIVERIA_CIRCLE687,visualAsset:'assets/chapter-three/riveria687/circle.webp'},
  scale:{name:'蒼海竜の潮鱗鎧',slot:'armor',stats:{hp:140,def:52,mdef:68},affixes:[affix('hpPct',18),affix('damageReduction',10),affix('spdPct',14),affix('mpCostReduction',12)],visualAsset:asset('armor')}
 });
 const quests=freeze({

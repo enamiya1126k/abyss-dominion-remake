@@ -1201,3 +1201,9 @@ test('Build691: both guardians use exactly the original eight separately named W
 
 
 test('Build691: guardian presentation is isolated and skill names select only native poses',async()=>{const {GUARDIAN_ART692,guardianSkillVisual692}=await import('../src/chapterThree/RegionalTrials686.js');assert.deepEqual(Object.keys(GUARDIAN_ART692),['nerevas','gradios','velx','alzeon']);for(const id of Object.keys(GUARDIAN_ART692)){for(const skill of REGIONAL_TRIALS686[id].skills){const v=guardianSkillVisual692(id,'practice450:enemy-city-'+id+':'+skill.id);assert.equal(v.kind,skill.id.split('-').at(-1));assert.equal(v.magic,skill.damageClass==='magic'||skill.type==='buff');}}assert.equal(guardianSkillVisual692('ferrogon','anything'),null);});
+
+
+test('Build691: five guardian reward circles use the new approved WebP art without changing effects',()=>{
+ const expected=[['ch3_elvard_canopy685','filnea685','shield'],['ch3_nerevas_tide687','riveria687','rage'],['ch3_gradios_oath688','granbel688','lastLife'],['ch3_velx_covenant689','mercadia689','revive'],['ch3_alzeon_remembrance690','valdia690','lastLife']];
+ for(const [id,folder,effect] of expected){const entry=magicCircleById(id);assert.ok(entry,id);assert.equal(entry.asset,'./assets/chapter-three/'+folder+'/circle.webp');assert.deepEqual(entry.frames,[entry.asset]);assert.equal(entry.effect,effect);assert.ok(!MAGIC_CIRCLES.some(c=>c.id===id));}
+});
