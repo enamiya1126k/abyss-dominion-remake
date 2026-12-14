@@ -17,7 +17,7 @@ export const GUARDIAN_ART692=freeze({
 export const REGIONAL_BOSS_VISUAL693=freeze({
  valgrow:{pixel:true,color:'#b6c969',skills:{claw:'physical',thorns:'physical',mist:'magic',rampage:'physical'}},
  thalass:{pixel:true,color:'#68cde0',skills:{claw:'physical',jet:'magic',anchor:'physical',fury:'magic'}},
- ferrogon:{pixel:false,color:'#ff9d46',skills:{claw:'physical',ram:'physical',spark:'magic',eruption:'magic'}},
+ ferrogon:{pixel:true,color:'#ff9d46',skills:{claw:'physical',ram:'physical',spark:'magic',eruption:'magic'}},
  mercadia_mimic:{pixel:false,color:'#c99cf2',skills:{bite:'physical',coin:'physical',sigil:'magic',ruin:'magic'}},
  valdia_wraith:{pixel:false,color:'#90ded5',skills:{claw:'physical',curse:'magic',light:'magic',ruin:'magic'}}
 });
