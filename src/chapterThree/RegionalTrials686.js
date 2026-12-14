@@ -22,7 +22,7 @@ export const REGIONAL_BOSS_VISUAL693=freeze({
  valdia_wraith:{pixel:true,color:'#90ded5',skills:{claw:'physical',curse:'magic',light:'magic',ruin:'magic'}}
 });
 // Royal presentation is independent from the five regional bosses and their circles.
-export const ROYAL_BOSS_VISUAL694=freeze({royal_marshal:{pixel:true,color:'#d9a36a',skills:{slash:'physical',volley:'physical',dispel:'magic',final:'physical'}}});
+export const ROYAL_BOSS_VISUAL694=freeze({royal_marshal:{pixel:true,color:'#d9a36a',skills:{slash:'physical',volley:'physical',dispel:'magic',final:'physical'}},royal_king:{pixel:true,color:'#e5c47c',skills:{slash:'physical',usurp:'magic',judgment:'magic',last:'magic'}}});
 export const REGIONAL_PRESENTATION694=freeze({...REGIONAL_BOSS_VISUAL693,...ROYAL_BOSS_VISUAL694});
 export function royalBossSkillVisual694(id,action){const d=Object.hasOwn(ROYAL_BOSS_VISUAL694,id)?ROYAL_BOSS_VISUAL694[id]:null;if(!d)return null;const key=String(action??'').split(':').at(-1).replace(id+'686-',''),kind=Object.hasOwn(d.skills,key)?key:Object.keys(d.skills)[0];return {kind,magic:d.skills[kind]==='magic'};}
 export function regionalBossSkillVisual693(id,action){const d=Object.hasOwn(REGIONAL_BOSS_VISUAL693,id)?REGIONAL_BOSS_VISUAL693[id]:null;if(!d)return null;const key=String(action??'').split(':').at(-1).replace(id+'686-',''),kind=Object.hasOwn(d.skills,key)?key:Object.keys(d.skills)[0];return {kind,magic:d.skills[kind]==='magic'};}

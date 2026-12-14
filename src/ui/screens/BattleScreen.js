@@ -125,6 +125,11 @@ const REGIONAL_BOSS_PRESENTATION693=`
 .regional-boss-fx693[data-guardian692="royal_marshal"].volley{background:repeating-linear-gradient(115deg,transparent 0 16%,#d2ac7399 18% 21%,transparent 23% 34%)}
 .regional-boss-fx693[data-guardian692="royal_marshal"].dispel{border:3px double #e6ca86;background:radial-gradient(ellipse,#f2ce8f88,transparent 68%)}
 .regional-boss-fx693[data-guardian692="royal_marshal"].final{background:linear-gradient(65deg,transparent 32%,#f2ca6faa 44%,#fff0c7 48%,transparent 55%),linear-gradient(125deg,transparent 32%,#e3a86caa 44%,#fff0c7 48%,transparent 55%)}
+
+.regional-boss-fx693[data-guardian692="royal_king"].slash{background:linear-gradient(130deg,transparent 26%,#e9bc6999 40%,#fff4cf 46%,#e7b269 49%,transparent 55%),linear-gradient(50deg,transparent 54%,#ffe4ac66 62%,transparent 70%)}
+.regional-boss-fx693[data-guardian692="royal_king"].usurp{border:3px double #e5c47c;background:radial-gradient(ellipse,#20183299 0 20%,#dcb97099 32%,transparent 68%);box-shadow:inset 0 0 18px #4a305b}
+.regional-boss-fx693[data-guardian692="royal_king"].judgment{background:linear-gradient(90deg,#34214f88 0%,transparent 40%,#fff3caaa 50%,transparent 60%,#e9bd6c77 100%),repeating-conic-gradient(transparent 0 27deg,#bca0d577 29deg 31deg,transparent 33deg 60deg)}
+.regional-boss-fx693[data-guardian692="royal_king"].last{background:repeating-radial-gradient(ellipse,transparent 0 12%,#f6d78bbb 14% 17%,transparent 19% 30%),linear-gradient(90deg,transparent 36%,#fff3c9 47%,#ffffffcc 50%,#d9ab6a 54%,transparent 64%);box-shadow:0 0 24px #e9bf6a77}
 .regional-boss-fx693.break{background:repeating-conic-gradient(transparent 0 14deg,currentColor 16deg 18deg,transparent 20deg 45deg)}
 @keyframes regionalBurst693{0%{opacity:0;transform:scale(.75)}28%{opacity:.9}100%{opacity:0;transform:scale(1.22)}}
 @media(prefers-reduced-motion:reduce){.regional-boss-fx693{animation:none!important;opacity:.24;transform:none}}
