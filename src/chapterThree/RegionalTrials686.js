@@ -6,15 +6,24 @@ const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Obj
 export const REGIONAL_FRAMES686=Object.freeze(['idle1','idle2','idle3','walk1','walk2','attack','damage','down']);
 export const REGIONAL_IDLE686=Object.freeze(['idle1','idle2','idle3','idle2']);
 // All four regional guardians use the original eight right-facing WebP poses.
-// Region bosses and ordinary enemies retain their original assets.
+// Regional bosses have their own presentation catalog; ordinary enemies remain unchanged.
 export const GUARDIAN_ART692=freeze({
  nerevas:{folder:'riveria687',color:'#6be8ff',skills:{fang:'physical',tide:'magic',ice:'magic',storm:'magic'}},
  gradios:{folder:'granbel688',color:'#80f7ef',skills:{crush:'physical',riposte:'physical',thunder:'magic',bind:'magic',overdrive:'physical'}},
  velx:{folder:'mercadia689',color:'#c28bff',skills:{claw:'physical',seize:'magic',chain:'magic',judgment:'magic'}},
  alzeon:{folder:'valdia690',color:'#ffe4a0',skills:{slash:'physical',dispel:'magic',wave:'physical',final:'physical'}}
 });
+// Chapter III regional bosses have independent presentation metadata.
+export const REGIONAL_BOSS_VISUAL693=freeze({
+ valgrow:{pixel:true,color:'#b6c969',skills:{claw:'physical',thorns:'physical',mist:'magic',rampage:'physical'}},
+ thalass:{pixel:false,color:'#68cde0',skills:{claw:'physical',jet:'magic',anchor:'physical',fury:'magic'}},
+ ferrogon:{pixel:false,color:'#ff9d46',skills:{claw:'physical',ram:'physical',spark:'magic',eruption:'magic'}},
+ mercadia_mimic:{pixel:false,color:'#c99cf2',skills:{bite:'physical',coin:'physical',sigil:'magic',ruin:'magic'}},
+ valdia_wraith:{pixel:false,color:'#90ded5',skills:{claw:'physical',curse:'magic',light:'magic',ruin:'magic'}}
+});
+export function regionalBossSkillVisual693(id,action){const d=Object.hasOwn(REGIONAL_BOSS_VISUAL693,id)?REGIONAL_BOSS_VISUAL693[id]:null;if(!d)return null;const key=String(action??'').split(':').at(-1).replace(id+'686-',''),kind=Object.hasOwn(d.skills,key)?key:Object.keys(d.skills)[0];return {kind,magic:d.skills[kind]==='magic'};}
 export function guardianSkillVisual692(id,action){const d=Object.hasOwn(GUARDIAN_ART692,id)?GUARDIAN_ART692[id]:null;if(!d)return null;const key=String(action??'').split(':').at(-1).replace(id+'686-',''),kind=Object.hasOwn(d.skills,key)?key:Object.keys(d.skills)[0];return {kind,magic:d.skills[kind]==='magic'};}
-export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':['gradios','ferrogon'].includes(id)?'granbel688':['velx','mercadia_mimic'].includes(id)?'mercadia689':['alzeon','valdia_wraith','royal_marshal'].includes(id)?'valdia690':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+(Object.hasOwn(GUARDIAN_ART692,id)?'.webp?v=3.1.362-build691-pixel512':'.svg'):null;}
+export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':['gradios','ferrogon'].includes(id)?'granbel688':['velx','mercadia_mimic'].includes(id)?'mercadia689':['alzeon','valdia_wraith','royal_marshal'].includes(id)?'valdia690':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+(Object.hasOwn(GUARDIAN_ART692,id)?'.webp?v=3.1.362-build691-pixel512':REGIONAL_BOSS_VISUAL693[id]?.pixel?'.webp?v=3.1.362-region693':'.svg'):null;}
 const skill=(id,name,fields)=>({id,name,type:'attack',power:1,mp:8,cooldown:0,damageClass:'physical',target:'敵単体',...fields});
 export const REGIONAL_TRIALS686=freeze({
  nerevas:{
