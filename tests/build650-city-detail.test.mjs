@@ -1199,7 +1199,7 @@ function royalFixture691(){
 }
 test('Build691: five four-unit waves then king, immutable support, no fake victory or normal save effects',()=>{
  const {source,state,run,boot,opts,touch,members,battle,settle}=royalFixture691(),before=structuredClone(source);
- assert.equal(ROYAL_CAMPAIGN_STAGES691,6);assert.equal(ROYAL_WAVES691.length,5);assert.ok(ROYAL_WAVES691.every(w=>w.roles.length===4));assert.equal(ROYAL_INTRO691.length,4);
+ assert.equal(ROYAL_CAMPAIGN_STAGES691,6);assert.equal(ROYAL_WAVES691.length,5);assert.ok(ROYAL_WAVES691.every(w=>w.roles.length===4));assert.equal(ROYAL_INTRO691.length,8);
  assert.equal(beginRoyalCampaign691(state,run,opts),null);touch();assert.equal(beginRoyalCampaign691(source,run,opts),null);assert.equal(beginRoyalCampaign691(state,run,{...opts,boot:{...boot,city649:false}}),null);
  assert.equal(regionalTrialRecord686(run,'royal_marshal').cleared,false);assert.equal(regionalTrialStatus686(state,run,boot,'royal_king').status,'locked');
  let t=beginRoyalCampaign691(state,run,opts);assert.ok(t);assert.equal(t.ticket.defenseSupport690.count,5);assert.ok(Object.isFrozen(t.ticket.defenseSupport690));assert.equal(run.exterior.royalAttack691,true);assert.equal(beginRoyalCampaign691(state,run,opts),null);
