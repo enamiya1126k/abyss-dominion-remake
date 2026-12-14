@@ -1205,5 +1205,12 @@ test('Build691: guardian presentation is isolated and skill names select only na
 
 test('Build691: five guardian reward circles use the new approved WebP art without changing effects',()=>{
  const expected=[['ch3_elvard_canopy685','filnea685','shield'],['ch3_nerevas_tide687','riveria687','rage'],['ch3_gradios_oath688','granbel688','lastLife'],['ch3_velx_covenant689','mercadia689','revive'],['ch3_alzeon_remembrance690','valdia690','lastLife']];
- for(const [id,folder,effect] of expected){const entry=magicCircleById(id);assert.ok(entry,id);assert.equal(entry.asset,'./assets/chapter-three/'+folder+'/circle.webp');assert.deepEqual(entry.frames,[entry.asset]);assert.equal(entry.effect,effect);assert.ok(!MAGIC_CIRCLES.some(c=>c.id===id));}
+ const {boot,source,state}=fixture678(),previous=globalThis.__practiceBoot450;
+ try{
+  delete globalThis.__practiceBoot450;
+  for(const [id] of expected)assert.equal(magicCircleById(id).id,'none');
+  globalThis.__practiceBoot450=boot;
+  assert.equal(magicCircleCatalogForState685(source),MAGIC_CIRCLES);
+  for(const [id,folder,effect] of expected){const entry=magicCircleById(id);assert.equal(entry.id,id);assert.equal(entry.asset,'./assets/chapter-three/'+folder+'/circle.webp');assert.deepEqual(entry.frames,[entry.asset]);assert.equal(entry.effect,effect);assert.ok(!MAGIC_CIRCLES.some(c=>c.id===id));}
+ }finally{if(previous===undefined)delete globalThis.__practiceBoot450;else globalThis.__practiceBoot450=previous;}
 });
