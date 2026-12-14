@@ -18,7 +18,7 @@ export const REGIONAL_BOSS_VISUAL693=freeze({
  valgrow:{pixel:true,color:'#b6c969',skills:{claw:'physical',thorns:'physical',mist:'magic',rampage:'physical'}},
  thalass:{pixel:true,color:'#68cde0',skills:{claw:'physical',jet:'magic',anchor:'physical',fury:'magic'}},
  ferrogon:{pixel:true,color:'#ff9d46',skills:{claw:'physical',ram:'physical',spark:'magic',eruption:'magic'}},
- mercadia_mimic:{pixel:false,color:'#c99cf2',skills:{bite:'physical',coin:'physical',sigil:'magic',ruin:'magic'}},
+ mercadia_mimic:{pixel:true,color:'#c99cf2',skills:{bite:'physical',coin:'physical',sigil:'magic',ruin:'magic'}},
  valdia_wraith:{pixel:false,color:'#90ded5',skills:{claw:'physical',curse:'magic',light:'magic',ruin:'magic'}}
 });
 export function regionalBossSkillVisual693(id,action){const d=Object.hasOwn(REGIONAL_BOSS_VISUAL693,id)?REGIONAL_BOSS_VISUAL693[id]:null;if(!d)return null;const key=String(action??'').split(':').at(-1).replace(id+'686-',''),kind=Object.hasOwn(d.skills,key)?key:Object.keys(d.skills)[0];return {kind,magic:d.skills[kind]==='magic'};}
