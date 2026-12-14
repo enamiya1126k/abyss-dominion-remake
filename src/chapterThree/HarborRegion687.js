@@ -1,3 +1,4 @@
+import {polishRegionalWorld697} from './RegionalCityPolish697.js';
 // GM-only coastal exploration. No writes to the original save, server or
 // ordinary Chapter I/II progression. Independent of Filnea and its quest ledger.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
@@ -67,7 +68,7 @@ export function createRiveriaWorld687(){
  add(w,{id:'riveria:boss-thalass',type:'gate',label:REGIONAL_TRIALS686.thalass.name,text:'南の桟橋に深海甲獣が現れた。討伐は任意。',x:40,y:29,kind:'guardian'});
  inspect(w,'riveria:cargo',RIVERIA_DISCOVERIES687['riveria:cargo'],40,8,'park_box','積荷の木箱に造船工房の印がある。船から流れ着いた部品を確認した。');
  inspect(w,'riveria:tide-mark',RIVERIA_DISCOVERIES687['riveria:tide-mark'],33,29,'stone','石柱に満潮と干潮の高さが刻まれている。古い水路の入り口を示す記号も見つけた。');
- return w;
+ return polishRegionalWorld697(w,'riveria');
 }
 export function createRiveriaRoom687(key){
  if(!Object.hasOwn(RIVERIA_ROOMS687,key))return null;
@@ -81,7 +82,7 @@ export function createRiveriaRoom687(key){
   inspect(w,'riveria:beacon','灯台の点灯装置',14,6,'forge','航海図の手順で装置を調整すると、蒼い灯が港を照らし始めた。');
  }
  if(key==='inn')npc(w,'riveria:innkeeper','潮風亭の主人',9,5,'tavern','旅の間に消耗した部隊を休ませていきなさい。GM試遊では無料だよ。');
- add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='lighthouse'?'church':'inn',label:'港へ戻る',x:9,y:14,kind:'exit'});return w;
+ add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='lighthouse'?'church':'inn',label:'港へ戻る',x:9,y:14,kind:'exit'});return polishRegionalWorld697(w,'riveria');
 }
 export function harborActive687(run){const l=run&&ledgers.get(run);return Boolean(l?.active&&run.world===(l.room?l.rooms[l.room]:l.world)&&run.interiorId==null);}
 export function harborRecord687(run){const l=run&&ledgers.get(run);return {active:harborActive687(run),visits:l?.visits??0,room:l?.room??null,discoveries:[...(l?.discoveries??[])],entered:[...(l?.entered??[])],quests:{...(l?.quests??{})},claimed:[...(l?.claimed??[])],beaconLit:l?.discoveries.includes('riveria:beacon')??false};}

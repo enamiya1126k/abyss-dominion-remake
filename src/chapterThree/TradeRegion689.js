@@ -1,3 +1,4 @@
+import {polishRegionalWorld697} from './RegionalCityPolish697.js';
 // GM-only trading city; independent of other regions and ordinary saves.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 import {regionalTrialStatus686,regionalTrialRecord686} from './RegionalTrials686.js';
@@ -57,7 +58,7 @@ export function createMercadiaWorld689(){
  inspect(w,'mercadia:invoice',TRADE_DISCOVERIES689['mercadia:invoice'],6,23,'record','積荷の識別番号と本来の届け先を記録した。');
  inspect(w,'mercadia:seal',TRADE_DISCOVERIES689['mercadia:seal'],28,27,'record','市場の不自然な印章を発見した。原本との照合が必要だ。');
  add(w,{id:'mercadia:boss-mimic',type:'gate',label:'偽契約の魔櫃ヴァウル',text:'保税倉庫の奥で偽契約の魔櫃が暴走している。討伐は任意。',x:41,y:18,kind:'guardian'});
- return w;
+ return polishRegionalWorld697(w,'mercadia');
 }
 export function createMercadiaRoom689(key){
  if(!Object.hasOwn(TRADE_ROOMS689,key))return null;
@@ -71,7 +72,7 @@ export function createMercadiaRoom689(key){
   inspect(w,'mercadia:audit','契約照合卓',14,6,'record','原本・荷札・印章の不一致を特定した。東の保税倉庫への封印が解除された。');
  }
  if(key==='inn')npc(w,'mercadia:innkeeper','旅商人の宿の主人',9,5,'tavern','消耗した部隊を休ませていきなさい。GM試遊では無料だよ。');
- add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='archive'?'library':'inn',label:'交易都市へ戻る',x:9,y:14,kind:'exit'});return w;
+ add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='archive'?'library':'inn',label:'交易都市へ戻る',x:9,y:14,kind:'exit'});return polishRegionalWorld697(w,'mercadia');
 }
 export function tradeActive689(run){const l=run&&ledger.get(run);return Boolean(l?.active&&run.world===(l.room?l.rooms[l.room]:l.world)&&run.interiorId==null);}
 export function tradeRecord689(run){const l=run&&ledger.get(run);return {active:tradeActive689(run),visits:l?.visits??0,room:l?.room??null,discoveries:[...(l?.discoveries??[])],entered:[...(l?.entered??[])],quests:{...(l?.quests??{})},claimed:[...(l?.claimed??[])],audited:l?.discoveries.includes('mercadia:audit')??false};}

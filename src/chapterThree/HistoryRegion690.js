@@ -1,3 +1,4 @@
+import {polishRegionalWorld697} from './RegionalCityPolish697.js';
 // GM-only old capital; independent of other regions and ordinary saves.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 import {regionalTrialStatus686,regionalTrialRecord686} from './RegionalTrials686.js';
@@ -57,7 +58,7 @@ export function createValdiaWorld690(){
  inspect(w,'valdia:crest',HISTORY_DISCOVERIES690['valdia:crest'],5,28,'record','古い騎士団の紋章に、民を守る誓いが刻まれていた。');
  inspect(w,'valdia:epitaph',HISTORY_DISCOVERIES690['valdia:epitaph'],39,27,'record','墓碑には、人間と魔物が共に戦った記録が残る。');
  add(w,{id:'valdia:boss-wraith',type:'gate',label:'廃王の残影レグナス',text:'北の王宮跡に残る、戦いを終えられない亡霊。討伐は任意。',x:23,y:6,kind:'guardian'});
- return w;
+ return polishRegionalWorld697(w,'valdia');
 }
 export function createValdiaRoom690(key){
  if(!Object.hasOwn(HISTORY_ROOMS690,key))return null;
@@ -71,7 +72,7 @@ export function createValdiaRoom690(key){
   inspect(w,'valdia:reconcile','誓約の祭壇',14,6,'record','記録を照合し、旧騎士団の誓いを復元した。北の王宮跡への封印が解除された。');
  }
  if(key==='inn')npc(w,'valdia:innkeeper','灯火の宿の主人',9,5,'tavern','消耗した部隊を休ませていきなさい。GM試遊では無料だよ。');
- add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='memorial'?'memorial':'inn',label:'古王都へ戻る',x:9,y:14,kind:'exit'});return w;
+ add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='memorial'?'memorial':'inn',label:'古王都へ戻る',x:9,y:14,kind:'exit'});return polishRegionalWorld697(w,'valdia');
 }
 export function historyActive690(run){const l=run&&ledger.get(run);return Boolean(l?.active&&run.world===(l.room?l.rooms[l.room]:l.world)&&run.interiorId==null);}
 export function historyRecord690(run){const l=run&&ledger.get(run);return {active:historyActive690(run),visits:l?.visits??0,room:l?.room??null,discoveries:[...(l?.discoveries??[])],entered:[...(l?.entered??[])],quests:{...(l?.quests??{})},claimed:[...(l?.claimed??[])],reconciled:l?.discoveries.includes('valdia:reconcile')??false};}

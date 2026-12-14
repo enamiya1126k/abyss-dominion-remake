@@ -140,6 +140,7 @@ export function openCityJournal680(g,run,initial='quests'){
    if(j.mine){tile('グランベルの探索記録','発見 '+j.mine.discoveries.length+'/4 ／ 施設 '+j.mine.entered+'/3 ／ 訪問 '+j.mine.visits+'回','ledger');for(const d of j.mine.discoveries)tile(d.title,d.place,d.art);}
    if(j.harbor){tile('リヴェリアの探索記録','発見 '+j.harbor.discoveries.length+'/4 ／ 施設 '+j.harbor.entered+'/3 ／ 訪問 '+j.harbor.visits+'回','water');for(const d of j.harbor.discoveries)tile(d.title,d.place,d.art);}
    if(j.forest){tile('フィルネアの探索記録','発見 '+j.forest.discoveries.length+'/3 ／ 施設 '+j.forest.entered+'/3 ／ 訪問 '+j.forest.visits+'回','leaf');for(const d of j.forest.discoveries)tile(d.title,d.place,d.art);}
+   if(j.regionalMemories697.length||cityRegionalProgress687(run)){tile('周辺都市の隠し記録','発見 '+j.regionalMemories697.length+'/5','ledger');for(const d of j.regionalMemories697)tile(d.title,d.place,d.art);}
    tile('街の探索記録','発見 '+j.found+'/'+j.total+' ／ 木札 '+j.tokens+'/3\n家具・景観 '+j.inspected+'件 ／ 区画 '+j.visited+'/25'+(j.tokenHint?'\n'+j.tokenHint:''),'medallion');
    if(!j.discoveries.length)tile('まだ発見はありません','街を自由に歩いてみよう。');for(const d of j.discoveries)tile(d.title,d.place,d.art);
   }else{

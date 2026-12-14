@@ -1,3 +1,4 @@
+import {polishRegionalWorld697} from './RegionalCityPolish697.js';
 // First regional exploration prototype. No persistent save, reward or network writes.
 import {cityGuardianStatus681,cityGuardianRecord681} from './CityGuardian681.js';
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
@@ -45,7 +46,7 @@ export function createForestWorld684(){
  add({id:'filnea:stone',type:'inspect',label:'古樹の石碑',text:'炎に弱い樹皮と、再生する若葉が刻まれている。森護神の権能を表した古い記録のようだ。',x:25,y:28,kind:'stone'});
  add({id:'filnea:boss-valgrow',type:'gate',label:REGIONAL_TRIALS686.valgrow.name,text:'森の奥に暴走した巨獣がいる。挑戦は任意。',x:5,y:7,kind:'guardian'});
  add({id:'filnea:spring',type:'inspect',label:'森の小さな泉',text:'木漏れ日に水面がきらめく。葉の影が、波紋に合わせて揺れている。',x:9,y:8,kind:'fountain'});
- return w;
+ return polishRegionalWorld697(w,'filnea');
 }
 export function createForestRoom685(room){
  if(!Object.hasOwn(FILNEA_ROOMS685,room))return null;
@@ -62,7 +63,7 @@ export function createForestRoom685(room){
  if(room==='shrine'){npc('filnea:shrine-keeper','樹冠の司祭','古い祈りを読み解く者に、森の結界を授けよう。','priest');add({id:'filnea:relief',type:'inspect',district:w.interiorId,label:'樹冠の祭祀記録',text:'古樹の石碑と泉を結ぶ祈りが刻まれている。木の根の近くに、守護神からの贈り物が眠るという。',x:14,y:5,kind:'record'});}
  if(room==='lodge')npc('filnea:innkeeper','宿の主人','森の旅人には休息が必要です。GM試遊中は部隊を無料で休ませられます。','tavern');
  add({id:'exit:'+w.interiorId,type:'exit',district:room==='shrine'?'church':'inn',label:'街へ戻る',x:9,y:14,kind:'exit'});
- return w;
+ return polishRegionalWorld697(w,'filnea');
 }
 function createForestWorldShape685(cols,rows,indoors){
  const tiles=grid(cols,rows,(x,y)=>x===0||y===0||x===cols-1||y===rows-1?1:0),terrain=grid(cols,rows,(x,y)=>tiles[y][x]?'wall':indoors?'wood':'grass');

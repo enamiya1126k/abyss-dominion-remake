@@ -1,3 +1,4 @@
+import {polishRegionalWorld697} from './RegionalCityPolish697.js';
 // GM-only mining city. Independently unlocked after Gradios; the real mine
 // corridor stays blocked until the control-room power sequence is completed.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
@@ -48,7 +49,7 @@ export function createGranbelWorld688(){
  add(w,{id:'granbel:boss-ferrogon',type:'gate',label:REGIONAL_TRIALS686.ferrogon.name,text:'坑道の奥で熔核機獣が暴走している。討伐は任意。',x:22,y:33,kind:'guardian'});
  inspect(w,'granbel:ore',GRANBEL_DISCOVERIES688['granbel:ore'],5,13,'stone','黒鋼鉱の硬度と純度を確認した。工房に役立つ記録だ。');
  inspect(w,'granbel:crystal',GRANBEL_DISCOVERIES688['granbel:crystal'],36,17,'stone','雷晶石の組成を記録した。黒鋼と合わせると鋼殻機兵の武器を再現できる。');
- return w;
+ return polishRegionalWorld697(w,'granbel');
 }
 export function createGranbelRoom688(key){
  if(!Object.hasOwn(GRANBEL_ROOMS688,key))return null;
@@ -62,7 +63,7 @@ export function createGranbelRoom688(key){
   inspect(w,'granbel:power','坑道電源盤',14,6,'forge','制御図の手順で電源を復旧した。南の坑道の遮断機が開いた。');
  }
  if(key==='inn')npc(w,'granbel:innkeeper','鉱灯亭の主人',9,5,'tavern','消耗した部隊を休ませていきなさい。GM試遊では無料だよ。');
- add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='control'?'church':'inn',label:'鉱山へ戻る',x:9,y:14,kind:'exit'});return w;
+ add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='control'?'church':'inn',label:'鉱山へ戻る',x:9,y:14,kind:'exit'});return polishRegionalWorld697(w,'granbel');
 }
 export function mineActive688(run){const l=run&&ledgers.get(run);return Boolean(l?.active&&run.world===(l.room?l.rooms[l.room]:l.world)&&run.interiorId==null);}
 export function mineRecord688(run){const l=run&&ledgers.get(run);return {active:mineActive688(run),visits:l?.visits??0,room:l?.room??null,discoveries:[...(l?.discoveries??[])],entered:[...(l?.entered??[])],quests:{...(l?.quests??{})},claimed:[...(l?.claimed??[])],powered:l?.discoveries.includes('granbel:power')??false};}

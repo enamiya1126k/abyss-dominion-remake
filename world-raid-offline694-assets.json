@@ -1438,5 +1438,21 @@
   "./assets/chapter-three/finale691/time-rift.svg",
   "./assets/story/campaign-lionel.png",
   "./assets/story/campaign-sairan.png",
-  "./assets/ui/primordial/ionea422.png"
+  "./assets/ui/primordial/ionea422.png",
+  "./src/chapterThree/RegionalCityPolish697.js",
+  "./assets/chapter-three/polish697/filnea-workshop.svg",
+  "./assets/chapter-three/polish697/filnea-shrine.svg",
+  "./assets/chapter-three/polish697/filnea-lodge.svg",
+  "./assets/chapter-three/polish697/riveria-shipyard.svg",
+  "./assets/chapter-three/polish697/riveria-lighthouse.svg",
+  "./assets/chapter-three/polish697/riveria-inn.svg",
+  "./assets/chapter-three/polish697/granbel-forge.svg",
+  "./assets/chapter-three/polish697/granbel-control.svg",
+  "./assets/chapter-three/polish697/granbel-inn.svg",
+  "./assets/chapter-three/polish697/mercadia-guild.svg",
+  "./assets/chapter-three/polish697/mercadia-archive.svg",
+  "./assets/chapter-three/polish697/mercadia-inn.svg",
+  "./assets/chapter-three/polish697/valdia-sanctuary.svg",
+  "./assets/chapter-three/polish697/valdia-memorial.svg",
+  "./assets/chapter-three/polish697/valdia-inn.svg"
 ]

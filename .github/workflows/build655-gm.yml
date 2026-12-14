@@ -58,6 +58,7 @@ jobs:
           node --check src/chapterThree/TradeRegion689.js
           node --check src/chapterThree/HistoryRegion690.js
           node --check src/chapterThree/RoyalCampaign691.js
+          node --check src/chapterThree/RegionalCityPolish697.js
           node --check src/core/MagicCircleSystem.js
           node --check src/chapterThree/ElvardCombat681.js
           node --check src/ui/MonsterVisual.js
@@ -91,6 +92,7 @@ jobs:
             /assets/chapter-three/mercadia689/**
             /assets/chapter-three/valdia690/**
             /assets/chapter-three/finale691/**
+            /assets/chapter-three/polish697/**
             /assets/ui/**
             /assets/icons/**
             /assets/fonts/**

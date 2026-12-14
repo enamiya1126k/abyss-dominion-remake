@@ -1356,3 +1356,32 @@ test('Build696: fifteen region rewards use new WebP art and old paths render wit
  const unrelated='assets/ui/equipment/old-icon.png';assert.equal(equipmentVisualAsset696(unrelated),unrelated);assert.equal(DEFENSE_REWARD690.visualAsset,'assets/chapter-three/valdia690/medal.svg');
  for(const circle of [FILNEA_REWARDS685.canopy,RIVERIA_REWARDS687.tide,GRANBEL_REWARDS688.oath,TRADE_REWARDS689.covenant,HISTORY_REWARDS690.remembrance]){assert.ok(circle.visualAsset.endsWith('/circle.webp'));assert.equal(equipmentVisualAsset696(circle.visualAsset),circle.visualAsset);}
 });
+
+
+import {createForestWorld684} from '../src/chapterThree/CityRegion684.js';
+import {REGIONAL_CITY_POLISH697,regionalFacadeSpec697,polishRegionalWorld697,regionalMemoryInteract697,regionalMemoryDestinations697,regionalMemoryJournal697} from '../src/chapterThree/RegionalCityPolish697.js';
+test('Build697: five cities and fifteen interiors have reachable distinct regional inhabitants and independent hidden memories',()=>{
+ const factories={filnea:[createForestWorld684,createForestRoom685],riveria:[createRiveriaWorld687,createRiveriaRoom687],granbel:[createGranbelWorld688,createGranbelRoom688],mercadia:[createMercadiaWorld689,createMercadiaRoom689],valdia:[createValdiaWorld690,createValdiaRoom690]};
+ const run={world:null,position:null},facades=new Set(),hiddenIds=[];
+ for(const [region,d] of Object.entries(REGIONAL_CITY_POLISH697)){
+  const [outside,inside]=factories[region],w=outside(),rooms=d.facades.map(inside);
+  assert.equal(w.regionPolish697,region);assert.equal(w.buildings.filter(b=>b.door).length,3);
+  assert.equal(w.objects.filter(o=>o.type==='npc'&&o.memory697).length,3);
+  const noDoors=flood(w,w.start,true);
+  for(const o of w.objects.filter(o=>o.memory697)){assert.ok(noDoors.has(o.x+','+o.y),o.id);assert.notDeepEqual([o.x,o.y],d.reserve);}
+  for(const r of rooms){assert.equal(r.regionPolish697,region);assert.equal(r.objects.filter(o=>o.type==='npc'&&o.memory697).length,1);const f=flood(r,r.start,true);for(const o of r.objects.filter(o=>o.memory697))assert.ok(f.has(o.x+','+o.y),o.id);}
+  for(const r of [w,...rooms]){const ids=new Set(),coords=new Set();for(const o of r.objects){assert.ok(!ids.has(o.id),o.id);assert.ok(!coords.has(o.x+','+o.y),o.id);ids.add(o.id);coords.add(o.x+','+o.y);}const n=r.objects.length;assert.equal(polishRegionalWorld697(r,region),r);assert.equal(r.objects.length,n);}
+  for(const b of w.buildings.filter(b=>b.door)){const spec=regionalFacadeSpec697(b);assert.ok(spec?.path.startsWith('assets/chapter-three/polish697/'));facades.add(spec.path);}
+  const touch=(world,key)=>{run.world=world;const o=world.objects.find(o=>o.id==='memory697:'+region+':'+key);assert.ok(o,key);run.position={x:o.x,y:o.y};return regionalMemoryInteract697(run,o);};
+  run.world=w;run.position={...w.start};const keeper=w.objects.find(o=>o.memory697==='keeper');assert.equal(regionalMemoryInteract697(run,keeper).ok,false);assert.equal(regionalMemoryInteract697(run,{id:'forged'}),null);
+  assert.deepEqual(regionalMemoryDestinations697(run),[]);assert.ok(!w.objects.some(o=>o.memory697==='secret'));assert.ok(touch(w,'clue-a').ok);
+  assert.ok(touch(w,'keeper').required679);assert.equal(regionalMemoryDestinations697(run).length,2);assert.ok(touch(w,'clue-a').required679);
+  const room=rooms[d.facades.indexOf(d.room)];assert.ok(touch(room,'clue-b').required679);assert.equal(regionalMemoryDestinations697(run)[0].target,'memory697:'+region+':keeper');
+  assert.ok(touch(w,'keeper').required679);assert.deepEqual(regionalMemoryDestinations697(run),[]);assert.equal(w.objects.filter(o=>o.memory697==='secret').length,1);
+  assert.ok(touch(w,'keeper').ok);assert.equal(w.objects.filter(o=>o.memory697==='secret').length,1);const secret=w.objects.find(o=>o.memory697==='secret');assert.ok(noDoors.has(secret.x+','+secret.y));assert.notDeepEqual([secret.x,secret.y],d.reserve);
+  assert.ok(touch(w,'secret').required679);assert.equal(touch(w,'secret').required679,false);hiddenIds.push(secret.id);
+ }
+ assert.equal(facades.size,15);const journal=regionalMemoryJournal697(run);assert.equal(journal.active.length,0);assert.equal(journal.complete.length,5);assert.deepEqual(journal.discoveries.map(d=>d.id),hiddenIds);
+ assert.deepEqual(regionalMemoryJournal697({}),{active:[],complete:[],discoveries:[]});
+});
+

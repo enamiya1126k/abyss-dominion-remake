@@ -1,3 +1,4 @@
+import {regionalMemoryInteract697,regionalMemoryJournal697,regionalMemoryDestinations697} from './RegionalCityPolish697.js';
 import {CITY_DISTRICTS648,CITY_DETAIL648,CITY_INTERIORS648,CITY_ROUTES648,CITY_RESIDENTS659} from './CitySession648.js?v=city648';
 
 import {cityFixtureTarget677,cityFixtureInteract677,cityFixtureNpc677,cityFixtureJournal677,CITY_FIXTURE_QUESTS677} from './CityFixtures677.js?v=3.1.348-build677';
@@ -341,6 +342,7 @@ function discoveryDialogue666(run,o,text){
  return row&&foundDiscovery666(run,row[0])?text+'\n'+row[1]:text;
 }
 export function cityInteract649(run,requested){
+ if(run?.world?.regionPolish697&&cityRegionalContext687(run)){const result=regionalMemoryInteract697(run,requested);if(result!==null)return result;}
  if(forestRegionActive684(run))return forestInteract684(run,requested);
  if(harborActive687(run))return harborInteract687(run,requested);
  if(mineActive688(run))return mineInteract688(run,requested);
@@ -457,18 +459,19 @@ export function cityJournal680(run){
  const mine=mineJournal688(run);if(mine){active.push(...mine.active);complete.push(...mine.complete);}
  const trade=tradeJournal689(run);if(trade){active.push(...trade.active);complete.push(...trade.complete);}
  const historyRegion=historyJournal690(run);if(historyRegion){active.push(...historyRegion.active);complete.push(...historyRegion.complete);}
+ const memories697=regionalMemoryJournal697(run);active.push(...memories697.active);complete.push(...memories697.complete);
  const finale=royalCampaignStatus691(run);if(finale.ending){(finale.endingRead?complete:active).push({id:'finale691',title:'第三章・王冠の落日',next:finale.endingRead?'終幕読了／第4章への導入（GM）':'防衛隊長のところで結末を見る',art:'banner'});}
  const defense=defenseBrief690(run);if(defense.briefed||defense.cleared){(defense.cleared?complete:active).push({id:'defense690',title:'アウレシア防衛戦',next:defense.cleared?'防衛成功・探索は継続可能':'中央広場の防衛隊長へ／守護者援軍 '+defense.count+'/5（任意）',art:'banner'});}
- return {road,active,complete,discoveries,forest,harbor,mine,trade,historyRegion,defense,finale,found:found.length,total:allDiscoveries666.length,tokens:tokenCount666(run),tokenHint:tokenCount666(run)===3&&!foundDiscovery666(run,'garden_cache')?(run.cacheRevealed666?'南庭園の石箱を調べる':'石工オットに話す'):'',inspected:run.fixture677?.inspected?.length??0,visited:run.visited.length,entered:run.entered.length,bread:h.bread??0};
+ return {road,active,complete,discoveries,regionalMemories697:memories697.discoveries,forest,harbor,mine,trade,historyRegion,defense,finale,found:found.length,total:allDiscoveries666.length,tokens:tokenCount666(run),tokenHint:tokenCount666(run)===3&&!foundDiscovery666(run,'garden_cache')?(run.cacheRevealed666?'南庭園の石箱を調べる':'石工オットに話す'):'',inspected:run.fixture677?.inspected?.length??0,visited:run.visited.length,entered:run.entered.length,bread:h.bread??0};
 }
 // Build682: navigation derived exclusively from the existing quest flags.
 // A destination names the real interaction object, not an invented map coordinate.
 export function cityQuestDestinations682(run){
- if(forestRegionActive684(run))return forestQuestDestinations685(run);
- if(harborActive687(run))return harborDestinations687(run);
- if(mineActive688(run))return mineDestinations688(run);
- if(tradeActive689(run))return tradeDestinations689(run);
- if(historyActive690(run))return historyDestinations690(run);
+ if(forestRegionActive684(run))return [...forestQuestDestinations685(run),...regionalMemoryDestinations697(run)];
+ if(harborActive687(run))return [...harborDestinations687(run),...regionalMemoryDestinations697(run)];
+ if(mineActive688(run))return [...mineDestinations688(run),...regionalMemoryDestinations697(run)];
+ if(tradeActive689(run))return [...tradeDestinations689(run),...regionalMemoryDestinations697(run)];
+ if(historyActive690(run))return [...historyDestinations690(run),...regionalMemoryDestinations697(run)];
  const h=run.hospitality678??{},road=cityRoadPreparation680(run),out=[];
  const add=(id,kind,title,target,room=null)=>out.push({id,kind,title,target,room});
  const main=(title,target,room=null)=>add('main','main',title,target,room);

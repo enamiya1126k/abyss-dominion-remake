@@ -1,3 +1,4 @@
+import {drawRegionalGround697,regionalFacadeSpec697} from './RegionalCityPolish697.js';
 // Chapter III city-only textures and bounded raster ground cache.
 // Geometry uses the same collision footprints as CityWorld649.
 const P=16;
@@ -281,7 +282,7 @@ function drawCityDetailGround672(c,img,w,t,wx,wy,x,y,s){
 // Build675: subtle, walkable inlaid paving within the existing plaza.
 // Rendering only; fixed world-coordinate pattern is baked into terrain chunks.
 export function cityPlazaAccent675(w,t,x,y){
- if(w.indoors||t!=='plaza')return null;
+ if(w.indoors||w.regionPolish697||t!=='plaza')return null;
  if(x<29||x>43||y<28||y>42)return null;
  if(x===29||x===43||y===28||y===42)return 'outer';
  if(x>=31&&x<=39&&y>=29&&y<=34&&(x===31||x===39||y===29||y===34))return 'fountain';
@@ -320,6 +321,7 @@ export function drawCityGround667(c,w,p,s,{minX,minY,maxX,maxY},cache){
     const tx=wx+x,ty=wy+y,t=cityGroundTerrain668(w,tx,ty),room=w.interiorId??null;
     if(!drawCityDetailGround672(q,detailAtlas,w,t,tx,ty,x*source,y*source,source)&&!drawCityTexture669(q,terrainAtlas,t,tx,ty,x*source,y*source,source,room))cityTile650(q,t,x*source,y*source,source,tx,ty,room);
     drawCityPlazaAccent675(q,w,t,tx,ty,x*source,y*source,source);
+    drawRegionalGround697(q,w,t,tx,ty,x*source,y*source,source);
    }
    if(!w.indoors)for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
     const tx=wx+x,ty=wy+y;if(!grass(cityGroundTerrain668(w,tx,ty)))continue;
@@ -650,8 +652,20 @@ function drawValdiaArt690(c,b,p,s){
  const size=Math.max(b.w,b.h)*s,anchor=p.x+(b.door.x-b.x+.5)*s,bottom=p.y+(b.h+.10)*s;
  c.imageSmoothingEnabled=false;c.drawImage(img,anchor-size/2,bottom-size*.95,size,size);return true;
 }
+// Fifteen region-specific facade sprites. Old artwork remains the fallback.
+const regionalFacadeImages697=new Map();
+function drawRegionalFacade697(c,b,p,s){
+ const spec=regionalFacadeSpec697(b);if(!spec||typeof Image!=='function')return false;
+ if(!regionalFacadeImages697.has(spec.path)){const img=new Image();img.decoding='async';regionalFacadeImages697.set(spec.path,img);img.src=new URL('../../'+spec.path,import.meta.url).href;}
+ const img=regionalFacadeImages697.get(spec.path);if(!img.complete||img.naturalWidth!==256||img.naturalHeight!==256)return false;
+ const size=Math.max(b.w,b.h)*s,anchor=p.x+(b.door.x-b.x+.5)*s,bottom=p.y+(b.h+.10)*s,x=anchor-size/2,y=bottom-size*.96;
+ c.imageSmoothingEnabled=false;c.drawImage(img,x,y,size,size);
+ if(spec.region==='riveria'&&spec.id==='lighthouse'&&b.beaconLit687){c.save();c.fillStyle='#fff1a5';c.fillRect(x+110*size/256,y+54*size/256,36*size/256,18*size/256);const glow=c.createRadialGradient(anchor,y+63*size/256,0,anchor,y+63*size/256,size*.29);glow.addColorStop(0,'#ffe9a988');glow.addColorStop(1,'#ffe9a900');c.fillStyle=glow;c.fillRect(anchor-size*.29,y+63*size/256-size*.29,size*.58,size*.58);c.restore();}
+ if(spec.region==='granbel'&&spec.id==='control'&&b.powerOn688){c.save();c.fillStyle='#a1f1b0';c.fillRect(x+117*size/256,y+115*size/256,22*size/256,12*size/256);c.restore();}
+ return true;
+}
 export function cityBuilding650(c,b,p,s){
- if(drawValdiaArt690(c,b,p,s)||drawMercadiaArt689(c,b,p,s)||drawGranbelArt688(c,b,p,s)||drawRiveriaArt687(c,b,p,s)||drawFilneaFacade685(c,b,p,s)||drawCityDetail672(c,b,p,s)||drawCityOutdoorAtlas670(c,b,p,s)||drawCityGenerated667(c,b,p,s)||drawCityFurniture669(c,b,p,s))return;
+ if(drawRegionalFacade697(c,b,p,s)||drawValdiaArt690(c,b,p,s)||drawMercadiaArt689(c,b,p,s)||drawGranbelArt688(c,b,p,s)||drawRiveriaArt687(c,b,p,s)||drawFilneaFacade685(c,b,p,s)||drawCityDetail672(c,b,p,s)||drawCityOutdoorAtlas670(c,b,p,s)||drawCityGenerated667(c,b,p,s)||drawCityFurniture669(c,b,p,s))return;
  const key=[b.id,b.kind,b.w,b.h,b.variant??0,b.x,b.y,b.door?.x,b.room658??'out'].join(':');let a=cacheRead658(spriteCache,key);
  const pad=16,top=40,w=b.w*P+pad*2,h=b.h*P+top+pad;
  if(!a){a=canvas(w*2,h*2);const q=a.getContext('2d');q.imageSmoothingEnabled=false;q.save();q.scale(2,2);q.translate(0,top-pad-12);
@@ -724,7 +738,7 @@ const residentColors659=Object.freeze({
 export function npcAppearance659(o){
  const n=Math.abs(Math.floor(Number(o.look659??o.variant??0)||0)),role=o.type==='gate'?'guard':Object.hasOwn(residentColors659,o.role659)?o.role659:'resident';
  const species=['human','beast','horned','lizard','slime'].includes(o.species659)?o.species659:o.kind==='monster'?'horned':'human';
- const clothes=residentColors659[role],hair=['#352b28','#70503a','#9e7650','#514047','#aaa393','#3c3738'][n%6];
+ const clothes=o.regionalCoat697?[o.regionalCoat697,residentColors659[role][1],residentColors659[role][2]]:residentColors659[role],hair=['#352b28','#70503a','#9e7650','#514047','#aaa393','#3c3738'][n%6];
  const skin=species==='lizard'?['#87935d','#75957f','#b09e67'][n%3]:species==='horned'?['#ad9f79','#9e8e87','#8d9c8d'][n%3]:species==='beast'?['#bb986f','#998a7f','#c6b597'][n%3]:['#e2b998','#d0a582','#c59a76','#e8c5a4'][n%4];
  return {n,role,species,coat:clothes[0],light:clothes[1],dark:clothes[2],hair,skin};
 }
@@ -920,7 +934,7 @@ function drawCityExit677(c,o,p,s){
 export function cityProp650(c,o,p,s){
  if(drawCityExit677(c,o,p,s))return true;
  if(drawCityInspect675(c,o,p,s))return true;
- if(drawCityNPC671(c,o,p,s))return true;
+ if(!o.regionalCoat697&&drawCityNPC671(c,o,p,s))return true;
  if(o.type==='door'||o.type==='exit')return false;
  if(o.type==='inspect'){
   const key='inspect658:'+o.kind;let a=cacheRead658(spriteCache,key);if(a===false)return false;
@@ -928,7 +942,7 @@ export function cityProp650(c,o,p,s){
   c.imageSmoothingEnabled=false;c.drawImage(a,p.x-s*.24,p.y-s*.52,s*1.48,s*1.48);return true;
  }
  if(!['npc','gate'].includes(o.type))return false;
- const appearance=npcAppearance659(o),key=['npc659',appearance.species,appearance.role,appearance.n].join(':');let a=cacheRead658(spriteCache,key);
+ const appearance=npcAppearance659(o),key=['npc659',appearance.species,appearance.role,appearance.n,appearance.coat].join(':');let a=cacheRead658(spriteCache,key);
  if(!a){a=canvas(48,64);const q=a.getContext('2d');q.imageSmoothingEnabled=false;q.scale(2,2);fill(q,4,28,16,2,'#302a2755');q.save();residentShape659(q,appearance);q.restore();cacheWrite658(spriteCache,key,a,SPRITE_CACHE_LIMIT658);}
  c.imageSmoothingEnabled=false;c.drawImage(a,p.x-s*.24,p.y-s*.91,s*1.48,s*1.97);return true;
 }
