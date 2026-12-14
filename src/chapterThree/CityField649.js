@@ -7,6 +7,7 @@ export {openCityHospitality678,cityHospitalityActionLabel678} from './CityHospit
 
 import {ELVARD681,cityGuardianStatus681,cityGuardianPreview681} from './CityGuardian681.js';
 import {REGIONAL_TRIALS686,regionalTrialStatus686,regionalTrialPreview686,defenseBrief690} from './RegionalTrials686.js';
+import {ROYAL_INTRO691,royalCampaignStatus691,canBeginRoyalCampaign691,royalEndingPages691,completeRoyalEnding691,royalStoryCast692} from './RoyalCampaign691.js';
 
 // City-only presentation; keep Chapters I/II and the native exploration engine intact.
 const CITY_CONTROL_STRIP652 = `
@@ -127,7 +128,7 @@ export function openCityJournal680(g,run,initial='quests'){
    if(cityRegionalProgress687(run))tile(cityRegionalProgress687(run).name,'施設を訪ね、任意依頼や隠された力を探す。帰還は自由。','ledger',null,'return-aurecia');
    else tile('メイン・守護者の試練',j.road.next+'\n守護者情報 '+j.road.count+'/5','ledger',null,'main');
    if(!cityRegionalProgress687(run))tile('任意・旅立ちの記録',j.road.storyNext+'\n街道情報 '+j.road.rumors+'/5','ledger',null,'story');
-   if(!cityRegionalProgress687(run)&&!j.defense.briefed)tile('任意・アウレシア防衛戦','中央広場の防衛隊長へ。開戦は自分で選べる。\n温存守護者 '+j.defense.count+'/5','banner',null,'defense690');
+   if(!cityRegionalProgress687(run)&&!j.finale.ending)tile('任意・国王軍総攻撃','中央広場の防衛隊長へ。5部隊＋国王。開戦は自分で選べる。\n温存守護者 '+j.defense.count+'/5','banner',null,'defense690');
    heading('進行中 '+j.active.length+'件');if(!j.active.length)tile('まだ依頼を受けていない','街の住民や気になる物を調べてみよう。');for(const q of j.active)tile(q.title,q.next,q.art,null,q.id);
    heading('完了 '+j.complete.length+'件');for(const q of j.complete)tile(q.title,q.next,q.art);
   }else if(selected==='roads'){
@@ -178,7 +179,7 @@ export function bindCityFreshActivation684(button,action){
  button.addEventListener('click',e=>{const ok=armed||e.detail===0;armed=false;pointer=null;if(!ok){e.preventDefault();e.stopPropagation();return;}action(e);});
 }
 // Guardian confirmation and result share the town's dark gold panel.
-export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=>false,onTravel=null,onReward=null,guardianId='elvard',result=null}={}){
+export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=>false,onTravel=null,onReward=null,onRoyalCampaign=null,guardianId='elvard',result=null}={}){
  const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
  if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657||g.cityWorkshop661||g.cityService662)return false;
  const isElvard=guardianId==='elvard',def=isElvard?ELVARD681:REGIONAL_TRIALS686[guardianId];if(!def)return false;
@@ -197,7 +198,7 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=
  detail.textContent='固有能力：'+def.passive.name+'\n'+def.passive.description+'\n'+def.skills.map(k=>k.name+'：'+k.description).join('\n')+'\n攻略のヒント：'+def.hints.join('\n')+(preview?'\n対戦Lv.'+preview.party[0].level+' ／ HP '+preview.party[0].duel.stats.hp.toLocaleString('ja-JP'):'\n生存中の仲間を編成してください。');
  const extra=isElvard?(status.cleared?'\n西側の地域探索を解放済み。':'\n撃破で森林都市への通行を解放。'):guardianId==='nerevas'?(status.cleared?'\n東側の地域探索を解放済み。':'\n撃破で港湾都市への通行を解放。'):guardianId==='gradios'?(status.cleared?'\n南側の地域探索を解放済み。':'\n撃破で鉱山都市への通行を解放。'):guardianId==='velx'?(status.cleared?'\n交易地域探索を解放済み。':'\n撃破で交易都市への通行を解放。'):guardianId==='alzeon'?(status.cleared?'\n古王都探索を解放済み。':'\n撃破で古王都への通行を解放。'):guardianId==='royal_marshal'?(status.cleared?'\n防衛成功。探索と再戦は引き続き自由。'+(status.rewarded?' 防衛勲章受領済み。':' 防衛勲章受領可能。'):'\n防衛戦は任意。未撃破の守護者が援軍として参加。初勝利で防衛勲章を獲得。'):status.rewarded?'\n専用アクセサリー受領済み。':guardianId==='thalass'?'\n初勝利で深海の真珠環を獲得（GM試遊限定）。':guardianId==='ferrogon'?'\n初勝利で熔核の歯車環を獲得（GM試遊限定）。':guardianId==='mercadia_mimic'?'\n初勝利で真契約の印章環を獲得（GM試遊限定）。':guardianId==='valdia_wraith'?'\n初勝利で追憶の王冠環を獲得（GM試遊限定）。':'\n初勝利で古森の獣牙首飾りを獲得（GM試遊限定）。';
  const note=el('p',(status.cleared?'クリア済み ／ 再戦可能':'未クリア')+' ／ 挑戦 '+status.attempts+'回\nGM試遊のみ。通常報酬・捕獲なし。'+extra,'font-size:11px;white-space:pre-line;color:#c9ae80;margin:6px 0;');
- const fight=el('button',status.cleared?'再戦する':guardianId==='royal_marshal'?'防衛戦を開始する':'試練に挑む','display:block;width:100%;min-height:46px;font-size:15px;margin-top:6px;');fight.type='button';fight.dataset.cityGuardianFight681='';fight.disabled=!preview;
+ const fight=el('button',status.cleared?'再戦する':guardianId==='royal_marshal'?'前哨戦・元帥と戦う':'試練に挑む','display:block;width:100%;min-height:46px;font-size:15px;margin-top:6px;');fight.type='button';fight.dataset.cityGuardianFight681='';fight.disabled=!preview;
  const back=el('button','探索へ戻る','display:block;width:100%;min-height:42px;font-size:13px;margin-top:5px;');back.type='button';
  const details=el('details',undefined,'border:1px solid #80694466;margin:8px 0;padding:7px;');const summary=el('summary','固有能力・攻略のヒント（開く）','color:#e8c88e;font-weight:bold;font-size:13px;cursor:pointer;');details.append(summary,detail);
  panel.append(title,exit,hero,record);
@@ -206,6 +207,16 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=
   const a=el('section',undefined,'padding:8px;border:1px solid #9a7b4777;background:#241e15;margin:8px 0;white-space:pre-line;font-size:12px;color:#ead9b2;');a.dataset.defenseSupport690='';
   a.append(el('strong',(result?'今回の援軍':'今回参加する守護者')+' '+aid.count+'/5','display:block;color:#f5d69a;font-size:14px;margin-bottom:4px;'),el('div',aid.allies.length?aid.allies.map(g=>g.name+'：'+g.aid).join('\n'):'守護者援軍なし。自身の部隊だけで挑む。'),el('div','元帥の初期HP −'+percent(aid.hpRate)+' ／ ATK・MATK −'+percent(aid.attackRate)+' ／ DEF・MDEF −'+percent(aid.defenseRate),'margin-top:6px;color:#d7c68a;'),el('div','準備が整うまで自由に探索できます。撃破済み守護者は援軍に参加しません。','margin-top:5px;color:#c8bda6;'));
   panel.append(a);
+  const finale=royalCampaignStatus691(run);
+  if(finale.ending){
+   const ending=el('button',finale.endingRead?'第3章の結末をもう一度見る':'第3章の結末を見る','display:block;width:100%;min-height:46px;margin:6px 0;color:#f6e1b8;background:#382b1b;border:1px solid #c8a369;font-weight:bold;');ending.type='button';ending.dataset.royalEndingOpen691='';
+   bindCityFreshActivation684(ending,()=>{if(closed)return;close(false);openRoyalStory691(g,{state,run,boot,mode:'ending'});});panel.append(ending);
+  }
+  if(typeof onRoyalCampaign==='function'){
+   const campaign=el('button',finale.endingRead?'国王軍総攻撃・再挑戦':'国王軍総攻撃に挑む','display:block;width:100%;min-height:50px;margin:6px 0;color:#fce6b5;background:#4a3120;border:1px solid #d9b36e;font-size:15px;font-weight:bold;');campaign.type='button';campaign.dataset.royalCampaignOpen691='';campaign.disabled=!canBeginRoyalCampaign691(state,run,boot);
+   bindCityFreshActivation684(campaign,()=>{if(closed||campaign.disabled)return;close(false);openRoyalStory691(g,{state,run,boot,mode:'intro',onStart:onRoyalCampaign});});
+   panel.append(campaign,el('p','全5部隊（各4体）＋国王本人。HP・MPを引き継ぐ。前哨戦の勝利も守護者撃破も必須ではない。勝敗いずれも物語の終幕へ進む。','font-size:12px;color:#d8c6a4;margin:5px 0 9px;line-height:1.5;'));
+  }
  }
  if((isElvard||guardianId==='nerevas'||guardianId==='gradios'||guardianId==='velx'||guardianId==='alzeon')&&status.cleared&&typeof onTravel==='function'){const travel=el('button',isElvard?'森林都市フィルネアへ':guardianId==='nerevas'?'港湾都市リヴェリアへ':guardianId==='gradios'?'鉱山都市グランベルへ':guardianId==='velx'?'交易都市メルカディアへ':'古王都ヴァルディアへ','display:block;width:100%;min-height:46px;margin:6px 0;font-size:15px;');travel.type='button';travel.dataset.cityGuardianTravel684='';bindCityFreshActivation684(travel,()=>{if(closed)return;close(false);onTravel(guardianId);});panel.append(travel);}
  if(['valgrow','thalass','ferrogon','mercadia_mimic','valdia_wraith','royal_marshal'].includes(guardianId)&&status.cleared&&!status.rewarded&&typeof onReward==='function'){const reward=el('button','討伐報酬を受け取る','display:block;width:100%;min-height:46px;margin:6px 0;');reward.type='button';if(guardianId==='valgrow')reward.dataset.valgrowReward686='';else if(guardianId==='thalass')reward.dataset.thalassReward687='';else if(guardianId==='ferrogon')reward.dataset.ferrogonReward688='';else if(guardianId==='mercadia_mimic')reward.dataset.mercadiaReward689='';else if(guardianId==='valdia_wraith')reward.dataset.valdiaReward690='';else reward.dataset.defenseReward690='';bindCityFreshActivation684(reward,()=>{if(closed)return;close(false);onReward(guardianId);});panel.append(reward);}
@@ -218,6 +229,56 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=
  for(const [n] of inert)n.inert=true;g.cityService662={close};
  bindCityFreshActivation684(exit,()=>close());bindCityFreshActivation684(back,()=>close());bindCityFreshActivation684(fight,()=>{if(closed||fight.disabled)return;close(false);onFight(guardianId);});doc.addEventListener('keydown',key);
  stage.append(panel);exit.focus?.({preventScroll:true});return true;
+}
+export function openRoyalStory691(g,{state,run,boot,mode='intro',onStart=()=>false}={}){
+ const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
+ if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657||g.cityService662||g.cityWorkshop661)return false;
+ const intro=mode==='intro',pages=intro?(canBeginRoyalCampaign691(state,run,boot)?ROYAL_INTRO691:null):royalEndingPages691(state,run,boot);
+ if(!pages?.length)return false;
+ const doc=stage.ownerDocument,el=(tag,txt,css)=>{const n=doc.createElement(tag);if(txt!==undefined)n.textContent=txt;if(css)n.style.cssText=css;return n;};
+ const focus=doc.activeElement,paused=g.paused;
+ const panel=el('section',undefined,'padding:14px!important;max-height:calc(100% - 12px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;background:#211a14!important;color:#f1dfbc;');
+ panel.className='city-dialogue657 city-guardian681';panel.dataset.royalStory691=mode;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',intro?'第三章・国王軍総攻撃':'第三章・エンディング');
+ const tag=el('div',intro?'CHAPTER III / INVASION':'CHAPTER III / FINALE','font-size:11px;letter-spacing:2px;color:#c4a56f;');
+ const title=el('h2',undefined,'font:700 20px serif;margin:6px 0;color:#f7dfaa;');
+ const scene=el('div',undefined,'position:relative;width:100%;height:clamp(125px,28vh,205px);overflow:hidden;background:#121211;border:1px solid #78613d;');
+ const image=el('img',undefined,'display:block;width:100%;height:100%;object-fit:cover;');image.alt='';
+ const cast=el('div',undefined,'position:absolute;inset:5px 5px 3px;display:flex;gap:3px;align-items:stretch;justify-content:center;');cast.dataset.royalCast692='';
+ scene.append(image,cast);
+ const renderCast=p=>{
+  cast.replaceChildren();const people=royalStoryCast692(p);cast.hidden=people.length===0;cast.style.display=people.length?'flex':'none';
+  for(const person of people){
+   const figure=el('figure',undefined,'display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;width:min(48%,160px);flex:1;margin:0;');
+   figure.dataset.royalCharacter692=person.id;
+   const art=el('div',undefined,'display:flex;justify-content:center;align-items:flex-end;min-height:0;width:100%;flex:1;overflow:hidden;');
+   if(person.atlas){
+    const {width,height,box}=person.atlas,[left,top,right,bottom]=box,bw=right-left,bh=bottom-top;
+    const crop=el('div',undefined,'position:relative;height:100%;max-width:100%;aspect-ratio:'+bw+'/'+bh+';overflow:hidden;');
+    const pic=el('img',undefined,'position:absolute;max-width:none;max-height:none;width:'+(width/bw*100)+'%;height:'+(height/bh*100)+'%;left:'+(-left/bw*100)+'%;top:'+(-top/bh*100)+'%;object-fit:fill;');
+    pic.src=person.asset;pic.alt=person.name;crop.append(pic);art.append(crop);
+   }else{
+    const pic=el('img',undefined,'display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 4px #111);');pic.src=person.asset;pic.alt=person.name;art.append(pic);
+   }
+   const label=el('figcaption',person.name,'width:100%;text-align:center;font-size:10px;padding:2px 1px;background:#211b18dc;color:#f4e0b5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;');
+   figure.append(art,label);cast.append(figure);
+  }
+ };
+ const speaker=el('strong',undefined,'display:block;margin:10px 0 5px;font:700 13px serif;color:#e3b971;');
+ const body=el('p',undefined,'white-space:pre-line;font-size:14px;line-height:1.75;margin:0 0 12px;');
+ const progress=el('div',undefined,'font-size:11px;color:#cfb88c;text-align:right;');
+ const next=el('button',undefined,'display:block;width:100%;min-height:48px;margin-top:6px;background:#4a3120;color:#f7e2b7;border:1px solid #c9a66a;font-weight:bold;');next.type='button';next.dataset.royalStoryNext691='';
+ const back=el('button','前のページ','display:block;width:100%;min-height:40px;margin-top:5px;');back.type='button';back.dataset.royalStoryPrev691='';
+ const leave=el('button',intro?'準備に戻る':'後で読む','display:block;width:100%;min-height:40px;margin-top:5px;');leave.type='button';leave.dataset.royalStoryClose691='';
+ panel.append(tag,title,scene,speaker,body,progress,next,back,leave);
+ const inert=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
+ let page=0,closed=false;
+ const renderPage=()=>{const p=pages[page];title.textContent=p.title;image.src=p.art;renderCast(p);speaker.textContent=p.speaker;body.textContent=p.text;progress.textContent=(page+1)+' / '+pages.length;next.textContent=page===pages.length-1?(intro?'迎撃を開始する':'終幕を記録して探索へ戻る'):'次へ';back.disabled=page===0;panel.scrollTop=0;};
+ const close=(restore=true)=>{if(closed)return;closed=true;doc.removeEventListener('keydown',key);panel.remove();for(const [n,v] of inert)n.inert=v;g.paused=paused;if(g.cityService662?.close===close)delete g.cityService662;if(restore&&focus?.isConnected)focus.focus?.({preventScroll:true});};
+ const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
+ bindCityFreshActivation684(next,()=>{if(closed)return;if(page<pages.length-1){page++;renderPage();return;}if(intro){close(false);onStart();}else if(completeRoyalEnding691(state,run,boot)){close();g.cityQuestMarkers682=cityQuestMarkers682(run);g.cityMiniLayer=null;}});
+ bindCityFreshActivation684(back,()=>{if(!closed&&page>0){page--;renderPage();}});bindCityFreshActivation684(leave,()=>close());
+ g.paused=true;g.player?.setPath?.([]);g.input?.pts?.clear();if(g.input){g.input.pinch=null;g.input.drag=false;}for(const [n] of inert)n.inert=true;g.cityService662={close};doc.addEventListener('keydown',key);
+ stage.append(panel);renderPage();next.focus?.({preventScroll:true});return true;
 }
 export function splitCityDialogue657(text,limit=48){
  const size=Math.max(12,Math.floor(Number(limit)||48)),pages=[];
@@ -458,6 +519,25 @@ function drawCityQuestMarkers682(g,p,s){
  }
 }
 
+export function cityRoyalDamage692(w,b){
+ if(!w?.royalAttack691||w.indoors||!b?.door)return null;
+ const seed=(b.x*31+b.y*17)%13;
+ if(seed%3===0)return null;
+ return {seed,heavy:seed%2===0};
+}
+function drawRoyalDamage692(c,w,b,p,s){
+ const damage=cityRoyalDamage692(w,b);if(!damage)return;
+ const width=b.w*s,height=b.h*s,x=p.x,y=p.y;
+ const {seed,heavy}=damage,q=Math.max(1,s/8);
+ // Charred roof, broken masonry and fixed smoke silhouettes, all inside the building footprint.
+ c.save();
+ const bx=x+width*(.22+(seed%4)*.07),by=y+height*.28;
+ rect(c,bx,by,width*.33,height*.22,'#292526c9');
+ rect(c,bx+q,by+q,width*.26,q,'#58433b');
+ for(let i=0;i<5;i++){const xx=x+width*(.18+((seed+i*5)%12)/18),yy=y+height*(.80+((seed+i)%3)*.035);rect(c,xx,yy,q*(2+(i%2)),q*2,'#49413b');rect(c,xx,yy,q*2,q,'#8b7560');}
+ if(heavy){rect(c,x+width*.44,y+height*.54,width*.14,height*.25,'#32282a');rect(c,x+width*.48,y+height*.70,width*.08,q,'#a95e3e');}
+ c.restore();
+}
 export function drawCityField649(g,{TILE,drawParty}){
  const c=g.ctx,w=g.world,s=TILE*g.camera.z,p=(x,y)=>g.camera.world(x*TILE,y*TILE);
  c.imageSmoothingEnabled=false;rect(c,0,0,g.canvas.width,g.canvas.height,w.indoors?'#25221d':'#33382d');
@@ -466,9 +546,10 @@ export function drawCityField649(g,{TILE,drawParty}){
  const scene=cityVisibleScene673(g.cityScene673??(g.cityScene673=citySceneCache673()),w,{minX,minY,maxX,maxY});
  cityDrawOrdered673(scene.entries,drawParty(),entry=>{
   const o=entry.entity,a=p(o.x,o.y);
-  if(entry.kind==='building')cityBuilding650(c,o,a,s);
+  if(entry.kind==='building'){cityBuilding650(c,o,a,s);drawRoyalDamage692(c,w,o,a,s);}
   else if(!cityProp650(c,o,a,s))prop(c,o,a,s);
  });
+ if(w.royalAttack691&&!w.indoors){c.save();rect(c,0,0,g.canvas.width,g.canvas.height,'rgba(88,35,20,.28)');c.restore();}
  // Build682: only active objectives get markers; ordinary NPC names remain hidden.
  drawCityQuestMarkers682(g,p,s);
  const mini=document.getElementById('miniMap');

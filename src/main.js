@@ -48,6 +48,7 @@ import {aqueductCombatProfile646,aqueductProgress646,beginAqueductCombat646,canc
 import {AQUEDUCT_BOSS_NAME647,AQUEDUCT_BOSS_PARTS647,aqueductBossState647,aqueductBossCleared647,aqueductBossProfile647,beginAqueductBoss647,cancelAqueductBoss647,settleAqueductBoss647,aqueductBossSubtitle647} from './chapterThree/AqueductBoss647.js';
 import {ELVARD681,beginCityGuardian681,cancelCityGuardian681,settleCityGuardian681} from './chapterThree/CityGuardian681.js';
 import {REGIONAL_TRIALS686,REGIONAL_FRAMES686,GUARDIAN_ART692,guardianSkillVisual692,REGIONAL_BOSS_VISUAL693,regionalBossSkillVisual693,regionalBroken686,regionalFrameUrl686,beginRegionalTrial686,cancelRegionalTrial686,settleRegionalTrial686,claimRegionalReward687,isRegionalTrial686,regionalOffense686,regionalChooseAction686,regionalSubtitle686} from './chapterThree/RegionalTrials686.js';
+import {beginRoyalCampaign691,settleRoyalCampaign691,cancelRoyalCampaign691,royalEnemyId691} from './chapterThree/RoyalCampaign691.js';
 import {isElvardTrial681,elvardBroken681,elvardChooseAction681,elvardCommitAction681,elvardRegen681,elvardSubtitle681,elvardOffense683,elvardFrameUrl681,ELVARD_FRAMES681} from './chapterThree/ElvardCombat681.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
@@ -1586,7 +1587,7 @@ function renderChapterThreeCity649(){
  game={preview634:true,city649:true};
  fieldModule.mountCityField649(game,{canvas:document.getElementById('gameCanvas'),Entity,Camera,findPath:path,bindInput,updateTrail:updateExplorationPartyTrail,drawParty:explorationPartySceneObjects,TILE,run,onPosition,blocked:()=>Boolean(battle||document.querySelector('.game-modal')),onResult:result=>{
   if(result.transition){render();return;}
-  if(result.guardian681&&fieldModule.openCityGuardian681(game,{state:save.state,run,boot:globalThis.__practiceBoot450,statsFor:calculatedStats,mpFor:maxMp,guardianId:result.guardian681===true?'elvard':result.guardian681,onFight:startCityGuardianPractice681,onTravel:travelCityRegion687,onReward:receiveRegionalReward687}))return;
+  if(result.guardian681&&fieldModule.openCityGuardian681(game,{state:save.state,run,boot:globalThis.__practiceBoot450,statsFor:calculatedStats,mpFor:maxMp,guardianId:result.guardian681===true?'elvard':result.guardian681,onFight:startCityGuardianPractice681,onTravel:travelCityRegion687,onReward:receiveRegionalReward687,onRoyalCampaign:startRoyalCampaign691}))return;
   if(result.workshop661&&fieldModule.openCityWorkshop661(game,{state:save.state,run,boot:globalThis.__practiceBoot450,slot:result.workshop661,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
   if(result.service662&&fieldModule.openCityService662(game,{state:save.state,run,boot:globalThis.__practiceBoot450,service:result.service662,monsterName:displayName,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
   if(result.forestReward685||result.harborReward687||result.mineReward688||result.tradeReward689||result.historyReward690){
@@ -8107,6 +8108,45 @@ function startCityGuardianPractice681(guardianId='elvard'){
   console.error('GM city guardian battle start failed',guardianId,error);screen='chapterTwoField';render();showToast(error?.message??'戦闘を開始できませんでした');return false;
  }
 }
+function startRoyalCampaign691(){
+ const boot=globalThis.__practiceBoot450,run=chapterThreeCityRun649;
+ if(battle||!game?.city649||!game.running||!run||saveProtectionPaused621)return false;
+ const started=beginRoyalCampaign691(save.state,run,{boot,statsFor:calculatedStats,mpFor:maxMp});
+ if(!started){showToast('開戦条件と編成を確認してください。');return false;}
+ game.saveChapterTwo();stopGame();return startRoyalCampaignStage691(started);
+}
+function startRoyalCampaignStage691(started){
+ const boot=globalThis.__practiceBoot450,run=chapterThreeCityRun649,{ticket,opponent}=started;
+ try{
+  if(!duelReady450(opponent.party))throw Error('王国軍部隊を準備できませんでした');
+  const king=ticket.stage===6,enemies=opponent.party.map((p,i)=>{
+   const e=makeDuelEnemy450(p,i,{species:SPECIES[p.speciesId],circle:null});e.id=royalEnemyId691(ticket.stage,i);e.cityGuardian681=p.cityGuardian681;e.role=p.role;e.race=p.race;e.boss=king;
+   if(king){const d=REGIONAL_TRIALS686.royal_king;e.floorBossPassive={name:d.passive.name};e.statusProfile={resistant:[...d.resistant],weak:[...d.weak]};}
+   registerDuelSkills450(e);return e;
+  });
+  for(const id of new Set(enemies.map(e=>e.cityGuardian681)))for(const pose of REGIONAL_FRAMES686){const img=new Image();img.src=regionalFrameUrl686(id,pose);}
+  startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:'国王軍総攻撃・'+opponent.title,specialSubtitle:'連戦 '+ticket.stage+'/6 ／ 守護者援軍 '+ticket.defenseSupport690.count+'/5',royalCampaignTicket691:ticket,...(king?{cityGuardianTicket681:ticket}:{}),continuingSpecialWave:ticket.stage>1,auto:false});
+  if(battle?.royalCampaignTicket691!==ticket)throw Error('連戦を開始できませんでした');
+  if(ticket.stage===1){addBattleLog(battle,'勇者一行は王命に背き、魔物軍と共に戦う。');for(const ally of ticket.defenseSupport690.allies)addBattleLog(battle,ally.name+'：'+ally.aid+'。');}
+  else addBattleLog(battle,'連戦 '+ticket.stage+'/6：HP・MPを引き継いで戦う。');
+  return true;
+ }catch(error){
+  if(battle?.royalCampaignTicket691===ticket){battle.resultSettled=true;clearBattleCheckpoint({saveNow:false});battle=null;}
+  cancelRoyalCampaign691(save.state,run,ticket,{boot});clearPartySynergy();screen='chapterTwoField';render();showToast(error?.message??'国王軍戦を開始できませんでした');return false;
+ }
+}
+function finishRoyalCampaign691(current,result){
+ const boot=globalThis.__practiceBoot450,run=chapterThreeCityRun649,ticket=current.royalCampaignTicket691;
+ const receipt=settleRoyalCampaign691(save.state,run,ticket,current,result,{boot});
+ if(!receipt.ok)cancelRoyalCampaign691(save.state,run,ticket,{boot});
+ clearBattleCheckpoint({saveNow:false});document.querySelector('.battle-screen')?.remove();app.classList.remove('battle-active');battle=null;
+ if(receipt.ok&&receipt.next)return startRoyalCampaignStage691(receipt.next);
+ clearPartySynergy();
+ if(receipt.ok&&receipt.ending)fullyRecoverParty();
+ screen='chapterTwoField';render();
+ if(receipt.ok&&receipt.ending&&game?.city649&&chapterThreeCityRun649===run){chapterThreeCityModules649?.fieldModule.openRoyalStory691(game,{state:save.state,run,boot,mode:'ending'});}
+ else showToast(receipt.ok?'連戦から撤退しました。':'連戦結果を記録できませんでした。');
+}
 function finishCityGuardianPractice681(current,result){
  const boot=globalThis.__practiceBoot450,run=chapterThreeCityRun649,ticket=current.cityGuardianTicket681;
  const id=ticket?.guardianId,elvard=id==='elvard';
@@ -8117,7 +8157,7 @@ function finishCityGuardianPractice681(current,result){
  if(result==='敗北')fullyRecoverParty();
  document.querySelector('.battle-screen')?.remove();app.classList.remove('battle-active');battle=null;
  screen='chapterTwoField';render();
- if(game?.city649&&chapterThreeCityRun649===run)chapterThreeCityModules649?.fieldModule.openCityGuardian681(game,{state:save.state,run,boot,statsFor:calculatedStats,mpFor:maxMp,guardianId:id,onFight:startCityGuardianPractice681,onTravel:travelCityRegion687,onReward:receiveRegionalReward687,result:receipt.ok?result:'記録失敗'});
+ if(game?.city649&&chapterThreeCityRun649===run)chapterThreeCityModules649?.fieldModule.openCityGuardian681(game,{state:save.state,run,boot,statsFor:calculatedStats,mpFor:maxMp,guardianId:id,onFight:startCityGuardianPractice681,onTravel:travelCityRegion687,onReward:receiveRegionalReward687,onRoyalCampaign:startRoyalCampaign691,result:receipt.ok?result:'記録失敗'});
 }
 function startAqueductBossPractice647(){
  const boot=globalThis.__practiceBoot450,run=chapterThreeAqueductRun643,frontier=chapterThreePreviewRun634;
@@ -8227,6 +8267,7 @@ function startPracticeChild450({fromField=false,frontierBoss642=false}={}){
 function finishPractice450(result){
  if(!battle||battle.resultSettled)return;const current=battle;current.resultSettled=true;current.busy=true;
  const report=battleContributionSnapshot(current);audio.setScene(result==='勝利'?'victory':'defeat');
+ if(globalThis.__practiceBoot450?.preview634&&globalThis.__practiceBoot450?.city649&&current.royalCampaignTicket691)return finishRoyalCampaign691(current,result);
  if(globalThis.__practiceBoot450?.preview634&&globalThis.__practiceBoot450?.city649&&current.cityGuardianTicket681)return finishCityGuardianPractice681(current,result);
  if(globalThis.__practiceBoot450?.preview634&&current.aqueductBossTicket647)return finishAqueductBossPractice647(current,result,report);
  if(globalThis.__practiceBoot450?.preview634&&current.aqueductTicket646)return finishAqueductPractice646(current,result,report);
