@@ -1,0 +1,2 @@
+# Read-only art audit
+This branch exists only to inspect the already committed Build690 and Build691 images and exact runtime catalogs. It changes no game code, balance, save, auth, art or deployment. Do not merge this audit branch. The artifact contains named inventory CSV, frame dimensions and alpha bounds, contact sheets for all monster folders, public/development guardian comparisons and registered magic-circle images. No external generation services or secrets are used.
