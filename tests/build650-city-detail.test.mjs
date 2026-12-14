@@ -1335,7 +1335,7 @@ test('Build695: all seven royal units use the approved dark revision and exactly
  const {ROYAL_TROOP_VISUAL695,ROYAL_BOSS_VISUAL694}=await import('../src/chapterThree/RegionalTrials686.js');
  const {readFile}=await import('node:fs/promises');const manifest=JSON.parse(await readFile(new URL('../world-raid-offline694-assets.json',import.meta.url),'utf8'));
  const ids=[...Object.keys(ROYAL_BOSS_VISUAL694),...Object.keys(ROYAL_TROOP_VISUAL695)];assert.equal(ids.length,7);assert.equal(REGIONAL_FRAMES686.length,8);const paths=new Set();
- for(const id of ids){for(const pose of REGIONAL_FRAMES686){const url=regionalFrameUrl686(id,pose);assert.ok(url.endsWith(id+'-'+pose+'.webp?v=3.1.364-royal695-dark'));assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),url);const path='./'+url.split('?')[0];assert.equal(manifest.filter(x=>x===path).length,1);assert.ok(!manifest.includes(path.replace(/\\.webp$/,'.svg')));paths.add(path);}assert.equal(regionalFrameUrl686(id,'special'),regionalFrameUrl686(id,'idle1'));}assert.equal(paths.size,56);
+ for(const id of ids){for(const pose of REGIONAL_FRAMES686){const url=regionalFrameUrl686(id,pose);assert.ok(url.endsWith(id+'-'+pose+'.webp?v=3.1.364-royal695-dark'));assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),url);const path='./'+url.split('?')[0];assert.equal(manifest.filter(x=>x===path).length,1);assert.ok(path.endsWith('.webp'));assert.ok(!manifest.includes(path.slice(0,-5)+'.svg'));paths.add(path);}assert.equal(regionalFrameUrl686(id,'special'),regionalFrameUrl686(id,'idle1'));}assert.equal(paths.size,56);
 });
 
 
