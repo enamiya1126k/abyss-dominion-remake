@@ -121,10 +121,10 @@ const REGIONAL_BOSS_PRESENTATION693=`
 .regional-boss-fx693[data-guardian692="valdia_wraith"].curse{border:3px dashed #bba8e4;background:radial-gradient(ellipse,#8f72beaa,transparent 70%)}
 .regional-boss-fx693[data-guardian692="valdia_wraith"].light{background:linear-gradient(90deg,transparent 20%,#8bdce6aa 42%,#fff1cf 49%,transparent 58%)}
 .regional-boss-fx693[data-guardian692="valdia_wraith"].ruin{background:repeating-conic-gradient(transparent 0 22deg,#b2f4e6aa 24deg 29deg,transparent 30deg 45deg)}
-.regional-boss-fx693[data-guardian692="royal_marshal"].slash{background:linear-gradient(125deg,transparent 30%,#bf493b99 41%,#ffe6b3 48%,transparent 55%)}
+.regional-boss-fx693[data-guardian692="royal_marshal"].slash{background:linear-gradient(125deg,transparent 26%,#681b2faa 36%,#f0594699 42%,#ffe6b3 48%,transparent 56%)}
 .regional-boss-fx693[data-guardian692="royal_marshal"].volley{background:repeating-linear-gradient(115deg,transparent 0 16%,#d2ac7399 18% 21%,transparent 23% 34%)}
 .regional-boss-fx693[data-guardian692="royal_marshal"].dispel{border:3px double #e6ca86;background:radial-gradient(ellipse,#f2ce8f88,transparent 68%)}
-.regional-boss-fx693[data-guardian692="royal_marshal"].final{background:linear-gradient(65deg,transparent 32%,#f2ca6faa 44%,#fff0c7 48%,transparent 55%),linear-gradient(125deg,transparent 32%,#e3a86caa 44%,#fff0c7 48%,transparent 55%)}
+.regional-boss-fx693[data-guardian692="royal_marshal"].final{background:linear-gradient(65deg,transparent 25%,#721c33aa 35%,#f2ca6faa 44%,#fff0c7 48%,transparent 55%),linear-gradient(125deg,transparent 25%,#b12b38aa 36%,#f3ab6caa 44%,#fff0c7 48%,transparent 55%)}
 
 .regional-boss-fx693[data-guardian692="royal_king"].slash{background:linear-gradient(130deg,transparent 26%,#e9bc6999 40%,#fff4cf 46%,#e7b269 49%,transparent 55%),linear-gradient(50deg,transparent 54%,#ffe4ac66 62%,transparent 70%)}
 .regional-boss-fx693[data-guardian692="royal_king"].usurp{border:3px double #e5c47c;background:radial-gradient(ellipse,#20183299 0 20%,#dcb97099 32%,transparent 68%);box-shadow:inset 0 0 18px #4a305b}
