@@ -1,0 +1,34 @@
+import fs from 'node:fs';
+import {SPECIES} from '../../src/data/species.js';
+import {MONSTER_SPRITE_FOLDERS,MONSTER_CUSTOM_SPRITE_BASES,MONSTER_CATALOG} from '../../src/data/monsterCatalog.js';
+import {FLOOR_BOSS_CATALOG} from '../../src/data/floorBosses.js';
+import {ENDGAME_CHARACTERS,ENDGAME_LEGACY_ID_MAP} from '../../src/data/endgameCharacters.js';
+import {chapterTwoSprite383} from '../../src/ui/ChapterTwoSprite383.js';
+import {MOTHER_SPECIES422,MOTHER_ATLAS422} from '../../src/primordial/Mother422.js';
+import {REGIONAL_TRIALS686,REGIONAL_FRAMES686,regionalFrameUrl686} from '../../src/chapterThree/RegionalTrials686.js';
+import {ELVARD681} from '../../src/chapterThree/CityGuardian681.js';
+import {ELVARD_FRAMES681,elvardFrameUrl681} from '../../src/chapterThree/ElvardCombat681.js';
+import {FRONTIER_ENEMIES637} from '../../src/chapterThree/FrontierEnemies637.js';
+import {AQUEDUCT_ENEMIES646} from '../../src/chapterThree/AqueductEnemies646.js';
+import {AQUEDUCT_BOSS_PARTS647} from '../../src/chapterThree/AqueductBoss647.js';
+import {MAGIC_CIRCLES,magicCircleCatalogForState685,magicCircleLevelEffect} from '../../src/core/MagicCircleSystem.js';
+const native=['idle1','idle2','idle3','walk1','walk2','attack','damage','down'];
+const path=s=>typeof s==='string'?s.replace(/^\.\//,'').split('?')[0]:null;
+const art=id=>{const a=chapterTwoSprite383(id);if(a)return {kind:'atlas',asset:path(a.url),atlas:a};const custom=MONSTER_CUSTOM_SPRITE_BASES[id];if(custom)return{kind:'eight',asset:path(custom+'-idle1.png'),frames:Object.fromEntries(native.map(f=>[f,path(custom+'-'+f+'.png')]))};const folder=MONSTER_SPRITE_FOLDERS[id];return folder?{kind:'eight',folder,asset:'assets/monsters/'+folder+'/idle1.png',frames:Object.fromEntries(native.map(f=>[f,'assets/monsters/'+folder+'/'+f+'.png']))}:null;};
+const skills=v=>(v?.authoredSkills??v?.skills??[]).map(s=>({id:s.id,name:s.name,description:s.description,element:s.element,type:s.type,power:s.power,damageClass:s.damageClass}));
+const rows=[];
+function add(group,id,v,a){rows.push({group,id,name:v.name,element:v.element,race:v.race,role:v.role,rarity:v.rarity,skills:skills(v),art:a});}
+for(const [id,v] of Object.entries(SPECIES))add(v.chapterTwoOnly?'chapter2':'species',id,v,art(id));
+for(const v of FLOOR_BOSS_CATALOG)add('floorboss',v.id,v,art(v.visualSpeciesId??v.speciesId));
+for(const [id,v] of Object.entries(ENDGAME_CHARACTERS))add('endgame',id,v,art(id));
+add('mother',MOTHER_SPECIES422.id,MOTHER_SPECIES422,{kind:'atlas',asset:path(MOTHER_ATLAS422.url),atlas:MOTHER_ATLAS422});
+for(const v of [ELVARD681,...Object.values(REGIONAL_TRIALS686)]){const frame=v.id==='elvard'?elvardFrameUrl681:((name)=>regionalFrameUrl686(v.id,name));add('city-trial',v.id,v,{kind:'eight',asset:path(frame('idle1')),frames:Object.fromEntries(native.map(f=>[f,path(frame(f))]))});}
+for(const v of [...FRONTIER_ENEMIES637,...AQUEDUCT_ENEMIES646,...AQUEDUCT_BOSS_PARTS647])add('legacy-GM-trial',v.id,v,{kind:'single',asset:path(v.customVisualAsset)});
+const gate={chapterTwo376:{areaClears378:{4:1}},primordial422:{cleared:true,endingRead:true},player:{},magicCircles:{},monsters:[],party:[]};
+const gm=structuredClone(gate);
+globalThis.__practiceBoot450={preview634:true,city649:true,state:gate};
+const all=magicCircleCatalogForState685(gm);
+const circles=all.map(c=>({id:c.id,name:c.name,effect:c.effect,tone:c.tone,summary:c.summary,asset:path(c.asset),frames:c.frames.map(path),level1:magicCircleLevelEffect(c,1),level99:magicCircleLevelEffect(c,99),gmOnly:!MAGIC_CIRCLES.some(m=>m.id===c.id)}));
+fs.mkdirSync('art-audit-output',{recursive:true});
+fs.writeFileSync('art-audit-output/catalog.json',JSON.stringify({rows,circles,native,legacyAliases:ENDGAME_LEGACY_ID_MAP,folderMap:MONSTER_SPRITE_FOLDERS,numbered:MONSTER_CATALOG,guardianFrames:ELVARD_FRAMES681,regionalFrames:REGIONAL_FRAMES686},null,2));
+console.log(JSON.stringify({species:Object.keys(SPECIES).length,chapter2:rows.filter(x=>x.group==='chapter2').length,floorbosses:FLOOR_BOSS_CATALOG.length,endgame:Object.keys(ENDGAME_CHARACTERS).length,cityTrials:rows.filter(x=>x.group==='city-trial').length,circles:circles.length,gmCircles:circles.filter(x=>x.gmOnly).length}));
