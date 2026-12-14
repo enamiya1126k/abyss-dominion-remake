@@ -1,4 +1,4 @@
-import {drawRegionalGround697,regionalFacadeSpec697} from './RegionalCityPolish697.js';
+import {drawRegionalGround697,regionalFacadeSpec697,regionalFurnitureSpec699,regionalFurnitureRect699,regionalNPCSpec699} from './RegionalCityPolish697.js';
 // Chapter III city-only textures and bounded raster ground cache.
 // Geometry uses the same collision footprints as CityWorld649.
 const P=16;
@@ -675,8 +675,24 @@ function drawRegionalFacade697(c,b,p,s){
  }
  return true;
 }
+const regionalDetailImages699=new Map();
+function regionalDetailImage699(spec){
+ if(!spec||typeof Image!=='function')return null;
+ if(!regionalDetailImages699.has(spec.path)){const img=new Image();img.decoding='async';regionalDetailImages699.set(spec.path,img);img.src=new URL('../../'+spec.path,import.meta.url).href;}
+ const img=regionalDetailImages699.get(spec.path);
+ return img.complete&&img.naturalWidth===spec.width&&img.naturalHeight===spec.height?img:null;
+}
+function drawRegionalFurniture699(c,b,p,s){
+ const spec=regionalFurnitureSpec699(b),img=regionalDetailImage699(spec),r=img&&regionalFurnitureRect699(b,p,s);
+ if(!r)return false;
+ c.imageSmoothingEnabled=false;c.drawImage(img,r.x,r.y,r.w,r.h);return true;
+}
+function drawRegionalNPC699(c,o,p,s){
+ const spec=regionalNPCSpec699(o),img=regionalDetailImage699(spec);if(!img)return false;
+ c.imageSmoothingEnabled=false;c.drawImage(img,...spec.rect,p.x-s*.24,p.y-s*.91,s*1.48,s*1.97);return true;
+}
 export function cityBuilding650(c,b,p,s){
- if(drawRegionalFacade697(c,b,p,s)||drawValdiaArt690(c,b,p,s)||drawMercadiaArt689(c,b,p,s)||drawGranbelArt688(c,b,p,s)||drawRiveriaArt687(c,b,p,s)||drawFilneaFacade685(c,b,p,s)||drawCityDetail672(c,b,p,s)||drawCityOutdoorAtlas670(c,b,p,s)||drawCityGenerated667(c,b,p,s)||drawCityFurniture669(c,b,p,s))return;
+ if(drawRegionalFurniture699(c,b,p,s)||drawRegionalFacade697(c,b,p,s)||drawValdiaArt690(c,b,p,s)||drawMercadiaArt689(c,b,p,s)||drawGranbelArt688(c,b,p,s)||drawRiveriaArt687(c,b,p,s)||drawFilneaFacade685(c,b,p,s)||drawCityDetail672(c,b,p,s)||drawCityOutdoorAtlas670(c,b,p,s)||drawCityGenerated667(c,b,p,s)||drawCityFurniture669(c,b,p,s))return;
  const key=[b.id,b.kind,b.w,b.h,b.variant??0,b.x,b.y,b.door?.x,b.room658??'out'].join(':');let a=cacheRead658(spriteCache,key);
  const pad=16,top=40,w=b.w*P+pad*2,h=b.h*P+top+pad;
  if(!a){a=canvas(w*2,h*2);const q=a.getContext('2d');q.imageSmoothingEnabled=false;q.save();q.scale(2,2);q.translate(0,top-pad-12);
@@ -945,6 +961,7 @@ function drawCityExit677(c,o,p,s){
 export function cityProp650(c,o,p,s){
  if(drawCityExit677(c,o,p,s))return true;
  if(drawCityInspect675(c,o,p,s))return true;
+ if(drawRegionalNPC699(c,o,p,s))return true;
  if(!o.regionalCoat697&&drawCityNPC671(c,o,p,s))return true;
  if(o.type==='door'||o.type==='exit')return false;
  if(o.type==='inspect'){

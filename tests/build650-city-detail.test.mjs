@@ -1359,7 +1359,7 @@ test('Build696: fifteen region rewards use new WebP art and old paths render wit
 
 
 import {createForestWorld684} from '../src/chapterThree/CityRegion684.js';
-import {REGIONAL_CITY_POLISH697,regionalFacadeSpec697,polishRegionalWorld697,regionalMemoryInteract697,regionalMemoryDestinations697,regionalMemoryJournal697,claimRegionalMemoryReward698,REGIONAL_MEMORY_REWARD698} from '../src/chapterThree/RegionalCityPolish697.js';
+import {REGIONAL_CITY_POLISH697,regionalFacadeSpec697,polishRegionalWorld697,regionalMemoryInteract697,regionalMemoryDestinations697,regionalMemoryJournal697,claimRegionalMemoryReward698,REGIONAL_MEMORY_REWARD698,regionalFurnitureSpec699,regionalFurnitureRect699,regionalNPCSpec699} from '../src/chapterThree/RegionalCityPolish697.js';
 test('Build697: five cities and fifteen interiors have reachable distinct regional inhabitants and independent hidden memories',()=>{
  const factories={filnea:[createForestWorld684,createForestRoom685],riveria:[createRiveriaWorld687,createRiveriaRoom687],granbel:[createGranbelWorld688,createGranbelRoom688],mercadia:[createMercadiaWorld689,createMercadiaRoom689],valdia:[createValdiaWorld690,createValdiaRoom690]};
  const run={world:null,position:null},facades=new Set(),hiddenIds=[];
@@ -1389,3 +1389,24 @@ test('Build697: five cities and fifteen interiors have reachable distinct region
  assert.deepEqual(regionalMemoryJournal697({}),{active:[],complete:[],discoveries:[]});
 });
 
+
+
+test('Build699: each regional facility has a dedicated furniture sprite and all thirty new residents have distinct native atlas cells',async()=>{
+ const factories={filnea:[createForestWorld684,createForestRoom685],riveria:[createRiveriaWorld687,createRiveriaRoom687],granbel:[createGranbelWorld688,createGranbelRoom688],mercadia:[createMercadiaWorld689,createMercadiaRoom689],valdia:[createValdiaWorld690,createValdiaRoom690]};
+ const furnishings=new Set(),cells=new Set();
+ const {readFile}=await import('node:fs/promises'),manifest=JSON.parse(await readFile(new URL('../world-raid-offline694-assets.json',import.meta.url),'utf8'));
+ for(const [region,d] of Object.entries(REGIONAL_CITY_POLISH697)){
+  const [outside,inside]=factories[region],w=outside(),rooms=d.facades.map(inside);
+  for(const room of rooms){
+   const before=JSON.stringify(room.tiles),found=room.buildings.filter(b=>regionalFurnitureSpec699(b));assert.ok(found.length>0,room.interiorId);
+   for(const b of found){const spec=regionalFurnitureSpec699(b);assert.equal(spec.width,128);assert.equal(spec.height,112);assert.ok(manifest.includes('./'+spec.path));furnishings.add(spec.path);const p={x:64,y:128},s=32,r=regionalFurnitureRect699(b,p,s);assert.ok(Object.values(r).every(Number.isFinite));assert.ok(r.w<=b.w*s);assert.ok(Math.abs(r.w/r.h-128/112)<1e-8);assert.ok(r.y+r.h<=p.y+(b.h+.2)*s);}
+   assert.equal(JSON.stringify(room.tiles),before);
+  }
+  for(const room of [w,...rooms])for(const o of room.objects){
+   const spec=regionalNPCSpec699(o);
+   if(o.type==='npc'&&o.memory697){assert.ok(spec,o.id);assert.ok(manifest.includes('./'+spec.path));assert.equal(spec.width,288);assert.equal(spec.height,320);const [x,y,sw,sh]=spec.rect;assert.equal(sw,48);assert.equal(sh,64);assert.ok(x>=0&&y>=0&&x+sw<=spec.width&&y+sh<=spec.height);cells.add(spec.rect.join(','));}
+   else assert.equal(spec,null,o.id);
+  }
+ }
+ assert.equal(furnishings.size,15);assert.equal(cells.size,30);assert.equal(regionalFurnitureSpec699({kind:'bed',room658:'ordinary-inn',w:4,h:3}),null);assert.equal(regionalNPCSpec699({type:'npc',id:'foreign',region697:'filnea',memory697:'keeper'}),null);
+});

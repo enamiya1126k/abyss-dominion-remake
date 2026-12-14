@@ -106,6 +106,32 @@ export function regionalFacadeSpec697(b){
   const id=b?.[key];if(b?.door&&REGIONAL_CITY_POLISH697[region].facades.includes(id))return {region,id,path:'assets/chapter-three/polish697/'+region+'-'+id+'.webp',fallbackPath:'assets/chapter-three/polish697/'+region+'-'+id+'.svg'};
  }return null;
 }
+// Dedicated native-scale furnishings and static resident atlas; no new geometry.
+const FURNITURE_KIND699=Object.freeze({
+ 'filnea-workshop':'forge','filnea-shrine':'altar','filnea-lodge':'bed',
+ 'riveria-shipyard':'forge','riveria-lighthouse':'altar','riveria-inn':'bed',
+ 'granbel-forge':'forge','granbel-control':'altar','granbel-inn':'bed',
+ 'mercadia-guild':'shelf','mercadia-archive':'table','mercadia-inn':'bed',
+ 'valdia-sanctuary':'weaponrack','valdia-memorial':'altar','valdia-inn':'bed'
+});
+export function regionalFurnitureSpec699(b){
+ const id=b?.room658;if(!id||b.door||!Object.hasOwn(FURNITURE_KIND699,id)||FURNITURE_KIND699[id]!==b.kind||!(b.w>=4))return null;
+ // The small side table in the archive keeps its ordinary artwork.
+ if(id==='mercadia-archive'&&b.w<5)return null;
+ return {path:'assets/chapter-three/polish699/'+id+'-furniture.webp',width:128,height:112};
+}
+export function regionalFurnitureRect699(b,p,s){
+ if(!regionalFurnitureSpec699(b)||!(s>0)||!(b.h>0)||!Number.isFinite(p?.x)||!Number.isFinite(p?.y))return null;
+ const scale=Math.min(b.w*s*.98/128,(b.h+.82)*s/112),w=128*scale,h=112*scale;
+ return {x:p.x+b.w*s*.5-w*.5,y:p.y+(b.h-.02)*s-106*scale,w,h};
+}
+const REGIONAL_NPC_ROWS699=Object.freeze(['filnea','riveria','granbel','mercadia','valdia']);
+export function regionalNPCSpec699(o){
+ if(o?.type!=='npc'||!Object.hasOwn(REGIONAL_CITY_POLISH697,o.region697)||o.id!==idFor(o.region697,o.memory697))return null;
+ const region=o.region697,d=REGIONAL_CITY_POLISH697[region],row=REGIONAL_NPC_ROWS699.indexOf(region),col=['keeper','folk-a','folk-b',...d.facades.map(id=>'room-'+id)].indexOf(o.memory697);
+ if(row<0||col<0)return null;
+ return {path:'assets/chapter-three/polish699/regional-residents.webp',width:288,height:320,rect:[48*col,64*row,48,64]};
+}
 const paint=(c,x,y,w,h,color)=>{if(w<=0||h<=0)return;c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));};
 export function drawRegionalGround697(c,w,t,wx,wy,x,y,s){
  const region=w.regionPolish697,d=REGIONAL_CITY_POLISH697[region];if(!d)return;
