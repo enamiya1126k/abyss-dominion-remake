@@ -40,7 +40,7 @@ function customSpriteBase(subject){
 }
 
 export function monsterSpriteUrl(subject,frame="idle"){
-  if(subject?.cityGuardian681==="elvard")return elvardFrameUrl681(frame==="idle"&&subject.elvardBroken681?"break":frame);
+  if(subject?.cityGuardian681==="elvard")return elvardFrameUrl681(frame);
   const regional=regionalFrameUrl686(subject?.cityGuardian681,frame);if(regional)return regional;
   const atlas=chapterTwoSprite383(subject);if(atlas)return atlas.url;
   const customBase=customSpriteBase(subject);
@@ -66,12 +66,12 @@ export function monsterVisual(subject,fallbackEmoji="👹",{frame="idle",classNa
   const classes=["monster-visual",url?"has-pixel-sprite":"emoji-only",className,enlarged?"party-floor-boss-art":"",endgame?"has-endgame-sprite399":""].filter(Boolean).join(" ");
   const art=content=>enlarged?`<span class="party-monster-art-layer">${content}</span>`:content;
   if(subject?.cityGuardian681==="elvard"){
-   const animated=frame==="idle"&&!subject.elvardBroken681,pose=ELVARD_FRAMES681.includes(frame)?frame:subject.elvardBroken681?"break":ELVARD_IDLE683[idleStep],src=elvardFrameUrl681(pose);
-   return `<span class="${classes} has-custom-sprite" data-monster-species="elvard"><img src="${src}" alt="" draggable="false" data-monster-custom data-monster-sprite data-elvard-sprite681 data-elvard-idle681="${subject.elvardBroken681?"break":"idle1"}" data-frame="${pose}" data-animation-state="${animated?"idle":"static"}" onerror="this.dataset.spriteFailed=\'1\';this.hidden=true;this.nextElementSibling.hidden=false"><span class="monster-visual-fallback" hidden>${escapeHtml(fallbackEmoji)}</span></span>`;
+   const animated=frame==="idle",pose=animated?ELVARD_IDLE683[idleStep]:ELVARD_FRAMES681.includes(frame)?frame:"idle1",src=elvardFrameUrl681(pose);
+   return `<span class="${classes} has-custom-sprite" data-monster-species="elvard"><img src="${src}" alt="" draggable="false" data-monster-custom data-monster-sprite data-elvard-sprite681 data-frame="${pose}" data-animation-state="${animated?"idle":"static"}" onerror="this.dataset.spriteFailed=\'1\';this.hidden=true;this.nextElementSibling.hidden=false"><span class="monster-visual-fallback" hidden>${escapeHtml(fallbackEmoji)}</span></span>`;
   }
   if(regionalFrameUrl686(subject?.cityGuardian681)){
-   const id=subject.cityGuardian681,pose=frame==='idle'?REGIONAL_IDLE686[idleStep]:REGIONAL_FRAMES686.includes(frame)?frame:'idle1';
-   return `<span class="${classes} has-custom-sprite" data-monster-species="${id}"><img src="${regionalFrameUrl686(id,pose)}" alt="" draggable="false" data-monster-custom data-monster-sprite data-regional-sprite686="${id}" data-frame="${pose}" data-animation-state="${frame==='idle'?'idle':'static'}" onerror="this.dataset.spriteFailed='1';this.hidden=true;this.nextElementSibling.hidden=false"><span class="monster-visual-fallback" hidden>${escapeHtml(fallbackEmoji)}</span></span>`;
+   const id=subject.cityGuardian681,resting=frame==='idle',pose=resting?REGIONAL_IDLE686[idleStep]:REGIONAL_FRAMES686.includes(frame)?frame:'idle1';
+   return `<span class="${classes} has-custom-sprite" data-monster-species="${id}"><img src="${regionalFrameUrl686(id,pose)}" alt="" draggable="false" data-monster-custom data-monster-sprite data-regional-sprite686="${id}" data-frame="${pose}" data-animation-state="${resting?'idle':'static'}" onerror="this.dataset.spriteFailed='1';this.hidden=true;this.nextElementSibling.hidden=false"><span class="monster-visual-fallback" hidden>${escapeHtml(fallbackEmoji)}</span></span>`;
   }
   const fallback=`<span class="monster-visual-fallback"${url?" hidden":""}>${escapeHtml(fallbackEmoji)}</span>`;
   if(!url)return`<span class="${classes}" data-monster-species="${escapeHtml(visualId)}">${art(fallback)}</span>`;
@@ -91,7 +91,7 @@ export function setMonsterVisualFrame(root,frame="idle"){
   images.push(...(root.querySelectorAll?.("[data-monster-sprite]")??[]));
   for(const image of images){
     if(image.dataset.elvardSprite681!==undefined){
-     const animated=frame==="idle"&&image.dataset.elvardIdle681!=="break",pose=ELVARD_FRAMES681.includes(frame)?frame:animated?ELVARD_IDLE683[idleStep]:(image.dataset.elvardIdle681??"idle1");
+     const animated=frame==="idle",pose=animated?ELVARD_IDLE683[idleStep]:ELVARD_FRAMES681.includes(frame)?frame:"idle1";
      image.hidden=false;if(image.nextElementSibling)image.nextElementSibling.hidden=true;delete image.dataset.spriteFailed;image.dataset.frame=pose;image.dataset.animationState=animated?"idle":"static";if(!image.src.endsWith(elvardFrameUrl681(pose)))image.src=elvardFrameUrl681(pose);continue;
     }
     if(image.dataset.regionalSprite686){const pose=frame==='idle'?REGIONAL_IDLE686[idleStep]:REGIONAL_FRAMES686.includes(frame)?frame:'idle1',src=regionalFrameUrl686(image.dataset.regionalSprite686,pose);if(src){image.hidden=false;if(image.nextElementSibling)image.nextElementSibling.hidden=true;delete image.dataset.spriteFailed;image.dataset.frame=pose;image.dataset.animationState=frame==='idle'?'idle':'static';if(!image.src.endsWith(src))image.src=src;}continue;}
@@ -115,7 +115,7 @@ if(typeof window!=="undefined"&&typeof document!=="undefined"){
     idleStep=(idleStep+1)%IDLE_FRAMES.length;
     const frame=IDLE_FRAMES[idleStep];
     for(const image of document.querySelectorAll('[data-monster-sprite][data-animation-state="idle"]')){
-      if(!image.isConnected||image.dataset.spriteFailed==="1"||(!image.dataset.monsterAtlas&&image.offsetParent===null))continue;
+      if(!image.isConnected||image.dataset.spriteFailed==="1"||(!image.dataset.monsterAtlas&&image.dataset.elvardSprite681===undefined&&!image.dataset.regionalSprite686&&image.offsetParent===null))continue;
       const rect=image.getBoundingClientRect();
       if(rect.bottom<0||rect.top>window.innerHeight||rect.right<0||rect.left>window.innerWidth)continue;
       if(image.dataset.elvardSprite681!==undefined){const pose=ELVARD_IDLE683[idleStep];if(image.dataset.frame!==pose){image.dataset.frame=pose;image.src=elvardFrameUrl681(pose);}continue;}

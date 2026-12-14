@@ -1,0 +1,63 @@
+name: Build691 guardian pixel-art conversion
+on:
+  push:
+    branches: [build691-guardian-polish]
+    paths:
+      - 'tools/build691/pixel_guardians.py'
+      - '.github/workflows/build691-guardian-pixel.yml'
+permissions:
+  contents: read
+concurrency:
+  group: build691-guardian-pixel
+  cancel-in-progress: false
+jobs:
+  convert:
+    if: github.repository == 'enamiya1126k/abyss-dominion-remake' && github.ref == 'refs/heads/build691-guardian-polish'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /assets/chapter-three/**
+            /tools/build691/**
+            /docs/build691/**
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - run: python tools/build691/pixel_guardians.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guardian-pixel512-review
+          path: |
+            artifacts/build691/guardian-pixel512.png
+            docs/build691/guardian-pixel512.json
+          retention-days: 14
+      - name: Commit verified artwork only to the current development branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/build691-guardian-polish"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          python - <<'PY'
+          import json,subprocess,hashlib
+          from pathlib import Path
+          report=json.loads(Path('docs/build691/guardian-pixel512.json').read_text())
+          expected={r['path'] for r in report['files']}
+          actual={p.decode() for p in subprocess.check_output(['git','diff','--name-only','-z']).split(b'\0') if p}
+          assert actual==expected and len(actual)==45
+          assert all(p.startswith('assets/chapter-three/') and p.endswith('.webp') for p in actual)
+          assert all(hashlib.sha256(Path(r['path']).read_bytes()).hexdigest()==r['sha256'] for r in report['files'])
+          PY
+          git add -u -- assets/chapter-three
+          git add -- docs/build691/guardian-pixel512.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Build691: pixel-art treatment for 40 guardian poses and five circles'
+          git push origin HEAD:refs/heads/build691-guardian-polish

@@ -732,9 +732,9 @@ test('Build683: forest guardian requires authenticated cloned state and real gat
 });
 
 test('Build681: eight generated frames resolve through native visuals; ordinary sprites unchanged',()=>{
- assert.equal(ELVARD_NATIVE_FRAMES683.length,8);assert.equal(ELVARD_FRAMES681.length,12);assert.equal(new Set(ELVARD_FRAMES681).size,12);assert.deepEqual(ELVARD_IDLE683,['idle1','idle2','idle3','idle2']);
+ assert.equal(ELVARD_NATIVE_FRAMES683.length,8);assert.equal(ELVARD_FRAMES681.length,8);assert.deepEqual(ELVARD_FRAMES681,['idle1','idle2','idle3','walk1','walk2','attack','damage','down']);assert.deepEqual(ELVARD_IDLE683,['idle1','idle2','idle3','idle2']);
  for(const frame of ELVARD_FRAMES681){assert.equal(monsterSpriteUrl({speciesId:'slime',cityGuardian681:'elvard'},frame),elvardFrameUrl681(frame));}
- assert.equal(monsterSpriteUrl({speciesId:'slime',cityGuardian681:'elvard',elvardBroken681:true},'idle'),elvardFrameUrl681('break'));
+ assert.equal(monsterSpriteUrl({speciesId:'slime',cityGuardian681:'elvard',elvardBroken681:true},'idle'),elvardFrameUrl681('idle1'));
  assert.match(monsterSpriteUrl('slime','attack'),/001_slime\/attack\.png/);
 });
 test('Build681: fire marks are once per source per round; third mark breaks defense and regeneration; ordinary battles unchanged',()=>{
@@ -745,8 +745,8 @@ test('Build681: fire marks are once per source per round; third mark breaks defe
  assert.equal(hit('b'),54);assert.equal(e.elvardCombat681.char,2);
  assert.equal(hit('c'),216);assert.ok(elvardBroken681(b,e));assert.equal(hit('a','earth'),160);assert.equal(elvardIncoming681(b,e,1000000,{sourceId:'a',element:'earth'}),3000);assert.equal(elvardRegen681(b,e,4),0);assert.match(elvardSubtitle681(b,e),/再生停止/);assert.ok(log.some(t=>t.includes('ブレイク')));
  b.turn=2;assert.ok(elvardBroken681(b,e));b.turn=3;assert.equal(elvardBroken681(b,e),false);assert.equal(elvardRegen681(b,e,4),.12);assert.equal(hit('a','earth'),40);assert.equal(elvardIncoming681(b,e,1000000,{sourceId:'a',element:'earth'}),1200);assert.equal(elvardOffense683(b,e,true),.35);
- e.hp=5900;assert.equal(elvardPhase681(b,e),2);assert.match(elvardChooseAction681(b,e),/judgment$/);assert.equal(elvardCommitAction681(b,e,ELVARD681.skills.find(s=>s.id.endsWith('judgment'))),'special');
- b.turn=4;assert.match(elvardChooseAction681(b,e),/renew$/);assert.equal(elvardCommitAction681(b,e,ELVARD681.skills.find(s=>s.id.endsWith('renew'))),'cast');assert.ok(hit('a','earth')>40);
+ e.hp=5900;assert.equal(elvardPhase681(b,e),2);assert.match(elvardChooseAction681(b,e),/judgment$/);assert.equal(elvardCommitAction681(b,e,ELVARD681.skills.find(s=>s.id.endsWith('judgment'))),'attack');assert.equal(e.elvardEffectKind691,'judgment');
+ b.turn=4;assert.match(elvardChooseAction681(b,e),/renew$/);assert.equal(elvardCommitAction681(b,e,ELVARD681.skills.find(s=>s.id.endsWith('renew'))),'idle3');assert.equal(e.elvardEffectKind691,'renew');assert.ok(hit('a','earth')>40);
  b.turn=6;e.hp=2400;assert.equal(elvardPhase681(b,e),3);assert.match(elvardChooseAction681(b,e),/rebirth$/);assert.equal(elvardRegen681(b,e,3),.04);assert.equal(hit('a','earth'),65);assert.equal(elvardOffense683(b,e,false),1.4);assert.ok(Math.abs(elvardOffense683(b,e,true)-.49)<1e-9);
  e.hp=9000;assert.equal(elvardPhase681(b,e),3,'phase never rolls back after healing');
  const live={...b,cityGuardianTicket681:null};assert.equal(elvardIncoming681(live,e,100,{sourceId:'a',element:'fire'}),100);assert.equal(elvardChooseAction681(live,e),null);assert.equal(elvardRegen681(live,e,4),0);assert.equal(elvardOffense683(live,e,true),0);assert.equal(elvardOffense683(live,e,false),1);
@@ -1056,7 +1056,7 @@ test('Build688: Gradios independent access, real mine gate, discovery sequence, 
  for(let x=1;x<=42;x++)for(const y of [24,25])assert.equal(fresh.tiles[y][x],1);
  for(const id of ['forge','control','inn']){const w=createGranbelRoom688(id),r=flood(w,w.start);for(const o of w.objects)assert.ok(r.has(o.x+','+o.y),o.id);}
  assert.equal(enterMine688(state,run,boot),false);assert.equal(touch('gate:mine_road').guardian681,'gradios');assert.equal(cityGuardianRecord681(run).cleared,false);assert.equal(regionalTrialRecord686(run,'nerevas').cleared,false);
- const retreat=beginRegionalTrial686(state,run,opts);assert.ok(retreat);assert.equal(enterMine688(state,run,boot),false);
+ const retreat=beginRegionalTrial686(state,run,opts);assert.ok(retreat);assert.ok(duelReady450(retreat.opponent.party),'five-skill guardian snapshot must remain valid');assert.equal(retreat.opponent.party[0].duel.skills.length,4);assert.equal(enterMine688(state,run,boot),false);
  const settle=(t,hp,result)=>settleRegionalTrial686(state,run,t.ticket,{cityGuardianTicket681:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:'gradios',hp}],party:state.monsters},result,{boot});
  assert.ok(settle(retreat,100,'撤退').ok);assert.equal(enterMine688(state,run,boot),false);
  const win=beginRegionalTrial686(state,run,opts);assert.ok(win);assert.deepEqual(win.opponent,retreat.opponent);assert.ok(settle(win,0,'勝利').ok);
@@ -1185,4 +1185,32 @@ test('Build690: knight dark counters, wraith light counters, royal formation req
  const y=mk('royal_marshal'),attack=(id,direct=true)=>regionalIncoming686(y.b,y.e,1000,{sourceId:id,element:'neutral',damageClass:'physical',direct});
  assert.equal(attack('a'),500);assert.equal(attack('a'),500);assert.equal(attack('b'),500);assert.equal(attack('c',false),500);assert.equal(attack('c'),1400);assert.ok(regionalBroken686(y.b,y.e));assert.equal(regionalOffense686(y.b,y.e,true),.4);
  for(const id of ['alzeon','valdia_wraith','royal_marshal'])for(const frame of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},frame),regionalFrameUrl686(id,frame));
+});
+
+
+test('Build691: both guardians use exactly the original eight separately named WebP frames',()=>{
+ const expected=['idle1','idle2','idle3','walk1','walk2','attack','damage','down'];
+ assert.deepEqual(ELVARD_FRAMES681,expected);assert.deepEqual(REGIONAL_FRAMES686,expected);
+ const g=REGIONAL_TRIALS686.gradios;assert.equal(g.skills.length,5);assert.equal(g.skills.find(s=>s.id==='gradios686-bind').slow,.25);
+ for(const pose of expected){assert.match(elvardFrameUrl681(pose),new RegExp('elvard-'+pose+'\\.webp'));assert.match(regionalFrameUrl686('gradios',pose),new RegExp('gradios-'+pose+'\\.webp'));assert.equal(monsterSpriteUrl({cityGuardian681:'gradios',speciesId:'slime'},pose),regionalFrameUrl686('gradios',pose));}
+ for(const pose of ['riposte','thunder','overdrive','break','bind','slash','cast','special']){assert.equal(regionalFrameUrl686('gradios',pose),regionalFrameUrl686('gradios','idle1'));assert.equal(elvardFrameUrl681(pose),elvardFrameUrl681('idle1'));}
+ assert.equal(regionalFrameUrl686('nerevas','riposte'),regionalFrameUrl686('nerevas','idle1'));
+ for(const id of ['nerevas','velx','alzeon'])for(const pose of expected){assert.match(regionalFrameUrl686(id,pose),new RegExp(id+'-'+pose+'\\.webp'));assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),regionalFrameUrl686(id,pose));}
+ assert.ok(regionalFrameUrl686('valgrow','riposte').endsWith('valgrow-idle1.svg'));
+});
+
+
+test('Build691: guardian presentation is isolated and skill names select only native poses',async()=>{const {GUARDIAN_ART692,guardianSkillVisual692}=await import('../src/chapterThree/RegionalTrials686.js');assert.deepEqual(Object.keys(GUARDIAN_ART692),['nerevas','gradios','velx','alzeon']);for(const id of Object.keys(GUARDIAN_ART692)){for(const skill of REGIONAL_TRIALS686[id].skills){const v=guardianSkillVisual692(id,'practice450:enemy-city-'+id+':'+skill.id);assert.equal(v.kind,skill.id.split('-').at(-1));assert.equal(v.magic,skill.damageClass==='magic'||skill.type==='buff');}}assert.equal(guardianSkillVisual692('ferrogon','anything'),null);});
+
+
+test('Build691: five guardian reward circles use the new approved WebP art without changing effects',()=>{
+ const expected=[['ch3_elvard_canopy685','filnea685','shield'],['ch3_nerevas_tide687','riveria687','rage'],['ch3_gradios_oath688','granbel688','lastLife'],['ch3_velx_covenant689','mercadia689','revive'],['ch3_alzeon_remembrance690','valdia690','lastLife']];
+ const {boot,source,state}=fixture678(),previous=globalThis.__practiceBoot450;
+ try{
+  delete globalThis.__practiceBoot450;
+  for(const [id] of expected)assert.equal(magicCircleById(id).id,'none');
+  globalThis.__practiceBoot450=boot;
+  assert.equal(magicCircleCatalogForState685(source),MAGIC_CIRCLES);
+  for(const [id,folder,effect] of expected){const entry=magicCircleById(id);assert.equal(entry.id,id);assert.equal(entry.asset,'./assets/chapter-three/'+folder+'/circle.webp');assert.deepEqual(entry.frames,[entry.asset]);assert.equal(entry.effect,effect);assert.ok(!MAGIC_CIRCLES.some(c=>c.id===id));}
+ }finally{if(previous===undefined)delete globalThis.__practiceBoot450;else globalThis.__practiceBoot450=previous;}
 });

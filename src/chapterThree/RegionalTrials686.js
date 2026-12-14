@@ -5,7 +5,16 @@ import {cityGuardianRecord681} from './CityGuardian681.js';
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 export const REGIONAL_FRAMES686=Object.freeze(['idle1','idle2','idle3','walk1','walk2','attack','damage','down']);
 export const REGIONAL_IDLE686=Object.freeze(['idle1','idle2','idle3','idle2']);
-export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':['gradios','ferrogon'].includes(id)?'granbel688':['velx','mercadia_mimic'].includes(id)?'mercadia689':['alzeon','valdia_wraith','royal_marshal'].includes(id)?'valdia690':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+'.svg':null;}
+// All four regional guardians use the original eight right-facing WebP poses.
+// Region bosses and ordinary enemies retain their original assets.
+export const GUARDIAN_ART692=freeze({
+ nerevas:{folder:'riveria687',color:'#6be8ff',skills:{fang:'physical',tide:'magic',ice:'magic',storm:'magic'}},
+ gradios:{folder:'granbel688',color:'#80f7ef',skills:{crush:'physical',riposte:'physical',thunder:'magic',bind:'magic',overdrive:'physical'}},
+ velx:{folder:'mercadia689',color:'#c28bff',skills:{claw:'physical',seize:'magic',chain:'magic',judgment:'magic'}},
+ alzeon:{folder:'valdia690',color:'#ffe4a0',skills:{slash:'physical',dispel:'magic',wave:'physical',final:'physical'}}
+});
+export function guardianSkillVisual692(id,action){const d=Object.hasOwn(GUARDIAN_ART692,id)?GUARDIAN_ART692[id]:null;if(!d)return null;const key=String(action??'').split(':').at(-1).replace(id+'686-',''),kind=Object.hasOwn(d.skills,key)?key:Object.keys(d.skills)[0];return {kind,magic:d.skills[kind]==='magic'};}
+export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':['gradios','ferrogon'].includes(id)?'granbel688':['velx','mercadia_mimic'].includes(id)?'mercadia689':['alzeon','valdia_wraith','royal_marshal'].includes(id)?'valdia690':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+(Object.hasOwn(GUARDIAN_ART692,id)?'.webp?v=3.1.362-build691-pixel512':'.svg'):null;}
 const skill=(id,name,fields)=>({id,name,type:'attack',power:1,mp:8,cooldown:0,damageClass:'physical',target:'敵単体',...fields});
 export const REGIONAL_TRIALS686=freeze({
  nerevas:{
@@ -55,6 +64,7 @@ export const REGIONAL_TRIALS686=freeze({
    skill('gradios686-crush','震鉄の鉄拳',{element:'earth',power:1.65,mp:8,description:'土属性単体物理1.65倍。'}),
    skill('gradios686-riposte','鋼殻反撃',{element:'earth',power:2.35,mp:16,cooldown:1,description:'反撃蓄積2で使用する土属性単体物理2.35倍。'}),
    skill('gradios686-thunder','磁雷震',{element:'lightning',damageClass:'magic',power:1.30,mp:20,cooldown:1,allEnemies:true,status:{id:'paralysis',name:'麻痺',chance:.30,turns:1,power:0},description:'雷属性全体魔法1.30倍・麻痺30%。'}),
+   skill('gradios686-bind','鋼鎖磁縛',{element:'lightning',damageClass:'magic',power:1.05,mp:14,cooldown:2,allEnemies:true,slow:.25,description:'雷属性全体魔法1.05倍、SPD25%低下・3ターン。'}),
    skill('gradios686-overdrive','鋼王の震撃',{element:'earth',power:1.25,hits:2,mp:25,cooldown:2,allEnemies:true,description:'HP40%以下で解禁。土属性全体物理1.25倍×2。'})
   ],
   hints:['炎・雷属性の攻撃で鋼殻を1層ずつ破壊する。','物理連打で反撃を蓄積させないように、魔法とガードを使う。','装甲が崩壊した2ターンに集中攻撃。最終形態は装甲が薄くなるが攻撃が増す。'],
@@ -193,7 +203,7 @@ export function regionalTrialPreview686(s,r,{boot,statsFor,mpFor,id}={}){
  const sum=k=>stats.reduce((n,x)=>n+bounded(x[k],0),0),avg=k=>sum(k)/base.length;
  const level=bounded(base.reduce((n,m)=>n+bounded(m.level,1,99999),0)/base.length,1,99999);
  const aid=id==='royal_marshal'?defenseSupport690(r):{hpRate:1,attackRate:1,defenseRate:1};
- return freeze({displayName:d.name,party:[{speciesId:'slime',cityGuardian681:d.id,name:d.name,role:d.role,race:d.race,rarity:d.rarity,level,customVisualAsset:d.asset,duel:{version:1,stats:{hp:bounded(sum('hp')*d.scale.hp*aid.hpRate),atk:bounded(avg('atk')*d.scale.atk*aid.attackRate),matk:bounded(avg('matk')*d.scale.matk*aid.attackRate),def:bounded(avg('def')*d.scale.def*aid.defenseRate,0),mdef:bounded(avg('mdef')*d.scale.mdef*aid.defenseRate,0),spd:bounded(Math.max(...stats.map(x=>x.spd))*d.scale.spd),crit:0,evasion:0,accuracy:105},maxMp:bounded(Math.max(120,...base.map(mpFor))),plus:0,rank:1,affection:0,skills:structuredClone(d.skills),circleId:'none',circleLevel:0,goldRate:1,affixes:{},signature:null,abyss:{},element:d.element}}]});
+ return freeze({displayName:d.name,party:[{speciesId:'slime',cityGuardian681:d.id,name:d.name,role:d.role,race:d.race,rarity:d.rarity,level,customVisualAsset:d.asset,duel:{version:1,stats:{hp:bounded(sum('hp')*d.scale.hp*aid.hpRate),atk:bounded(avg('atk')*d.scale.atk*aid.attackRate),matk:bounded(avg('matk')*d.scale.matk*aid.attackRate),def:bounded(avg('def')*d.scale.def*aid.defenseRate,0),mdef:bounded(avg('mdef')*d.scale.mdef*aid.defenseRate,0),spd:bounded(Math.max(...stats.map(x=>x.spd))*d.scale.spd),crit:0,evasion:0,accuracy:105},maxMp:bounded(Math.max(120,...base.map(mpFor))),plus:0,rank:1,affection:0,skills:structuredClone(d.skills.slice(0,4)),circleId:'none',circleLevel:0,goldRate:1,affixes:{},signature:null,abyss:{},element:d.element}}]});
 }
 export function beginRegionalTrial686(s,r,options={}){
  const opponent=regionalTrialPreview686(s,r,options);if(!opponent)return null;
@@ -340,7 +350,7 @@ export function regionalChooseAction686(b,e){
  const can=suffix=>e.duel450?.skills?.find(s=>s.id===e.cityGuardian681+'686-'+suffix&&(e.duelReadyTurns450[s.id]??0)<=t&&Number(s.mp??0)<=e.currentMp);
  let s;if(sea){if(phase===2||tide686(b)===0&&!regionalBroken686(b,e))s=can('storm');s??=tide686(b)===1?can('tide'):can('ice');s??=can('fang');}
  else if(e.cityGuardian681==='thalass'){if(phase===2)s=can('fury');s??=t%2===0?can('jet'):can('anchor');s??=can('claw');}
- else if(e.cityGuardian681==='gradios'){const m=steelMemory688(b,e);if(m.counter>=2&&!regionalBroken686(b,e)){s=can('riposte');if(s)m.counter=0;}if(!s&&phase===2)s=can('overdrive');s??=t%3===0?can('thunder'):null;s??=can('crush');}
+ else if(e.cityGuardian681==='gradios'){const m=steelMemory688(b,e);if(m.counter>=2&&!regionalBroken686(b,e)){s=can('riposte');if(s)m.counter=0;}if(!s&&phase===2)s=can('overdrive');s??=t%3===0?can('thunder'):t%3===2&&!regionalBroken686(b,e)?can('bind'):null;s??=can('crush');}
  else if(e.cityGuardian681==='ferrogon'){const m=heatMemory688(b,e);if(!regionalBroken686(b,e)&&(m.heat>=4||phase===2))s=can('eruption');s??=t%2===0?can('spark'):can('ram');s??=can('claw');}
  else if(e.cityGuardian681==='alzeon'||e.cityGuardian681==='royal_marshal'){if(t%3===0&&!regionalBroken686(b,e))s=can('dispel');if(!s&&phase===2)s=can('final');s??=t%2===0?can(e.cityGuardian681==='alzeon'?'wave':'volley'):null;s??=can('slash');}
  else if(e.cityGuardian681==='valdia_wraith'){if(phase===2)s=can('ruin');s??=t%2===0?can('curse'):can('light');s??=can('claw');}

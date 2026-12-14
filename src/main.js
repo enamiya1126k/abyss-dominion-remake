@@ -47,7 +47,7 @@ import {AQUEDUCT_ENEMIES646,aqueductEncounter646} from './chapterThree/AqueductE
 import {aqueductCombatProfile646,aqueductProgress646,beginAqueductCombat646,cancelAqueductCombat646,settleAqueductCombat646,activateAqueductCombatRecord646} from './chapterThree/AqueductCombat646.js';
 import {AQUEDUCT_BOSS_NAME647,AQUEDUCT_BOSS_PARTS647,aqueductBossState647,aqueductBossCleared647,aqueductBossProfile647,beginAqueductBoss647,cancelAqueductBoss647,settleAqueductBoss647,aqueductBossSubtitle647} from './chapterThree/AqueductBoss647.js';
 import {ELVARD681,beginCityGuardian681,cancelCityGuardian681,settleCityGuardian681} from './chapterThree/CityGuardian681.js';
-import {REGIONAL_TRIALS686,REGIONAL_FRAMES686,regionalFrameUrl686,beginRegionalTrial686,cancelRegionalTrial686,settleRegionalTrial686,claimRegionalReward687,isRegionalTrial686,regionalOffense686,regionalChooseAction686,regionalSubtitle686} from './chapterThree/RegionalTrials686.js';
+import {REGIONAL_TRIALS686,REGIONAL_FRAMES686,GUARDIAN_ART692,guardianSkillVisual692,regionalBroken686,regionalFrameUrl686,beginRegionalTrial686,cancelRegionalTrial686,settleRegionalTrial686,claimRegionalReward687,isRegionalTrial686,regionalOffense686,regionalChooseAction686,regionalSubtitle686} from './chapterThree/RegionalTrials686.js';
 import {isElvardTrial681,elvardBroken681,elvardChooseAction681,elvardCommitAction681,elvardRegen681,elvardSubtitle681,elvardOffense683,elvardFrameUrl681,ELVARD_FRAMES681} from './chapterThree/ElvardCombat681.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
 import {unitPreparationHelp419} from './ui/BattlePreparation415.js';
@@ -6180,26 +6180,30 @@ function elvardEffect683(actor,kind){
  const node=document.createElement("span");node.className="elvard-effect683 "+kind;node.setAttribute("aria-hidden","true");el.append(node);
  setTimeout(()=>node.remove(),Math.max(300,scaledBattleDelay(1100)));
 }
+function guardianEffect692(actor,kind){if(!isRegionalTrial686(battle,actor)||!Object.hasOwn(GUARDIAN_ART692,actor.cityGuardian681))return;const el=battleTarget(actor.id);if(!el)return;const node=document.createElement('span'),id=actor.cityGuardian681;node.className=id==='gradios'?'gradios-fx691 '+kind:'guardian-fx692 '+kind;node.dataset.guardian692=id;node.setAttribute('aria-hidden','true');el.append(node);setTimeout(()=>node.remove(),Math.max(450,scaledBattleDelay(900)));}
 async function animateAttack(from,skill=false){
  const actor=battle?.party?.find(m=>m.id===from)??battle?.enemies?.find(e=>e.id===from),detail=typeof skill==='object'?skill:null;
  setBattleAction441(battle,{element:detail?.element??actor?.attribute??actor?.element??SPECIES[actor?.speciesId]?.element??'neutral',magic:detail?detail.damageClass==='magic':Boolean(skill),ultimate:Boolean(detail&&(isEndgameUltimate(detail)||detail.equipmentGranted)),circle:actor?.magicCircleId&&actor.magicCircleId!=="none"?magicCircleById(actor.magicCircleId)?.asset:null,speed:battleSpeed()});
  const el=battleTarget(from);if(!el)return;
  audio.sfx("attack");
  if(isElvardTrial681(battle,actor)){
-  const owner=battle,pose=skill?(actor.elvardPose681??"attack"):"attack";
-  elvardPose683(actor,pose==="cast"||pose==="special"?"cast":"walk1");
-  await wait(Math.max(180,battleSpeed()*80));if(battle!==owner||owner.resultSettled)return;
-  elvardPose683(actor,pose);elvardEffect683(actor,pose==="special"?"judgment":pose==="slash"?"roots":"strike");
-  const current=battleTarget(actor.id);current?.classList.add("fx-skill-lunge");
+  const owner=battle,kind=skill?(actor.elvardEffectKind691??"strike"):"strike",magic=kind==="judgment"||kind==="renew";
+  elvardPose683(actor,magic?"idle3":"walk1");
+  await wait(Math.max(120,battleSpeed()*60));if(battle!==owner||owner.resultSettled)return;
+  if(!magic){elvardPose683(actor,"walk2");await wait(Math.max(100,battleSpeed()*40));if(battle!==owner||owner.resultSettled)return;}
+  elvardPose683(actor,"attack");elvardEffect683(actor,kind);
+  const current=battleTarget(actor.id);if(!magic)current?.classList.add("fx-skill-lunge");
   await wait(Math.max(320,battleSpeed()*110));if(battle!==owner||owner.resultSettled)return;
-  current?.classList.remove("fx-skill-lunge");elvardPose683(actor,"walk2");await wait(Math.max(130,battleSpeed()*65));
-  if(battle===owner&&!owner.resultSettled)elvardPose683(actor,elvardBroken681(battle,actor)?"break":"idle");return;
+  current?.classList.remove("fx-skill-lunge");elvardPose683(actor,magic?"idle3":"walk2");await wait(Math.max(130,battleSpeed()*65));
+  if(battle===owner&&!owner.resultSettled)elvardPose683(actor,"idle");return;
  }
  if(isRegionalTrial686(battle,actor)){
-  const owner=battle;actor.visualFrame='walk1';setMonsterVisualFrame(el,'walk1');await wait(Math.max(180,battleSpeed()*80));if(battle!==owner||owner.resultSettled)return;
-  actor.visualFrame='attack';const node=battleTarget(from);setMonsterVisualFrame(node,'attack');node?.classList.add('fx-skill-lunge');
+  const owner=battle,visual=guardianSkillVisual692(actor.cityGuardian681,actor.guardianSkill692),kind=visual?.kind??'attack',magic=visual?.magic===true;
+  actor.visualFrame=magic?'idle3':'walk1';setMonsterVisualFrame(el,actor.visualFrame);await wait(Math.max(180,battleSpeed()*80));if(battle!==owner||owner.resultSettled)return;
+  if(visual&&!magic){actor.visualFrame='walk2';setMonsterVisualFrame(battleTarget(from),'walk2');await wait(Math.max(100,battleSpeed()*40));if(battle!==owner||owner.resultSettled)return;}
+  actor.visualFrame='attack';const node=battleTarget(from);setMonsterVisualFrame(node,'attack');if(visual)guardianEffect692(actor,kind);if(!magic)node?.classList.add('fx-skill-lunge');
   await wait(Math.max(320,battleSpeed()*110));if(battle!==owner||owner.resultSettled)return;
-  node?.classList.remove('fx-skill-lunge');actor.visualFrame='walk2';setMonsterVisualFrame(battleTarget(from),'walk2');await wait(Math.max(130,battleSpeed()*65));
+  node?.classList.remove('fx-skill-lunge');actor.visualFrame=magic?'idle3':'walk2';setMonsterVisualFrame(battleTarget(from),actor.visualFrame);await wait(Math.max(130,battleSpeed()*65));
   if(battle===owner&&!owner.resultSettled){delete actor.visualFrame;setMonsterVisualFrame(battleTarget(from),'idle');}return;
  }
  setMonsterVisualFrame(el,"attack");
@@ -6216,23 +6220,23 @@ async function animateHit(target,critical=false){
  const guardian=battle?.enemies?.find(e=>e.id===target);
  if(isElvardTrial681(battle,guardian)){
   const broken=elvardBroken681(battle,guardian),phase=guardian.elvardCombat681?.phase??1;
-  elvardPose683(guardian,broken?"break":"damage");
+  elvardPose683(guardian,"damage");
   if(broken&&!guardian.elvardBreakShown683){guardian.elvardBreakShown683=true;elvardEffect683(guardian,"shatter");}
   if(!broken)guardian.elvardBreakShown683=false;
   if(phase>(guardian.elvardPhaseShown683??1)){guardian.elvardPhaseShown683=phase;elvardEffect683(guardian,"phase");}
- }else{if(isRegionalTrial686(battle,guardian))guardian.visualFrame="damage";setMonsterVisualFrame(el,"damage");}
+ }else{const regional=isRegionalTrial686(battle,guardian),polished=regional&&Object.hasOwn(GUARDIAN_ART692,guardian.cityGuardian681),broken=polished&&regionalBroken686(battle,guardian);if(regional)guardian.visualFrame='damage';setMonsterVisualFrame(el,'damage');if(polished){guardian.regionalBroken692=broken;el.dataset.guardianBroken692=String(broken);if(guardian.cityGuardian681==='gradios'){guardian.gradiosBroken691=broken;el.dataset.gradiosBroken691=String(broken);}if(broken&&!guardian.guardianBreakShown692){guardian.guardianBreakShown692=true;guardianEffect692(guardian,'break');}if(!broken)guardian.guardianBreakShown692=false;}}
  el.classList.remove("fx-hit","fx-critical-hit");void el.offsetWidth;
  el.classList.add(critical?"fx-critical-hit":"fx-hit");
  triggerBattleImpact(el,critical);
  await Promise.all([wait(critical?320:280),animateBattleHpGauge(target,el)]);
  el.classList.remove("fx-hit","fx-critical-hit");
- if((battleHpState(target)?.current??1)>0){if(isElvardTrial681(battle,guardian))elvardPose683(guardian,elvardBroken681(battle,guardian)?"break":"idle");else{if(isRegionalTrial686(battle,guardian))delete guardian.visualFrame;setMonsterVisualFrame(battleTarget(target),"idle");}}
+ if((battleHpState(target)?.current??1)>0){if(isElvardTrial681(battle,guardian))elvardPose683(guardian,"idle");else{if(isRegionalTrial686(battle,guardian))delete guardian.visualFrame;setMonsterVisualFrame(battleTarget(target),"idle");}}
 }
 async function animateDefeat(target,captured=false){
  const el=battleTarget(target);if(!el)return;
  const guardian=battle?.enemies?.find(e=>e.id===target);
  if(isElvardTrial681(battle,guardian)){elvardPose683(guardian,"down");elvardEffect683(guardian,"shatter");}
- else{if(isRegionalTrial686(battle,guardian))guardian.visualFrame="down";setMonsterVisualFrame(el,"down");}
+ else{if(isRegionalTrial686(battle,guardian)){guardian.visualFrame="down";if(Object.hasOwn(GUARDIAN_ART692,guardian.cityGuardian681))guardianEffect692(guardian,'break');}setMonsterVisualFrame(el,"down");}
  el.classList.add(captured?"fx-captured":"fx-defeat");
  await wait(500);
 }
@@ -6855,8 +6859,8 @@ function renderBattle(){
  refreshBattleHpTrails();
  const subtitle642=frontierBossSubtitle642(globalThis.__practiceBoot450,battle);if(subtitle642)battle.specialSubtitle=subtitle642;
  const subtitle647=aqueductBossSubtitle647(globalThis.__practiceBoot450,battle);if(subtitle647)battle.specialSubtitle=subtitle647;
- const regional686=regionalSubtitle686(battle,battle.enemies?.[0]);if(regional686)battle.specialSubtitle=regional686;
- const subtitle681=elvardSubtitle681(battle,battle.enemies?.[0]);if(subtitle681){battle.specialSubtitle=subtitle681;const e=battle.enemies[0];if(!e.elvardBroken681&&e.visualFrame==="break")delete e.visualFrame;if(!e.elvardBroken681)e.elvardBreakShown683=false;}
+ const regional686=regionalSubtitle686(battle,battle.enemies?.[0]);if(regional686){battle.specialSubtitle=regional686;const e=battle.enemies[0];if(Object.hasOwn(GUARDIAN_ART692,e.cityGuardian681)){e.regionalBroken692=regionalBroken686(battle,e);if(e.cityGuardian681==='gradios')e.gradiosBroken691=e.regionalBroken692;if(!e.regionalBroken692)e.guardianBreakShown692=false;}}
+ const subtitle681=elvardSubtitle681(battle,battle.enemies?.[0]);if(subtitle681){battle.specialSubtitle=subtitle681;const e=battle.enemies[0];if(!e.elvardBroken681)e.elvardBreakShown683=false;}
  app.classList.add("battle-active");mountBattleScreen(app,BattleScreen(battle,save.state.inventory,save.state.settings,save.state.player.currentFloor));
  mountBattleBossLayout(document.querySelector('.battle-screen'));
  if(battle.heroFortitudeCue361?.length){showToast(battle.heroFortitudeCue361.splice(0).join(' ／ '));}
@@ -7643,7 +7647,7 @@ async function enemyTurn({skipUltimate=false}={}){
  else if(action===ENEMY_ACTIONS.heal){const h=recoverFloorBossHp(e,enemyHealAmount(e));await flushBattleRecoveries();await floatText(`+${h}`,e.id,"heal")}
  else if(action===ENEMY_ACTIONS.enrage){e.atk=Math.floor(e.atk*1.18);e.def=Math.floor(e.def*1.08);await battleBanner(e.endgameBossId?"権能解放":"狂暴化",e.intent,e.faction==="tenGod"?"boss":"skill",620);await floatText("狂暴化",e.id,"enrage");await animateHit(e.id,true)}
  else if(action===ENEMY_ACTIONS.divineBarrier){await battleBanner("神域障壁","受けるダメージを大幅軽減","boss",650);await floatText("障壁",e.id,"guard")}
- else if(specialActionInfo(action)){const ordinary358=specialActionInfo(action);beginUltimateAction(battle,e,ordinary358);commitCampaignHeroSkill(e,action,battle.turn);if(e.duel450)commitDuelAction450(e,action,battle.turn);const pose681=elvardCommitAction681(battle,e,ordinary358);if(pose681){elvardPose683(e,ordinary358.utility?"cast":pose681);if(ordinary358.utility)elvardEffect683(e,"renew");}await resolveEnemySpecialAction(e,action);if(pose681)elvardPose683(e,elvardBroken681(battle,e)?"break":"idle");afterUltimateOrdinary(battle,e,{...ordinary358,id:ordinary358.id??action,name:ordinary358.name??ordinary358.label,_cost358:mpCost});await flushUltimateEvents358()}
+ else if(specialActionInfo(action)){const ordinary358=specialActionInfo(action);beginUltimateAction(battle,e,ordinary358);commitCampaignHeroSkill(e,action,battle.turn);if(e.duel450)commitDuelAction450(e,action,battle.turn);const guardianVisual692=isRegionalTrial686(battle,e)?guardianSkillVisual692(e.cityGuardian681,action):null;if(guardianVisual692){e.guardianSkill692=action;if(ordinary358.utility){e.visualFrame='idle3';setMonsterVisualFrame(battleTarget(e.id),'idle3');guardianEffect692(e,guardianVisual692.kind);}}const pose681=elvardCommitAction681(battle,e,ordinary358);if(pose681&&ordinary358.utility){elvardPose683(e,"idle3");elvardEffect683(e,e.elvardEffectKind691??"renew");}await resolveEnemySpecialAction(e,action);if(guardianVisual692){delete e.guardianSkill692;if(ordinary358.utility){delete e.visualFrame;setMonsterVisualFrame(battleTarget(e.id),'idle');}}if(pose681){elvardPose683(e,"idle");delete e.elvardEffectKind691;}afterUltimateOrdinary(battle,e,{...ordinary358,id:ordinary358.id??action,name:ordinary358.name??ordinary358.label,_cost358:mpCost});await flushUltimateEvents358()}
  else{
   const target=chooseEnemyTarget(e,e.teamBattleTargetMode??e.campaignHeroTargetMode??(e.endgameBossId?"threat":"normal"));if(!target){battle.busy=false;if(!battle.party.some(u=>u.currentHp>0))return lose();return finishCurrentAction()};await animateAttack(e.id,action===ENEMY_ACTIONS.power);
   await dealEnemyHit(e,target,enemyAttackMultiplier(e,action)*Math.max(.5,Number(e._circleActionMultiplier)||1),action===ENEMY_ACTIONS.power?"強撃 ":"",e.enraged?.13:.08,null,e.build631?.version===631?{damageClass:ordinaryEnemyBasicClass631(e)}:{});
@@ -7678,7 +7682,7 @@ async function endRound(){
  for(const enemy of(battle.enemies??[]).filter(entry=>entry.hp>0&&entry.floorBossDomain?.effect==="frostAttrition")){const domain=enemy.floorBossDomain,cap=Math.max(1,Math.floor(Number(domain.cap)||5)),stacks=Math.max(0,Number(enemy._floorBossFrostStacks)||0);if(stacks<cap){enemy._floorBossFrostStacks=stacks+1;enemy.def=Math.max(0,Math.floor(enemy.def*(1+Math.max(0,Number(domain.defStep)||0))));enemy.mdef=Math.max(0,Math.floor((enemy.mdef??enemy.def)*(1+Math.max(0,Number(domain.defStep)||0))));enemy.spd=Math.max(1,Math.floor(enemy.spd*(1-Math.min(.5,Math.max(0,Number(domain.spdStep)||0)))));addBattleLog(battle,`${domain.name}：葬鐘 ${enemy._floorBossFrostStacks}/${cap}`)}}
  for(const enemy of (battle.enemies??[]).filter(e=>e.hp>0&&isElvardTrial681(battle,e))){
   const poisoned=battle.party.filter(m=>m.currentHp>0&&allyAilment(m,"poison")).length,rate=elvardRegen681(battle,enemy,poisoned);
-  if(rate>0){const healed=recoverFloorBossHp(enemy,Math.max(1,Math.floor(enemy.maxHp*rate)));if(healed){setMonsterVisualFrame(battleTarget(enemy.id),'cast');addBattleLog(battle,enemy.name+'：樹冠の守りで'+healed.toLocaleString()+'回復');await floatText('再生 +'+healed,enemy.id,'heal');setMonsterVisualFrame(battleTarget(enemy.id),'idle');}}
+  if(rate>0){const healed=recoverFloorBossHp(enemy,Math.max(1,Math.floor(enemy.maxHp*rate)));if(healed){elvardPose683(enemy,'idle3');addBattleLog(battle,enemy.name+'：樹冠の守りで'+healed.toLocaleString()+'回復');await floatText('再生 +'+healed,enemy.id,'heal');elvardPose683(enemy,'idle');}}
  }
  for(const enemy of(battle.enemies??[]).filter(entry=>entry.hp>0&&Number(entry.floorBossPassive?.healPerPoisonedRate)>0)){const count=battle.party.filter(monster=>monster.currentHp>0&&allyAilment(monster,"poison")).length;if(count){const healed=recoverFloorBossHp(enemy,Math.max(1,Math.floor(enemy.maxHp*enemy.floorBossPassive.healPerPoisonedRate*count)));addBattleLog(battle,`${enemy.name}：${enemy.floorBossPassive.name}で${healed.toLocaleString()}回復`);await floatText(`菌糧 +${healed}`,enemy.id,"heal")}}
  for(const enemy of(battle.enemies??[]).filter(e=>e.hp>0)){const regen=Math.max(Number(enemy.eliteRegen)||0,...(battle.enemyEffects?.[enemy.id]??[]).filter(e=>(enemy.build631?.version===631||e.commanderEffect397||e.sourceKey==='trait:reverse-letter'||enemy.speciesId===MOTHER_ID422)&&e.kind==="regen"&&e.turns>0).map(e=>Number(e.value)||0));if(regen<=0)continue;const healed=recoverFloorBossHp(enemy,Math.max(1,Math.floor(enemy.maxHp*regen)));addBattleLog(battle,`${enemy.name}は${healed}回復した`);await floatText(`+${healed}`,enemy.id,"heal")}
@@ -8089,7 +8093,7 @@ function startCityGuardianPractice681(guardianId='elvard'){
    e.duel450.skills=structuredClone(def.skills);e.statusProfile=elvard?{resistant:['poison','sleep','paralysis','freeze','charm','confusion','fear'],weak:['burn']}:{resistant:[...def.resistant],weak:[...def.weak]};
    registerDuelSkills450(e);return e;
   });
-  // Preload native and special poses; images are small and share the browser cache.
+  // Preload exactly the native eight poses; skill effects are separate.
   for(const frame of elvard?ELVARD_FRAMES681:REGIONAL_FRAMES686){const img=new Image();img.src=elvard?elvardFrameUrl681(frame):regionalFrameUrl686(guardianId,frame);}
   game.saveChapterTwo();stopGame();
   startBattle(enemies,{specialBattle:true,specialBattleType:'practice450',specialTitle:elvard?ELVARD681.name+'・森護神の試練':def.name+'・'+def.title,specialSubtitle:elvard?'第1形態 ／ 樹皮炭化 0/3・再生 ／ 根印 0体':guardianId==='nerevas'?'第1形態 ／ 満潮・水膜放電 0/3':guardianId==='thalass'?'第1形態 ／ 物理耐性・魔法有利 ／ 亀裂 0/2':guardianId==='gradios'?'第1形態 ／ 鋼殻 3層 ／ 反撃 0/2':guardianId==='ferrogon'?'第1形態 ／ 熱量 2/5':guardianId==='velx'?'第1形態 ／ 双印連携 0/2':guardianId==='mercadia_mimic'?'第1形態 ／ 偽印放電 0/2':guardianId==='alzeon'?'第1形態 ／ 聖鎧暗撃 0/2':guardianId==='valdia_wraith'?'第1形態 ／ 残響光撃 0/2':guardianId==='royal_marshal'?'第1形態 ／ 包囲陣連携 0/3 ／ 守護者援軍 '+(ticket.defenseSupport690?.count??0)+'/5':'第1形態 ／ 棘殻連携 0/3',cityGuardianTicket681:ticket,auto:false});
@@ -8099,7 +8103,7 @@ function startCityGuardianPractice681(guardianId='elvard'){
  }catch(error){
   if(battle?.cityGuardianTicket681===ticket){battle.resultSettled=true;clearPartySynergy();clearBattleCheckpoint({saveNow:false});battle=null;}
   (elvard?cancelCityGuardian681:cancelRegionalTrial686)(save.state,run,ticket,{boot});
-  screen='chapterTwoField';render();showToast(error?.message??'戦闘を開始できませんでした');return false;
+  console.error('GM city guardian battle start failed',guardianId,error);screen='chapterTwoField';render();showToast(error?.message??'戦闘を開始できませんでした');return false;
  }
 }
 function finishCityGuardianPractice681(current,result){

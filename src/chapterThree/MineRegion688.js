@@ -11,7 +11,7 @@ const asset=id=>'assets/chapter-three/granbel688/'+id+'.svg';
 const affix=(id,value)=>({id,value,quality:'legendary',locked:false});
 export const GRANBEL_REWARDS688=freeze({
  hammer:{name:'鋼殻機兵の震鉄槌',slot:'weapon',weaponType:'hammer',stats:{atk:155,hp:55,def:28},affixes:[affix('atkPct',15),affix('earthDamage',20),affix('counterDamage',30),affix('bossDamage',18)],visualAsset:asset('hammer')},
- oath:{name:'鋼殻機兵・不壊の鋼誓陣',circleId:GRANBEL_CIRCLE688,visualAsset:asset('circle')},
+ oath:{name:'鋼殻機兵・不壊の鋼誓陣',circleId:GRANBEL_CIRCLE688,visualAsset:'assets/chapter-three/granbel688/circle.webp'},
  plate:{name:'鋼殻機兵の黒鋼重鎧',slot:'armor',stats:{hp:165,def:95,mdef:42},affixes:[affix('hpPct',18),affix('defPct',15),affix('guardPower',18),affix('damageReduction',10)],visualAsset:asset('armor')}
 });
 const quests=freeze({
