@@ -1,0 +1,776 @@
+{
+  "method": "shared 144-color sprite palettes, 256px grid -> 512px nearest-neighbor; circles 256px 128-color palette; preserve approved artwork/poses",
+  "sourceCommit": "861945f3bc52cb57bb47652e67b6ea83c1d3be96",
+  "spriteCount": 40,
+  "circleCount": 5,
+  "rotationPositions": 120,
+  "bytesBefore": 1027200,
+  "bytesAfter": 1495442,
+  "files": [
+    {
+      "path": "assets/chapter-three/guardians681/elvard-idle1.webp",
+      "before": 24842,
+      "after": 36100,
+      "sourceSha256": "3b6b5359716a4f66b128c4bbd8f6842865859ea3e6d898571ff4dfa7699ec36b",
+      "sha256": "74a02871ee219d654ceb05d70ba25024257ea4f005a33ba140da5f2818f0b6e5",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        94,
+        92,
+        416,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/guardians681/elvard-idle2.webp",
+      "before": 25076,
+      "after": 35098,
+      "sourceSha256": "435cfa96ede20c2e8a9957fab8c09667be3da60df8de4fcfa580b8977482c5d1",
+      "sha256": "a979147ea1d877f4e0b1582c8550e3f0502b563ee2891b2914f74856ca841b65",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        78,
+        104,
+        432,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/guardians681/elvard-idle3.webp",
+      "before": 27576,
+      "after": 37418,
+      "sourceSha256": "201470ca8732ade7cfe00b37aa2f70d3b1cd9e6041751d30da059bf706c49063",
+      "sha256": "fa208f837c0290f3f16c7b63353260ef67800694149dd73df667c8e81fea1d6c",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        56,
+        92,
+        456,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/guardians681/elvard-walk1.webp",
+      "before": 25422,
+      "after": 34394,
+      "sourceSha256": "f6765be3fa1388223b88b09b3c92ad7d0a9f8ae4037065840433f8b54d182329",
+      "sha256": "9a139ca79fda996a31e46a73b1605b0cf7300bd0657aa37fb461f256912e54b8",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        76,
+        92,
+        434,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/guardians681/elvard-walk2.webp",
+      "before": 24546,
+      "after": 33038,
+      "sourceSha256": "d1d272004bfabb5dcddd723a3a0389113d2aafe9c11445959534d94e4a59ec97",
+      "sha256": "d47abadeebfcc184ffed8018c2c8584b1d5ef9bfec984f4c78c8c17fd70d02f0",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        74,
+        94,
+        438,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/guardians681/elvard-attack.webp",
+      "before": 30878,
+      "after": 37520,
+      "sourceSha256": "75ca4027098a56726fe15c4f052068fc2c09db0d8ef8a37bc802250d0b793339",
+      "sha256": "fcb71857c72f236b212926fd6f3c686ac2e376b8a3efffa337e1a8e88ed51ee0",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        16,
+        112,
+        496,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/guardians681/elvard-damage.webp",
+      "before": 27976,
+      "after": 36356,
+      "sourceSha256": "7ad5970cca25c83a8c291e0d27d8b037379575f1cf5070f2025d83f6667b6bf3",
+      "sha256": "1a386afdf4e39be67321ec8204283c68b93694f9c10cbb26ff89ee7dd092f9b4",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        48,
+        92,
+        464,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/guardians681/elvard-down.webp",
+      "before": 16886,
+      "after": 22846,
+      "sourceSha256": "11a671f83c79ca76ef44aa5c6afe8e8cd0cc38850ae8c010f1ed9fd36ce09e11",
+      "sha256": "4adb65752fc0d13c22c2dedb28d5296cdac40a4dc365c4dc9f08b0f62f062054",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        30,
+        268,
+        480,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/filnea685/circle.webp",
+      "before": 27104,
+      "after": 32482,
+      "sourceSha256": "fab5a1ed2e82bbc0d06207de57f20513c29524e36a938ab22c3318db60569ee4",
+      "sha256": "0bb41f29660f8c005171aaab34706287815d88fdfcd68c1dab491131615f00f4",
+      "size": [
+        256,
+        256
+      ],
+      "alphaBounds": [
+        14,
+        13,
+        242,
+        242
+      ]
+    },
+    {
+      "path": "assets/chapter-three/guardians686/nerevas-idle1.webp",
+      "before": 32344,
+      "after": 38604,
+      "sourceSha256": "ccad3b589a9eaf0a7c3e59b3e23082118fb496cb4e017989fdf2b4bb8f568e99",
+      "sha256": "176445d9421b7b51282c6e203738124b12962efd772c6a10b09d59e9bcdc5636",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        22,
+        116,
+        488,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/guardians686/nerevas-idle2.webp",
+      "before": 31900,
+      "after": 39312,
+      "sourceSha256": "e553d28816369582e2e3353144d19408c6ab2228b3c2cab01fce935485acace3",
+      "sha256": "fc02370d32563ccb3882740f5ec6a4ce605cd5b71dccb8c962801e97b7313d1d",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        22,
+        120,
+        488,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/guardians686/nerevas-idle3.webp",
+      "before": 35866,
+      "after": 42144,
+      "sourceSha256": "125a6dfb2c8976b036bb467ac6a1473cc0683cfa6d23dde05f92a95f04bd0f16",
+      "sha256": "941762454faefbd6585105dd498c9a823153789c89268c783aa490ba4620488c",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        22,
+        80,
+        490,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/guardians686/nerevas-walk1.webp",
+      "before": 30306,
+      "after": 35512,
+      "sourceSha256": "03a2f759e37c0f1049db0ed8bf8fd6751e6017349f5932969716e8a045ea5084",
+      "sha256": "67b2f4fa7808b70211fabbbf55922a0ad4b64642214ef620af0f4b8b0bcf097c",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        36,
+        134,
+        474,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/guardians686/nerevas-walk2.webp",
+      "before": 29158,
+      "after": 34762,
+      "sourceSha256": "9d5dc4660869d37a5503549adc086f8ec49e189bbd0d62234ecc770a1799fa7b",
+      "sha256": "210796d970af8cc618cb76c11778a45484cccaf2dcba6518eace6d53d1d41bc7",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        32,
+        138,
+        480,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/guardians686/nerevas-attack.webp",
+      "before": 31038,
+      "after": 36904,
+      "sourceSha256": "53a461505940a0ab5610a12e1973c36a15b119abe9ce313700d6be7e768a8f4e",
+      "sha256": "fb180c94985ffe1cc3e5948ae3f3523a57eda68b131fa215bdcd689b627e8e39",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        16,
+        154,
+        496,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/guardians686/nerevas-damage.webp",
+      "before": 30814,
+      "after": 35706,
+      "sourceSha256": "09b9aa24bc2ee0944f8457467527e25e3c5b4d2eb37d0a61112615a233702ee0",
+      "sha256": "26e8c41018eb6c9f2b9c6f5d7efa9effb410eb4aec76f9109f061b259d787e2b",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        30,
+        140,
+        480,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/guardians686/nerevas-down.webp",
+      "before": 19376,
+      "after": 25538,
+      "sourceSha256": "f427a20b60b809e26c76b072ab6c91838f8067154f16ec7deb35b67c397c70d3",
+      "sha256": "9002c5ace48bc0123dceb83926d28dca6c8ab32d1e42ceee7d0a4bbf80e14134",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        16,
+        244,
+        496,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/riveria687/circle.webp",
+      "before": 30050,
+      "after": 34178,
+      "sourceSha256": "518518971c3a9f45fae3a0fa2153d9db28cc4f15517ef19cf740890d492fdc1a",
+      "sha256": "45da654625b87fef7b29b1eaa9b3e63bac2363083c974a94eb47a15cc0ebe985",
+      "size": [
+        256,
+        256
+      ],
+      "alphaBounds": [
+        13,
+        13,
+        243,
+        241
+      ]
+    },
+    {
+      "path": "assets/chapter-three/granbel688/gradios-idle1.webp",
+      "before": 20368,
+      "after": 33472,
+      "sourceSha256": "2a437dd3dd832e1fbebd0a541e710a06fef7d46fd7fb1f3444fc6ce3b3a934e3",
+      "sha256": "c44de9d15c2578bc8b470b9879293836c8c4f5e8fad0c8cff9cb766d84fd0099",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        82,
+        86,
+        430,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/granbel688/gradios-idle2.webp",
+      "before": 20272,
+      "after": 33222,
+      "sourceSha256": "10575eabcf0eee5832f8745fca1f05814dd17d7fd59f1dfb02fe201bc4b5c1c4",
+      "sha256": "b874866f186cae707f6239677d2b0ee9ec743ce5d3c7f7c431dfa4db37d44a67",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        86,
+        94,
+        426,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/granbel688/gradios-idle3.webp",
+      "before": 19770,
+      "after": 32788,
+      "sourceSha256": "e464b1695ef35a56277fbc9511c913bbf53b728ebe44bca7899fb63a81832668",
+      "sha256": "a4a1951da0b5deb5d6db0f20f860a8cc8ec54bc17ed63026fe278b1934204c86",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        50,
+        138,
+        460,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/granbel688/gradios-walk1.webp",
+      "before": 18700,
+      "after": 30628,
+      "sourceSha256": "a809a5be3cb0c0d09f1ea8422ce576a315b822e18e788a119c7d86f102bf3131",
+      "sha256": "e22c322fbaeba38bbef4b473b4535296f23cb81875b078ac7b90d9ca63876cd1",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        92,
+        92,
+        420,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/granbel688/gradios-walk2.webp",
+      "before": 19028,
+      "after": 31212,
+      "sourceSha256": "1131ba6749df6cdeb63a9568c9743a4796b5967308c0600bc05389eb2942a4da",
+      "sha256": "693debf97ed6e70fbb5900270535118ae5a47f51d1fb0602473cd1f7c680a0b4",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        84,
+        80,
+        428,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/granbel688/gradios-attack.webp",
+      "before": 20766,
+      "after": 30106,
+      "sourceSha256": "19840a1bc581f092f75ea60b2c97cced9e4a2abd3c8db44801145d990653352d",
+      "sha256": "c30d602acaf90c8a2be6387d8ac57cf4492d7459165a8f9c7505cd38090ff973",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        16,
+        170,
+        494,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/granbel688/gradios-damage.webp",
+      "before": 20766,
+      "after": 30884,
+      "sourceSha256": "3df751a8019aeefdc5efd549b1785ad8718c8aa46353017b7c6e4af322db3c39",
+      "sha256": "9d263683e26e7d627c62bde6176c73d660f2168b368b029c7f321d895b05fa99",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        42,
+        124,
+        468,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/granbel688/gradios-down.webp",
+      "before": 14554,
+      "after": 22928,
+      "sourceSha256": "6a956e5ea0a099d703d27417410c1038df58ad618035f802b52bbc960aca1da7",
+      "sha256": "7d8ade7eb5ba99fd0c44b5ecf3d51c5d6db820c00da85fe8f7878823a0b1baec",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        16,
+        258,
+        496,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/granbel688/circle.webp",
+      "before": 25266,
+      "after": 31382,
+      "sourceSha256": "ee73dfeea4de3c2ccc9bf086f03497e32b216e2dbf828d404ea050081cb014af",
+      "sha256": "c4f772c61fa0e8e8e2ed809df5784de2ea690d8438dbdc192f2f30f7d34b4bae",
+      "size": [
+        256,
+        256
+      ],
+      "alphaBounds": [
+        13,
+        13,
+        244,
+        243
+      ]
+    },
+    {
+      "path": "assets/chapter-three/mercadia689/velx-idle1.webp",
+      "before": 18390,
+      "after": 37672,
+      "sourceSha256": "2c286fa4848cdf0891933a019c7bea1698887c06ed70425641ae9e5b863e7930",
+      "sha256": "13d9b8ea6c94bc81fe85f2f6efed9d1b1b93c3c82f7ba7aac0e9832dbb21aa3e",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        60,
+        26,
+        450,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/mercadia689/velx-idle2.webp",
+      "before": 19326,
+      "after": 38566,
+      "sourceSha256": "30521f99568fa177bcff8b1ac784596071eaa462344cd7c20b8b6f0706d32350",
+      "sha256": "0c7b89cc466e0dd9a55f4f0975ea8774d240ecffc1767126a619948a9ee4e270",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        62,
+        28,
+        450,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/mercadia689/velx-idle3.webp",
+      "before": 18522,
+      "after": 37338,
+      "sourceSha256": "e98ddf0250c3f3f431b37b961fd72aabaea1b69451127bc989d1421b074ded74",
+      "sha256": "21fe47d10de8e0cf30147807afd887bf122d36e7aac33ddd809ba33c08946dda",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        56,
+        28,
+        456,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/mercadia689/velx-walk1.webp",
+      "before": 20402,
+      "after": 38478,
+      "sourceSha256": "fd7c8489b46446198c2388c3112ee817a2e9dcc11612a503e54ef55f4fbdb696",
+      "sha256": "a51e3ca9b40051352df5a5494afd010ee8414f4c9bf15c4a9e28bfe0350433f9",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        42,
+        36,
+        472,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/mercadia689/velx-walk2.webp",
+      "before": 20058,
+      "after": 36006,
+      "sourceSha256": "c483e08d48522dffd4574f9f157f131c95d3038f88c3c8f20aa7589c02b6a99f",
+      "sha256": "f511f4305642e4ade96c4cec9ac77c8ccc9632df8cdbe5b8740716efda48ea66",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        46,
+        40,
+        464,
+        486
+      ]
+    },
+    {
+      "path": "assets/chapter-three/mercadia689/velx-attack.webp",
+      "before": 23676,
+      "after": 40992,
+      "sourceSha256": "68cdc2abb94ecda2bf273212d0c9b52171b2fc258f2cf763a4b29f1deb952a91",
+      "sha256": "eea300ed45658e1be655d4a34622b8f70d223f1c4f5f63f36a2c3b75acb01772",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        16,
+        64,
+        494,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/mercadia689/velx-damage.webp",
+      "before": 21726,
+      "after": 39286,
+      "sourceSha256": "ffb2660bb29c2c3ed66132a103a511daf2715cea6332c395be1fb477e363d57d",
+      "sha256": "78095b21e33bf1d93b86e9ad162361902e30e4df74dc785c580ac61cbd9a82a2",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        28,
+        84,
+        484,
+        486
+      ]
+    },
+    {
+      "path": "assets/chapter-three/mercadia689/velx-down.webp",
+      "before": 9074,
+      "after": 17910,
+      "sourceSha256": "0cfef042b37f412f0d5917b10e3c5701122dec17cbd370a35442ca74edd724a4",
+      "sha256": "6dc6268f49164205261f29bf29cc69bbdfe0915799bb169bdcec78e3b263a86a",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        16,
+        340,
+        494,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/mercadia689/circle.webp",
+      "before": 27906,
+      "after": 31142,
+      "sourceSha256": "61337a019e85f5ca9a0d5c28b8da03bcd7a1e81cf9c073d6425b59efec3914ae",
+      "sha256": "05a150f334b2c62ecd31665b7220fe175c850134b30f74be47183729562042a1",
+      "size": [
+        256,
+        256
+      ],
+      "alphaBounds": [
+        13,
+        13,
+        243,
+        242
+      ]
+    },
+    {
+      "path": "assets/chapter-three/valdia690/alzeon-idle1.webp",
+      "before": 17728,
+      "after": 32024,
+      "sourceSha256": "cd4d4fb5ef4610a16f91d6baec6ff2747eca0b6971acae1bee9da5bf339d6726",
+      "sha256": "45ff3d66e3437f62ebaf4035ed3e0a8bcff749d9976f5be22b6de05d8e3a09e3",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        110,
+        94,
+        400,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/valdia690/alzeon-idle2.webp",
+      "before": 18228,
+      "after": 32132,
+      "sourceSha256": "1335ae3a6aec4e8284f6af59dc76d0faab77ff6d7f94a756c7b54015e32da7ff",
+      "sha256": "9342caa690b2929a3b7207a2e82b8176eb83d3d3babc21c2a2a823344c3e3bc1",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        106,
+        96,
+        406,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/valdia690/alzeon-idle3.webp",
+      "before": 18264,
+      "after": 32248,
+      "sourceSha256": "12f8a06c2f217defe489725c84769c83c597e4762582c1c6e03d8bc494d79d92",
+      "sha256": "f1f1546f187a7d0d3ac135035aa4feda4a5079c1ebb3a51e42a2190b7df1fde9",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        98,
+        96,
+        414,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/valdia690/alzeon-walk1.webp",
+      "before": 17630,
+      "after": 29278,
+      "sourceSha256": "d7d3b83bd52c5e921d33d3514eca5ae883df01e708794911cc561cb233f110df",
+      "sha256": "d47eb22d00d60ba35d70c67253a56ea20bfced6bfdf6653d7103718f735737e3",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        86,
+        102,
+        424,
+        486
+      ]
+    },
+    {
+      "path": "assets/chapter-three/valdia690/alzeon-walk2.webp",
+      "before": 18442,
+      "after": 30388,
+      "sourceSha256": "15232717a7be9fbe78c453ed7bdd4538eedb083d6fbd3005efd644888b3fe1ae",
+      "sha256": "4683a9f8e29c5ccdba8a13e6c4e5a78aa83c6db4442586292bc66288c0fd8fd1",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        78,
+        108,
+        430,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/valdia690/alzeon-attack.webp",
+      "before": 19730,
+      "after": 32738,
+      "sourceSha256": "3bd97e56c064a28c85806aff7efaf364394cc9d9d06ec36d2dac8b9ccb6afe02",
+      "sha256": "ead185f143819b3da9fb7dff4b5aa72fad66c10f3fd993957c635eaf5c2e3637",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        24,
+        116,
+        488,
+        488
+      ]
+    },
+    {
+      "path": "assets/chapter-three/valdia690/alzeon-damage.webp",
+      "before": 19774,
+      "after": 33960,
+      "sourceSha256": "363fbead430ff793ec9032d7f2d76a3f1c4be435ce3ddd90ccd0365ee828ac37",
+      "sha256": "e6c453c37fda389c511e5b304e7a32942f80805a855b599ebc765a75408c8c38",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        68,
+        134,
+        442,
+        486
+      ]
+    },
+    {
+      "path": "assets/chapter-three/valdia690/alzeon-down.webp",
+      "before": 12188,
+      "after": 22420,
+      "sourceSha256": "152898a24a9c18ca991096b268d1606a46db2885d455e9f1095a9904c58e6d0f",
+      "sha256": "c839ed101ee52499e35fd4bc8ba73c5ffa542722d550fc86e09cac770b0f747a",
+      "size": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        52,
+        268,
+        458,
+        486
+      ]
+    },
+    {
+      "path": "assets/chapter-three/valdia690/circle.webp",
+      "before": 25488,
+      "after": 28330,
+      "sourceSha256": "2b109b1528af82488ba85ad592072943612a1c30f0226789ed16e1786e90c109",
+      "sha256": "291d8e4b07403c6f17e1a9129aacce46697257d519353a78c84c85daac9382ac",
+      "size": [
+        256,
+        256
+      ],
+      "alphaBounds": [
+        13,
+        13,
+        243,
+        243
+      ]
+    }
+  ]
+}
