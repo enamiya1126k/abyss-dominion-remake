@@ -10,9 +10,9 @@ export const HISTORY_CIRCLE690='ch3_alzeon_remembrance690';
 const asset=id=>'assets/chapter-three/valdia690/'+id+'.svg';
 const affix=(id,value)=>({id,value,quality:'legendary',locked:false});
 export const HISTORY_REWARDS690=deepFreeze({
- sword:{name:'忘却の聖騎士の誓光剣',slot:'weapon',weaponType:'sword',stats:{atk:155,matk:55,spd:20},affixes:[affix('atkPct',15),affix('lightDamage',20),affix('critDamage',35),affix('bossDamage',18)],visualAsset:asset('sword')},
+ sword:{name:'忘却の聖騎士の誓光剣',slot:'weapon',weaponType:'sword',stats:{atk:155,matk:55,spd:20},affixes:[affix('atkPct',15),affix('lightDamage',20),affix('critDamage',35),affix('bossDamage',18)],visualAsset:'assets/chapter-three/valdia690/sword.webp'},
  remembrance:{name:'忘却の聖騎士・誓光の追憶陣',circleId:HISTORY_CIRCLE690,visualAsset:'assets/chapter-three/valdia690/circle.webp'},
- armor:{name:'忘却の聖騎士の白銀鎧',slot:'armor',stats:{hp:170,def:75,mdef:75},affixes:[affix('hpPct',18),affix('defPct',15),affix('mdefPct',15),affix('damageReduction',10)],visualAsset:asset('armor')}
+ armor:{name:'忘却の聖騎士の白銀鎧',slot:'armor',stats:{hp:170,def:75,mdef:75},affixes:[affix('hpPct',18),affix('defPct',15),affix('mdefPct',15),affix('damageReduction',10)],visualAsset:'assets/chapter-three/valdia690/armor.webp'}
 });
 const quests=deepFreeze({
  sword:{title:'忘れられた騎士の武具',room:'sanctuary',npc:'valdia:armorer',needs:['valdia:crest','valdia:epitaph']},

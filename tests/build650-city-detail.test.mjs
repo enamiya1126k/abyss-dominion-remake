@@ -1337,3 +1337,22 @@ test('Build695: all seven royal units use the approved dark revision and exactly
  const ids=[...Object.keys(ROYAL_BOSS_VISUAL694),...Object.keys(ROYAL_TROOP_VISUAL695)];assert.equal(ids.length,7);assert.equal(REGIONAL_FRAMES686.length,8);const paths=new Set();
  for(const id of ids){for(const pose of REGIONAL_FRAMES686){const url=regionalFrameUrl686(id,pose);assert.ok(url.endsWith(id+'-'+pose+'.webp?v=3.1.364-royal695-dark'));assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),url);const path='./'+url.split('?')[0];assert.equal(manifest.filter(x=>x===path).length,1);assert.ok(!manifest.includes(path.replace(/\\.webp$/,'.svg')));paths.add(path);}assert.equal(regionalFrameUrl686(id,'special'),regionalFrameUrl686(id,'idle1'));}assert.equal(paths.size,56);
 });
+
+
+// Build696: presentation-only regional equipment refresh. Legacy saves are read-only.
+test('Build696: fifteen region rewards use new WebP art and old paths render without mutating saves',async()=>{
+ const {HISTORY_REWARDS690}=await import('../src/chapterThree/HistoryRegion690.js');
+ const {VALGROW_REWARD686,THALASS_REWARD687,FERROGON_REWARD688,MERCADIA_REWARD689,VALDIA_REWARD690,DEFENSE_REWARD690}=await import('../src/chapterThree/RegionalTrials686.js');
+ const {equipmentVisual,equipmentVisualAsset696}=await import('../src/ui/components/EquipmentVisual.js');
+ const {readFile}=await import('node:fs/promises');const manifest=JSON.parse(await readFile(new URL('../world-raid-offline694-assets.json',import.meta.url),'utf8'));
+ const rewards=[FILNEA_REWARDS685.branch,FILNEA_REWARDS685.bark,VALGROW_REWARD686,RIVERIA_REWARDS687.trident,RIVERIA_REWARDS687.scale,THALASS_REWARD687,GRANBEL_REWARDS688.hammer,GRANBEL_REWARDS688.plate,FERROGON_REWARD688,TRADE_REWARDS689.staff,TRADE_REWARDS689.mantle,MERCADIA_REWARD689,HISTORY_REWARDS690.sword,HISTORY_REWARDS690.armor,VALDIA_REWARD690];
+ const expected=["assets/chapter-three/filnea685/spear.webp","assets/chapter-three/filnea685/armor.webp","assets/chapter-three/guardians686/valgrow-amulet.webp","assets/chapter-three/riveria687/trident.webp","assets/chapter-three/riveria687/armor.webp","assets/chapter-three/riveria687/pearl.webp","assets/chapter-three/granbel688/hammer.webp","assets/chapter-three/granbel688/armor.webp","assets/chapter-three/granbel688/gear.webp","assets/chapter-three/mercadia689/staff.webp","assets/chapter-three/mercadia689/mantle.webp","assets/chapter-three/mercadia689/seal.webp","assets/chapter-three/valdia690/sword.webp","assets/chapter-three/valdia690/armor.webp","assets/chapter-three/valdia690/crown.webp"];assert.deepEqual(rewards.map(x=>x.visualAsset),expected);assert.equal(new Set(expected).size,15);
+ for(const [i,path] of expected.entries()){
+  const old=path.replace(/\.webp$/,'.svg'),saved=Object.freeze({name:rewards[i].name,slot:rewards[i].slot??'accessory',visualAsset:old,level:100}),before=structuredClone(saved);
+  assert.equal(equipmentVisualAsset696(old),path);assert.equal(equipmentVisualAsset696('./'+old),path);assert.equal(equipmentVisualAsset696(path),path);
+  assert.ok(equipmentVisual(saved).includes('src="'+path+'"'));assert.ok(equipmentVisual({...saved,visualAsset:path}).includes('src="'+path+'"'));assert.deepEqual(saved,before);
+  assert.equal(manifest.filter(x=>x==='./'+path).length,1);assert.equal(manifest.filter(x=>x==='./'+old).length,1);
+ }
+ const unrelated='assets/ui/equipment/old-icon.png';assert.equal(equipmentVisualAsset696(unrelated),unrelated);assert.equal(DEFENSE_REWARD690.visualAsset,'assets/chapter-three/valdia690/medal.svg');
+ for(const circle of [FILNEA_REWARDS685.canopy,RIVERIA_REWARDS687.tide,GRANBEL_REWARDS688.oath,TRADE_REWARDS689.covenant,HISTORY_REWARDS690.remembrance]){assert.ok(circle.visualAsset.endsWith('/circle.webp'));assert.equal(equipmentVisualAsset696(circle.visualAsset),circle.visualAsset);}
+});

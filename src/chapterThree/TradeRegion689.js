@@ -10,9 +10,9 @@ export const TRADE_CIRCLE689='ch3_velx_covenant689';
 const asset=id=>'assets/chapter-three/mercadia689/'+id+'.svg';
 const affix=(id,value)=>({id,value,quality:'legendary',locked:false});
 export const TRADE_REWARDS689=deepFreeze({
- staff:{name:'契約魔の黒印杖',slot:'weapon',weaponType:'staff',stats:{matk:155,mp:75,spd:18},affixes:[affix('matkPct',15),affix('darkDamage',20),affix('mpCostReduction',12),affix('bossDamage',18)],visualAsset:asset('staff')},
+ staff:{name:'契約魔の黒印杖',slot:'weapon',weaponType:'staff',stats:{matk:155,mp:75,spd:18},affixes:[affix('matkPct',15),affix('darkDamage',20),affix('mpCostReduction',12),affix('bossDamage',18)],visualAsset:'assets/chapter-three/mercadia689/staff.webp'},
  covenant:{name:'契約魔・双印の盟約陣',circleId:TRADE_CIRCLE689,visualAsset:'assets/chapter-three/mercadia689/circle.webp'},
- mantle:{name:'契約魔の盟約衣',slot:'armor',stats:{hp:135,mp:75,mdef:95},affixes:[affix('hpPct',18),affix('mdefPct',15),affix('mpCostReduction',12),affix('damageReduction',10)],visualAsset:asset('mantle')}
+ mantle:{name:'契約魔の盟約衣',slot:'armor',stats:{hp:135,mp:75,mdef:95},affixes:[affix('hpPct',18),affix('mdefPct',15),affix('mpCostReduction',12),affix('damageReduction',10)],visualAsset:'assets/chapter-three/mercadia689/mantle.webp'}
 });
 const quests=deepFreeze({
  staff:{title:'失われた隊商記録',room:'guild',npc:'mercadia:guildmaster',needs:['mercadia:invoice','mercadia:seal']},
