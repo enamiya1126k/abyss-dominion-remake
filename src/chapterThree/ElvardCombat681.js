@@ -3,7 +3,7 @@
 export const ELVARD_NATIVE_FRAMES683=Object.freeze(['idle1','idle2','idle3','walk1','walk2','attack','damage','down']);
 export const ELVARD_FRAMES681=ELVARD_NATIVE_FRAMES683;
 export const ELVARD_IDLE683=Object.freeze(['idle1','idle2','idle3','idle2']);
-export const elvardFrameUrl681=frame=>'assets/chapter-three/guardians681/elvard-'+(ELVARD_FRAMES681.includes(frame)?frame:'idle1')+'.webp?v=3.1.362-build691';
+export const elvardFrameUrl681=frame=>'assets/chapter-three/guardians681/elvard-'+(ELVARD_FRAMES681.includes(frame)?frame:'idle1')+'.webp?v=3.1.362-build691-pixel512';
 export const ELVARD_RULES681=Object.freeze({fireHits:3,fireBonus:.35,armor:.60,finalArmor:.35,breakBonus:.60,breakRounds:2,armorHitCap:.12,finalHitCap:.18,breakHitCap:.30,invinciblePierce:.35});
 export function isElvardTrial681(b,e){return Boolean(b?.specialBattleType==='practice450'&&b.cityGuardianTicket681?.guardianId==='elvard'&&e?.cityGuardian681==='elvard'&&b.enemies?.includes(e));}
 const turnOf=b=>Math.max(1,Math.floor(Number(b.turn)||1));
