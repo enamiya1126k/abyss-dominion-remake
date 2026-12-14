@@ -1056,7 +1056,7 @@ test('Build688: Gradios independent access, real mine gate, discovery sequence, 
  for(let x=1;x<=42;x++)for(const y of [24,25])assert.equal(fresh.tiles[y][x],1);
  for(const id of ['forge','control','inn']){const w=createGranbelRoom688(id),r=flood(w,w.start);for(const o of w.objects)assert.ok(r.has(o.x+','+o.y),o.id);}
  assert.equal(enterMine688(state,run,boot),false);assert.equal(touch('gate:mine_road').guardian681,'gradios');assert.equal(cityGuardianRecord681(run).cleared,false);assert.equal(regionalTrialRecord686(run,'nerevas').cleared,false);
- const retreat=beginRegionalTrial686(state,run,opts);assert.ok(retreat);assert.equal(enterMine688(state,run,boot),false);
+ const retreat=beginRegionalTrial686(state,run,opts);assert.ok(retreat);assert.ok(duelReady450(retreat.opponent.party),'five-skill guardian snapshot must remain valid');assert.equal(retreat.opponent.party[0].duel.skills.length,4);assert.equal(enterMine688(state,run,boot),false);
  const settle=(t,hp,result)=>settleRegionalTrial686(state,run,t.ticket,{cityGuardianTicket681:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:'gradios',hp}],party:state.monsters},result,{boot});
  assert.ok(settle(retreat,100,'撤退').ok);assert.equal(enterMine688(state,run,boot),false);
  const win=beginRegionalTrial686(state,run,opts);assert.ok(win);assert.deepEqual(win.opponent,retreat.opponent);assert.ok(settle(win,0,'勝利').ok);
@@ -1194,5 +1194,10 @@ test('Build691: both guardians use exactly the original eight separately named W
  const g=REGIONAL_TRIALS686.gradios;assert.equal(g.skills.length,5);assert.equal(g.skills.find(s=>s.id==='gradios686-bind').slow,.25);
  for(const pose of expected){assert.match(elvardFrameUrl681(pose),new RegExp('elvard-'+pose+'\\.webp'));assert.match(regionalFrameUrl686('gradios',pose),new RegExp('gradios-'+pose+'\\.webp'));assert.equal(monsterSpriteUrl({cityGuardian681:'gradios',speciesId:'slime'},pose),regionalFrameUrl686('gradios',pose));}
  for(const pose of ['riposte','thunder','overdrive','break','bind','slash','cast','special']){assert.equal(regionalFrameUrl686('gradios',pose),regionalFrameUrl686('gradios','idle1'));assert.equal(elvardFrameUrl681(pose),elvardFrameUrl681('idle1'));}
- assert.ok(regionalFrameUrl686('nerevas','riposte').endsWith('nerevas-idle1.svg'));
+ assert.equal(regionalFrameUrl686('nerevas','riposte'),regionalFrameUrl686('nerevas','idle1'));
+ for(const id of ['nerevas','velx','alzeon'])for(const pose of expected){assert.match(regionalFrameUrl686(id,pose),new RegExp(id+'-'+pose+'\\.webp'));assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),regionalFrameUrl686(id,pose));}
+ assert.ok(regionalFrameUrl686('valgrow','riposte').endsWith('valgrow-idle1.svg'));
 });
+
+
+test('Build691: guardian presentation is isolated and skill names select only native poses',async()=>{const {GUARDIAN_ART692,guardianSkillVisual692}=await import('../src/chapterThree/RegionalTrials686.js');assert.deepEqual(Object.keys(GUARDIAN_ART692),['nerevas','gradios','velx','alzeon']);for(const id of Object.keys(GUARDIAN_ART692)){for(const skill of REGIONAL_TRIALS686[id].skills){const v=guardianSkillVisual692(id,'practice450:enemy-city-'+id+':'+skill.id);assert.equal(v.kind,skill.id.split('-').at(-1));assert.equal(v.magic,skill.damageClass==='magic'||skill.type==='buff');}}assert.equal(guardianSkillVisual692('ferrogon','anything'),null);});

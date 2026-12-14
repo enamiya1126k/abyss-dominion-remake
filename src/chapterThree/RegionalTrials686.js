@@ -5,7 +5,16 @@ import {cityGuardianRecord681} from './CityGuardian681.js';
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 export const REGIONAL_FRAMES686=Object.freeze(['idle1','idle2','idle3','walk1','walk2','attack','damage','down']);
 export const REGIONAL_IDLE686=Object.freeze(['idle1','idle2','idle3','idle2']);
-export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':['gradios','ferrogon'].includes(id)?'granbel688':['velx','mercadia_mimic'].includes(id)?'mercadia689':['alzeon','valdia_wraith','royal_marshal'].includes(id)?'valdia690':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+(id==='gradios'?'.webp?v=3.1.362-build691':'.svg'):null;}
+// All four regional guardians use the original eight right-facing WebP poses.
+// Region bosses and ordinary enemies retain their original assets.
+export const GUARDIAN_ART692=freeze({
+ nerevas:{folder:'riveria687',color:'#6be8ff',skills:{fang:'physical',tide:'magic',ice:'magic',storm:'magic'}},
+ gradios:{folder:'granbel688',color:'#80f7ef',skills:{crush:'physical',riposte:'physical',thunder:'magic',bind:'magic',overdrive:'physical'}},
+ velx:{folder:'mercadia689',color:'#c28bff',skills:{claw:'physical',seize:'magic',chain:'magic',judgment:'magic'}},
+ alzeon:{folder:'valdia690',color:'#ffe4a0',skills:{slash:'physical',dispel:'magic',wave:'physical',final:'physical'}}
+});
+export function guardianSkillVisual692(id,action){const d=Object.hasOwn(GUARDIAN_ART692,id)?GUARDIAN_ART692[id]:null;if(!d)return null;const key=String(action??'').split(':').at(-1).replace(id+'686-',''),kind=Object.hasOwn(d.skills,key)?key:Object.keys(d.skills)[0];return {kind,magic:d.skills[kind]==='magic'};}
+export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':['gradios','ferrogon'].includes(id)?'granbel688':['velx','mercadia_mimic'].includes(id)?'mercadia689':['alzeon','valdia_wraith','royal_marshal'].includes(id)?'valdia690':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+(Object.hasOwn(GUARDIAN_ART692,id)?'.webp?v=3.1.362-build691':'.svg'):null;}
 const skill=(id,name,fields)=>({id,name,type:'attack',power:1,mp:8,cooldown:0,damageClass:'physical',target:'敵単体',...fields});
 export const REGIONAL_TRIALS686=freeze({
  nerevas:{
@@ -194,7 +203,7 @@ export function regionalTrialPreview686(s,r,{boot,statsFor,mpFor,id}={}){
  const sum=k=>stats.reduce((n,x)=>n+bounded(x[k],0),0),avg=k=>sum(k)/base.length;
  const level=bounded(base.reduce((n,m)=>n+bounded(m.level,1,99999),0)/base.length,1,99999);
  const aid=id==='royal_marshal'?defenseSupport690(r):{hpRate:1,attackRate:1,defenseRate:1};
- return freeze({displayName:d.name,party:[{speciesId:'slime',cityGuardian681:d.id,name:d.name,role:d.role,race:d.race,rarity:d.rarity,level,customVisualAsset:d.asset,duel:{version:1,stats:{hp:bounded(sum('hp')*d.scale.hp*aid.hpRate),atk:bounded(avg('atk')*d.scale.atk*aid.attackRate),matk:bounded(avg('matk')*d.scale.matk*aid.attackRate),def:bounded(avg('def')*d.scale.def*aid.defenseRate,0),mdef:bounded(avg('mdef')*d.scale.mdef*aid.defenseRate,0),spd:bounded(Math.max(...stats.map(x=>x.spd))*d.scale.spd),crit:0,evasion:0,accuracy:105},maxMp:bounded(Math.max(120,...base.map(mpFor))),plus:0,rank:1,affection:0,skills:structuredClone(d.skills),circleId:'none',circleLevel:0,goldRate:1,affixes:{},signature:null,abyss:{},element:d.element}}]});
+ return freeze({displayName:d.name,party:[{speciesId:'slime',cityGuardian681:d.id,name:d.name,role:d.role,race:d.race,rarity:d.rarity,level,customVisualAsset:d.asset,duel:{version:1,stats:{hp:bounded(sum('hp')*d.scale.hp*aid.hpRate),atk:bounded(avg('atk')*d.scale.atk*aid.attackRate),matk:bounded(avg('matk')*d.scale.matk*aid.attackRate),def:bounded(avg('def')*d.scale.def*aid.defenseRate,0),mdef:bounded(avg('mdef')*d.scale.mdef*aid.defenseRate,0),spd:bounded(Math.max(...stats.map(x=>x.spd))*d.scale.spd),crit:0,evasion:0,accuracy:105},maxMp:bounded(Math.max(120,...base.map(mpFor))),plus:0,rank:1,affection:0,skills:structuredClone(d.skills.slice(0,4)),circleId:'none',circleLevel:0,goldRate:1,affixes:{},signature:null,abyss:{},element:d.element}}]});
 }
 export function beginRegionalTrial686(s,r,options={}){
  const opponent=regionalTrialPreview686(s,r,options);if(!opponent)return null;
