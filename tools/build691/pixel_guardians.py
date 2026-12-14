@@ -32,7 +32,7 @@ def toned(im, circle=False):
     # Sharpen only the local color edges, not the alpha silhouette.
     rgb = im.convert("RGB")
     rgb = ImageEnhance.Color(rgb).enhance(1.09 if circle else 1.14)
-    rgb = ImageFilter.UnsharpMask(radius=.7, percent=70, threshold=4).filter(rgb)
+    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=.7, percent=70, threshold=4))
     return rgb
 
 def shared_palette(images, colors, circle=False):
