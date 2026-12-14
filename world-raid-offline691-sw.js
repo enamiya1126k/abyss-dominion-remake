@@ -1,4 +1,4 @@
-const CACHE='abyss-world-offline-build691';
+const CACHE='abyss-world-offline-build691-region693-r2';
 const base=new URL('./',self.location.href);
 const READY=new URL('__offline-ready683',base).href;
 const key=url=>{const u=new URL(url,base);u.search='';u.hash='';return u.href;};
@@ -97,7 +97,7 @@ self.addEventListener('message',event=>{
    let stage='cache-open';
    try{
     const cache=await caches.open(CACHE);stage='marker-read';const response=await cache.match(READY);
-    stage='marker-json';const record=response?await response.json():null,ready=record?.build===688&&record.count>0;
+    stage='marker-json';const record=response?await response.json():null,ready=record?.build===691&&record.count>0;
     if(ready)lastFailure622=null;
     event.ports[0]?.postMessage({ready,completedAt:record?.completedAt??0,lastFailure:lastFailure622});
    }catch(error){lastFailure622=diagnostic622(stage,error,{path:stage.startsWith('marker-')?READY:''});event.ports[0]?.postMessage({ready:false,error:lastFailure622});}

@@ -1196,7 +1196,7 @@ test('Build691: both guardians use exactly the original eight separately named W
  for(const pose of ['riposte','thunder','overdrive','break','bind','slash','cast','special']){assert.equal(regionalFrameUrl686('gradios',pose),regionalFrameUrl686('gradios','idle1'));assert.equal(elvardFrameUrl681(pose),elvardFrameUrl681('idle1'));}
  assert.equal(regionalFrameUrl686('nerevas','riposte'),regionalFrameUrl686('nerevas','idle1'));
  for(const id of ['nerevas','velx','alzeon'])for(const pose of expected){assert.match(regionalFrameUrl686(id,pose),new RegExp(id+'-'+pose+'\\.webp'));assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),regionalFrameUrl686(id,pose));}
- assert.ok(regionalFrameUrl686('valgrow','riposte').endsWith('valgrow-idle1.svg'));
+ assert.match(regionalFrameUrl686('valgrow','riposte'),/valgrow-idle1\.webp\?/);
 });
 
 
@@ -1214,3 +1214,16 @@ test('Build691: five guardian reward circles use the new approved WebP art witho
   for(const [id,folder,effect] of expected){const entry=magicCircleById(id);assert.equal(entry.id,id);assert.equal(entry.asset,'./assets/chapter-three/'+folder+'/circle.webp');assert.deepEqual(entry.frames,[entry.asset]);assert.equal(entry.effect,effect);assert.ok(!MAGIC_CIRCLES.some(c=>c.id===id));}
  }finally{if(previous===undefined)delete globalThis.__practiceBoot450;else globalThis.__practiceBoot450=previous;}
 });
+
+
+test('Build693: region boss effects stay separate from guardian circles, with correct native poses and skill classes',async()=>{const {REGIONAL_BOSS_VISUAL693,regionalBossSkillVisual693,GUARDIAN_ART692}=await import('../src/chapterThree/RegionalTrials686.js');assert.deepEqual(Object.keys(REGIONAL_BOSS_VISUAL693),['valgrow','thalass','ferrogon','mercadia_mimic','valdia_wraith']);for(const [id,art] of Object.entries(REGIONAL_BOSS_VISUAL693)){assert.ok(!Object.hasOwn(GUARDIAN_ART692,id));for(const skill of REGIONAL_TRIALS686[id].skills){const v=regionalBossSkillVisual693(id,'practice450:enemy-city-'+id+':'+skill.id);assert.equal(v.kind,skill.id.split('-').at(-1));assert.equal(v.magic,skill.damageClass==='magic'||skill.type==='buff');}for(const pose of REGIONAL_FRAMES686){const u=regionalFrameUrl686(id,pose);assert.ok(u.includes(id+'-'+pose+(art.pixel?'.webp?':'.svg')));assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),u);}}assert.equal(regionalBossSkillVisual693('gradios','anything'),null);assert.equal(regionalBossSkillVisual693('royal_marshal','anything'),null);});
+
+test('Build693: Thalass uses all eight high-resolution WebP frames',()=>{for(const pose of REGIONAL_FRAMES686)assert.match(regionalFrameUrl686('thalass',pose),new RegExp('thalass-'+pose+'\\.webp\\?'));});
+
+test('Build693: Ferrogon uses exactly the eight native WebP frames',()=>{assert.equal(REGIONAL_FRAMES686.length,8);for(const pose of REGIONAL_FRAMES686){assert.match(regionalFrameUrl686('ferrogon',pose),new RegExp('ferrogon-'+pose+'\\.webp\\?'));assert.equal(monsterSpriteUrl({cityGuardian681:'ferrogon',speciesId:'slime'},pose),regionalFrameUrl686('ferrogon',pose));}assert.equal(regionalFrameUrl686('ferrogon','special'),regionalFrameUrl686('ferrogon','idle1'));});
+
+test('Build693: Vaul uses exactly the eight native WebP frames',()=>{assert.equal(REGIONAL_FRAMES686.length,8);for(const pose of REGIONAL_FRAMES686){assert.match(regionalFrameUrl686('mercadia_mimic',pose),new RegExp('mercadia_mimic-'+pose+'\\.webp\\?'));assert.equal(monsterSpriteUrl({cityGuardian681:'mercadia_mimic',speciesId:'slime'},pose),regionalFrameUrl686('mercadia_mimic',pose));}assert.equal(regionalFrameUrl686('mercadia_mimic','special'),regionalFrameUrl686('mercadia_mimic','idle1'));});
+
+test('Build693: all five region bosses use exactly eight WebP battle frames',async()=>{const {REGIONAL_BOSS_VISUAL693}=await import('../src/chapterThree/RegionalTrials686.js');assert.equal(REGIONAL_FRAMES686.length,8);assert.equal(Object.keys(REGIONAL_BOSS_VISUAL693).length,5);for(const [id,art] of Object.entries(REGIONAL_BOSS_VISUAL693)){assert.equal(art.pixel,true);const urls=REGIONAL_FRAMES686.map(pose=>regionalFrameUrl686(id,pose));assert.equal(new Set(urls).size,8);for(const pose of REGIONAL_FRAMES686){assert.match(regionalFrameUrl686(id,pose),new RegExp(id+'-'+pose+'\\.webp\\?'));assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),regionalFrameUrl686(id,pose));}assert.equal(regionalFrameUrl686(id,'special'),regionalFrameUrl686(id,'idle1'));}});
+
+test('Build693 r2: Regnas uses a distinct refreshed art revision for all native poses',()=>{for(const pose of REGIONAL_FRAMES686)assert.ok(regionalFrameUrl686('valdia_wraith',pose).endsWith('.webp?v=3.1.362-region693-r2'));assert.ok(regionalFrameUrl686('ferrogon','idle1').endsWith('.webp?v=3.1.362-region693'));});
