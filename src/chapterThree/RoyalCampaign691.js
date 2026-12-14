@@ -31,12 +31,77 @@ export const ROYAL_STORY_CAST692=freeze({
 });
 export const royalStoryCast692=page=>(page?.cast??[]).map(id=>ROYAL_STORY_CAST692[id]).filter(Boolean);
 export const ROYAL_INTRO691=freeze([
- {title:'国王の恐れ',art:asset('royal-standard'),speaker:'語り',text:'魔物軍の力は増し、人間と魔物が共に暮らす街は栄えていった。だが、その未来を脅威と見なした人間界の国王は、共存を終わらせるため全軍に進撃を命じた。'},
- {title:'アウレシア襲撃',art:asset('ruined-city'),speaker:'防衛隊長',text:'王国軍だ！ 市街地まで攻撃している。人間も魔物も、まだ逃げ切れていない。残っている守護者には各方面の防衛を頼む。'},
- {title:'勇者たちの選択',art:asset('royal-standard'),cast:['myth_enami','myth_yori','myth_hide','myth_rion'],speaker:'勇者一行',text:'えなみ「民を守るはずの剣を、民に向けるんですか。僕らはそんな命令には従えない。」\nより「うん。目の前の人を守る。それだけやな。」\nひで「魔物軍の防衛線に合流しましょう。まだ間に合います。」\nりおん「いこうぜ！ 逃げる道はオレらが確保する。」'},
- {title:'最後の戦線',art:asset('royal-standard'),speaker:'防衛隊長',text:'国王軍五部隊、そして国王本人が待っている。連戦中はHP・MPを引き継ぐ。勝っても敗れても、物語は続く。準備が整ったら迎撃を開始しよう。'}
+ {title:'国王の恐れ',art:asset('royal-standard'),speaker:'語り',text:'魔物軍が力を増す一方、アウレシアでは人間も魔物も同じ朝を迎えていた。国王は共存を王国への脅威と見なし、勇者四人に召集の勅書を送った。'},
+ {title:'帰還命令',art:asset('royal-standard'),cast:['myth_enami','myth_hide'],speaker:'ひで',text:'「魔王軍との関係を断ち、王国へ帰還せよ」。……この先には、市民を種族で分けて引き渡せとあります。'},
+ {title:'勇者たちの選択',art:asset('royal-standard'),cast:['myth_enami','myth_yori','myth_hide','myth_rion'],speaker:'勇者一行',text:'えなみ「僕らが守るのは王様の命令じゃない。ここに暮らす人たちです。」\nより「うん。人間も魔物も、飯食う仲間やもんな。」\nひで「この勅書には従いません。」\nりおん「オレは避難路を確保する。いこうぜ！」'},
+ {title:'二つの印',art:asset('royal-standard'),cast:['lionel','sairan'],speaker:'リオネル',text:'勅書の封蝋に、見覚えのある印がございます。二つの半円……いえ、片方が削られている。陛下、念のため記録鏡をこちらに。'},
+ {title:'アウレシア襲撃',art:asset('ruined-city'),speaker:'防衛隊長',text:'王国軍だ！ 市街地が襲われている。住民はまだ避難の途中だ。各方面の守護者には民の保護を頼む！'},
+ {title:'王冠の異変',art:asset('ruined-city'),cast:['myth_hide','lionel'],speaker:'ひで',text:'炎とは違う反応が出ています。道の上に白い亀裂が……。王軍が持ち込んだ何かが、境界に干渉しているようです。'},
+ {title:'帰る場所を守る',art:asset('ruined-city'),cast:['myth_enami','myth_rion'],speaker:'えなみ',text:'あのパン屋も、酒場も、僕らが知ってる街や。勝つだけじゃ意味がない。帰れる場所を守ろう。'},
+ {title:'最後の戦線',art:asset('royal-standard'),speaker:'防衛隊長',text:'国王軍五部隊、そして国王本人。連戦中はHP・MPを引き継ぐ。温存した守護者は各方面で市民を守る。準備が整ったら迎撃を開始しよう。'}
 ]);
 const sessions=new WeakMap();
+
+// The first authentic finale establishes history within this isolated GM run.
+// Subsequent mock battles cannot rewrite civilian locations or observations.
+const CIVILIANS700=freeze([
+ {id:'noa',name:'巡礼者 ノア',place:'教会前',kind:'changed',asset:'assets/monsters/001_slime/idle1.png',label:'祈るスライム',text:'小さなスライムが、教会に向かって何度も頭を下げている。\n「……イオ……ネア……さま……」\n足元に、ノアが持っていた祈りの紐がある。リオネルは声を落とした。「姿は違いますが、この方の魔力はノアのものです。」'},
+ {id:'nello',name:'鍛冶見習い ネロ',place:'武器商通り',kind:'changed',asset:'assets/monsters/032_stone_golem/idle1.png',label:'金床を探す石ゴーレム',text:'石の巨体が、見えない金床を叩くように手を動かしている。\n「……し……しょう……」\n胸元には鍛冶見習いの札。ひで「体の構造は違います。でも、魔力の反応は同じです。」'},
+ {id:'toma',name:'近所の子 トマ',place:'西住宅街',kind:'changed',asset:'assets/monsters/002_baby_slime/idle1.png',label:'小さなベビースライム',text:'小さな魔物が、首飾りの絵を描いた紙を抱いている。\n「……おばあ……ちゃん……」\nえなみ「トマ……？ 大丈夫。君を置いていかないよ。」'},
+ {id:'seren',name:'旅芸人 セレン',place:'北大通り',kind:'changed',asset:'assets/monsters/004_bat/idle1.png',label:'歌うコウモリ',text:'コウモリが短い節を繰り返している。広場へ向かう途中、セレンが口ずさんでいた歌だ。\nより「その歌、覚えてるで。お前、セレンか？」'},
+ {id:'lino',name:'花売り リノ',place:'北西公園',kind:'missing',label:'置き去りの花籠',text:'リノの花籠だけが残っている。近くの石畳には、白い裂け目へ向かって途切れた足跡がある。死を示すものは見つからない。所在を記録した。'},
+ {id:'fina',name:'写本職人 フィナ',place:'図書館前',kind:'missing',label:'途切れた写本',text:'写本の途中に、二つの半円が重なる印。最後の一行は「白い光が、向こう側から……」。フィナの姿はない。所在不明として記録した。'}
+]);
+export const ROYAL_CITIZENS700=CIVILIANS700;
+function aftermathRows700(e){
+ return CIVILIANS700.map(d=>{
+  const safe=(d.id==='toma'&&e.support.count>=3)||(d.id==='seren'&&e.outcome==='victory'&&e.support.count>=1);
+  return {...d,status:safe?'evacuated':d.kind};
+ });
+}
+function applyRoyalAftermath700(r,l){
+ if(l.aftermath)return;
+ const rows=aftermathRows700(l.firstEnding),objects=r.exterior.objects;
+ // Existing resident positions are authoritative; no new enemy or tile.
+ for(const d of rows){if(!objects.some(o=>o.id==='resident659:'+d.id&&o.type==='npc'))throw Error('Missing finale resident '+d.id);}
+ l.aftermath={rows:freeze(rows),observed:new Set(),departureRead:false};
+ r.exterior.objects=objects.map(o=>{
+  const d=rows.find(x=>o.id==='resident659:'+x.id);if(!d)return o;
+  if(d.status==='evacuated')return {...o,royalCitizen700:d.id,royalCitizenStatus700:d.status};
+  if(d.status==='missing')return {...o,type:'inspect',kind:'record',label:d.label,royalCitizen700:d.id,royalCitizenStatus700:d.status};
+  return {...o,kind:'monster',species659:'slime',label:d.label,royalCitizen700:d.id,royalCitizenStatus700:d.status,royalCitizenAsset700:d.asset};
+ });
+ r.exterior.royalAftermath700=true;
+}
+export function royalAftermathJournal700(r){
+ const a=r&&sessions.get(r)?.aftermath;if(!a)return null;
+ return {total:a.rows.length,seen:a.observed.size,departureRead:a.departureRead,rows:a.rows.map(d=>({id:d.id,place:d.place,seen:a.observed.has(d.id),name:a.observed.has(d.id)?d.name:null,status:a.observed.has(d.id)?d.status:null}))};
+}
+export function inspectRoyalCitizen700(r,o){
+ const l=r&&sessions.get(r),a=l?.aftermath;
+ if(!a||r.world!==r.exterior||r.interiorId||!o||!r.exterior.objects.includes(o)||r.position?.x!==o.x||r.position?.y!==o.y)return null;
+ const d=a.rows.find(d=>o.id==='resident659:'+d.id&&o.royalCitizen700===d.id);if(!d)return null;
+ a.observed.add(d.id);
+ const detail=d.status==='evacuated'?(d.id==='toma'?'「守護者さんが、僕とおばあちゃんを逃がしてくれたんだ。」 トマは首飾りの絵を大事そうに持っている。':'「守護者に助けられたんです。……いつか、また広場で歌いたい。」'):d.text;
+ return {ok:true,title:o.label,text:detail+'\n【市民の記録】'+d.name+' ／ '+(d.status==='changed'?'姿が変異・生存確認':d.status==='missing'?'行方不明・手掛かり確認':'避難・生存確認'),art677:'ledger'};
+}
+export function royalDeparturePages700(s,r,b){
+ const l=r&&sessions.get(r),a=l?.aftermath;
+ if(!eligible(s,r,b)||!l?.endingRead||!a||l.active)return null;
+ return [
+  {title:'鏡の向こうの救難信号',art:asset('time-rift'),cast:['lionel','myth_hide'],speaker:'ひで',text:'記録鏡に反応があります。こちらから消えた住民の魔力と一致する波形が、向こう側に残っています。まだ、手掛かりは途切れていません。'},
+  {title:'かつての軍旗',art:asset('time-rift'),cast:['lionel','sairan'],speaker:'サイラーン',text:'鏡に映った旗をよく見せろ。……その紋は、余の軍のものだ。今の軍ではない。滅びる前の、我が軍だ。'},
+  {title:'帰る道を残して',art:asset('time-rift'),cast:['ionea'],speaker:'原母イオネア',text:'私はこの世界を消しません。あなたたちが歩んだ時間は、そのまま残します。向こう側への道を開きましょう。戻る道も、必ず残します。'},
+  {title:'見知らぬ救援者',art:asset('time-rift'),speaker:'記録鏡の声',text:'……境界監視隊より報告。裂け目から流れ着いた者を保護した。種族は不問。生きている者を、すべて城へ運べ。'},
+  {title:'CHAPTER IV — 旧魔王軍の時代',art:asset('time-rift'),speaker:'第3章・終幕',text:'懐かしい軍旗が風に揺れる。鏡の向こうでは、滅びたはずの城に明かりがともっていた。\n次章へ続く。GM試遊ではこの導入まで。旧世界の探索は未実装。現世の街と市民の記録はこの試遊中、引き続き確認できます。'}
+ ];
+}
+export function completeRoyalDeparture700(s,r,b){
+ const l=r&&sessions.get(r);
+ if(!royalDeparturePages700(s,r,b))return false;
+ l.aftermath.departureRead=true;return true;
+}
+
 const clamp=(n,min=1,max=1e12)=>Math.max(min,Math.min(max,Math.floor(Number.isFinite(Number(n))?Number(n):min)));
 function isolated(s,b){
  return Boolean(b?.preview634===true&&b.city649===true&&s&&s!==b.state&&chapterThreeUnlocked632(s)&&chapterThreeUnlocked632(b.state)&&s.player&&s.player!==b.state.player&&s.inventory&&s.inventory!==b.state.inventory&&Array.isArray(s.party)&&s.party!==b.state.party&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&!s.monsters.some(m=>b.state.monsters?.includes(m))&&Array.isArray(s.equipment)&&s.equipment!==b.state.equipment&&!s.equipment.some(i=>b.state.equipment?.includes(i))&&(!s.magicCircles||s.magicCircles!==b.state.magicCircles));
@@ -115,17 +180,27 @@ export function settleRoyalCampaign691(s,r,t,battle,result,{boot}={}){
  if(result==='勝利'&&t.stage<6){const next=prepare(l,t.stage+1);return {ok:true,next};}
  const outcome=result==='勝利'?'victory':'defeat',ending=freeze({outcome,stage:t.stage,attempt:t.attempt,support:a.support});
  l.ending=ending;l.endingRead=false;l.firstEnding??=ending;if(outcome==='victory')l.wins++;l.active=null;
+ applyRoyalAftermath700(r,l);
  return {ok:true,ending:structuredClone(ending)};
 }
-export function royalEndingPages691(s,r,b){
- const l=r&&sessions.get(r),e=l?.ending;if(!eligible(s,r,b)||!e||l.active)return null;
- const won=e.outcome==='victory',support=e.support.count,location=e.stage===6?'国王本人との決戦':'国王軍第'+e.stage+'部隊';
+export function royalEndingPages691(s,r,b,{original=false}={}){
+ const l=r&&sessions.get(r),e=original?l?.firstEnding:l?.ending;if(!eligible(s,r,b)||!e||l.active)return null;
+ const won=e.outcome==='victory',support=e.support.count,location=e.stage===6?'国王本人との決戦':'国王軍第'+e.stage+'部隊',replay=e.attempt!==l.firstEnding.attempt;
+ if(replay)return [
+  {title:won?'王冠の落日':'敗れた戦線',art:asset('ruined-city'),speaker:'戦闘の記録',text:(won?'六連戦を突破した。':location+'で戦いを終えた。')+' これは模擬再戦の結果です。最初の終幕、市民の所在、救出の記録は書き換わりません。'},
+  {title:'再戦の記録',art:asset('royal-standard'),speaker:'防衛隊長',text:'今回の守護者援軍は '+support+'/5。街の調査と次章への導入は、最初の歴史に沿って続けられる。'}
+ ];
  return [
-  {title:won?'王冠の落日':'敗れた戦線',art:asset('ruined-city'),speaker:'語り',text:won?'ついに国王は倒れた。だが、街は焼かれ、罪なき者たちの犠牲は取り戻せない。':'戦線は崩れた。'+location+'で力尽き、勇者一行と魔物軍の抵抗は終わりを迎えようとしていた。'},
-  {title:'守り抜けなかったもの',art:asset('ruined-city'),cast:['myth_enami','myth_yori','myth_hide','myth_rion'],speaker:'勇者一行',text:(support?'温存した'+support+'体の守護者は各地で民を守り、最後まで戦った。':'守護者の援軍はなく、自らの力で戦い抜いた。')+' それでも失われた命がある。なぜ国王はあれほどの力を得たのか。その答えも、まだ見つからない。'},
-  {title:'原母の声',art:asset('time-rift'),cast:['ionea'],speaker:'原母イオネア',text:'あなたたちの歩みは無駄ではありません。しかし、まだ変えられるものがあります。時をさかのぼりましょう。失われた命と、あの力の根源を知るために。'},
-  {title:'時を越えて',art:asset('time-rift'),cast:['lionel','sairan'],speaker:'語り',text:'光が世界を包み、時間が逆流する。目を開くと、そこはリオネルとサイラーンが現役だった旧魔王軍の時代。まだ何も失われていない、かつての世界だった。'},
-  {title:'CHAPTER IV — 旧魔王軍の時代',art:asset('time-rift'),cast:['lionel','sairan'],speaker:'第3章・終幕',text:'過去を変える旅が始まる。第4章への導入はここまで。GM試遊ではアウレシアの探索・再挑戦に戻れる。本編セーブと第4章の通常解禁には影響しない。'}
+  {title:won?'王冠の落日':'敗れた戦線',art:asset('ruined-city'),speaker:'語り',text:won?'国王は倒れた。だが王冠から放たれた白い光は、剣を止めた後も街を包んでいた。':'戦線は崩れた。'+location+'で部隊は力尽きた。防衛隊が退路を確保する間、王冠から放たれた白い光が街へ広がっていく。'},
+  {title:'守り抜いた命',art:asset('ruined-city'),cast:['myth_enami','myth_yori','myth_hide','myth_rion'],speaker:'勇者一行',text:(support?'温存した'+support+'体の守護者が住民の避難を支えた。':'守護者の援軍がなく、防衛隊と住民は自力で避難した。')+' まだ戻らない者がいる。名前を一人ずつ確かめよう。'},
+  {title:'王冠の記憶',art:asset('ruined-city'),cast:['lionel','sairan'],speaker:'サイラーン',text:'リオネル、記録鏡をあの光へ向けろ。……忘れるものか。余の世界が滅んだ夜にも、同じ魔力を感じた。'},
+  {title:'静まり返った街',art:asset('ruined-city'),cast:['myth_rion','myth_yori'],speaker:'りおん',text:'……おかしい。店の前に人がおらん。足跡が途中で消えてる。より、あそこに小さい魔物がおるぞ。'},
+  {title:'祈りを忘れない者',art:asset('ruined-city'),cast:['myth_enami','lionel'],speaker:'リオネル',text:'あのスライムは、教会へ向かって祈っています。……ノアの魔力です。姿が変わっているだけで、まだここに生きています。'},
+  {title:'最弱の器',art:asset('ruined-city'),cast:['lionel','myth_hide'],speaker:'リオネル',text:'私も、新世界に入るため力と姿を封じ、スライムの器を選びました。ですが、この方たちは選んでいない。王冠の不完全な力が、無理やり存在の形を変えたのでしょう。'},
+  {title:'消えた足跡',art:asset('ruined-city'),cast:['myth_hide','myth_enami'],speaker:'ひで',text:'魔力の痕跡が裂け目の先へ続いています。姿が変わった人と、行方の分からない人がいる。まだ亡くなったとは決められません。'},
+  {title:'閉じない世界',art:asset('time-rift'),cast:['ionea'],speaker:'原母イオネア',text:'かつての私なら、起きたことを消そうとしたでしょう。でも、それでは皆さんが選んだ明日まで奪ってしまう。今度は道を開くだけです。'},
+  {title:'向こう側からの反応',art:asset('time-rift'),cast:['lionel','sairan'],speaker:'リオネル',text:'記録鏡の先に、リオネルとサイラーンが知る古い軍旗の反応がございます。……まさか、あの時代へ通じているのですか。'},
+  {title:'名前を、記録する',art:asset('ruined-city'),speaker:'防衛隊長',text:'街を歩き、変わってしまった住民と行方不明者の手掛かりを冒険手帳へ記録しよう。調査は任意。準備ができたら中央広場の私に話してくれ。記録鏡から第4章への導入を確認できる。'}
  ];
 }
 export function completeRoyalEnding691(s,r,b){

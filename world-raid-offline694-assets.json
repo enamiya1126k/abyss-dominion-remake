@@ -1485,5 +1485,8 @@
   "./assets/chapter-three/polish699/valdia-sanctuary-furniture.webp",
   "./assets/chapter-three/polish699/valdia-memorial-furniture.webp",
   "./assets/chapter-three/polish699/valdia-inn-furniture.webp",
-  "./assets/chapter-three/polish699/regional-residents.webp"
+  "./assets/chapter-three/polish699/regional-residents.webp",
+  "./assets/monsters/001_slime/idle1.png",
+  "./assets/monsters/002_baby_slime/idle1.png",
+  "./assets/monsters/004_bat/idle1.png"
 ]

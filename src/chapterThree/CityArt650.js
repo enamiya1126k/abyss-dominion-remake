@@ -958,7 +958,18 @@ function drawCityExit677(c,o,p,s){
  const r=cityExitRect677(o,p,s);c.imageSmoothingEnabled=false;c.drawImage(img,...spec.rect,r.x,r.y,r.w,r.h);return true;
 }
 
+// Reuse the ordinary Chapter I monster sprites for civilian transformations.
+const royalCitizenImages700=new Map();
+function drawRoyalCitizen700(c,o,p,s){
+ if(o.royalCitizenStatus700!=='changed'||!o.royalCitizenAsset700||typeof Image!=='function')return false;
+ const url=o.royalCitizenAsset700;
+ if(!royalCitizenImages700.has(url)){const im=new Image();im.decoding='async';royalCitizenImages700.set(url,im);im.src=new URL('../../'+url,import.meta.url).href;}
+ const im=royalCitizenImages700.get(url);if(!im.complete||!im.naturalWidth||!im.naturalHeight)return false;
+ const ratio=Math.min(s*1.7/im.naturalWidth,s*1.8/im.naturalHeight),w=im.naturalWidth*ratio,h=im.naturalHeight*ratio;
+ c.imageSmoothingEnabled=false;c.drawImage(im,p.x+s*.5-w/2,p.y+s*.95-h,w,h);return true;
+}
 export function cityProp650(c,o,p,s){
+ if(drawRoyalCitizen700(c,o,p,s))return true;
  if(drawCityExit677(c,o,p,s))return true;
  if(drawCityInspect675(c,o,p,s))return true;
  if(drawRegionalNPC699(c,o,p,s))return true;

@@ -13,7 +13,7 @@ import {RIVERIA687,RIVERIA_DISCOVERIES687,enterHarbor687,harborActive687,harborR
 import {GRANBEL688,GRANBEL_DISCOVERIES688,enterMine688,mineActive688,mineRecord688,mineContext688,mineInteract688,mineDestinations688,mineJournal688,claimMineReward688,mineRestAllowed688} from './MineRegion688.js';
 import {MERCADIA689,TRADE_DISCOVERIES689,enterTrade689,tradeActive689,tradeRecord689,tradeContext689,tradeInteract689,tradeDestinations689,tradeJournal689,claimTradeReward689,tradeRestAllowed689} from './TradeRegion689.js';
 import {VALDIA690,HISTORY_DISCOVERIES690,enterHistory690,historyActive690,historyRecord690,historyContext690,historyInteract690,historyDestinations690,historyJournal690,claimHistoryReward690,historyRestAllowed690} from './HistoryRegion690.js';
-import {royalCampaignStatus691} from './RoyalCampaign691.js';
+import {royalCampaignStatus691,royalAftermathJournal700,inspectRoyalCitizen700} from './RoyalCampaign691.js';
 export {royalCampaignStatus691};
 export {enterHistory690,historyActive690,historyRecord690,claimHistoryReward690,historyRestAllowed690,HISTORY_DISCOVERIES690,defenseBrief690};
 export {enterTrade689,tradeActive689,tradeRecord689,claimTradeReward689,tradeRestAllowed689,TRADE_DISCOVERIES689};
@@ -356,9 +356,10 @@ export function cityInteract649(run,requested){
  if(requested?.type==='fixture')return cityFixtureInteract677(run,requested);
  const o=run.world.objects.find(o=>o.id===requested?.id);
  if(!o||!same(run.position,o))return {ok:false};
+ const aftermath=inspectRoyalCitizen700(run,o);if(aftermath)return aftermath;
  if(o.id==='defense:royal_marshal'&&run.world===run.exterior&&!run.interiorId){
   run.defenseBriefed690=true;const p=defenseBrief690(run);
-  return {ok:true,title:o.label,text:p.cleared?'防衛成功。探索と模擬再戦は引き続き自由だ。':'国王軍が迫っている。元帥との前哨戦・五部隊と国王本人との総力戦を選べる。開戦は自分で選べる。温存した守護者 '+p.count+'/5体が各方面を守ってくれる。',guardian681:'royal_marshal',required679:false,art677:'banner'};
+  return {ok:true,title:o.label,text:royalAftermathJournal700(run)?'市民の所在を記録しよう。記録鏡の反応も確認できる。模擬再戦で最初の歴史は変わらない。':p.cleared?'防衛成功。探索と模擬再戦は引き続き自由だ。':'国王軍が迫っている。元帥との前哨戦・五部隊と国王本人との総力戦を選べる。開戦は自分で選べる。温存した守護者 '+p.count+'/5体が各方面を守ってくれる。',guardian681:'royal_marshal',required679:false,art677:'banner'};
  }
  if(o.type==='door'){
   if(run.interiorId)return {ok:false};
@@ -465,9 +466,12 @@ export function cityJournal680(run){
  const trade=tradeJournal689(run);if(trade){active.push(...trade.active);complete.push(...trade.complete);}
  const historyRegion=historyJournal690(run);if(historyRegion){active.push(...historyRegion.active);complete.push(...historyRegion.complete);}
  const memories697=regionalMemoryJournal697(run);active.push(...memories697.active);complete.push(...memories697.complete);
- const finale=royalCampaignStatus691(run);if(finale.ending){(finale.endingRead?complete:active).push({id:'finale691',title:'第三章・王冠の落日',next:finale.endingRead?'終幕読了／第4章への導入（GM）':'防衛隊長のところで結末を見る',art:'banner'});}
+ const finale=royalCampaignStatus691(run);if(finale.ending){(finale.endingRead?complete:active).push({id:'finale691',title:'第三章・王冠の落日',next:finale.endingRead?'終幕読了／市民の記録・次章への導入':'防衛隊長のところで結末を見る',art:'banner'});}
+ const aftermath=royalAftermathJournal700(run);
+ if(aftermath&&finale.endingRead){(aftermath.seen===aftermath.total?complete:active).push({id:'aftermath700',title:'失われた市民の記録',next:'所在・手掛かり確認 '+aftermath.seen+'/'+aftermath.total+'（任意）',art:'ledger'});
+ (aftermath.departureRead?complete:active).push({id:'departure700',title:'旧世界への導入',next:aftermath.departureRead?'導入読了／旧世界の探索は未実装':'中央広場の防衛隊長へ',art:'banner'});}
  const defense=defenseBrief690(run);if(defense.briefed||defense.cleared){(defense.cleared?complete:active).push({id:'defense690',title:'アウレシア防衛戦',next:defense.cleared?'防衛成功・探索は継続可能':'中央広場の防衛隊長へ／守護者援軍 '+defense.count+'/5（任意）',art:'banner'});}
- return {road,active,complete,discoveries,regionalMemories697:memories697.discoveries,forest,harbor,mine,trade,historyRegion,defense,finale,found:found.length,total:allDiscoveries666.length,tokens:tokenCount666(run),tokenHint:tokenCount666(run)===3&&!foundDiscovery666(run,'garden_cache')?(run.cacheRevealed666?'南庭園の石箱を調べる':'石工オットに話す'):'',inspected:run.fixture677?.inspected?.length??0,visited:run.visited.length,entered:run.entered.length,bread:h.bread??0};
+ return {road,active,complete,discoveries,regionalMemories697:memories697.discoveries,forest,harbor,mine,trade,historyRegion,defense,finale,aftermath,found:found.length,total:allDiscoveries666.length,tokens:tokenCount666(run),tokenHint:tokenCount666(run)===3&&!foundDiscovery666(run,'garden_cache')?(run.cacheRevealed666?'南庭園の石箱を調べる':'石工オットに話す'):'',inspected:run.fixture677?.inspected?.length??0,visited:run.visited.length,entered:run.entered.length,bread:h.bread??0};
 }
 // Build682: navigation derived exclusively from the existing quest flags.
 // A destination names the real interaction object, not an invented map coordinate.
@@ -488,6 +492,10 @@ export function cityQuestDestinations682(run){
  if(!regionalTrialRecord686(run,'velx').cleared)main('旧街道口・ヴェルクス','gate:trade_road');
  if(!regionalTrialRecord686(run,'alzeon').cleared)main('北門・アルゼオン','gate:historic_road');
  const finale=royalCampaignStatus691(run);if(finale.ending&&!finale.endingRead)side('finale691','第3章・結末を見る','defense:royal_marshal');else if(!finale.ending)side('defense690','任意・国王軍総攻撃','defense:royal_marshal');
+ const aftermath=royalAftermathJournal700(run);if(aftermath&&finale.endingRead){
+  for(const d of aftermath.rows)if(!d.seen)side('aftermath700',d.place+'・住民の手掛かり','resident659:'+d.id);
+  if(!aftermath.departureRead)side('departure700','旧世界への導入','defense:royal_marshal');
+ }
  const guide=()=>side('story','任意・旅人案内所／ミレイ','npc:inside:north_avenue','north_avenue');
  if(h.prologue!=='started'&&h.prologue!=='complete')guide();
  else if(road.rumors<5)side('story','任意・酒場／街道情報 '+road.rumors+'/5','npc:inside:tavern','tavern');

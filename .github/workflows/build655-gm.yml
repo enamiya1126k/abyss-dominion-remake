@@ -100,6 +100,9 @@ jobs:
             /fonts/**
             /assets/magic-circles/**
             /assets/monsters/001_slime/**
+            /assets/monsters/002_baby_slime/idle1.png
+            /assets/monsters/004_bat/idle1.png
+            /assets/monsters/032_stone_golem/idle1.png
             /assets/monsters/008_acid_slime/**
             /assets/monsters/myth_enami/idle1.png
             /assets/monsters/myth_yori/idle1.png

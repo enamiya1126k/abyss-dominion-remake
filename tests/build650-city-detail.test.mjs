@@ -1187,7 +1187,7 @@ test('Build690: knight dark counters, wraith light counters, royal formation req
  for(const id of ['alzeon','valdia_wraith','royal_marshal'])for(const frame of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},frame),regionalFrameUrl686(id,frame));
 });
 
-import {ROYAL_WAVES691,ROYAL_INTRO691,ROYAL_CAMPAIGN_STAGES691,royalEnemyId691,beginRoyalCampaign691,settleRoyalCampaign691,cancelRoyalCampaign691,royalCampaignStatus691,royalEndingPages691,completeRoyalEnding691,canBeginRoyalCampaign691,createRoyalStage691} from '../src/chapterThree/RoyalCampaign691.js';
+import {ROYAL_WAVES691,ROYAL_INTRO691,ROYAL_CAMPAIGN_STAGES691,royalEnemyId691,beginRoyalCampaign691,settleRoyalCampaign691,cancelRoyalCampaign691,royalCampaignStatus691,royalEndingPages691,completeRoyalEnding691,canBeginRoyalCampaign691,createRoyalStage691,royalAftermathJournal700,royalDeparturePages700,completeRoyalDeparture700,ROYAL_CITIZENS700} from '../src/chapterThree/RoyalCampaign691.js';
 import {regionalPhase686} from '../src/chapterThree/RegionalTrials686.js';
 function royalFixture691(){
  const f=fixture678(),{run,state,boot}=f,o=run.world.objects.find(o=>o.id==='defense:royal_marshal'),opts={boot,statsFor:calculatedStats,mpFor:maxMp};
@@ -1220,7 +1220,7 @@ test('Build691: defeat reaches the same chapter IV hook; retreat is not a story 
  let t=beginRoyalCampaign691(state,run,opts);assert.ok(t);assert.equal(settle(t,'敗北',10).ok,false);assert.ok(settle(t,'撤退',10).retreated);assert.equal(royalCampaignStatus691(run).ending,null);assert.equal(run.exterior.royalAttack691,false);assert.equal(completeRoyalEnding691(state,run,boot),false);
  t=beginRoyalCampaign691(state,run,opts);assert.ok(t);const firstStats=t.opponent.party[0].duel.stats;const vitals=members().map(m=>m.currentHp);
  for(const m of members())m.currentHp=0;
- const end=settle(t,'敗北',10);assert.ok(end.ok);assert.equal(end.ending.outcome,'defeat');assert.equal(end.ending.stage,1);assert.equal(royalCampaignStatus691(run).wins,0);assert.ok(royalEndingPages691(state,run,boot).at(-1).title.includes('CHAPTER IV'));assert.ok(completeRoyalEnding691(state,run,boot));
+ const end=settle(t,'敗北',10);assert.ok(end.ok);assert.equal(end.ending.outcome,'defeat');assert.equal(end.ending.stage,1);assert.equal(royalCampaignStatus691(run).wins,0);assert.ok(royalEndingPages691(state,run,boot).some(p=>p.title==='名前を、記録する'));assert.ok(completeRoyalEnding691(state,run,boot));assert.ok(royalDeparturePages700(state,run,boot).at(-1).title.includes('CHAPTER IV'));
  members().forEach((m,i)=>m.currentHp=vitals[i]);
  const gate=run.world.objects.find(o=>o.id==='gate:historic_road');assert.ok(cityRememberPosition649(run,gate));cityInteract649(run,gate);
  const trial=beginRegionalTrial686(state,run,{...opts,id:'alzeon'});assert.ok(trial);assert.ok(settleRegionalTrial686(state,run,trial.ticket,{cityGuardianTicket681:trial.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:'alzeon',hp:0}],party:members()},'勝利',{boot}).ok);
@@ -1248,8 +1248,8 @@ test('Build692: final story uses established portraits and Ionea atlas; ruined c
  assert.ok(run.world.buildings.filter(b=>!b.door).every(b=>cityRoyalDamage692(run.world,b)===null));
  assert.deepEqual(JSON.stringify({tiles:run.world.tiles,buildings:run.world.buildings,objects:run.world.objects}),layout);
  for(const m of members())m.currentHp=0;assert.ok(settle(t,'敗北',100).ok);
- const pages=royalEndingPages691(state,run,boot);assert.deepEqual(royalStoryCast692(pages[2]).map(c=>c.id),['ionea']);assert.deepEqual(royalStoryCast692(pages[3]).map(c=>c.id),['lionel','sairan']);
- assert.ok(completeRoyalEnding691(state,run,boot));assert.ok(run.world.buildings.every(b=>cityRoyalDamage692(run.world,b)===null));assert.deepEqual(JSON.stringify({tiles:run.world.tiles,buildings:run.world.buildings,objects:run.world.objects}),layout);
+ const pages=royalEndingPages691(state,run,boot);assert.deepEqual(royalStoryCast692(pages.find(p=>p.title==='閉じない世界')).map(c=>c.id),['ionea']);assert.deepEqual(royalStoryCast692(pages.find(p=>p.title==='向こう側からの反応')).map(c=>c.id),['lionel','sairan']);
+ assert.ok(completeRoyalEnding691(state,run,boot));assert.ok(run.world.buildings.some(b=>cityRoyalDamage692(run.world,b)!==null));const original=JSON.parse(layout);assert.deepEqual(run.world.tiles,original.tiles);assert.deepEqual(run.world.buildings,original.buildings);assert.deepEqual(run.world.objects.map(o=>[o.id,o.x,o.y]),original.objects.map(o=>[o.id,o.x,o.y]));
 });
 test('Build692: all 32 guardian support combinations reduce every stage monotonically without overflow',()=>{
  const base={hp:10000,partyHp:40000,atk:1000,matk:900,def:700,mdef:650,spd:500,mp:120,level:300},stats=new Map();
@@ -1409,4 +1409,32 @@ test('Build699: each regional facility has a dedicated furniture sprite and all 
   }
  }
  assert.equal(furnishings.size,15);assert.equal(cells.size,30);assert.equal(regionalFurnitureSpec699({kind:'bed',room658:'ordinary-inn',w:4,h:3}),null);assert.equal(regionalNPCSpec699({type:'npc',id:'foreign',region697:'filnea',memory697:'keeper'}),null);
+});
+
+
+test('Build700: first finale transforms ordinary residents without combat, records real contact and preserves the original history',()=>{
+ const {source,state,run,boot,opts,touch,members,settle}=royalFixture691(),before=structuredClone(source);
+ assert.equal(royalAftermathJournal700(run),null);touch();const t=beginRoyalCampaign691(state,run,opts);
+ for(const m of members())m.currentHp=0;assert.ok(settle(t,'敗北',100).ok);
+ assert.equal(run.exterior.royalAftermath700,true);assert.equal(royalAftermathJournal700(run).total,6);assert.equal(royalDeparturePages700(state,run,boot),null);
+ assert.equal(completeRoyalEnding691(state,run,boot),true);
+ for(const d of ROYAL_CITIZENS700){
+  const o=run.world.objects.find(o=>o.id==='resident659:'+d.id);assert.ok(o);assert.equal(o.royalCitizen700,d.id);assert.equal(cityInteract649(run,o).ok,false);assert.ok(cityRememberPosition649(run,o));
+  const a=cityInteract649(run,o);assert.ok(a.ok);assert.match(a.text,/市民の記録/);assert.equal(a.guardian681,undefined);
+  const b=cityInteract649(run,o);assert.ok(b.ok);
+ }
+ const record=royalAftermathJournal700(run);assert.equal(record.seen,6);assert.equal(record.rows.find(d=>d.id==='noa').status,'changed');assert.equal(record.rows.find(d=>d.id==='toma').status,'evacuated');assert.equal(record.rows.find(d=>d.id==='lino').status,'missing');
+ assert.equal(run.world.enemies.length,0);assert.equal(completeRoyalDeparture700(state,run,boot),false);touch();assert.equal(royalDeparturePages700(source,run,boot),null);assert.ok(royalDeparturePages700(state,run,boot).some(p=>/保護した/.test(p.text)));assert.ok(completeRoyalDeparture700(state,run,boot));assert.equal(royalAftermathJournal700(run).departureRead,true);
+ for(const m of members())m.currentHp=100;const retry=beginRoyalCampaign691(state,run,opts);assert.ok(retry);assert.ok(cancelRoyalCampaign691(state,run,retry.ticket,{boot}));assert.equal(royalAftermathJournal700(run).seen,6);assert.deepEqual(source,before);
+});
+
+test('Build700: winning with all guardians saves additional citizens without erasing missing-person clues',()=>{
+ const {source,state,run,boot,opts,touch,settle}=royalFixture691(),before=structuredClone(source);touch();
+ let t=beginRoyalCampaign691(state,run,opts);for(let stage=1;stage<=6;stage++){const v=settle(t);assert.ok(v.ok);if(stage<6)t=v.next;}
+ assert.ok(completeRoyalEnding691(state,run,boot));
+ assert.equal(run.exterior.objects.find(o=>o.id==='resident659:toma').royalCitizenStatus700,'evacuated');
+ assert.equal(run.exterior.objects.find(o=>o.id==='resident659:seren').royalCitizenStatus700,'evacuated');
+ assert.equal(run.exterior.objects.find(o=>o.id==='resident659:noa').royalCitizenAsset700,'assets/monsters/001_slime/idle1.png');
+ assert.equal(run.exterior.objects.find(o=>o.id==='resident659:lino').type,'inspect');
+ assert.equal(royalAftermathJournal700(run).seen,0);assert.deepEqual(source,before);
 });

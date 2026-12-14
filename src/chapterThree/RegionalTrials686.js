@@ -279,8 +279,8 @@ export function regionalPhase686(b,e,log=()=>{}){
  if(!isRegionalTrial686(b,e))return 0;const m=mem(e),threshold=e.cityGuardian681==='nerevas'?.35:.4;
  if(e.cityGuardian681==='royal_king'){
   const rate=e.hp/Math.max(1,e.maxHp);
-  if(rate<=.25&&m.phase<3){m.phase=3;log('滅国の勅令：偽りの王権が暴走。');}
-  else if(rate<=.65&&m.phase<2){m.phase=2;log('王権顕現：国王の力が増幅した。');}
+  if(rate<=.25&&m.phase<3){m.phase=3;log('滅国の勅令：偽りの王権が暴走。');log('サイラーン「その光は……余の世界を滅ぼした力だ。」');}
+  else if(rate<=.65&&m.phase<2){m.phase=2;log('王権顕現：国王の力が増幅した。');log('リオネル「陛下、記録鏡を……！ この魔力を覚えていますか。」');}
   return m.phase;
  }
  if(e.hp/Math.max(1,e.maxHp)<=threshold&&m.phase===1){m.phase=2;log(e.cityGuardian681==='nerevas'?'深海の怒り：海神の奔流を解放。':e.cityGuardian681==='thalass'?'反転潮流：深海甲獣が攻撃を激化。':e.cityGuardian681==='gradios'?'鋼王の震撃：装甲上限2層、攻撃激化。':e.cityGuardian681==='ferrogon'?'熔核暴走：攻撃激化。':e.cityGuardian681==='velx'?'反故の審判：契約魔の攻撃激化。':e.cityGuardian681==='mercadia_mimic'?'契約破棄：魔櫃の攻撃激化。':e.cityGuardian681==='alzeon'?'終誓の刃：聖騎士の攻撃激化。':e.cityGuardian681==='valdia_wraith'?'滅びの王冠：残影の攻撃激化。':e.cityGuardian681==='royal_marshal'?'最後通牒：王軍の総攻撃。':'古森の暴走：攻撃が激化。');}

@@ -7,7 +7,7 @@ export {openCityHospitality678,cityHospitalityActionLabel678} from './CityHospit
 
 import {ELVARD681,cityGuardianStatus681,cityGuardianPreview681} from './CityGuardian681.js';
 import {REGIONAL_TRIALS686,regionalTrialStatus686,regionalTrialPreview686,defenseBrief690} from './RegionalTrials686.js';
-import {ROYAL_INTRO691,royalCampaignStatus691,canBeginRoyalCampaign691,royalEndingPages691,completeRoyalEnding691,royalStoryCast692} from './RoyalCampaign691.js';
+import {ROYAL_INTRO691,royalCampaignStatus691,canBeginRoyalCampaign691,royalEndingPages691,completeRoyalEnding691,royalStoryCast692,royalAftermathJournal700,royalDeparturePages700,completeRoyalDeparture700} from './RoyalCampaign691.js';
 
 // City-only presentation; keep Chapters I/II and the native exploration engine intact.
 const CITY_CONTROL_STRIP652 = `
@@ -129,6 +129,7 @@ export function openCityJournal680(g,run,initial='quests'){
    else tile('メイン・守護者の試練',j.road.next+'\n守護者情報 '+j.road.count+'/5','ledger',null,'main');
    if(!cityRegionalProgress687(run))tile('任意・旅立ちの記録',j.road.storyNext+'\n街道情報 '+j.road.rumors+'/5','ledger',null,'story');
    if(!cityRegionalProgress687(run)&&!j.finale.ending)tile('任意・国王軍総攻撃','中央広場の防衛隊長へ。5部隊＋国王。開戦は自分で選べる。\n温存守護者 '+j.defense.count+'/5','banner',null,'defense690');
+   if(j.aftermath){heading('市民の所在記録');tile('確認 '+j.aftermath.seen+'/'+j.aftermath.total,'姿が変わっていても同じ住民です。調査は任意。','ledger');for(const d of j.aftermath.rows)tile(d.name??'未確認の住民',d.place+' ／ '+(d.status==='changed'?'変異・生存':d.status==='missing'?'所在不明・手掛かりあり':d.status==='evacuated'?'避難済み':'未確認'),'ledger');}
    heading('進行中 '+j.active.length+'件');if(!j.active.length)tile('まだ依頼を受けていない','街の住民や気になる物を調べてみよう。');for(const q of j.active)tile(q.title,q.next,q.art,null,q.id);
    heading('完了 '+j.complete.length+'件');for(const q of j.complete)tile(q.title,q.next,q.art);
   }else if(selected==='roads'){
@@ -212,6 +213,11 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=
   if(finale.ending){
    const ending=el('button',finale.endingRead?'第3章の結末をもう一度見る':'第3章の結末を見る','display:block;width:100%;min-height:46px;margin:6px 0;color:#f6e1b8;background:#382b1b;border:1px solid #c8a369;font-weight:bold;');ending.type='button';ending.dataset.royalEndingOpen691='';
    bindCityFreshActivation684(ending,()=>{if(closed)return;close(false);openRoyalStory691(g,{state,run,boot,mode:'ending'});});panel.append(ending);
+   if(finale.endingRead){
+    const a=royalAftermathJournal700(run),door=el('button',a?.departureRead?'旧世界への導入をもう一度見る':'記録鏡を調べる・旧世界への導入','display:block;width:100%;min-height:48px;margin:6px 0;color:#f6e1b8;background:#382b1b;border:1px solid #c8a369;font-weight:bold;');door.type='button';door.dataset.royalDepartureOpen700='';
+    bindCityFreshActivation684(door,()=>{if(closed)return;close(false);openRoyalStory691(g,{state,run,boot,mode:'departure'});});panel.append(door);
+    if(finale.firstEnding?.attempt!==finale.ending.attempt){const original=el('button','最初の終幕を回想する','display:block;width:100%;min-height:44px;margin:6px 0;color:#f6e1b8;background:#382b1b;border:1px solid #c8a369;');original.type='button';original.dataset.royalOriginalOpen700='';bindCityFreshActivation684(original,()=>{if(closed)return;close(false);openRoyalStory691(g,{state,run,boot,mode:'original'});});panel.append(original);}
+   }
   }
   if(typeof onRoyalCampaign==='function'){
    const campaign=el('button',finale.endingRead?'国王軍総攻撃・再挑戦':'国王軍総攻撃に挑む','display:block;width:100%;min-height:50px;margin:6px 0;color:#fce6b5;background:#4a3120;border:1px solid #d9b36e;font-size:15px;font-weight:bold;');campaign.type='button';campaign.dataset.royalCampaignOpen691='';campaign.disabled=!canBeginRoyalCampaign691(state,run,boot);
@@ -234,12 +240,12 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=
 export function openRoyalStory691(g,{state,run,boot,mode='intro',onStart=()=>false}={}){
  const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
  if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657||g.cityService662||g.cityWorkshop661)return false;
- const intro=mode==='intro',pages=intro?(canBeginRoyalCampaign691(state,run,boot)?ROYAL_INTRO691:null):royalEndingPages691(state,run,boot);
+ const intro=mode==='intro',departure=mode==='departure',pages=intro?(canBeginRoyalCampaign691(state,run,boot)?ROYAL_INTRO691:null):departure?royalDeparturePages700(state,run,boot):royalEndingPages691(state,run,boot,{original:mode==='original'});
  if(!pages?.length)return false;
  const doc=stage.ownerDocument,el=(tag,txt,css)=>{const n=doc.createElement(tag);if(txt!==undefined)n.textContent=txt;if(css)n.style.cssText=css;return n;};
  const focus=doc.activeElement,paused=g.paused;
  const panel=el('section',undefined,'padding:14px!important;max-height:calc(100% - 12px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;background:#211a14!important;color:#f1dfbc;');
- panel.className='city-dialogue657 city-guardian681';panel.dataset.royalStory691=mode;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',intro?'第三章・国王軍総攻撃':'第三章・エンディング');
+ panel.className='city-dialogue657 city-guardian681';panel.dataset.royalStory691=mode;panel.dataset.royalStoryCount700=String(pages.length);panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',intro?'第三章・国王軍総攻撃':'第三章・エンディング');
  const tag=el('div',intro?'CHAPTER III / INVASION':'CHAPTER III / FINALE','font-size:11px;letter-spacing:2px;color:#c4a56f;');
  const title=el('h2',undefined,'font:700 20px serif;margin:6px 0;color:#f7dfaa;');
  const scene=el('div',undefined,'position:relative;width:100%;height:clamp(125px,28vh,205px);overflow:hidden;background:#121211;border:1px solid #78613d;');
@@ -273,10 +279,10 @@ export function openRoyalStory691(g,{state,run,boot,mode='intro',onStart=()=>fal
  panel.append(tag,title,scene,speaker,body,progress,next,back,leave);
  const inert=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
  let page=0,closed=false;
- const renderPage=()=>{const p=pages[page];title.textContent=p.title;image.src=p.art;renderCast(p);speaker.textContent=p.speaker;body.textContent=p.text;progress.textContent=(page+1)+' / '+pages.length;next.textContent=page===pages.length-1?(intro?'迎撃を開始する':'終幕を記録して探索へ戻る'):'次へ';back.disabled=page===0;panel.scrollTop=0;};
+ const renderPage=()=>{const p=pages[page];title.textContent=p.title;image.src=p.art;renderCast(p);speaker.textContent=p.speaker;body.textContent=p.text;progress.textContent=(page+1)+' / '+pages.length;next.textContent=page===pages.length-1?(intro?'迎撃を開始する':departure?'導入を記録して現世へ戻る':mode==='original'?'回想を閉じる':'終幕を記録して街を調べる'):'次へ';back.disabled=page===0;panel.scrollTop=0;};
  const close=(restore=true)=>{if(closed)return;closed=true;doc.removeEventListener('keydown',key);panel.remove();for(const [n,v] of inert)n.inert=v;g.paused=paused;if(g.cityService662?.close===close)delete g.cityService662;if(restore&&focus?.isConnected)focus.focus?.({preventScroll:true});};
  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
- bindCityFreshActivation684(next,()=>{if(closed)return;if(page<pages.length-1){page++;renderPage();return;}if(intro){close(false);onStart();}else if(completeRoyalEnding691(state,run,boot)){close();g.cityQuestMarkers682=cityQuestMarkers682(run);g.cityMiniLayer=null;}});
+ bindCityFreshActivation684(next,()=>{if(closed)return;if(page<pages.length-1){page++;renderPage();return;}if(intro){close(false);onStart();}else if(mode==='original'||(departure?completeRoyalDeparture700(state,run,boot):completeRoyalEnding691(state,run,boot))){close();g.cityQuestMarkers682=cityQuestMarkers682(run);g.cityMiniLayer=null;}});
  bindCityFreshActivation684(back,()=>{if(!closed&&page>0){page--;renderPage();}});bindCityFreshActivation684(leave,()=>close());
  g.paused=true;g.player?.setPath?.([]);g.input?.pts?.clear();if(g.input){g.input.pinch=null;g.input.drag=false;}for(const [n] of inert)n.inert=true;g.cityService662={close};doc.addEventListener('keydown',key);
  stage.append(panel);renderPage();next.focus?.({preventScroll:true});return true;
@@ -525,7 +531,7 @@ function drawCityQuestMarkers682(g,p,s){
 }
 
 export function cityRoyalDamage692(w,b){
- if(!w?.royalAttack691||w.indoors||!b?.door)return null;
+ if((!w?.royalAttack691&&!w?.royalAftermath700)||w.indoors||!b?.door)return null;
  const seed=(b.x*31+b.y*17)%13;
  if(seed%3===0)return null;
  return {seed,heavy:seed%2===0};
@@ -554,7 +560,7 @@ export function drawCityField649(g,{TILE,drawParty}){
   if(entry.kind==='building'){cityBuilding650(c,o,a,s);drawRoyalDamage692(c,w,o,a,s);}
   else if(!cityProp650(c,o,a,s))prop(c,o,a,s);
  });
- if(w.royalAttack691&&!w.indoors){c.save();rect(c,0,0,g.canvas.width,g.canvas.height,'rgba(88,35,20,.28)');c.restore();}
+ if((w.royalAttack691||w.royalAftermath700)&&!w.indoors){c.save();rect(c,0,0,g.canvas.width,g.canvas.height,w.royalAttack691?'rgba(88,35,20,.28)':'rgba(70,52,42,.16)');c.restore();}
  // Build682: only active objectives get markers; ordinary NPC names remain hidden.
  drawCityQuestMarkers682(g,p,s);
  const mini=document.getElementById('miniMap');
