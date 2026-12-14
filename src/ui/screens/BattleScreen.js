@@ -47,10 +47,10 @@ const ELVARD_PRESENTATION683=`
 const GUARDIAN_PRESENTATION691=`
 .battle-screen .city-elvard-unit681 .battle-enemy-visual,.battle-screen .city-gradios-unit691 .battle-enemy-visual{transform:scaleX(-1)!important;transform-origin:50% 100%!important;isolation:isolate}
 .battle-screen .city-elvard-unit681 .battle-enemy-visual img,.battle-screen .city-gradios-unit691 .battle-enemy-visual img{transform:none!important;image-rendering:auto!important}
-.city-elvard-battle681 .elvard-circle683,.city-gradios-battle691 .gradios-circle691{position:absolute;left:50%;top:47%;width:106%;height:106%;transform:translate(-50%,-50%);pointer-events:none;z-index:0;opacity:.88;filter:drop-shadow(0 0 5px #b4d879)}
-.city-elvard-battle681 .elvard-circle683 img,.city-gradios-battle691 .gradios-circle691 img{width:100%;height:100%;object-fit:contain;animation:guardianOrbit691 24s linear infinite;transform-origin:center}
+.city-elvard-battle681 .elvard-circle683,.city-gradios-battle691 .gradios-circle691{position:absolute;left:50%;top:47%;width:min(106%,160px);height:auto;aspect-ratio:1/1;box-sizing:border-box;transform:translate(-50%,-50%);pointer-events:none;z-index:0;opacity:.88;filter:drop-shadow(0 0 5px #b4d879)}
+.city-elvard-battle681 .elvard-circle683 img,.city-gradios-battle691 .gradios-circle691 img{display:block;width:100%;height:100%;object-fit:contain;animation:guardianOrbit691 28s linear infinite;animation-delay:var(--guardian-clock691,0ms);transform-origin:50% 50%}
 @keyframes guardianOrbit691{to{transform:rotate(360deg)}}
-.city-elvard-battle681 .elvard-circle683:after,.city-gradios-battle691 .gradios-circle691:after{content:"";position:absolute;inset:12%;border:1px dashed #e3d69c;border-radius:50%;animation:guardianOrbit691 15s linear infinite reverse}
+.city-elvard-battle681 .elvard-circle683:after,.city-gradios-battle691 .gradios-circle691:after{content:none}
 .city-elvard-battle681 .city-elvard-unit681[data-elvard-broken683="true"] .elvard-circle683,.city-gradios-battle691 .city-gradios-unit691[data-gradios-broken691="true"] .gradios-circle691{opacity:.2;filter:grayscale(.9)}
 .city-gradios-battle691 .special-battle-strip{background:linear-gradient(115deg,#182a36,#3c3426)!important;border-color:#bda16c!important;color:#f5e1b4!important}
 .city-gradios-battle691 .city-gradios-unit691 .side-unit-sprite{isolation:isolate}
@@ -75,9 +75,9 @@ const REGIONAL_GUARDIAN_PRESENTATION692=`
 .city-guardian-battle692 .city-polished-unit692 .monster-visual{position:relative;z-index:2}
 .city-guardian-battle692 .city-polished-unit692 .battle-enemy-visual{transform:scaleX(-1)!important;transform-origin:50% 100%!important}
 .city-guardian-battle692 .city-polished-unit692 .battle-enemy-visual img{transform:none!important;image-rendering:auto!important}
-.guardian-circle692{position:absolute;left:50%;top:47%;width:112%;height:112%;transform:translate(-50%,-50%);pointer-events:none;z-index:0;opacity:.9;filter:drop-shadow(0 0 6px var(--guardian-light));transition:opacity .25s,filter .25s}
-.guardian-circle692 img{display:block;width:100%;height:100%;object-fit:contain;animation:guardianOrbit691 26s linear infinite;transform-origin:center}
-.guardian-circle692:after{content:"";position:absolute;inset:7%;border:1px dashed var(--guardian-light);border-radius:50%;animation:guardianOrbit691 13s linear infinite reverse;opacity:.7}
+.guardian-circle692{position:absolute;left:50%;top:47%;width:min(112%,160px);height:auto;aspect-ratio:1/1;box-sizing:border-box;transform:translate(-50%,-50%);pointer-events:none;z-index:0;opacity:.9;filter:drop-shadow(0 0 6px var(--guardian-light));transition:opacity .25s,filter .25s}
+.guardian-circle692 img{display:block;width:100%;height:100%;object-fit:contain;animation:guardianOrbit691 28s linear infinite;animation-delay:var(--guardian-clock691,0ms);transform-origin:50% 50%}
+.guardian-circle692:after{content:none}
 .city-polished-unit692[data-guardian-phase692="2"] .guardian-circle692{opacity:1;filter:drop-shadow(0 0 11px var(--guardian-light))}
 .city-polished-unit692[data-guardian-broken692="true"] .guardian-circle692{opacity:.18;filter:grayscale(.9)}
 .city-guardian-battle692 .guardian-fx692{position:absolute;inset:0;z-index:9;pointer-events:none;animation:guardianBurst691 .72s ease-out both;border-radius:50%;color:var(--guardian-light)}
@@ -97,10 +97,12 @@ const REGIONAL_GUARDIAN_PRESENTATION692=`
 .guardian-fx692.break{background:repeating-conic-gradient(transparent 0 17deg,#fff1c7bb 18deg 22deg,transparent 23deg 45deg);box-shadow:inset 0 0 25px #eed9bd}
 @media(prefers-reduced-motion:reduce){.guardian-circle692 img,.guardian-circle692:after,.guardian-fx692{animation:none!important}}
 `;
-function regionalGuardianCircle692(enemy){const id=enemy.cityGuardian681,art=Object.hasOwn(GUARDIAN_ART692,id)?GUARDIAN_ART692[id]:null;if(!art||id==='gradios')return '';return '<span class="guardian-circle692" data-guardian-circle692="'+id+'" aria-hidden="true"><img src="assets/chapter-three/'+art.folder+'/circle.svg?v=3.1.362-build691" alt="" draggable="false"></span>';}
-function gradiosCircle691(enemy){const plates=enemy.regionalCombat686?.plates??3,cap=enemy.regionalCombat686?.phase===2?2:3;return '<span class="gradios-circle691" aria-hidden="true"><img src="assets/chapter-three/granbel688/circle.svg?v=3.1.362-build691" alt=""></span><span class="steel-plates691" aria-hidden="true">'+Array.from({length:cap},(_,i)=>'<i class="'+(i>=plates?'lost691':'')+'"></i>').join('')+'</span>';}
+// Keep the ring phase continuous when battle UI is reconstructed between turns.
+function guardianCircleClock691(){const now=globalThis.performance?.now?.()??Date.now();return '--guardian-clock691:-'+Math.floor(now%28000)+'ms';}
+function regionalGuardianCircle692(enemy){const id=enemy.cityGuardian681,art=Object.hasOwn(GUARDIAN_ART692,id)?GUARDIAN_ART692[id]:null;if(!art||id==='gradios')return '';return '<span class="guardian-circle692" data-guardian-circle692="'+id+'" style="'+guardianCircleClock691()+'" aria-hidden="true"><img src="assets/chapter-three/'+art.folder+'/circle.svg?v=3.1.362-build691" alt="" draggable="false"></span>';}
+function gradiosCircle691(enemy){const plates=enemy.regionalCombat686?.plates??3,cap=enemy.regionalCombat686?.phase===2?2:3;return '<span class="gradios-circle691" data-guardian-circle692="gradios" style="'+guardianCircleClock691()+'" aria-hidden="true"><img src="assets/chapter-three/granbel688/circle.svg?v=3.1.362-build691" alt=""></span><span class="steel-plates691" aria-hidden="true">'+Array.from({length:cap},(_,i)=>'<i class="'+(i>=plates?'lost691':'')+'"></i>').join('')+'</span>';}
 
-function elvardCircle683(){return '<span class="elvard-circle683" aria-hidden="true"><img src="assets/chapter-three/filnea685/circle.svg?v=3.1.362-build691" alt=""></span>';}
+function elvardCircle683(){return '<span class="elvard-circle683" data-guardian-circle692="elvard" style="'+guardianCircleClock691()+'" aria-hidden="true"><img src="assets/chapter-three/filnea685/circle.svg?v=3.1.362-build691" alt=""></span>';}
 function battleInteger(value){return Math.round(Number(value)||0).toLocaleString("ja-JP")}
 function battleParty(battle){return(Array.isArray(battle?.party)?battle.party:[]).filter(monster=>monster&&typeof monster==="object"&&monster.id&&monster.speciesId)}
 function unitStats(unit){return unit?.onlineStats??calculatedStats(unit)}
