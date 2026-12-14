@@ -1359,10 +1359,11 @@ test('Build696: fifteen region rewards use new WebP art and old paths render wit
 
 
 import {createForestWorld684} from '../src/chapterThree/CityRegion684.js';
-import {REGIONAL_CITY_POLISH697,regionalFacadeSpec697,polishRegionalWorld697,regionalMemoryInteract697,regionalMemoryDestinations697,regionalMemoryJournal697} from '../src/chapterThree/RegionalCityPolish697.js';
+import {REGIONAL_CITY_POLISH697,regionalFacadeSpec697,polishRegionalWorld697,regionalMemoryInteract697,regionalMemoryDestinations697,regionalMemoryJournal697,claimRegionalMemoryReward698,REGIONAL_MEMORY_REWARD698} from '../src/chapterThree/RegionalCityPolish697.js';
 test('Build697: five cities and fifteen interiors have reachable distinct regional inhabitants and independent hidden memories',()=>{
  const factories={filnea:[createForestWorld684,createForestRoom685],riveria:[createRiveriaWorld687,createRiveriaRoom687],granbel:[createGranbelWorld688,createGranbelRoom688],mercadia:[createMercadiaWorld689,createMercadiaRoom689],valdia:[createValdiaWorld690,createValdiaRoom690]};
  const run={world:null,position:null},facades=new Set(),hiddenIds=[];
+ const {state,source,boot}=fixture678(),before=structuredClone(source),funds={gold:state.player.gold,crystals:state.player.crystals,abyssKeys:state.inventory.abyssKeys??0};
  for(const [region,d] of Object.entries(REGIONAL_CITY_POLISH697)){
   const [outside,inside]=factories[region],w=outside(),rooms=d.facades.map(inside);
   assert.equal(w.regionPolish697,region);assert.equal(w.buildings.filter(b=>b.door).length,3);
@@ -1379,9 +1380,12 @@ test('Build697: five cities and fifteen interiors have reachable distinct region
   const room=rooms[d.facades.indexOf(d.room)];assert.ok(touch(room,'clue-b').required679);assert.equal(regionalMemoryDestinations697(run)[0].target,'memory697:'+region+':keeper');
   assert.ok(touch(w,'keeper').required679);assert.deepEqual(regionalMemoryDestinations697(run),[]);assert.equal(w.objects.filter(o=>o.memory697==='secret').length,1);
   assert.ok(touch(w,'keeper').ok);assert.equal(w.objects.filter(o=>o.memory697==='secret').length,1);const secret=w.objects.find(o=>o.memory697==='secret');assert.ok(noDoors.has(secret.x+','+secret.y));assert.notDeepEqual([secret.x,secret.y],d.reserve);
-  assert.ok(touch(w,'secret').required679);assert.equal(touch(w,'secret').required679,false);hiddenIds.push(secret.id);
+  const discovered=touch(w,'secret');assert.ok(discovered.required679);assert.equal(discovered.memoryReward698,region);
+  assert.equal(claimRegionalMemoryReward698(source,run,boot,region).ok,false);assert.equal(claimRegionalMemoryReward698(state,run,{...boot,city649:false},region).ok,false);run.position={...w.start};assert.equal(claimRegionalMemoryReward698(state,run,boot,region).ok,false);run.position={x:secret.x,y:secret.y};
+  const savedGold=state.player.gold;state.player.gold=Number.MAX_SAFE_INTEGER;assert.equal(claimRegionalMemoryReward698(state,run,boot,region).ok,false);state.player.gold=savedGold;
+  assert.deepEqual(claimRegionalMemoryReward698(state,run,boot,region),{ok:true,...REGIONAL_MEMORY_REWARD698});assert.equal(claimRegionalMemoryReward698(state,run,boot,region).ok,false);assert.equal(touch(w,'secret').required679,false);assert.equal(touch(w,'secret').memoryReward698,undefined);hiddenIds.push(secret.id);
  }
- assert.equal(facades.size,15);const journal=regionalMemoryJournal697(run);assert.equal(journal.active.length,0);assert.equal(journal.complete.length,5);assert.deepEqual(journal.discoveries.map(d=>d.id),hiddenIds);
+ assert.equal(facades.size,15);assert.ok([...facades].every(p=>p.endsWith('.webp')));assert.deepEqual(source,before);assert.equal(state.player.gold,funds.gold+5*REGIONAL_MEMORY_REWARD698.gold);assert.equal(state.player.crystals,funds.crystals+5*REGIONAL_MEMORY_REWARD698.crystals);assert.equal(state.inventory.abyssKeys,funds.abyssKeys+5*REGIONAL_MEMORY_REWARD698.abyssKeys);const journal=regionalMemoryJournal697(run);assert.equal(journal.active.length,0);assert.equal(journal.complete.length,5);assert.deepEqual(journal.discoveries.map(d=>d.id),hiddenIds);
  assert.deepEqual(regionalMemoryJournal697({}),{active:[],complete:[],discoveries:[]});
 });
 

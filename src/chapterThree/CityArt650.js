@@ -654,14 +654,25 @@ function drawValdiaArt690(c,b,p,s){
 }
 // Fifteen region-specific facade sprites. Old artwork remains the fallback.
 const regionalFacadeImages697=new Map();
+function regionalFacadeImage698(path){
+ if(!regionalFacadeImages697.has(path)){const img=new Image();img.decoding='async';regionalFacadeImages697.set(path,img);img.src=new URL('../../'+path,import.meta.url).href;}
+ const img=regionalFacadeImages697.get(path);return img.complete&&img.naturalWidth===256&&img.naturalHeight===256?img:null;
+}
 function drawRegionalFacade697(c,b,p,s){
  const spec=regionalFacadeSpec697(b);if(!spec||typeof Image!=='function')return false;
- if(!regionalFacadeImages697.has(spec.path)){const img=new Image();img.decoding='async';regionalFacadeImages697.set(spec.path,img);img.src=new URL('../../'+spec.path,import.meta.url).href;}
- const img=regionalFacadeImages697.get(spec.path);if(!img.complete||img.naturalWidth!==256||img.naturalHeight!==256)return false;
+ const img=regionalFacadeImage698(spec.path),fallback=!img;
+ const source=img??regionalFacadeImage698(spec.fallbackPath);if(!source)return false;
  const size=Math.max(b.w,b.h)*s,anchor=p.x+(b.door.x-b.x+.5)*s,bottom=p.y+(b.h+.10)*s,x=anchor-size/2,y=bottom-size*.96;
- c.imageSmoothingEnabled=false;c.drawImage(img,x,y,size,size);
- if(spec.region==='riveria'&&spec.id==='lighthouse'&&b.beaconLit687){c.save();c.fillStyle='#fff1a5';c.fillRect(x+110*size/256,y+54*size/256,36*size/256,18*size/256);const glow=c.createRadialGradient(anchor,y+63*size/256,0,anchor,y+63*size/256,size*.29);glow.addColorStop(0,'#ffe9a988');glow.addColorStop(1,'#ffe9a900');c.fillStyle=glow;c.fillRect(anchor-size*.29,y+63*size/256-size*.29,size*.58,size*.58);c.restore();}
- if(spec.region==='granbel'&&spec.id==='control'&&b.powerOn688){c.save();c.fillStyle='#a1f1b0';c.fillRect(x+117*size/256,y+115*size/256,22*size/256,12*size/256);c.restore();}
+ c.imageSmoothingEnabled=false;c.drawImage(source,x,y,size,size);
+ if(spec.region==='riveria'&&spec.id==='lighthouse'){
+  const a=(fallback?63:58)*size/256,gy=y+a;
+  c.save();if(b.beaconLit687){const glow=c.createRadialGradient(anchor,gy,0,anchor,gy,size*.29);glow.addColorStop(0,'#fff0b4aa');glow.addColorStop(1,'#ffe9a900');c.fillStyle=glow;c.fillRect(anchor-size*.29,gy-size*.29,size*.58,size*.58);}
+  else if(!fallback){c.fillStyle='#142331a8';c.fillRect(x+110*size/256,y+47*size/256,34*size/256,23*size/256);}c.restore();
+ }
+ if(spec.region==='granbel'&&spec.id==='control'&&b.powerOn688){
+  const gy=y+(fallback?121:163)*size/256;
+  c.save();const glow=c.createRadialGradient(anchor,gy,0,anchor,gy,size*.14);glow.addColorStop(0,'#a1f1b0bb');glow.addColorStop(1,'#a1f1b000');c.fillStyle=glow;c.fillRect(anchor-size*.14,gy-size*.14,size*.28,size*.28);c.restore();
+ }
  return true;
 }
 export function cityBuilding650(c,b,p,s){

@@ -1596,6 +1596,11 @@ function renderChapterThreeCity649(){
    else result.text+='\n'+(receipt.reason==='full'?'装備欄が満杯です。空きを作って再び訪ねてください。':'報酬を受け取れませんでした。条件を確認してもう一度訪ねてください。');
    if(game?.city649){game.cityQuestMarkers682=worldModule.cityQuestMarkers682(run);onPosition();}
   }
+  if(result.memoryReward698){
+   const receipt=worldModule.cityClaimRegionalMemory698(save.state,run,globalThis.__practiceBoot450,result.memoryReward698);
+   if(receipt.ok){result.text+='\n【GM試遊報酬】'+receipt.gold.toLocaleString('ja-JP')+' GOLD／魔晶石 '+receipt.crystals+'個／深淵の鍵 '+receipt.abyssKeys+'個';refreshExploreResourceHud();}
+   else result.text+='\n報酬を受け取れませんでした。現地の記録をもう一度調べてください。';
+  }
   if(result.reward677){
    const receipt=fieldModule.cityApplyFixtureReward677(save.state,run,globalThis.__practiceBoot450,result.reward677);
    if(receipt.ok){result.text+='\n【GM試遊報酬】'+receipt.gold.toLocaleString('ja-JP')+' GOLD';const gold=document.getElementById('goldHud');if(gold){gold.textContent=receipt.after.toLocaleString('ja-JP');const span=gold.parentElement;if(span){span.title='GOLD：'+receipt.after.toLocaleString('ja-JP');span.dataset.exactNumber=receipt.after.toLocaleString('ja-JP')+'G';}}}
@@ -1606,7 +1611,7 @@ function renderChapterThreeCity649(){
     if(screen!=='chapterTwoField'||chapterThreeCityRun649!==run||!(result.historyRest690?worldModule.historyRestAllowed690(save.state,run,globalThis.__practiceBoot450):result.tradeRest689?worldModule.tradeRestAllowed689(save.state,run,globalThis.__practiceBoot450):result.mineRest688?worldModule.mineRestAllowed688(save.state,run,globalThis.__practiceBoot450):result.harborRest687?worldModule.harborRestAllowed687(save.state,run,globalThis.__practiceBoot450):worldModule.forestRestAllowed685(save.state,run,globalThis.__practiceBoot450)))return;
     fullyRecoverParty();showToast('部隊のHP・MPと状態異常を回復しました。');render();
    }}:label?{label,run:()=>fieldModule.openCityHospitality678(game,{state:save.state,run,boot:globalThis.__practiceBoot450,facility,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}})}:undefined;
-   fieldModule.openCityDialogue657(game,{title:result.title,text:result.text,art677:result.art677,action678,required679:result.required679===true||Boolean(result.reward677||result.forestReward685||result.harborReward687||result.mineReward688||result.tradeReward689||result.historyReward690)||String(result.text??'').includes('【依頼更新】')});
+   fieldModule.openCityDialogue657(game,{title:result.title,text:result.text,art677:result.art677,action678,required679:result.required679===true||Boolean(result.memoryReward698||result.reward677||result.forestReward685||result.harborReward687||result.mineReward688||result.tradeReward689||result.historyReward690)||String(result.text??'').includes('【依頼更新】')});
   }
  }});
  document.getElementById('centerCamera').onclick=()=>game?.centerChapterTwo?.();

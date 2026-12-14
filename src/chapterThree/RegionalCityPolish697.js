@@ -1,3 +1,4 @@
+import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 // Build697: Regional city polish is GM-world-local and presentation-only.
 // Existing geometry, discovery counters, reward ledgers and guardian routes stay authoritative.
 const freeze=v=>{if(v&&typeof v==='object'&&!Object.isFrozen(v)){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;};
@@ -8,10 +9,12 @@ export const REGIONAL_CITY_POLISH697=freeze({
  mercadia:{name:'交易都市メルカディア',color:'#d4a3eb',dark:'#4b3258',floor:'#b69a77',room:'archive',facades:['guild','archive','inn'],reserve:[42,31],anchors:[[10,18],[20,17],[28,22],[7,30],[15,9]],quest:'二つの署名の由来',keeper:'旅商人の記録係ノア',folk:['布を売る旅商人','荷運びの角族'],roomFolk:['商会の算盤係','文書修復師','旅の楽師'],clues:['古い市場の紋札','契約文書の余白'],hint:'南西の旅商人の宿の近くに、最初の商会の記録が残る。',secret:'共存の原契約',story:['この街では、種族ではなく約束を守れるかが信用の証なんだ。','紋札には人間と角族の印が並んでいる。','契約文書の余白に、古い宿場を示す道案内が残されていた。','争いを終わらせた最初の交易契約。その原本の写しだった。']},
  valdia:{name:'古王都ヴァルディア',color:'#e3d4a1',dark:'#514b5d',floor:'#a7a0ac',room:'memorial',facades:['sanctuary','memorial','inn'],reserve:[41,10],anchors:[[27,36],[17,24],[34,34],[5,37],[27,27]],quest:'忘れられた民の誓い',keeper:'旧騎士団の記録係エレナ',folk:['石工の老騎士','墓碑を磨く魔物'],roomFolk:['白銀鎧の修復師','史料整理の見習い','巡礼帰りの旅人'],clues:['欠けた街路紋章','記念館の名簿'],hint:'王宮の封印の先ではなく、南西の宿場近くの小さな慰霊碑を探してみて。',secret:'無名の守護騎士の誓い',story:['昔の騎士は王のためだけではなく、街に住む皆を守るために剣を取った。','欠けた紋章には民の名を刻むための空白がある。','古い名簿は、南の宿場に慰霊碑が建てられたことを示している。','名を残さなかった騎士の誓いが、人間と魔物の両方の文字で刻まれていた。']}
 });
+export const REGIONAL_MEMORY_REWARD698=Object.freeze({gold:500000,crystals:10,abyssKeys:1});
+const memoryRewardText698='500,000 GOLD・魔晶石10個・深淵の鍵1個';
 const visits=new WeakMap();
 const same=(a,b)=>a?.x===b?.x&&a?.y===b?.y;
 const idFor=(region,key)=>'memory697:'+region+':'+key;
-function stateFor(run,region,create=false){let map=visits.get(run);if(!map&&create){map=new Map();visits.set(run,map);}let s=map?.get(region);if(!s&&create){s={accepted:false,seen:new Set(),revealed:false,complete:false};map.set(region,s);}return s;}
+function stateFor(run,region,create=false){let map=visits.get(run);if(!map&&create){map=new Map();visits.set(run,map);}let s=map?.get(region);if(!s&&create){s={accepted:false,seen:new Set(),revealed:false,complete:false,rewardClaimed698:false};map.set(region,s);}return s;}
 function reachable(w){
  const found=new Set(),queue=[];if(!w.start||w.tiles[w.start.y]?.[w.start.x]!==0)return found;
  const blocked=new Set(w.objects.filter(o=>o.type==='door'||o.type==='exit').map(o=>o.x+','+o.y));
@@ -52,9 +55,9 @@ export function regionalMemoryInteract697(run,requested){
  if(!o)return null;if(!same(o,run.position)||w.tiles[o.y]?.[o.x]!==0)return {ok:false};
  const s=stateFor(run,region,true),out=(text,more={})=>({ok:true,title:o.label,text,art677:'ledger',...more});
  if(o.memory697==='keeper'){
-  if(s.complete)return out('ありがとう。'+d.secret+'は冒険手帳に記録されているよ。');
+  if(s.complete)return out('ありがとう。'+d.secret+'は冒険手帳に記録されているよ。'+(s.rewardClaimed698?'':' 報酬は現地の記録をもう一度調べると受け取れる。'));
   if(s.revealed)return out(d.hint+' ここから先は地図に載せていないよ。');
-  if(!s.accepted){s.accepted=true;return out(o.text+'\n【任意依頼】'+d.quest+'\n'+d.clues.join('・')+'を調べ、私に報告してほしい。',{required679:true});}
+  if(!s.accepted){s.accepted=true;return out(o.text+'\n【任意依頼】'+d.quest+'\n'+d.clues.join('・')+'を調べ、私に報告してほしい。\n報酬：'+memoryRewardText698,{required679:true});}
   if(!['clue-a','clue-b'].every(k=>s.seen.has(k)))return out('まだ見つかっていない記録があるよ。冒険手帳を開いてみて。');
   const site=w.regionMemorySite697;if(w.indoors||!site||w.tiles[site.y]?.[site.x]!==0||w.objects.some(v=>same(v,site)))return out('記録の場所を確認できない。もう一度話しかけてね。');
   w.objects.push({id:idFor(region,'secret'),...site,region697:region,memory697:'secret',type:'inspect',kind:'record',label:d.secret,text:d.story[3]});s.revealed=true;
@@ -68,9 +71,21 @@ export function regionalMemoryInteract697(run,requested){
  if(o.memory697==='secret'){
   if(!s.revealed)return {ok:false};
   const first=!s.complete;s.complete=true;
-  return out(o.text+(first?'\n【隠し発見・依頼完了】'+d.quest+'\n冒険手帳に街の記憶を記録した。':''),{required679:first});
+  return out(o.text+(first?'\n【隠し発見・依頼完了】'+d.quest+'\n冒険手帳に街の記憶を記録した。':''),{required679:first,...(!s.rewardClaimed698?{memoryReward698:region}:{})});
  }
  return out(o.text);
+}
+// A one-time receipt, derived from a real contact on the current GM world.
+export function claimRegionalMemoryReward698(state,run,boot,region){
+ const d=Object.hasOwn(REGIONAL_CITY_POLISH697,region)?REGIONAL_CITY_POLISH697[region]:null,w=run?.world,s=d&&stateFor(run,region);
+ if(!d||!s?.accepted||!s.revealed||!s.complete||s.rewardClaimed698||!w||w.indoors||w.regionPolish697!==region)return {ok:false};
+ if(boot?.preview634!==true||boot?.city649!==true||!chapterThreeUnlocked632(boot.state)||!chapterThreeUnlocked632(state)||state===boot.state||!state?.player||state.player===boot.state.player||!state.inventory||state.inventory===boot.state.inventory)return {ok:false};
+ const o=w.objects.find(v=>v.id===idFor(region,'secret')&&v.region697===region&&v.memory697==='secret');
+ if(!o||!same(o,run.position)||w.tiles[o.y]?.[o.x]!==0)return {ok:false};
+ const reward=REGIONAL_MEMORY_REWARD698,before=[state.player.gold,state.player.crystals,state.inventory.abyssKeys??0],delta=[reward.gold,reward.crystals,reward.abyssKeys];
+ if(!before.every((n,i)=>Number.isSafeInteger(n)&&n>=0&&n<=Number.MAX_SAFE_INTEGER-delta[i]))return {ok:false};
+ state.player.gold=before[0]+delta[0];state.player.crystals=before[1]+delta[1];state.inventory.abyssKeys=before[2]+delta[2];s.rewardClaimed698=true;
+ return {ok:true,...reward};
 }
 export function regionalMemoryDestinations697(run){
  const region=run?.world?.regionPolish697,d=REGIONAL_CITY_POLISH697[region],s=d&&stateFor(run,region);
@@ -82,13 +97,13 @@ export function regionalMemoryDestinations697(run){
 export function regionalMemoryJournal697(run){
  const active=[],complete=[],discoveries=[];
  for(const [region,s] of visits.get(run)??[]){const d=REGIONAL_CITY_POLISH697[region],id=idFor(region,'quest');if(!s.accepted)continue;
-  if(s.complete){complete.push({id,title:d.quest,next:'完了・'+d.secret,art:'ledger'});discoveries.push({id:idFor(region,'secret'),title:d.secret,place:d.name,art:'ledger'});}
+  if(s.complete){complete.push({id,title:d.quest,next:'完了・'+d.secret+(s.rewardClaimed698?' ／ 報酬受領済み':' ／ 報酬未受領：現地の記録を再調査'),art:'ledger'});discoveries.push({id:idFor(region,'secret'),title:d.secret,place:d.name,art:'ledger'});}
   else active.push({id,title:d.quest,next:s.revealed?'隠し発見：'+d.hint:s.seen.size===2?'記録係へ報告':'記録 '+s.seen.size+'/2・'+d.clues.filter((_,i)=>!s.seen.has(i?'clue-b':'clue-a')).join('、'),art:'ledger'});
  }return {active,complete,discoveries};
 }
 export function regionalFacadeSpec697(b){
  for(const [region,key] of [['filnea','forestFacade685'],['riveria','harborFacade687'],['granbel','mineFacade688'],['mercadia','tradeFacade689'],['valdia','historyFacade690']]){
-  const id=b?.[key];if(b?.door&&REGIONAL_CITY_POLISH697[region].facades.includes(id))return {region,id,path:'assets/chapter-three/polish697/'+region+'-'+id+'.svg'};
+  const id=b?.[key];if(b?.door&&REGIONAL_CITY_POLISH697[region].facades.includes(id))return {region,id,path:'assets/chapter-three/polish697/'+region+'-'+id+'.webp',fallbackPath:'assets/chapter-three/polish697/'+region+'-'+id+'.svg'};
  }return null;
 }
 const paint=(c,x,y,w,h,color)=>{if(w<=0||h<=0)return;c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));};

@@ -1,4 +1,4 @@
-import {regionalMemoryInteract697,regionalMemoryJournal697,regionalMemoryDestinations697} from './RegionalCityPolish697.js';
+import {regionalMemoryInteract697,regionalMemoryJournal697,regionalMemoryDestinations697,claimRegionalMemoryReward698} from './RegionalCityPolish697.js';
 import {CITY_DISTRICTS648,CITY_DETAIL648,CITY_INTERIORS648,CITY_ROUTES648,CITY_RESIDENTS659} from './CitySession648.js?v=city648';
 
 import {cityFixtureTarget677,cityFixtureInteract677,cityFixtureNpc677,cityFixtureJournal677,CITY_FIXTURE_QUESTS677} from './CityFixtures677.js?v=3.1.348-build677';
@@ -21,6 +21,11 @@ export {enterForest684,forestRegionActive684,forestRegionRecord684,forestMapCont
 export const cityRegionalContext687=(run,overview=false)=>forestMapContext685(run,overview)??harborContext687(run,overview)??mineContext688(run,overview)??tradeContext689(run,overview)??historyContext690(run,overview);
 export const cityRegionalProgress687=run=>forestRegionActive684(run)?{name:FOREST_REGION684.name,found:forestRegionRecord684(run).discoveries.length,total:Object.keys(FILNEA_DISCOVERIES685).length}:harborActive687(run)?{name:RIVERIA687.name,found:harborRecord687(run).discoveries.length,total:Object.keys(RIVERIA_DISCOVERIES687).length}:mineActive688(run)?{name:GRANBEL688.name,found:mineRecord688(run).discoveries.length,total:Object.keys(GRANBEL_DISCOVERIES688).length}:tradeActive689(run)?{name:MERCADIA689.name,found:tradeRecord689(run).discoveries.length,total:Object.keys(TRADE_DISCOVERIES689).length}:historyActive690(run)?{name:VALDIA690.name,found:historyRecord690(run).discoveries.length,total:Object.keys(HISTORY_DISCOVERIES690).length}:null;
 
+export function cityClaimRegionalMemory698(state,run,boot,region){
+ const active=cityRegionalContext687(run);
+ if(!active||run.world?.regionPolish697!==region)return {ok:false};
+ return claimRegionalMemoryReward698(state,run,boot,region);
+}
 export const CITY_SIZE649=72;
 const unit=14;
 const districts=new Map(CITY_DISTRICTS648.map(d=>[d.id,d]));
