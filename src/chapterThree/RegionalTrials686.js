@@ -23,11 +23,21 @@ export const REGIONAL_BOSS_VISUAL693=freeze({
 });
 // Royal presentation is independent from the five regional bosses and their circles.
 export const ROYAL_BOSS_VISUAL694=freeze({royal_marshal:{pixel:true,color:'#d9a36a',skills:{slash:'physical',volley:'physical',dispel:'magic',final:'physical'}},royal_king:{pixel:true,color:'#e5c47c',skills:{slash:'physical',usurp:'magic',judgment:'magic',last:'magic'}}});
-export const REGIONAL_PRESENTATION694=freeze({...REGIONAL_BOSS_VISUAL693,...ROYAL_BOSS_VISUAL694});
+// Royal wave presentation only: no regional boss rules or stats for troop roles.
+export const ROYAL_TROOP_VISUAL695=freeze({
+ royal_blade:{pixel:true,color:'#e7ca80',skills:{blade:'physical','blade-cross':'physical'}},
+ royal_shield:{pixel:true,color:'#d6a45c',skills:{shield:'physical','shield-wall':'magic'}},
+ royal_mage:{pixel:true,color:'#ed7660',skills:{mage:'magic','mage-storm':'magic'}},
+ royal_medic:{pixel:true,color:'#e2e3ff',skills:{medic:'magic','medic-heal':'magic'}},
+ royal_hunter:{pixel:true,color:'#6bdca6',ranged:true,skills:{hunter:'physical','hunter-bind':'physical'}}
+});
+export const REGIONAL_PRESENTATION694=freeze({...REGIONAL_BOSS_VISUAL693,...ROYAL_BOSS_VISUAL694,...ROYAL_TROOP_VISUAL695});
+export function isRoyalTroopVisual695(b,e){const t=b?.royalCampaignTicket691;return Boolean(e&&Object.hasOwn(ROYAL_TROOP_VISUAL695,e.cityGuardian681)&&b?.specialBattleType==='practice450'&&t?.guardianId==='royal_wave'&&Number.isInteger(t.stage)&&t.stage>=1&&t.stage<=5&&b.enemies?.includes(e));}
+export function royalTroopSkillVisual695(id,action){const d=Object.hasOwn(ROYAL_TROOP_VISUAL695,id)?ROYAL_TROOP_VISUAL695[id]:null;if(!d)return null;const key=String(action??'').split(':').at(-1).replace(/^royal691-/,''),kind=Object.hasOwn(d.skills,key)?key:Object.keys(d.skills)[0];return {kind,magic:d.skills[kind]==='magic',ranged:d.ranged===true};}
 export function royalBossSkillVisual694(id,action){const d=Object.hasOwn(ROYAL_BOSS_VISUAL694,id)?ROYAL_BOSS_VISUAL694[id]:null;if(!d)return null;const key=String(action??'').split(':').at(-1).replace(id+'686-',''),kind=Object.hasOwn(d.skills,key)?key:Object.keys(d.skills)[0];return {kind,magic:d.skills[kind]==='magic'};}
 export function regionalBossSkillVisual693(id,action){const d=Object.hasOwn(REGIONAL_BOSS_VISUAL693,id)?REGIONAL_BOSS_VISUAL693[id]:null;if(!d)return null;const key=String(action??'').split(':').at(-1).replace(id+'686-',''),kind=Object.hasOwn(d.skills,key)?key:Object.keys(d.skills)[0];return {kind,magic:d.skills[kind]==='magic'};}
 export function guardianSkillVisual692(id,action){const d=Object.hasOwn(GUARDIAN_ART692,id)?GUARDIAN_ART692[id]:null;if(!d)return null;const key=String(action??'').split(':').at(-1).replace(id+'686-',''),kind=Object.hasOwn(d.skills,key)?key:Object.keys(d.skills)[0];return {kind,magic:d.skills[kind]==='magic'};}
-export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':['gradios','ferrogon'].includes(id)?'granbel688':['velx','mercadia_mimic'].includes(id)?'mercadia689':['alzeon','valdia_wraith','royal_marshal'].includes(id)?'valdia690':['royal_king','royal_blade','royal_shield','royal_mage','royal_medic','royal_hunter'].includes(id)?'finale691':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+(Object.hasOwn(GUARDIAN_ART692,id)?'.webp?v=3.1.362-build691-pixel512':ROYAL_BOSS_VISUAL694[id]?.pixel?'.webp?v=3.1.364-royal694-human':REGIONAL_BOSS_VISUAL693[id]?.pixel?(id==='valdia_wraith'?'.webp?v=3.1.362-region693-r2':'.webp?v=3.1.362-region693'):'.svg'):null;}
+export function regionalFrameUrl686(id,frame='idle1'){const folder=['nerevas','valgrow'].includes(id)?'guardians686':id==='thalass'?'riveria687':['gradios','ferrogon'].includes(id)?'granbel688':['velx','mercadia_mimic'].includes(id)?'mercadia689':['alzeon','valdia_wraith','royal_marshal'].includes(id)?'valdia690':['royal_king','royal_blade','royal_shield','royal_mage','royal_medic','royal_hunter'].includes(id)?'finale691':null;return folder?'assets/chapter-three/'+folder+'/'+id+'-'+(REGIONAL_FRAMES686.includes(frame)?frame:'idle1')+(Object.hasOwn(GUARDIAN_ART692,id)?'.webp?v=3.1.362-build691-pixel512':(ROYAL_TROOP_VISUAL695[id]?.pixel||id==='royal_king')?'.webp?v=3.1.364-royal695-dark':ROYAL_BOSS_VISUAL694[id]?.pixel?'.webp?v=3.1.364-royal694-human':REGIONAL_BOSS_VISUAL693[id]?.pixel?(id==='valdia_wraith'?'.webp?v=3.1.362-region693-r2':'.webp?v=3.1.362-region693'):'.svg'):null;}
 const skill=(id,name,fields)=>({id,name,type:'attack',power:1,mp:8,cooldown:0,damageClass:'physical',target:'敵単体',...fields});
 export const REGIONAL_TRIALS686=freeze({
  nerevas:{

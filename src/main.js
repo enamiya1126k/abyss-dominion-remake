@@ -47,7 +47,7 @@ import {AQUEDUCT_ENEMIES646,aqueductEncounter646} from './chapterThree/AqueductE
 import {aqueductCombatProfile646,aqueductProgress646,beginAqueductCombat646,cancelAqueductCombat646,settleAqueductCombat646,activateAqueductCombatRecord646} from './chapterThree/AqueductCombat646.js';
 import {AQUEDUCT_BOSS_NAME647,AQUEDUCT_BOSS_PARTS647,aqueductBossState647,aqueductBossCleared647,aqueductBossProfile647,beginAqueductBoss647,cancelAqueductBoss647,settleAqueductBoss647,aqueductBossSubtitle647} from './chapterThree/AqueductBoss647.js';
 import {ELVARD681,beginCityGuardian681,cancelCityGuardian681,settleCityGuardian681} from './chapterThree/CityGuardian681.js';
-import {REGIONAL_TRIALS686,REGIONAL_FRAMES686,GUARDIAN_ART692,guardianSkillVisual692,REGIONAL_PRESENTATION694,regionalBossSkillVisual693,royalBossSkillVisual694,regionalBroken686,regionalFrameUrl686,beginRegionalTrial686,cancelRegionalTrial686,settleRegionalTrial686,claimRegionalReward687,isRegionalTrial686,regionalOffense686,regionalChooseAction686,regionalSubtitle686} from './chapterThree/RegionalTrials686.js';
+import {REGIONAL_TRIALS686,REGIONAL_FRAMES686,GUARDIAN_ART692,guardianSkillVisual692,REGIONAL_PRESENTATION694,regionalBossSkillVisual693,royalBossSkillVisual694,royalTroopSkillVisual695,isRoyalTroopVisual695,regionalBroken686,regionalFrameUrl686,beginRegionalTrial686,cancelRegionalTrial686,settleRegionalTrial686,claimRegionalReward687,isRegionalTrial686,regionalOffense686,regionalChooseAction686,regionalSubtitle686} from './chapterThree/RegionalTrials686.js';
 import {beginRoyalCampaign691,settleRoyalCampaign691,cancelRoyalCampaign691,royalEnemyId691} from './chapterThree/RoyalCampaign691.js';
 import {isElvardTrial681,elvardBroken681,elvardChooseAction681,elvardCommitAction681,elvardRegen681,elvardSubtitle681,elvardOffense683,elvardFrameUrl681,ELVARD_FRAMES681} from './chapterThree/ElvardCombat681.js';
 import {MOTHER_STORIES422,motherStoryScene423} from './primordial/Story422.js';
@@ -6182,7 +6182,7 @@ function elvardEffect683(actor,kind){
  setTimeout(()=>node.remove(),Math.max(300,scaledBattleDelay(1100)));
 }
 function hasRegionalFx693(id){return Object.hasOwn(GUARDIAN_ART692,id)||Object.hasOwn(REGIONAL_PRESENTATION694,id);}
-function guardianEffect692(actor,kind){if(!isRegionalTrial686(battle,actor)||!hasRegionalFx693(actor.cityGuardian681))return;const el=battleTarget(actor.id);if(!el)return;const node=document.createElement('span'),id=actor.cityGuardian681;node.className=id==='gradios'?'gradios-fx691 '+kind:Object.hasOwn(REGIONAL_PRESENTATION694,id)?'regional-boss-fx693 '+kind:'guardian-fx692 '+kind;node.dataset.guardian692=id;node.setAttribute('aria-hidden','true');el.append(node);setTimeout(()=>node.remove(),Math.max(450,scaledBattleDelay(900)));}
+function guardianEffect692(actor,kind){if(!(isRegionalTrial686(battle,actor)||isRoyalTroopVisual695(battle,actor))||!hasRegionalFx693(actor.cityGuardian681))return;const el=battleTarget(actor.id);if(!el)return;const node=document.createElement('span'),id=actor.cityGuardian681;node.className=id==='gradios'?'gradios-fx691 '+kind:Object.hasOwn(REGIONAL_PRESENTATION694,id)?'regional-boss-fx693 '+kind:'guardian-fx692 '+kind;node.dataset.guardian692=id;node.setAttribute('aria-hidden','true');el.append(node);setTimeout(()=>node.remove(),Math.max(450,scaledBattleDelay(900)));}
 async function animateAttack(from,skill=false){
  const actor=battle?.party?.find(m=>m.id===from)??battle?.enemies?.find(e=>e.id===from),detail=typeof skill==='object'?skill:null;
  setBattleAction441(battle,{element:detail?.element??actor?.attribute??actor?.element??SPECIES[actor?.speciesId]?.element??'neutral',magic:detail?detail.damageClass==='magic':Boolean(skill),ultimate:Boolean(detail&&(isEndgameUltimate(detail)||detail.equipmentGranted)),circle:actor?.magicCircleId&&actor.magicCircleId!=="none"?magicCircleById(actor.magicCircleId)?.asset:null,speed:battleSpeed()});
@@ -6199,13 +6199,13 @@ async function animateAttack(from,skill=false){
   current?.classList.remove("fx-skill-lunge");elvardPose683(actor,magic?"idle3":"walk2");await wait(Math.max(130,battleSpeed()*65));
   if(battle===owner&&!owner.resultSettled)elvardPose683(actor,"idle");return;
  }
- if(isRegionalTrial686(battle,actor)){
-  const owner=battle,visual=guardianSkillVisual692(actor.cityGuardian681,actor.guardianSkill692)??regionalBossSkillVisual693(actor.cityGuardian681,actor.guardianSkill692)??royalBossSkillVisual694(actor.cityGuardian681,actor.guardianSkill692),kind=visual?.kind??'attack',magic=visual?.magic===true;
-  actor.visualFrame=magic?'idle3':'walk1';setMonsterVisualFrame(el,actor.visualFrame);await wait(Math.max(180,battleSpeed()*80));if(battle!==owner||owner.resultSettled)return;
-  if(visual&&!magic){actor.visualFrame='walk2';setMonsterVisualFrame(battleTarget(from),'walk2');await wait(Math.max(100,battleSpeed()*40));if(battle!==owner||owner.resultSettled)return;}
-  actor.visualFrame='attack';const node=battleTarget(from);setMonsterVisualFrame(node,'attack');if(visual)guardianEffect692(actor,kind);if(!magic)node?.classList.add('fx-skill-lunge');
+ if(isRegionalTrial686(battle,actor)||isRoyalTroopVisual695(battle,actor)){
+  const owner=battle,visual=guardianSkillVisual692(actor.cityGuardian681,actor.guardianSkill692)??regionalBossSkillVisual693(actor.cityGuardian681,actor.guardianSkill692)??royalBossSkillVisual694(actor.cityGuardian681,actor.guardianSkill692)??royalTroopSkillVisual695(actor.cityGuardian681,actor.guardianSkill692),kind=visual?.kind??'attack',stationary=visual?.magic===true||visual?.ranged===true;
+  actor.visualFrame=stationary?'idle3':'walk1';setMonsterVisualFrame(el,actor.visualFrame);await wait(Math.max(180,battleSpeed()*80));if(battle!==owner||owner.resultSettled)return;
+  if(visual&&!stationary){actor.visualFrame='walk2';setMonsterVisualFrame(battleTarget(from),'walk2');await wait(Math.max(100,battleSpeed()*40));if(battle!==owner||owner.resultSettled)return;}
+  actor.visualFrame='attack';const node=battleTarget(from);setMonsterVisualFrame(node,'attack');if(visual)guardianEffect692(actor,kind);if(!stationary)node?.classList.add('fx-skill-lunge');
   await wait(Math.max(320,battleSpeed()*110));if(battle!==owner||owner.resultSettled)return;
-  node?.classList.remove('fx-skill-lunge');actor.visualFrame=magic?'idle3':'walk2';setMonsterVisualFrame(battleTarget(from),actor.visualFrame);await wait(Math.max(130,battleSpeed()*65));
+  node?.classList.remove('fx-skill-lunge');actor.visualFrame=stationary?'idle3':'walk2';setMonsterVisualFrame(battleTarget(from),actor.visualFrame);await wait(Math.max(130,battleSpeed()*65));
   if(battle===owner&&!owner.resultSettled){delete actor.visualFrame;setMonsterVisualFrame(battleTarget(from),'idle');}return;
  }
  setMonsterVisualFrame(el,"attack");
@@ -6226,19 +6226,19 @@ async function animateHit(target,critical=false){
   if(broken&&!guardian.elvardBreakShown683){guardian.elvardBreakShown683=true;elvardEffect683(guardian,"shatter");}
   if(!broken)guardian.elvardBreakShown683=false;
   if(phase>(guardian.elvardPhaseShown683??1)){guardian.elvardPhaseShown683=phase;elvardEffect683(guardian,"phase");}
- }else{const regional=isRegionalTrial686(battle,guardian),polished=regional&&hasRegionalFx693(guardian.cityGuardian681),broken=polished&&regionalBroken686(battle,guardian);if(regional)guardian.visualFrame='damage';setMonsterVisualFrame(el,'damage');if(polished){guardian.regionalBroken692=broken;el.dataset.guardianBroken692=String(broken);if(guardian.cityGuardian681==='gradios'){guardian.gradiosBroken691=broken;el.dataset.gradiosBroken691=String(broken);}if(broken&&!guardian.guardianBreakShown692){guardian.guardianBreakShown692=true;guardianEffect692(guardian,'break');}if(!broken)guardian.guardianBreakShown692=false;}}
+ }else{const regional=isRegionalTrial686(battle,guardian),polished=regional&&hasRegionalFx693(guardian.cityGuardian681),broken=polished&&regionalBroken686(battle,guardian);if(regional||isRoyalTroopVisual695(battle,guardian))guardian.visualFrame='damage';setMonsterVisualFrame(el,'damage');if(polished){guardian.regionalBroken692=broken;el.dataset.guardianBroken692=String(broken);if(guardian.cityGuardian681==='gradios'){guardian.gradiosBroken691=broken;el.dataset.gradiosBroken691=String(broken);}if(broken&&!guardian.guardianBreakShown692){guardian.guardianBreakShown692=true;guardianEffect692(guardian,'break');}if(!broken)guardian.guardianBreakShown692=false;}}
  el.classList.remove("fx-hit","fx-critical-hit");void el.offsetWidth;
  el.classList.add(critical?"fx-critical-hit":"fx-hit");
  triggerBattleImpact(el,critical);
  await Promise.all([wait(critical?320:280),animateBattleHpGauge(target,el)]);
  el.classList.remove("fx-hit","fx-critical-hit");
- if((battleHpState(target)?.current??1)>0){if(isElvardTrial681(battle,guardian))elvardPose683(guardian,"idle");else{if(isRegionalTrial686(battle,guardian))delete guardian.visualFrame;setMonsterVisualFrame(battleTarget(target),"idle");}}
+ if((battleHpState(target)?.current??1)>0){if(isElvardTrial681(battle,guardian))elvardPose683(guardian,"idle");else{if(isRegionalTrial686(battle,guardian)||isRoyalTroopVisual695(battle,guardian))delete guardian.visualFrame;setMonsterVisualFrame(battleTarget(target),"idle");}}
 }
 async function animateDefeat(target,captured=false){
  const el=battleTarget(target);if(!el)return;
  const guardian=battle?.enemies?.find(e=>e.id===target);
  if(isElvardTrial681(battle,guardian)){elvardPose683(guardian,"down");elvardEffect683(guardian,"shatter");}
- else{if(isRegionalTrial686(battle,guardian)){guardian.visualFrame="down";if(hasRegionalFx693(guardian.cityGuardian681))guardianEffect692(guardian,'break');}setMonsterVisualFrame(el,"down");}
+ else{if(isRegionalTrial686(battle,guardian)||isRoyalTroopVisual695(battle,guardian)){guardian.visualFrame="down";if(hasRegionalFx693(guardian.cityGuardian681))guardianEffect692(guardian,'break');}setMonsterVisualFrame(el,"down");}
  el.classList.add(captured?"fx-captured":"fx-defeat");
  await wait(500);
 }
@@ -7649,7 +7649,7 @@ async function enemyTurn({skipUltimate=false}={}){
  else if(action===ENEMY_ACTIONS.heal){const h=recoverFloorBossHp(e,enemyHealAmount(e));await flushBattleRecoveries();await floatText(`+${h}`,e.id,"heal")}
  else if(action===ENEMY_ACTIONS.enrage){e.atk=Math.floor(e.atk*1.18);e.def=Math.floor(e.def*1.08);await battleBanner(e.endgameBossId?"権能解放":"狂暴化",e.intent,e.faction==="tenGod"?"boss":"skill",620);await floatText("狂暴化",e.id,"enrage");await animateHit(e.id,true)}
  else if(action===ENEMY_ACTIONS.divineBarrier){await battleBanner("神域障壁","受けるダメージを大幅軽減","boss",650);await floatText("障壁",e.id,"guard")}
- else if(specialActionInfo(action)){const ordinary358=specialActionInfo(action);beginUltimateAction(battle,e,ordinary358);commitCampaignHeroSkill(e,action,battle.turn);if(e.duel450)commitDuelAction450(e,action,battle.turn);const guardianVisual692=isRegionalTrial686(battle,e)?(guardianSkillVisual692(e.cityGuardian681,action)??regionalBossSkillVisual693(e.cityGuardian681,action)??royalBossSkillVisual694(e.cityGuardian681,action)):null;if(guardianVisual692){e.guardianSkill692=action;if(ordinary358.utility){e.visualFrame='idle3';setMonsterVisualFrame(battleTarget(e.id),'idle3');guardianEffect692(e,guardianVisual692.kind);}}const pose681=elvardCommitAction681(battle,e,ordinary358);if(pose681&&ordinary358.utility){elvardPose683(e,"idle3");elvardEffect683(e,e.elvardEffectKind691??"renew");}await resolveEnemySpecialAction(e,action);if(guardianVisual692){delete e.guardianSkill692;if(ordinary358.utility){delete e.visualFrame;setMonsterVisualFrame(battleTarget(e.id),'idle');}}if(pose681){elvardPose683(e,"idle");delete e.elvardEffectKind691;}afterUltimateOrdinary(battle,e,{...ordinary358,id:ordinary358.id??action,name:ordinary358.name??ordinary358.label,_cost358:mpCost});await flushUltimateEvents358()}
+ else if(specialActionInfo(action)){const ordinary358=specialActionInfo(action);beginUltimateAction(battle,e,ordinary358);commitCampaignHeroSkill(e,action,battle.turn);if(e.duel450)commitDuelAction450(e,action,battle.turn);const guardianVisual692=(isRegionalTrial686(battle,e)||isRoyalTroopVisual695(battle,e))?(guardianSkillVisual692(e.cityGuardian681,action)??regionalBossSkillVisual693(e.cityGuardian681,action)??royalBossSkillVisual694(e.cityGuardian681,action)??royalTroopSkillVisual695(e.cityGuardian681,action)):null;if(guardianVisual692){e.guardianSkill692=action;if(ordinary358.utility){e.visualFrame='idle3';setMonsterVisualFrame(battleTarget(e.id),'idle3');guardianEffect692(e,guardianVisual692.kind);}}const pose681=elvardCommitAction681(battle,e,ordinary358);if(pose681&&ordinary358.utility){elvardPose683(e,"idle3");elvardEffect683(e,e.elvardEffectKind691??"renew");}await resolveEnemySpecialAction(e,action);if(guardianVisual692){delete e.guardianSkill692;if(ordinary358.utility){delete e.visualFrame;setMonsterVisualFrame(battleTarget(e.id),'idle');}}if(pose681){elvardPose683(e,"idle");delete e.elvardEffectKind691;}afterUltimateOrdinary(battle,e,{...ordinary358,id:ordinary358.id??action,name:ordinary358.name??ordinary358.label,_cost358:mpCost});await flushUltimateEvents358()}
  else{
   const target=chooseEnemyTarget(e,e.teamBattleTargetMode??e.campaignHeroTargetMode??(e.endgameBossId?"threat":"normal"));if(!target){battle.busy=false;if(!battle.party.some(u=>u.currentHp>0))return lose();return finishCurrentAction()};await animateAttack(e.id,action===ENEMY_ACTIONS.power);
   await dealEnemyHit(e,target,enemyAttackMultiplier(e,action)*Math.max(.5,Number(e._circleActionMultiplier)||1),action===ENEMY_ACTIONS.power?"強撃 ":"",e.enraged?.13:.08,null,e.build631?.version===631?{damageClass:ordinaryEnemyBasicClass631(e)}:{});
