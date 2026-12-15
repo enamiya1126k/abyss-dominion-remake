@@ -1,5 +1,5 @@
-// Only the isolated Chapter III GM realm resolves these species. Normal catalogs
-// and random encounters never enumerate them.
+// Explicit metadata for owned guardians; ordinary encounter and gacha pools
+// never enumerate these IDs. Acquisition is gated by the Chapter III ledger.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 import {ELVARD681} from './CityGuardian681.js';
 import {REGIONAL_TRIALS686} from './RegionalTrials686.js';
@@ -43,9 +43,12 @@ const defs=freeze({
 });
 export function guardianAllySpecies702(boot){
  if(boot?.preview634!==true||boot.city649!==true||!chapterThreeUnlocked632(boot.state))return [];
+ return guardianCatalog709({gm:true});
+}
+export function guardianCatalog709({gm=false}={}){
  return GUARDIAN_IDS702.map(id=>{
   const d=defs[id],source=id==='elvard'?ELVARD681:REGIONAL_TRIALS686[id],sid=guardianSpeciesId702(id);
   const [hp,atk,def,spd]=d.stats,skills=d.skills.map(s=>({...structuredClone(s),id:sid+'_'+s.key}));
-  return {id:sid,name:source.name,emoji:'✦',race:source.race==='machine'?'construct':source.race,role:d.role,element:source.element,rarity:'神話',gmGuardian702:true,fieldEncounter:false,gachaExcluded:true,captureRate:0,minFloor:10001,acquisition:['五護神召喚（GM試遊）'],maxMp:d.mp,growth:{hp:1,atk:1,def:1,spd:1},baseStats:{hp,atk,def,spd,crit:8,evasion:8,accuracy:110},rankNames:Array(4).fill(source.name),skills:structuredClone(skills),authoredSkills:skills,customVisualAsset:source.asset};
+  return {id:sid,name:source.name,emoji:'✦',race:source.race==='machine'?'construct':source.race,role:d.role,element:source.element,rarity:'神話',gmGuardian702:gm,chapterThreeGuardian709:true,fieldEncounter:false,gachaExcluded:true,captureRate:0,minFloor:Number.MAX_SAFE_INTEGER,acquisition:[gm?'五護神召喚（GM試遊）':'第3章・五護神召喚'],maxMp:d.mp,growth:{hp:1,atk:1,def:1,spd:1},baseStats:{hp,atk,def,spd,crit:8,evasion:8,accuracy:110},rankNames:Array(4).fill(source.name),skills:structuredClone(skills),authoredSkills:skills,customVisualAsset:source.asset};
  });
 }

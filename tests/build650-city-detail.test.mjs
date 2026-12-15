@@ -868,7 +868,7 @@ test('Build685: three physical facilities, optional quests, genuine exclusive it
  assert.ok(touch('filnea:relief').ok);assert.ok(exterior.objects.some(o=>o.id==='filnea:hidden-cache'));
  assert.equal(cityQuestDestinations682(run).some(q=>q.target==='filnea:hidden-cache'),false);
  assert.equal(touch('filnea:shrine-keeper').forestReward685,'canopy');
- assert.equal(magicCircleById(FILNEA_CIRCLE_ID685).id,'none');
+ assert.equal(magicCircleById(FILNEA_CIRCLE_ID685).id,FILNEA_CIRCLE_ID685);
  assert.equal(createMagicCircleInstance(state,FILNEA_CIRCLE_ID685),null);
  const previous=globalThis.__practiceBoot450;globalThis.__practiceBoot450=boot;
  try{
@@ -882,7 +882,7 @@ test('Build685: three physical facilities, optional quests, genuine exclusive it
   assert.equal(magicCircleLevelEffect(profile,1).shieldRate,.8);assert.equal(circleOffense443(profile),1.32);
   const clone=structuredClone(state);assert.equal(equippedMagicCircle(clone.monsters[0],clone).id,FILNEA_CIRCLE_ID685,'GM rollback clone retains circle');
  }finally{if(previous===undefined)delete globalThis.__practiceBoot450;else globalThis.__practiceBoot450=previous;}
- assert.equal(magicCircleById(FILNEA_CIRCLE_ID685).id,'none');
+ assert.equal(magicCircleById(FILNEA_CIRCLE_ID685).id,FILNEA_CIRCLE_ID685);
  assert.ok(touch('exit:filnea-shrine').transition);assert.equal(touch('filnea:hidden-cache').forestReward685,'bark');assert.ok(claim('bark').ok);
  assert.equal(claim('bark').reason,'claimed');assert.equal(state.equipment.length,2);
  assert.ok(touch('door:filnea-lodge').transition);assert.equal(forestRestAllowed685(state,run,boot),false);assert.equal(touch('filnea:innkeeper').forestRest685,true);assert.ok(forestRestAllowed685(state,run,boot));
@@ -1293,7 +1293,7 @@ test('Build691: five guardian reward circles use the new approved WebP art witho
  const {boot,source,state}=fixture678(),previous=globalThis.__practiceBoot450;
  try{
   delete globalThis.__practiceBoot450;
-  for(const [id] of expected)assert.equal(magicCircleById(id).id,'none');
+  for(const [id] of expected)assert.equal(magicCircleById(id).id,id);
   globalThis.__practiceBoot450=boot;
   assert.equal(magicCircleCatalogForState685(source),MAGIC_CIRCLES);
   for(const [id,folder,effect] of expected){const entry=magicCircleById(id);assert.equal(entry.id,id);assert.equal(entry.asset,'./assets/chapter-three/'+folder+'/circle.webp');assert.deepEqual(entry.frames,[entry.asset]);assert.equal(entry.effect,effect);assert.ok(!MAGIC_CIRCLES.some(c=>c.id===id));}
@@ -1470,7 +1470,7 @@ function summonFixture702(){
 test('Build702: only genuine GM guardian victories unlock summons, ordinary catalog unchanged',()=>{
  const {source,state,boot,run,deps,win}=summonFixture702(),before=structuredClone(source);
  assert.equal(guardianAllySpecies702(null).length,0);assert.equal(guardianAllySpecies702({...boot,city649:false}).length,0);
- const species=guardianAllySpecies702(boot);assert.equal(species.length,5);assert.ok(species.every(s=>s.skills.length===4&&s.gachaExcluded&&s.fieldEncounter===false&&s.captureRate===0));assert.ok(GUARDIAN_ALLY_IDS702.every(id=>!Object.hasOwn(SPECIES702,id)));
+ const species=guardianAllySpecies702(boot);assert.equal(species.length,5);assert.ok(species.every(s=>s.skills.length===4&&s.gachaExcluded&&s.fieldEncounter===false&&s.captureRate===0));assert.ok(GUARDIAN_ALLY_IDS702.every(id=>!Object.keys(SPECIES702).includes(id)&&SPECIES702[id]?.chapterThreeGuardian709));
  assert.equal(Object.values(GUARDIAN_SUMMON_RATES702).reduce((a,b)=>a+b,0),100);
  assert.equal(guardianSummonStatus702(state,run,boot).available,false);assert.equal(drawGuardianSummon702(state,run,boot,1,deps).reason,'locked');
  win('elvard','gate:forest_road');assert.deepEqual(guardianUnlocked702(run),['elvard']);

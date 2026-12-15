@@ -4,8 +4,15 @@
 import {openNormalBattle708} from './ChapterThreeBattle708.js';
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 import {CHAPTER_THREE_PUBLIC_ENABLED706,CHAPTER_THREE_SAVE_KEY706,readChapterThreeCheckpoint706,commitChapterThreeTransaction706} from './ChapterThreePersistence706.js';
-import {withNormalChapterThreeDraft706} from './ChapterThreeSaveCodec706.js';
+import {withNormalChapterThreeDraft706,withChapterThreeAssetGrant709} from './ChapterThreeSaveCodec706.js';
 import {cityRememberPosition649,cityInteract649,enterForest684,enterHarbor687,enterMine688,enterTrade689,enterHistory690,cityClaimRegionalMemory698} from './CityWorld649.js';
+import {claimForestReward685} from './CityRegion684.js';
+import {claimHarborReward687} from './HarborRegion687.js';
+import {claimMineReward688} from './MineRegion688.js';
+import {claimTradeReward689} from './TradeRegion689.js';
+import {claimHistoryReward690} from './HistoryRegion690.js';
+import {claimRegionalReward687} from './RegionalTrials686.js';
+import {drawGuardianSummon702,exchangeGuardian702} from './GuardianSummon702.js';
 import {cityApplyFixtureReward677} from './CityServices662.js';
 
 const fail=(reason='locked',message='第3章の記録を保存できませんでした。前回の記録を保持します。')=>({ok:false,reason,message});
@@ -17,7 +24,8 @@ export function normalChapterThreeReady707(save,{enabled=CHAPTER_THREE_PUBLIC_EN
 }
 // 'enabled' is supplied by build configuration, never URL/session storage.
 // Unit and browser fixtures may inject it against isolated test saves.
-export function openNormalChapterThree707(save,{enabled=CHAPTER_THREE_PUBLIC_ENABLED706,statsFor,mpFor}={}){
+export function openNormalChapterThree707(save,{enabled=CHAPTER_THREE_PUBLIC_ENABLED706,statsFor,mpFor,createEquipment,createMonster,createMagicCircleInstance,speciesFor,random}={}){
+ const factories={statsFor,mpFor,createEquipment,createMonster,createMagicCircleInstance,speciesFor,random};
  const ready=()=>normalChapterThreeReady707(save,{enabled});
  if(!ready())return fail();
  let decoded;
@@ -62,6 +70,7 @@ export function openNormalChapterThree707(save,{enabled=CHAPTER_THREE_PUBLIC_ENA
   if(!active()||typeof work!=='function')return fail();
   try{
    const draft=structuredClone(save.state),{run}=readChapterThreeCheckpoint706(draft);
+   for(const m of draft.monsters.filter(m=>draft.party.includes(m.id))){if(m.currentHp==null)m.currentHp=statsFor(m).hp;if(m.currentMp==null)m.currentMp=mpFor(m);}
    for(const p of pending)if(distance(run.position,p)!==1||!cityRememberPosition649(run,p))return fail('invalid');
    // Read scopes are detached; even an accidental mutation cannot touch
    // live resources or establish a valid persistent battle ticket.
@@ -78,12 +87,18 @@ export function openNormalChapterThree707(save,{enabled=CHAPTER_THREE_PUBLIC_ENA
    // their receipt flags saved atomically with the encounter itself.
    if(result.reward677){const v=cityApplyFixtureReward677(state,run,boot,result.reward677);if(!v.ok)return fail('reward');result.text+='\n【獲得】'+v.gold.toLocaleString('ja-JP')+' GOLD';}
    if(result.memoryReward698){const v=cityClaimRegionalMemory698(state,run,boot,result.memoryReward698);if(!v.ok)return fail('reward');result.text+='\n【獲得】'+v.gold.toLocaleString('ja-JP')+' GOLD／魔晶石 '+v.crystals+'個／深淵の鍵 '+v.abyssKeys+'個';}
-   // Do not mark/carry a regional equipment or magic-circle receipt until
-   // the ordinary catalog load/normalization path is implemented.
-   if(result.forestReward685||result.harborReward687||result.mineReward688||result.tradeReward689||result.historyReward690)return fail('catalog','専用装備の通常セーブ対応は開発中です。報酬は未受領のまま保持されます。');
+   const regional=[['forestReward685',claimForestReward685],['harborReward687',claimHarborReward687],['mineReward688',claimMineReward688],['tradeReward689',claimTradeReward689],['historyReward690',claimHistoryReward690]].find(([key])=>result[key]);
+   if(regional){
+    const receipt=withChapterThreeAssetGrant709(state,run,boot,state,()=>regional[1](state,run,boot,result[regional[0]],factories));
+    if(!receipt.ok)return fail(receipt.reason,receipt.reason==='full'?'所持枠が満杯です。空きを作って再び訪ねてください。':'報酬を確定できませんでした。未受領の記録を保持します。');
+    result.text+='\n【獲得】'+receipt.name+'。装備・魔法陣画面から確認できます。';
+   }
    return result;
   });
  }
+ function claimBoss(id){return act((s,r,b)=>claimRegionalReward687(s,r,b,id,factories));}
+ function summon(count){return act((s,r,b)=>drawGuardianSummon702(s,r,b,count,factories));}
+ function exchangeGuardian(id,kind){return act((s,r,b)=>exchangeGuardian702(s,r,b,id,kind,factories));}
  function enterRegion(id){return Object.hasOwn(travel,id)?act((s,r,b)=>({ok:travel[id](s,r,b)===true})):fail('region');}
  function beginBattle(options){
   if(!active()||!flush().ok)return fail();
@@ -92,5 +107,5 @@ export function openNormalChapterThree707(save,{enabled=CHAPTER_THREE_PUBLIC_ENA
   return {...opened,done:()=>{if(done)return;done=true;opened.lease.cancel();busy=false;recover();}};
  }
  function close(){const result=flush();if(result.ok)closed=true;return result;}
- return {ok:true,session:Object.freeze({displayRun,notePosition,contact,flush,inspect,act,enterRegion,beginBattle,close,active,discardWalk:recover})};
+ return {ok:true,session:Object.freeze({displayRun,notePosition,contact,flush,inspect,act,enterRegion,claimBoss,summon,exchangeGuardian,beginBattle,close,active,discardWalk:recover})};
 }

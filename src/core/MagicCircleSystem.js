@@ -1,6 +1,7 @@
 import {CHAPTER_TWO_CIRCLES394,isChapterTwoCircle394,chapterTwoCircleEffects394,RELIC_EFFECT_LABELS394,relicPercent394} from '../data/chapterTwoRelics394.js?v=3.1.74-build394';
 import {MAGIC_CIRCLES398,isMagicCircle398,magicCircleEffects398} from '../data/magicCircles398.js?v=3.1.78-build398';
-import {chapterThreeUnlocked632} from '../chapterThree/ChapterThreeGate632.js';
+import {chapterThreeAssetGrant709} from '../chapterThree/ChapterThreeSaveCodec706.js';
+import {chapterThreeUnlocked632,CHAPTER_THREE_SAVE_KEY706} from '../chapterThree/ChapterThreeGate632.js';
 const freeze=value=>Object.freeze(value);
 const filneaCircle685=freeze({id:'ch3_elvard_canopy685',name:'森護神・樹冠結界陣',glyph:'樹',tone:'gold',effect:'shield',baseUpgrade:320000000,summary:'開戦時、味方全体に樹冠の障壁を展開し、装着者の与ダメージを増加。',asset:'./assets/chapter-three/filnea685/circle.webp',frames:freeze(['./assets/chapter-three/filnea685/circle.webp'])});
 const riveriaCircle687=freeze({id:'ch3_nerevas_tide687',name:'蒼海竜・逆潮の奔流陣',glyph:'潮',tone:'cyan',effect:'rage',baseUpgrade:360000000,summary:'装着者の与ダメージを増加。被弾を重ねるほど火力が上がり、追加連撃を得る。',asset:'./assets/chapter-three/riveria687/circle.webp',frames:freeze(['./assets/chapter-three/riveria687/circle.webp'])});
@@ -11,7 +12,14 @@ const gmCircles687=freeze([filneaCircle685,riveriaCircle687,granbelCircle688,mer
 const isGmCircle687=id=>gmCircles687.some(c=>c.id===id);
 const filneaRealm685=()=>{const b=globalThis.__practiceBoot450;return b?.preview634===true&&b.city649===true&&chapterThreeUnlocked632(b.state)?b:null;};
 const filneaCircleAllowed685=s=>{const b=filneaRealm685();return Boolean(b&&s&&s!==b.state&&chapterThreeUnlocked632(s)&&s.player&&s.player!==b.state.player&&s.magicCircles!==b.state.magicCircles&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&Array.isArray(s.party)&&s.party!==b.state.party);};
-export function magicCircleCatalogForState685(state){return filneaCircleAllowed685(state)?[...MAGIC_CIRCLES,...gmCircles687]:MAGIC_CIRCLES;}
+// Known definitions can be resolved without authorizing acquisition. Preserve
+// earned inventory across a reload or release rollback, only for Chapter III
+// saves (or the isolated GM child). Generic loot keeps the old catalog.
+const normalCircleState709=state=>!globalThis.__practiceBoot450&&state?.[CHAPTER_THREE_SAVE_KEY706]?.version===1;
+const circleStateAllowed709=state=>filneaCircleAllowed685(state)||normalCircleState709(state);
+const rewardSources709=new Map(gmCircles687.map((c,i)=>[c.id,['filnea685','riveria687','granbel688','mercadia689','valdia690'][i]]));
+const validSource709=(id,source)=>source==='guardianSummon702'||rewardSources709.get(id)===source;
+export function magicCircleCatalogForState685(state){return circleStateAllowed709(state)?[...MAGIC_CIRCLES,...gmCircles687]:MAGIC_CIRCLES;}
 
 export const MAGIC_CIRCLE_STATE_VERSION=4;
 export const RAID_EXCLUSIVE_MAGIC_CIRCLE_IDS=freeze(["reincarnation","raid_zero_sovereign","raid_vajra_beast"]);
@@ -64,7 +72,7 @@ export const MAGIC_CIRCLES=freeze([
 const LATE_TREE443=new Set(['sacrifice_lottery','sole_survivor','judgment20','weak_critical','crimson_threshold','death_mirror']);
 export function magicCircleTier443(id){
  if(id==='none')return {rank:0,label:'装着なし'};
- if(isGmCircle687(id)&&filneaRealm685())return {rank:3,label:'第三章・守護者の術式（GM）'};
+ if(isGmCircle687(id))return {rank:3,label:'第三章・守護者の術式'};
  if(isRaidExclusiveMagicCircle(id))return {rank:3,label:'最上位・レイド限定'};
  if(isChapterTwoCircle394(id)||isMagicCircle398(id))return {rank:2,label:'上位・第二章'};
  if(LATE_TREE443.has(id))return {rank:2,label:'上位・深淵ツリー終盤'};
@@ -72,7 +80,7 @@ export function magicCircleTier443(id){
 }
 
 const BY_ID=new Map(MAGIC_CIRCLES.map(entry=>[entry.id,entry]));
-export function magicCircleById(id){return (filneaRealm685()?gmCircles687.find(c=>c.id===id):null)??BY_ID.get(id)??BY_ID.get("none")}
+export function magicCircleById(id){return gmCircles687.find(c=>c.id===id)??BY_ID.get(id)??BY_ID.get("none")}
 
 /**
  * Canonical player-side values for a magic circle at a given level.
@@ -85,23 +93,23 @@ export function magicCircleLevelEffect(entryOrId,level=1){
  const entry=typeof entryOrId==="string"?magicCircleById(entryOrId):entryOrId??magicCircleById("none"),safeLevel=entry.id==="none"?0:safeCircleLevel(level),progress=entry.id==="none"?0:circleLevelProgress(safeLevel);
  const base={id:entry.id,effect:entry.effect,level:safeLevel,progress:roundedRate(progress),balanceVersion443:443};
  if(entry.effect==="none")return freeze({...base,summary:"効果なし"});
- if(entry.id===filneaCircle685.id&&filneaRealm685()){
+ if(entry.id===filneaCircle685.id){
   const shieldRate=roundedRate(.80+.30*progress),baseDamageRate=roundedRate(.32+.18*progress);
   return freeze({...base,shieldRate,baseDamageRate,summary:`味方全体に最大HP${percentText(shieldRate)}の開戦障壁 ／ 装着者 与ダメージ +${percentText(baseDamageRate)}`});
  }
- if(entry.id===valdiaCircle690.id&&filneaRealm685()){
+ if(entry.id===valdiaCircle690.id){
   const surviveHpRate=roundedRate(.25+.25*progress),baseDamageRate=roundedRate(.40+.18*progress);
   return freeze({...base,surviveHpRate,minimumHp:1,baseDamageRate,summary:'装着者 与ダメージ +'+percentText(baseDamageRate)+' ／ 致死時 HP'+percentText(surviveHpRate)+'で生存（戦闘中1回）'});
  }
- if(entry.id===mercadiaCircle689.id&&filneaRealm685()){
+ if(entry.id===mercadiaCircle689.id){
   const reviveHpRate=roundedRate(.35+.20*progress),reviveMpRate=roundedRate(.20+.15*progress),baseDamageRate=roundedRate(.34+.16*progress);
   return freeze({...base,reviveHpRate,reviveMpRate,baseDamageRate,summary:'装着者 与ダメージ +'+percentText(baseDamageRate)+' ／ 蘇生 HP'+percentText(reviveHpRate)+'・MP'+percentText(reviveMpRate)+'（1戦1回）'});
  }
- if(entry.id===granbelCircle688.id&&filneaRealm685()){
+ if(entry.id===granbelCircle688.id){
   const surviveHpRate=roundedRate(.30+.20*progress),baseDamageRate=roundedRate(.36+.16*progress);
   return freeze({...base,surviveHpRate,minimumHp:1,baseDamageRate,summary:`装着者 与ダメージ +${percentText(baseDamageRate)} ／ 致死ダメージ時、最大HP${percentText(surviveHpRate)}で生存（戦闘中1回）`});
  }
- if(entry.id===riveriaCircle687.id&&filneaRealm685()){
+ if(entry.id===riveriaCircle687.id){
   const baseDamageRate=roundedRate(.28+.14*progress),damagePerHit=roundedRate(.07+.03*progress),maxDamageBonus=roundedRate(.42+.28*progress);
   return freeze({...base,baseDamageRate,damagePerHit,maxDamageBonus,firstChainHits:3,secondChainHits:7,summary:`装着者 与ダメージ +${percentText(baseDamageRate)} ／ 被弾ごと +${percentText(damagePerHit)}（上限+${percentText(maxDamageBonus)}） ／ 3・7回被弾で追加連撃1・2回`});
  }
@@ -222,12 +230,13 @@ export function normalizeMagicCircleState(state){
  const unlocked={};
  for(const entry of magicCircleCatalogForState685(state)){
   if(entry.id==="none")continue;
+  if(isGmCircle687(entry.id)&&normalCircleState709(state)){if(Array.isArray(source.instances)&&source.instances.some(i=>i?.circleId===entry.id&&validSource709(entry.id,i.source)))unlocked[entry.id]=true;continue;}
   if(source.unlocked?.[entry.id]||Number(legacyOwned[entry.id])>0)unlocked[entry.id]=true;
  }
  const instances=[],usedIds=new Set();
  if(Array.isArray(source.instances))for(const raw of source.instances){
   const circleId=magicCircleById(raw?.circleId).id;
-  if(circleId==="none"||(isGmCircle687(circleId)&&!filneaCircleAllowed685(state)))continue;
+  if(circleId==="none"||(isGmCircle687(circleId)&&(!circleStateAllowed709(state)||(normalCircleState709(state)&&!validSource709(circleId,raw?.source)))))continue;
   let instanceId=safeInstanceId(raw?.instanceId)??`mc:${circleId}:migrated-${instances.length+1}`;
   while(usedIds.has(instanceId))instanceId=`${instanceId}-${instances.length+1}`;
   usedIds.add(instanceId);
@@ -235,7 +244,7 @@ export function normalizeMagicCircleState(state){
  }
  // v2の「種類ごとに1個」を、決定的な現物IDを持つ1個へ移行する。
  if(!instances.length)for(const entry of magicCircleCatalogForState685(state)){
-  if(entry.id==="none")continue;
+  if(entry.id==="none"||(isGmCircle687(entry.id)&&normalCircleState709(state)))continue;
   const level=Math.floor(Number(legacyOwned[entry.id])||0);if(level<=0)continue;
   const instanceId=`mc:${entry.id}:legacy`;usedIds.add(instanceId);
   instances.push({instanceId,circleId:entry.id,level:Math.min(99,level),source:"legacy",createdAt:0,locked:false,favorite:false});
@@ -270,7 +279,7 @@ export function isMagicCircleUnlocked(state,id){normalizeMagicCircleState(state)
 export function magicCircleInstances(state,id=null){normalizeMagicCircleState(state);return state.magicCircles.instances.filter(item=>!id||item.circleId===id)}
 export function magicCircleInstanceById(state,instanceId){normalizeMagicCircleState(state);return state.magicCircles.instances.find(item=>item.instanceId===instanceId)??null}
 export function createMagicCircleInstance(state,circleId,{level=1,instanceId=null,source="reward",locked=false,favorite=false}={}){
- if(isGmCircle687(circleId)&&!filneaCircleAllowed685(state))return null;
+ if(isGmCircle687(circleId)&&!filneaCircleAllowed685(state)&&!(normalCircleState709(state)&&chapterThreeAssetGrant709(state)&&validSource709(circleId,source)))return null;
  normalizeMagicCircleState(state);const entry=magicCircleById(circleId);if(entry.id==="none")return null;
  const safeId=safeInstanceId(instanceId);if(safeId&&state.magicCircles.instances.some(item=>item.instanceId===safeId))return null;
  const item={instanceId:safeId??nextInstanceId(state,entry.id),circleId:entry.id,level:Math.max(1,Math.min(99,Math.floor(Number(level)||1))),source:String(source).slice(0,32),createdAt:Date.now(),locked:Boolean(locked),favorite:Boolean(favorite)};
@@ -291,14 +300,14 @@ export function magicCircleOwner(state,idOrInstance,{excludeMonsterId=null}={}){
 }
 
 export function unlockMagicCircleFromTree(state,id){
- normalizeMagicCircleState(state);const entry=magicCircleById(id);if(entry.id==="none")return{ok:false,message:"無装備は解禁不要です。"};
+ normalizeMagicCircleState(state);const entry=magicCircleById(id);if(isGmCircle687(id))return {ok:false,message:"第3章で入手する術式です。"};if(entry.id==="none")return{ok:false,message:"無装備は解禁不要です。"};
  const already=Boolean(state.magicCircles.unlocked[entry.id]);state.magicCircles.unlocked[entry.id]=true;
  let instance=state.magicCircles.instances.find(item=>item.circleId===entry.id)??null;if(!already&&!instance)instance=createMagicCircleInstance(state,entry.id,{level:1,source:"skillTree"});
  return{ok:true,circle:entry,level:instance?.level??0,instance,already};
 }
 
 export function equippedMagicCircle(monster,state){
- normalizeMagicCircleState(state);const instance=state.magicCircles.instances.find(item=>item.instanceId===monster?.magicCircleInstanceId),entry=magicCircleById(instance?.circleId??monster?.magicCircleId),level=entry.id==="none"?0:instance?.level??magicCircleLevel(state,entry.id);
+ normalizeMagicCircleState(state);const instance=state.magicCircles.instances.find(item=>item.instanceId===monster?.magicCircleInstanceId),resolved=magicCircleById(instance?.circleId??monster?.magicCircleId),entry=isGmCircle687(resolved.id)&&!instance?magicCircleById("none"):resolved,level=entry.id==="none"?0:instance?.level??magicCircleLevel(state,entry.id);
  const p=state.campaign100?.reincarnation319,cap=p?.cycle>0?Math.max(1,Math.floor((Number(p.cycleMaxFloor)||1)*.99)):99,effectiveLevel=Math.min(level,cap);
  return{...entry,level:effectiveLevel,originalLevel:level,levelEffect:magicCircleLevelEffect(entry,effectiveLevel||1),instanceId:instance?.instanceId??null};
 }
@@ -350,7 +359,7 @@ export function buyOrUpgradeMagicCircle(state,id){
  // 以後 normalize を呼ぶ公開ヘルパーを使わず、同じ現物IDを最後に再取得する。
  const exact=state.magicCircles.instances.find(item=>item.instanceId===id)??null,entry=magicCircleById(exact?.circleId??id),candidate=exact??state.magicCircles.instances.filter(item=>item.circleId===entry.id).sort((a,b)=>b.level-a.level)[0],instanceId=candidate?.instanceId??null,level=candidate?.level??0;
  if(entry.id==="none")return{ok:false,message:"魔法陣なしは強化できません。"};
- if(!state.magicCircles.unlocked?.[entry.id])return{ok:false,message:isMagicCircle398(entry.id)?"第二章を解放後、魔法陣画面で術式を受け取ってください。":isChapterTwoCircle394(entry.id)?"第二章の対応地域で精鋭3部隊を制圧すると入手・解禁できます。":isRaidExclusiveMagicCircle(entry.id)?"この術式はレイドボス交換所で未入手です。":"この術式の知識は深淵ツリーで未解禁です。"};
+ if(!state.magicCircles.unlocked?.[entry.id])return{ok:false,message:isGmCircle687(entry.id)?"第3章の依頼報酬または五護神召喚で入手してください。":isMagicCircle398(entry.id)?"第二章を解放後、魔法陣画面で術式を受け取ってください。":isChapterTwoCircle394(entry.id)?"第二章の対応地域で精鋭3部隊を制圧すると入手・解禁できます。":isRaidExclusiveMagicCircle(entry.id)?"この術式はレイドボス交換所で未入手です。":"この術式の知識は深淵ツリーで未解禁です。"};
  if(!level)return{ok:false,message:"現物を所持していません。再構築または交換で入手してください。"};
  if(level>=99)return{ok:false,message:"最大Lv.99です。"};
  const price=magicCircleUpgradePrice(entry,level),gold=Math.max(0,Number(state.player?.gold)||0);
@@ -369,7 +378,7 @@ export function equipMagicCircle(state,monster,idOrInstance){
  if(!monster)return{ok:false,message:"対象が見つかりません"};
  const exact=magicCircleInstanceById(state,idOrInstance),entry=magicCircleById(exact?.circleId??idOrInstance);
  if(entry.id==="none"){monster.magicCircleId="none";monster.magicCircleInstanceId=null;return{ok:true,circle:entry,instance:null}}
- if(!isMagicCircleUnlocked(state,entry.id))return{ok:false,message:isMagicCircle398(entry.id)?"第二章を解放後、魔法陣画面で術式を受け取ってください。":isChapterTwoCircle394(entry.id)?"第二章の対応地域で精鋭3部隊を制圧すると装着できます":isRaidExclusiveMagicCircle(entry.id)?"レイドボス交換所で入手すると装着できます":"現物は所持していますが、深淵ツリーで術式の知識が未解禁です"};
+ if(!isMagicCircleUnlocked(state,entry.id))return{ok:false,message:isGmCircle687(entry.id)?"第3章の依頼報酬または五護神召喚で入手してください。":isMagicCircle398(entry.id)?"第二章を解放後、魔法陣画面で術式を受け取ってください。":isChapterTwoCircle394(entry.id)?"第二章の対応地域で精鋭3部隊を制圧すると装着できます":isRaidExclusiveMagicCircle(entry.id)?"レイドボス交換所で入手すると装着できます":"現物は所持していますが、深淵ツリーで術式の知識が未解禁です"};
  const occupied=new Set((state.monsters??[]).filter(item=>item.id!==monster.id).map(item=>item.magicCircleInstanceId).filter(Boolean)),instance=exact??(monster.magicCircleId===entry.id?magicCircleInstanceById(state,monster.magicCircleInstanceId):null)??state.magicCircles.instances.find(item=>item.circleId===entry.id&&!occupied.has(item.instanceId));
  if(!instance)return{ok:false,message:"使用できる現物がありません。装着中の仲間から外すか、同じ種類をもう1個入手してください。"};
  const owner=magicCircleOwner(state,instance.instanceId,{excludeMonsterId:monster.id});

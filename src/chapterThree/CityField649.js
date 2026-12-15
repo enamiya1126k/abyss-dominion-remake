@@ -109,7 +109,8 @@ export function openCityJournal680(g,run,initial='quests',{state,boot,createMons
  const sections={quests:'依頼',roads:'守護者・街道',discoveries:'発見',map:'地図・遊び方'};
  const progress=()=>normal?normal.inspect((s,r,b)=>chapterProgress703(s,r,b)):chapterProgress703(state,run,boot);
  if(progress()?.rows)sections.preparation='戦備・攻略報酬';
- if(!normal&&guardianSummonStatus702(state,run,boot).available)sections.summon='五護神召喚';
+ const summonInfo=()=>normal?normal.inspect((s,r,b)=>guardianSummonStatus702(s,r,b)):guardianSummonStatus702(state,run,boot);
+ if(summonInfo()?.available)sections.summon='五護神召喚';
  let selected=Object.hasOwn(sections,initial)?initial:'quests',closed=false,overview=false,mapFocus=null,summonDirty=false,summonBusy=false,summonResults=[],summonNotice='',progressNotice='';
  const tile=(head,detail,art,portrait,questId=null)=>{
   const a=el('article',undefined,'border:1px solid #80694488;padding:8px;margin:5px 0;overflow:hidden;min-height:34px;');
@@ -141,20 +142,21 @@ export function openCityJournal680(g,run,initial='quests',{state,boot,createMons
    if(progressNotice)content.append(el('p',progressNotice,'font-size:13px;color:#f0d9a0;'));
    for(const v of p.rows)tile(v.title,'魔晶石 '+v.value+'個 ／ '+(v.claimed?'受領済み':v.ready?'受領可能':'未達成'),'ledger');
   }else if(selected==='summon'){
-   const info=guardianSummonStatus702(state,run,boot),deps={createMonster,speciesFor,createEquipment,createMagicCircleInstance,statsFor,mpFor};
+   const info=summonInfo(),deps={createMonster,speciesFor,createEquipment,createMagicCircleInstance,statsFor,mpFor};
+   if(!info?.entries)return;
    const runAction=action=>{if(closed||summonBusy)return;summonBusy=true;try{const result=action();if(result.ok){summonDirty=true;summonResults=result.results;summonNotice='獲得しました。編成・装備・魔法陣から確認できます。';}else{summonResults=[];summonNotice=({locked:'解禁条件を確認してください。',crystals:'魔晶石が不足しています。',full:'魔物・装備・魔法陣の所持枠に空きを作ってください。',short:'交換に必要な証・欠片が足りません。',invalid:'召喚を確定できませんでした。魔晶石は消費されていません。'})[result.reason]??'召喚できませんでした。';}}finally{summonBusy=false;}render();};
    heading('CHAPTER III / 五護神召喚');
-   tile('試遊限定・守護者との契約','試練に勝利した守護者のみ抽選対象。国王軍と地域ボスは排出されません。\n魔晶石 '+Number(info.crystals).toLocaleString()+' ／ 召喚の証 '+info.tickets+' ／ 累計 '+info.draws+'回','banner');
+   tile(normal?'守護者との契約':'試遊限定・守護者との契約','試練に勝利した守護者のみ抽選対象。国王軍と地域ボスは排出されません。\n魔晶石 '+Number(info.crystals).toLocaleString()+' ／ 召喚の証 '+info.tickets+' ／ 累計 '+info.draws+'回','banner');
    const rates=el('p','守護者 2%・専用装備 6%・魔法陣 2%・契約欠片10%・育成素材80%\n解禁済み守護者で均等抽選。重複キャラはその守護者の欠片20個へ。1回につき証1枚。','white-space:pre-line;color:#e4ceaa;font-size:12px;line-height:1.6;');content.append(rates);
    const pulls=el('div',undefined,'display:grid;grid-template-columns:1fr 1fr;gap:6px;');
-   for(const n of [1,10]){const b=el('button',n+'回召喚 / 💎'+(n*100),'min-height:50px;background:#382b1b;color:#f6e1b8;border:1px solid #c8a369;font-weight:bold;');b.type='button';b.dataset.guardianSummon702=String(n);b.disabled=!info.available||info.crystals<n*100;bindCityFreshActivation684(b,()=>{if(b.disabled||!b.isConnected)return;runAction(()=>drawGuardianSummon702(state,run,boot,n,deps));});pulls.append(b);}content.append(pulls);
+   for(const n of [1,10]){const b=el('button',n+'回召喚 / 💎'+(n*100),'min-height:50px;background:#382b1b;color:#f6e1b8;border:1px solid #c8a369;font-weight:bold;');b.type='button';b.dataset.guardianSummon702=String(n);b.disabled=!info.available||info.crystals<n*100;bindCityFreshActivation684(b,()=>{if(b.disabled||!b.isConnected)return;runAction(()=>normal?normal.summon(n):drawGuardianSummon702(state,run,boot,n,deps));});pulls.append(b);}content.append(pulls);
    if(summonNotice)content.append(el('p',summonNotice,'color:#e8d7af;line-height:1.5;font-size:13px;'));
    if(summonResults.length){heading('召喚結果');for(const x of summonResults)tile(x.name,({guardian:'神話・守護者加入',equipment:'深淵・専用装備',circle:'専用魔法陣',fragment:'契約欠片',training:'育成素材'})[x.kind],'ledger',x.asset);}
    heading('守護者の契約');
    for(const x of info.entries){const row=el('article',undefined,'border:1px solid #80694488;padding:8px;margin:6px 0;overflow:hidden;');const img=el('img',undefined,'float:left;width:64px;height:64px;object-fit:contain;margin:0 8px 3px 0;image-rendering:pixelated;');img.src=x.asset;img.alt='';row.append(img,el('strong',x.name,'font-size:14px;color:#f6d8a0;display:block;'),el('div',!x.unlocked?'未解禁・試練に勝利すると解放':x.owned?'契約済み・欠片 '+x.fragments:'排出対象・契約欠片 '+x.fragments+'/100','font-size:12px;color:#e7dac5;'));
-    if(x.unlocked&&!x.owned)for(const [kind,label,ready] of [['ticket','証100枚で契約',info.tickets>=100],['fragment','欠片100個で契約',x.fragments>=100]]){const b=el('button',label,'min-height:38px;margin:4px 2px;background:#382b1b;color:#f6e1b8;border:1px solid #c8a369;');b.type='button';b.dataset.guardianExchange702=x.id+':'+kind;b.disabled=!ready;bindCityFreshActivation684(b,()=>{if(b.disabled||!b.isConnected)return;runAction(()=>exchangeGuardian702(state,run,boot,x.id,kind,deps));});row.append(b);}content.append(row);
+    if(x.unlocked&&!x.owned)for(const [kind,label,ready] of [['ticket','証100枚で契約',info.tickets>=100],['fragment','欠片100個で契約',x.fragments>=100]]){const b=el('button',label,'min-height:38px;margin:4px 2px;background:#382b1b;color:#f6e1b8;border:1px solid #c8a369;');b.type='button';b.dataset.guardianExchange702=x.id+':'+kind;b.disabled=!ready;bindCityFreshActivation684(b,()=>{if(b.disabled||!b.isConnected)return;runAction(()=>normal?normal.exchangeGuardian(x.id,kind):exchangeGuardian702(state,run,boot,x.id,kind,deps));});row.append(b);}content.append(row);
    }
-   content.append(el('p','GM試遊を終了すると獲得物・召喚記録は破棄されます。街の確定報酬も引き続き入手できます。','font-size:12px;color:#c7b69a;line-height:1.5;'));
+   content.append(el('p',normal?'召喚結果と消費魔晶石は一括保存されます。街の確定報酬も引き続き入手できます。':'GM試遊を終了すると獲得物・召喚記録は破棄されます。街の確定報酬も引き続き入手できます。','font-size:12px;color:#c7b69a;line-height:1.5;'));
   }else if(selected==='quests'){
    if(j.past?.active){
     tile('第4章・序幕　旧世界','旧魔王軍の砦を自由に探索できる。発見 '+j.past.found+'/'+j.past.total+' ／ 保護された住民 '+j.past.protected+'/3。元の歴史や育成データは変わらない。','banner');
@@ -239,7 +241,7 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,skillsFor,o
  detail.textContent='固有能力：'+def.passive.name+'\n'+def.passive.description+'\n'+def.skills.map(k=>k.name+'：'+k.description).join('\n')+'\n攻略のヒント：'+def.hints.join('\n')+(preview?'\n対戦Lv.'+preview.party[0].level+' ／ HP '+preview.party[0].duel.stats.hp.toLocaleString('ja-JP'):'\n生存中の仲間を編成してください。');
  const extra=isElvard?(status.cleared?'\n西側の地域探索を解放済み。':'\n撃破で森林都市への通行を解放。'):guardianId==='nerevas'?(status.cleared?'\n東側の地域探索を解放済み。':'\n撃破で港湾都市への通行を解放。'):guardianId==='gradios'?(status.cleared?'\n南側の地域探索を解放済み。':'\n撃破で鉱山都市への通行を解放。'):guardianId==='velx'?(status.cleared?'\n交易地域探索を解放済み。':'\n撃破で交易都市への通行を解放。'):guardianId==='alzeon'?(status.cleared?'\n古王都探索を解放済み。':'\n撃破で古王都への通行を解放。'):guardianId==='royal_marshal'?(status.cleared?'\n防衛成功。探索と再戦は引き続き自由。'+(status.rewarded?' 防衛勲章受領済み。':' 防衛勲章受領可能。'):'\n防衛戦は任意。未撃破の守護者が援軍として参加。初勝利で防衛勲章を獲得。'):status.rewarded?'\n専用アクセサリー受領済み。':guardianId==='thalass'?'\n初勝利で深海の真珠環を獲得（GM試遊限定）。':guardianId==='ferrogon'?'\n初勝利で熔核の歯車環を獲得（GM試遊限定）。':guardianId==='mercadia_mimic'?'\n初勝利で真契約の印章環を獲得（GM試遊限定）。':guardianId==='valdia_wraith'?'\n初勝利で追憶の王冠環を獲得（GM試遊限定）。':'\n初勝利で古森の獣牙首飾りを獲得（GM試遊限定）。';
  const note=el('p',(status.cleared?'クリア済み ／ 再戦可能':'未クリア')+' ／ 挑戦 '+status.attempts+'回\nGM試遊のみ。通常報酬・捕獲なし。'+extra,'font-size:11px;white-space:pre-line;color:#c9ae80;margin:6px 0;');
- const fight=el('button',status.cleared?'再戦する':guardianId==='royal_marshal'?'前哨戦・元帥と戦う':'試練に挑む','display:block;width:100%;min-height:46px;font-size:15px;margin-top:6px;');fight.type='button';fight.dataset.cityGuardianFight681='';fight.disabled=!preview;if(normal){record.textContent=record.textContent.replace('GM内で','街で');note.textContent=note.textContent.replace('GM試遊のみ。通常報酬・捕獲なし。','戦闘結果・消費は決着時に保存。専用装備の受領は開発中。').replace(/初勝利で[^。]+。/g,'専用報酬は受領対応後に獲得可能。').replace('防衛勲章受領可能。','防衛勲章の受領対応は開発中。');}
+ const fight=el('button',status.cleared?'再戦する':guardianId==='royal_marshal'?'前哨戦・元帥と戦う':'試練に挑む','display:block;width:100%;min-height:46px;font-size:15px;margin-top:6px;');fight.type='button';fight.dataset.cityGuardianFight681='';fight.disabled=!preview;if(normal){record.textContent=record.textContent.replace('GM内で','街で');note.textContent=note.textContent.replace('GM試遊のみ。通常報酬・捕獲なし。','戦闘結果・消費は決着時に保存。').replaceAll('（GM試遊限定）','');}
  const back=el('button','探索へ戻る','display:block;width:100%;min-height:42px;font-size:13px;margin-top:5px;');back.type='button';
  const details=el('details',undefined,'border:1px solid #80694466;margin:8px 0;padding:7px;');const summary=el('summary','固有能力・攻略のヒント（開く）','color:#e8c88e;font-weight:bold;font-size:13px;cursor:pointer;');details.append(summary,detail);
  panel.append(title,exit,hero,record);

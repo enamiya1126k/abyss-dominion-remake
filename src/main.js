@@ -1500,7 +1500,7 @@ function openChapterTwoDestinations({mode='chapterTwo',area=null}={}){
     try{
      const [worldModule,fieldModule,normalModule]=await Promise.all([import('./chapterThree/CityWorld649.js?v=city649'),import('./chapterThree/CityField649.js?v=city649'),import('./chapterThree/ChapterThreeNormal707.js')]);
      if(!modal.isConnected||battle||game?.running||saveProtectionPaused621)return;
-     const opened=normalModule.openNormalChapterThree707(save,{statsFor:calculatedStats,mpFor:maxMp});
+     const opened=normalModule.openNormalChapterThree707(save,{statsFor:calculatedStats,mpFor:maxMp,createMonster,createEquipment,createMagicCircleInstance,speciesFor:id=>SPECIES[id]});
      if(!opened.ok){showToast(opened.message);return;}
      chapterThreeCityModules649={worldModule,fieldModule};chapterThreeNormalSession707=opened.session;
      modal.remove();screen='chapterTwoField';render();
@@ -1637,7 +1637,7 @@ function renderNormalChapterThree707(){
     const check={historyRest690:'historyRestAllowed690',tradeRest689:'tradeRestAllowed689',mineRest688:'mineRestAllowed688',harborRest687:'harborRestAllowed687',forestRest685:'forestRestAllowed685'}[restKey];
     const receipt=normal.act((s,r,b)=>{if(!worldModule[check](s,r,b))return {ok:false};for(const id of s.party){const m=s.monsters.find(v=>v.id===id);if(m){m.currentHp=calculatedStats(m).hp;m.currentMp=maxMp(m);clearAilments(m);}}return {ok:true,message:'部隊を回復しました。'};});repaint(receipt);
    }}:label?{label,run:()=>fieldModule.openCityHospitality678(game,{...opts,facility})}:undefined;
-   if(result.title)fieldModule.openCityDialogue657(game,{title:result.title,text:String(result.text??'').replaceAll('GM再戦','再戦').replaceAll('模擬再戦','再戦'),art677:result.art677,action678,required679:result.required679===true||Boolean(result.memoryReward698||result.reward677)||String(result.text??'').includes('【依頼更新】')});
+   if(result.title)fieldModule.openCityDialogue657(game,{title:result.title,text:String(result.text??'').replaceAll('GM再戦','再戦').replaceAll('模擬再戦','再戦'),art677:result.art677,action678,required679:result.required679===true||Boolean(result.memoryReward698||result.reward677||result.forestReward685||result.harborReward687||result.mineReward688||result.tradeReward689||result.historyReward690)||String(result.text??'').includes('【依頼更新】')});
   }});
  const mounted=game,dispose=game.disposeChapterTwo;
  // Save only at stop/contact/visibility boundaries, never per animation
@@ -3002,8 +3002,8 @@ function bindEquipment(){
 function magicCircleWorkshopBody(monster){
  const current=equippedMagicCircle(monster,save.state),gold=Math.max(0,Number(save.state.player.gold)||0);
  return`<div class="magic-circle-workshop"><header>${magicCircleMarkup(monster,save.state,{className:"workshop-circle"})}<div><small>装着中</small><h3>${current.name}${current.level?` Lv.${current.level}`:""}</h3><p>${current.levelEffect?.summary??current.summary}</p><strong>所持 ${gold.toLocaleString()}G</strong><output class="circle-feedback405" role="status" aria-live="polite"></output></div></header><div class="magic-circle-list" tabindex="0" aria-label="魔法陣一覧">${chapterTwoUnlocked(save.state)&&!save.state.magicCircleResearch398?.claimed?`<section class="circle-research398"><h3>第二章・新術式の研究</h3><p>異彩協奏陣・百禍織刻陣・澄明蓄魔陣を各1個受け取れます。消費なし・各セーブ1回。</p><button type="button" data-circle-research398>新しい魔法陣3個を受け取る</button></section>`:""}${magicCircleCatalogForState685(save.state).map(circle=>{
-  const level=magicCircleLevel(save.state,circle.id),owned=circle.id==="none"||level>0,price=magicCirclePrice(save.state,circle.id),equipped=current.id===circle.id,owner=magicCircleOwner(save.state,circle.id,{excludeMonsterId:monster.id}),inUse=Boolean(owner),maxed=level>=99,sourceLabel=circle.id==="ch3_alzeon_remembrance690"?"古王都ヴァルディアの記念館の依頼報酬（GM試遊）":circle.id==="ch3_velx_covenant689"?"交易都市メルカディアの文書館の依頼報酬（GM試遊）":circle.id==="ch3_gradios_oath688"?"鉱山都市グランベルの制御所の依頼報酬（GM試遊）":circle.id==="ch3_nerevas_tide687"?"港湾都市リヴェリアの灯台の依頼報酬（GM試遊）":circle.id==="ch3_elvard_canopy685"?"森林都市フィルネアの祠の依頼報酬（GM試遊）":isMagicCircle398(circle.id)?"第二章解放後、この画面の「新術式の研究」で入手":isChapterTwoCircle394(circle.id)?`第二章・${CHAPTER_TWO_AREAS[circle.area].name}の精鋭3部隊制圧`:isRaidExclusiveMagicCircle(circle.id)?"レイドボス交換所限定":"深淵ツリーで解禁";
-  return`<article class="magic-circle-row tone-${circle.tone} ${equipped?"equipped":""} ${inUse?"in-use":""} ${owned?"owned":"locked"}" data-circle-row405="${circle.id}"><span class="magic-circle-list-art"><img src="${circle.asset}" alt=""></span><div class="circle-copy405"><b>${circle.name}${level?` Lv.${level}`:""}</b><small>${circle.id!=="none"?`${magicCircleTier443(circle.id).label} ／ `:""}${circle.summary}</small>${circle.id!=="none"?`<p>${level?"現在の効果":"Lv.1の効果"}：${magicCircleLevelEffect(circle,level||1).summary}</p>`:""}<em>${circle.id==="none"?"いつでも選択可能":inUse?`${displayName(owner)}が装着中`:owned?magicCircleNextEffect(circle,level):sourceLabel}</em>${owned&&circle.id!=="none"?`<strong>${maxed?"最大Lv.99・強化完了":`次の強化 ${price.toLocaleString()}G`}</strong>`:""}</div><div class="circle-actions405"><button type="button" data-circle-equip="${circle.id}" ${equipped||inUse?"disabled":""}>${equipped?"装着中":inUse?"使用中":"装着"}</button>${circle.id!=="none"&&owned?`<button type="button" data-circle-buy="${circle.id}" ${gold<price||maxed?"disabled":""}>${maxed?"最大Lv.":"GOLD強化"}</button>`:""}</div></article>`
+  const level=magicCircleLevel(save.state,circle.id),owned=circle.id==="none"||level>0,price=magicCirclePrice(save.state,circle.id),equipped=current.id===circle.id,owner=magicCircleOwner(save.state,circle.id,{excludeMonsterId:monster.id}),inUse=Boolean(owner),maxed=level>=99,sourceLabel=circle.id==="ch3_alzeon_remembrance690"?"古王都ヴァルディアの記念館の依頼報酬・五護神召喚":circle.id==="ch3_velx_covenant689"?"交易都市メルカディアの文書館の依頼報酬・五護神召喚":circle.id==="ch3_gradios_oath688"?"鉱山都市グランベルの制御所の依頼報酬・五護神召喚":circle.id==="ch3_nerevas_tide687"?"港湾都市リヴェリアの灯台の依頼報酬・五護神召喚":circle.id==="ch3_elvard_canopy685"?"森林都市フィルネアの祠の依頼報酬・五護神召喚":isMagicCircle398(circle.id)?"第二章解放後、この画面の「新術式の研究」で入手":isChapterTwoCircle394(circle.id)?`第二章・${CHAPTER_TWO_AREAS[circle.area].name}の精鋭3部隊制圧`:isRaidExclusiveMagicCircle(circle.id)?"レイドボス交換所限定":"深淵ツリーで解禁";
+  return`<article class="magic-circle-row tone-${circle.tone} ${equipped?"equipped":""} ${inUse?"in-use":""} ${owned?"owned":"locked"}" data-circle-row405="${circle.id}"><span class="magic-circle-list-art"><img src="${circle.asset}" alt=""></span><div class="circle-copy405"><b>${circle.name}${level?` Lv.${level}`:""}</b><small>${circle.id!=="none"?`${magicCircleTier443(circle.id).label} ／ `:""}${circle.summary}</small>${circle.id!=="none"?`<p>${level?"現在の効果":"Lv.1の効果"}：${magicCircleLevelEffect(circle,level||1).summary}</p>`:""}<em>${circle.id==="none"?"いつでも選択可能":inUse?`${displayName(owner)}が装着中`:owned?magicCircleNextEffect(circle,level):sourceLabel}</em>${owned&&circle.id!=="none"?`<strong>${maxed?"最大Lv.99・強化完了":`次の強化 ${price.toLocaleString()}G`}</strong>`:""}</div><div class="circle-actions405"><button type="button" data-circle-equip="${circle.id}" ${equipped||inUse||!owned?"disabled":""}>${equipped?"装着中":inUse?"使用中":owned?"装着":"未所持"}</button>${circle.id!=="none"&&owned?`<button type="button" data-circle-buy="${circle.id}" ${gold<price||maxed?"disabled":""}>${maxed?"最大Lv.":"GOLD強化"}</button>`:""}</div></article>`
  }).join("")}</div><p class="muted">魔法陣は1個につき1人だけ装着できます。別の仲間が使用中の魔法陣は、その仲間から外すまで選べません。</p></div>`;
 }
 function openMagicCircleWorkshop(monsterId){
@@ -3642,7 +3642,7 @@ function persistGuestProgressIsolation(event={}){
 }
 function ensureOnlinePartyController(){
  onlinePartyController??=new OnlinePartyController({
-	  getState:()=>realSave708.state,toast:showToast,onReward:claimOnlinePartyReward,onExpeditionStarted:beginOnlineExpeditionResultRun,onExpeditionResult:settleOnlineExpeditionResult,onExpeditionOrphaned:recoverOrphanedOnlineExpedition,onGuestProgressIsolation:persistGuestProgressIsolation,onShowExpeditionResult:showOnlineExpeditionResult,onBack:()=>finishOnlinePartyNavigation("home"),
+	  getState:()=>normalBattle708?structuredClone(realSave708.state):realSave708.state,toast:showToast,onReward:claimOnlinePartyReward,onExpeditionStarted:beginOnlineExpeditionResultRun,onExpeditionResult:settleOnlineExpeditionResult,onExpeditionOrphaned:recoverOrphanedOnlineExpedition,onGuestProgressIsolation:persistGuestProgressIsolation,onShowExpeditionResult:showOnlineExpeditionResult,onBack:()=>finishOnlinePartyNavigation("home"),
   onExploreCanvasMount:mountOnlineExploreCanvas,
 	  onExploreCanvasUpdate:updateOnlineExploreCanvas,
 	  onExploreCanvasUnmount:unmountOnlineExploreCanvas,
@@ -5626,7 +5626,7 @@ function explorationTexture(kind,theme){
  return cachedExplorationImage(url);
 }
 function onlineCoopAsset(id){return cachedExplorationImage(ONLINE_COOP_ASSET_URLS[id])}
-function drawOnlineExploreCircle(position,profile){if(!profile?.circleId||profile.circleId==="none")return;const circle=MAGIC_CIRCLES.find(entry=>entry.id===profile.circleId),image=cachedExplorationImage(circle?.asset);if(!image)return;const p=game.camera.world(position.x*TILE,position.y*TILE),tile=TILE*game.camera.z,size=tile*1.34,c=game.ctx;c.save();c.translate(p.x+tile/2,p.y+tile*.94);c.scale(1,.31);c.rotate(performance.now()/4800+(String(profile.circleId).length%7));c.globalAlpha=.58;c.globalCompositeOperation="screen";c.shadowColor="#8eeeff";c.shadowBlur=9*game.camera.z;c.drawImage(image,-size/2,-size/2,size,size);c.restore()}
+function drawOnlineExploreCircle(position,profile){if(!profile?.circleId||profile.circleId==="none")return;const circle=magicCircleById(profile.circleId),image=cachedExplorationImage(circle?.asset);if(!image)return;const p=game.camera.world(position.x*TILE,position.y*TILE),tile=TILE*game.camera.z,size=tile*1.34,c=game.ctx;c.save();c.translate(p.x+tile/2,p.y+tile*.94);c.scale(1,.31);c.rotate(performance.now()/4800+(String(profile.circleId).length%7));c.globalAlpha=.58;c.globalCompositeOperation="screen";c.shadowColor="#8eeeff";c.shadowBlur=9*game.camera.z;c.drawImage(image,-size/2,-size/2,size,size);c.restore()}
 function explorationSpriteImage(monster,frame){
  if(chapterTwoSprite383(monster))return chapterTwoCanvasFrame383(monster,frame);
  const url=monsterSpriteUrl(monster,frame);if(!url)return null;
@@ -8190,15 +8190,15 @@ function openNormalGuardian708(id,result=null){
  const normal=chapterThreeNormalSession707,field=chapterThreeCityModules649?.fieldModule;
  if(!normal?.active()||!field||!game?.normal707)return false;
  const repaint=receipt=>{render();if(receipt?.message)showToast(receipt.message);};
- return normal.inspect((state,run,boot)=>field.openCityGuardian681(game,{state,run,boot,normal,guardianId:id,result,statsFor:calculatedStats,mpFor:maxMp,skillsFor:learnedSkills,onFight:startNormalGuardian708,onRoyalCampaign:startNormalRoyal708,onTravel:id=>repaint(normal.enterRegion(id)),onNormalChange:repaint}));
+ return normal.inspect((state,run,boot)=>field.openCityGuardian681(game,{state,run,boot,normal,guardianId:id,result,statsFor:calculatedStats,mpFor:maxMp,skillsFor:learnedSkills,onFight:startNormalGuardian708,onRoyalCampaign:startNormalRoyal708,onTravel:id=>repaint(normal.enterRegion(id)),onReward:id=>{const result=normal.claimBoss(id);repaint(result.ok?{message:result.name+'を獲得！'}:result);},onNormalChange:repaint}));
 }
 function acquireNormalBattle708(options){
  if(battle||normalBattle708||save!==realSave708||!game?.normal707||!game.running||saveProtectionPaused621)return null;
  const opened=chapterThreeNormalSession707?.beginBattle(options);
- if(!opened?.ok){showToast(opened?.message??'挑戦条件を確認してください。');return null;}
+ if(!opened?.ok){console.warn('normal city battle lease rejected',opened?.reason);showToast(opened?.message??'挑戦条件を確認してください。');return null;}
  normalBattle708=opened;
- try{onlinePartyController?.stopBackground({disconnect:false});onlinePartyController?.disconnect({leave:false,quiet:true});}
- catch(error){opened.done();normalBattle708=null;showToast('オンライン接続を終了できませんでした。');return null;}
+ try{onlinePartyController?.stopBackground({disconnect:false});if(onlinePartyController?.ws)onlinePartyController.disconnect({leave:false,quiet:true});}
+ catch(error){console.error('normal city online cleanup',error);opened.done();normalBattle708=null;showToast('オンライン接続を終了できませんでした。');return null;}
  save=opened.lease.facade;return opened.lease.started;
 }
 function startNormalGuardian708(id){
@@ -8211,6 +8211,7 @@ function startNormalRoyal708(){
 }
 function abortNormalBattle708(message){
  const opened=normalBattle708;if(!opened)return false;
+ console.warn('normal city battle reverted',message??'unknown reason');
  try{if(battle){battle.resultSettled=true;clearPartySynergy();clearBattleCheckpoint({saveNow:false});}}catch{}
  battle=null;document.querySelector('.battle-screen')?.remove();app.classList.remove('battle-active');
  save=realSave708;normalBattle708=null;opened.done();screen='chapterTwoField';render();showToast(message??'戦闘記録を保存できませんでした。');return false;
@@ -8257,7 +8258,7 @@ function startCityGuardianPractice681(guardianId='elvard',prepared=null){
   if(guardianId==='royal_marshal'){const aid=ticket.defenseSupport690;if(aid)for(const ally of aid.allies)addBattleLog(battle,ally.name+'：'+ally.aid+'。');}
   return true;
  }catch(error){
-  if(normal)return abortNormalBattle708(error?.message);
+  if(normal){console.error('normal city guardian battle launch',error);return abortNormalBattle708(error?.message);}
   if(battle?.cityGuardianTicket681===ticket){battle.resultSettled=true;clearPartySynergy();clearBattleCheckpoint({saveNow:false});battle=null;}
   (elvard?cancelCityGuardian681:cancelRegionalTrial686)(save.state,run,ticket,{boot});
   console.error('GM city guardian battle start failed',guardianId,error);screen='chapterTwoField';render();showToast(error?.message??'戦闘を開始できませんでした');return false;

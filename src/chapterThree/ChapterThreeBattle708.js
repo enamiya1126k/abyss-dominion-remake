@@ -14,6 +14,7 @@ export function openNormalBattle708(real,{id,royal=false,statsFor,mpFor,enabled=
  const original=real.state,signature=JSON.stringify(original);let draft,run,basis,started;
  try{
   draft=structuredClone(original);({run,basis}=readChapterThreeCheckpoint706(draft));
+  for(const m of draft.monsters.filter(m=>draft.party.includes(m.id))){if(m.currentHp==null)m.currentHp=statsFor(m).hp;if(m.currentMp==null)m.currentMp=mpFor(m);}
   started=withNormalChapterThreeDraft706(draft,run,boot=>royal?beginRoyalCampaign691(draft,run,{boot,statsFor,mpFor}):(id==='elvard'?beginCityGuardian681:beginRegionalTrial686)(draft,run,{boot,statsFor,mpFor,id}));
  }catch{return fail('invalid');}
  if(!started)return fail('conditions');

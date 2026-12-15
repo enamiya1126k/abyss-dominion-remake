@@ -96,3 +96,15 @@ export function normalChapterThreeDraft706(state,run,context){
  const bound=context&&normalDrafts706.get(context);
  return Boolean(bound&&bound.state===state&&bound.run===run&&!globalThis.__practiceBoot450);
 }
+
+
+// A normal reward may call the native circle factory only inside the exact
+// authorized transaction, including the nested draft used for a ten-pull.
+const assetGrants709=new WeakSet();
+export function withChapterThreeAssetGrant709(state,run,context,destination,work){
+ require706(normalChapterThreeDraft706(state,run,context)&&destination&&destination!==context.state&&typeof work==='function');
+ require706(destination===state||(destination.player!==state.player&&destination.magicCircles!==state.magicCircles&&destination.monsters!==state.monsters));
+ assetGrants709.add(destination);
+ try{return work();}finally{assetGrants709.delete(destination);}
+}
+export function chapterThreeAssetGrant709(state){return Boolean(state&&assetGrants709.has(state)&&!globalThis.__practiceBoot450);}

@@ -1,4 +1,4 @@
-import {normalChapterThreeDraft706,object706,int706,require706} from './ChapterThreeSaveCodec706.js';
+import {normalChapterThreeDraft706,withChapterThreeAssetGrant709,object706,int706,require706} from './ChapterThreeSaveCodec706.js';
 // Draws and exchange receipts live only in the authorized GM child and its city
 // run. Real character/equipment/circle factories are used on an isolated draft.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
@@ -32,7 +32,7 @@ function draftFor(s){return {...s,player:{...s.player},inventory:{...s.inventory
 function levelFor(s){const members=s.party.map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean);return Math.max(1,Math.min(10000,Math.floor(members.reduce((sum,m)=>sum+Math.max(1,Math.min(10000,Number(m.level)||1)),0)/Math.max(1,members.length))));}
 function addGuardian(s,id,deps){
  const sid=guardianSpeciesId702(id),sp=deps.speciesFor?.(sid);
- if(!sp?.gmGuardian702||s.monsters.length>=(deps.monsterLimit??3000))throw Error('monster');
+ if(!(sp?.gmGuardian702||sp?.chapterThreeGuardian709)||s.monsters.length>=(deps.monsterLimit??3000))throw Error('monster');
  const m=deps.createMonster(sid,{level:levelFor(s),nickname:sp.name,rank:1,locked:true,favorite:true,obtainedMethod:'guardianSummon702',equippedSkills:sp.authoredSkills.map(x=>x.id),skillLoadoutInitialized:true});
  if(m?.speciesId!==sid||!m.id||s.monsters.some(x=>x.id===m.id))throw Error('monster');
  m.summonRarity='神話';m.summonTier='神話';m.customVisualAsset=sp.customVisualAsset;m.guardianAlly702=id;
@@ -70,12 +70,13 @@ export function drawGuardianSummon702(s,r,b,count,deps={}){
  if(s.monsters.length+count>(deps.monsterLimit??3000)||s.equipment.length+count>(deps.equipmentLimit??500)||(s.magicCircles?.instances??[]).length+count>1000)return reject('full');
  try{
   const d=draftFor(s),l=structuredClone(current(r)),results=[];
+  const circleDeps=normalChapterThreeDraft706(s,r,b)?{...deps,createMagicCircleInstance:(destination,id,opts)=>withChapterThreeAssetGrant709(s,r,b,destination,()=>deps.createMagicCircleInstance(destination,id,opts))}:deps;
   if(!natural(l.draws+count)||!natural(l.tickets+count))return reject('limit');
   for(let i=0;i<count;i++){
    const x=rand(deps),id=pick(ids,deps);
    if(x<.02){results.push(d.monsters.some(m=>m.speciesId===guardianSpeciesId702(id))?addFragments(l,id,20):addGuardian(d,id,deps));}
    else if(x<.08){results.push(addGear(d,id,pick(Object.values(rewards[id]).filter(v=>v.slot),deps),deps));}
-   else if(x<.10){results.push(addCircle(d,id,Object.values(rewards[id]).find(v=>v.circleId),deps));}
+   else if(x<.10){results.push(addCircle(d,id,Object.values(rewards[id]).find(v=>v.circleId),circleDeps));}
    else if(x<.20){results.push(addFragments(l,id,10));}
    else{const n=d.inventory.experienceItemsLarge??0;if(!natural(n)||!natural(n+3))throw Error('inventory');d.inventory.experienceItemsLarge=n+3;results.push({kind:'training',name:'大経験値結晶 ×3'});}
   }
