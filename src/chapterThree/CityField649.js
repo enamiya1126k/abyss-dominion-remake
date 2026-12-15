@@ -1,3 +1,4 @@
+import {guardianSummonStatus702,drawGuardianSummon702,exchangeGuardian702} from './GuardianSummon702.js';
 import {createCityGround667,drawCityGround667,cityBuilding650,cityProp650,cityQuestArtSpec677} from './CityArt650.js?v=city650';
 import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityJournal680,cityMapMarkup649,cityQuestDestinations682,cityQuestMarkers682,cityRegionalContext687,cityRegionalProgress687} from './CityWorld649.js?v=city649';
 
@@ -95,7 +96,7 @@ export function installCityLayout657(screen){
  return true;
 }
 // Shared city-only book and map panel; reuses the native paused UI lifecycle.
-export function openCityJournal680(g,run,initial='quests'){
+export function openCityJournal680(g,run,initial='quests',{state,boot,createMonster,speciesFor,createEquipment,createMagicCircleInstance,onSummonChange=()=>{}}={}){
  const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
  if(!g?.city649||!g.running||!stage||!screen||!run||g.cityDialogue657||g.cityWorkshop661||g.cityService662)return false;
  const doc=stage.ownerDocument,focus=doc.activeElement,paused=g.paused;
@@ -105,7 +106,8 @@ export function openCityJournal680(g,run,initial='quests'){
  const title=el('h2','冒険手帳','margin:0 45px 8px 0;font:700 19px serif;color:#f6d8a0;'),exit=el('button','×');exit.type='button';exit.className='city-dialogue657-close';exit.setAttribute('aria-label','冒険手帳を閉じる');
  const tabs=el('div',undefined,'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0 10px;'),content=el('div');content.dataset.cityJournalContent680='';
  const sections={quests:'依頼',roads:'守護者・街道',discoveries:'発見',map:'地図・遊び方'};
- let selected=Object.hasOwn(sections,initial)?initial:'quests',closed=false,overview=false,mapFocus=null;
+ if(guardianSummonStatus702(state,run,boot).available)sections.summon='五護神召喚';
+ let selected=Object.hasOwn(sections,initial)?initial:'quests',closed=false,overview=false,mapFocus=null,summonDirty=false,summonBusy=false,summonResults=[],summonNotice='';
  const tile=(head,detail,art,portrait,questId=null)=>{
   const a=el('article',undefined,'border:1px solid #80694488;padding:8px;margin:5px 0;overflow:hidden;min-height:34px;');
   const spec=cityQuestArtSpec677(art);
@@ -124,10 +126,26 @@ export function openCityJournal680(g,run,initial='quests'){
   const j=cityJournal680(run);tabs.replaceChildren();content.replaceChildren();
   for(const [id,label] of Object.entries(sections)){const b=el('button',label,'min-height:40px;font-size:13px;padding:4px;');b.type='button';b.dataset.cityJournalTab680=id;b.setAttribute('aria-pressed',String(id===selected));if(id===selected)b.style.outline='2px solid #e5c58c';b.addEventListener('click',()=>{selected=id;mapFocus=null;overview=false;render();panel.scrollTop=0;});tabs.append(b);}
   panel.dataset.cityJournalSection680=selected;
-  if(selected==='quests'){
+  if(selected==='summon'){
+   const info=guardianSummonStatus702(state,run,boot),deps={createMonster,speciesFor,createEquipment,createMagicCircleInstance};
+   const runAction=action=>{if(closed||summonBusy)return;summonBusy=true;try{const result=action();if(result.ok){summonDirty=true;summonResults=result.results;summonNotice='獲得しました。編成・装備・魔法陣から確認できます。';}else{summonResults=[];summonNotice=({locked:'解禁条件を確認してください。',crystals:'魔晶石が不足しています。',full:'魔物・装備・魔法陣の所持枠に空きを作ってください。',short:'交換に必要な証・欠片が足りません。',invalid:'召喚を確定できませんでした。魔晶石は消費されていません。'})[result.reason]??'召喚できませんでした。';}}finally{summonBusy=false;}render();};
+   heading('CHAPTER III / 五護神召喚');
+   tile('試遊限定・守護者との契約','試練に勝利した守護者のみ抽選対象。国王軍と地域ボスは排出されません。\n魔晶石 '+Number(info.crystals).toLocaleString()+' ／ 召喚の証 '+info.tickets+' ／ 累計 '+info.draws+'回','banner');
+   const rates=el('p','守護者 2%・専用装備 6%・魔法陣 2%・契約欠片10%・育成素材80%\n解禁済み守護者で均等抽選。重複キャラはその守護者の欠片20個へ。1回につき証1枚。','white-space:pre-line;color:#e4ceaa;font-size:12px;line-height:1.6;');content.append(rates);
+   const pulls=el('div',undefined,'display:grid;grid-template-columns:1fr 1fr;gap:6px;');
+   for(const n of [1,10]){const b=el('button',n+'回召喚 / 💎'+(n*100),'min-height:50px;background:#382b1b;color:#f6e1b8;border:1px solid #c8a369;font-weight:bold;');b.type='button';b.dataset.guardianSummon702=String(n);b.disabled=!info.available||info.crystals<n*100;bindCityFreshActivation684(b,()=>{if(b.disabled||!b.isConnected)return;runAction(()=>drawGuardianSummon702(state,run,boot,n,deps));});pulls.append(b);}content.append(pulls);
+   if(summonNotice)content.append(el('p',summonNotice,'color:#e8d7af;line-height:1.5;font-size:13px;'));
+   if(summonResults.length){heading('召喚結果');for(const x of summonResults)tile(x.name,({guardian:'神話・守護者加入',equipment:'深淵・専用装備',circle:'専用魔法陣',fragment:'契約欠片',training:'育成素材'})[x.kind],'ledger',x.asset);}
+   heading('守護者の契約');
+   for(const x of info.entries){const row=el('article',undefined,'border:1px solid #80694488;padding:8px;margin:6px 0;overflow:hidden;');const img=el('img',undefined,'float:left;width:64px;height:64px;object-fit:contain;margin:0 8px 3px 0;image-rendering:pixelated;');img.src=x.asset;img.alt='';row.append(img,el('strong',x.name,'font-size:14px;color:#f6d8a0;display:block;'),el('div',!x.unlocked?'未解禁・試練に勝利すると解放':x.owned?'契約済み・欠片 '+x.fragments:'排出対象・契約欠片 '+x.fragments+'/100','font-size:12px;color:#e7dac5;'));
+    if(x.unlocked&&!x.owned)for(const [kind,label,ready] of [['ticket','証100枚で契約',info.tickets>=100],['fragment','欠片100個で契約',x.fragments>=100]]){const b=el('button',label,'min-height:38px;margin:4px 2px;background:#382b1b;color:#f6e1b8;border:1px solid #c8a369;');b.type='button';b.dataset.guardianExchange702=x.id+':'+kind;b.disabled=!ready;bindCityFreshActivation684(b,()=>{if(b.disabled||!b.isConnected)return;runAction(()=>exchangeGuardian702(state,run,boot,x.id,kind,deps));});row.append(b);}content.append(row);
+   }
+   content.append(el('p','GM試遊を終了すると獲得物・召喚記録は破棄されます。街の確定報酬も引き続き入手できます。','font-size:12px;color:#c7b69a;line-height:1.5;'));
+  }else if(selected==='quests'){
    if(cityRegionalProgress687(run))tile(cityRegionalProgress687(run).name,'施設を訪ね、任意依頼や隠された力を探す。帰還は自由。','ledger',null,'return-aurecia');
    else tile('メイン・守護者の試練',j.road.next+'\n守護者情報 '+j.road.count+'/5','ledger',null,'main');
    if(!cityRegionalProgress687(run))tile('任意・旅立ちの記録',j.road.storyNext+'\n街道情報 '+j.road.rumors+'/5','ledger',null,'story');
+   if(sections.summon)tile('五護神召喚','守護者の試練で解放済み。上部の五護神召喚タブから利用できます。','banner');
    if(!cityRegionalProgress687(run)&&!j.finale.ending)tile('任意・国王軍総攻撃','中央広場の防衛隊長へ。5部隊＋国王。開戦は自分で選べる。\n温存守護者 '+j.defense.count+'/5','banner',null,'defense690');
    if(j.aftermath){heading('市民の所在記録');tile('確認 '+j.aftermath.seen+'/'+j.aftermath.total,'姿が変わっていても同じ住民です。調査は任意。\n救護連絡 '+j.aftermath.relief+'人 ／ 連絡待ち '+j.aftermath.pending+'人','ledger');for(const d of j.aftermath.rows)tile(d.name??'未確認の住民',d.place+' ／ '+(d.status==='changed'?(d.relief?'変異・救護連絡済み':'変異・生存'):d.status==='missing'?'所在不明・手掛かりあり':d.status==='evacuated'?'避難済み':'未確認'),'ledger',null,'citizen701:'+d.id);}
    heading('進行中 '+j.active.length+'件');if(!j.active.length)tile('まだ依頼を受けていない','街の住民や気になる物を調べてみよう。');for(const q of j.active)tile(q.title,q.next,q.art,null,q.id);
@@ -164,7 +182,7 @@ export function openCityJournal680(g,run,initial='quests'){
   }
  };
  const inert=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
- const close=(restore=true)=>{if(closed)return;closed=true;doc.removeEventListener('keydown',key);panel.remove();for(const [n,v] of inert)n.inert=v;g.paused=paused;if(g.cityService662?.close===close)delete g.cityService662;if(restore&&focus?.isConnected)focus.focus?.({preventScroll:true});};
+ const close=(restore=true)=>{if(closed)return;closed=true;doc.removeEventListener('keydown',key);panel.remove();for(const [n,v] of inert)n.inert=v;g.paused=paused;if(g.cityService662?.close===close)delete g.cityService662;if(restore&&focus?.isConnected)focus.focus?.({preventScroll:true});if(restore&&summonDirty)onSummonChange();};
  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
  g.paused=true;g.player?.setPath?.([]);g.input?.pts?.clear();if(g.input){g.input.pinch=null;g.input.drag=false;}
  for(const [n] of inert)n.inert=true;g.cityService662={close};exit.addEventListener('click',()=>close());doc.addEventListener('keydown',key);

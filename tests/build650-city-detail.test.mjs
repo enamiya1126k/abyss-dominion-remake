@@ -1455,3 +1455,48 @@ test('Build701: relief only registers observed changed citizens, is idempotent, 
 test('Build701: regional hidden lore is distinct in all five cities; no spoiler resolves the sender',()=>{
  assert.deepEqual(Object.keys(REGIONAL_LORE701).sort(),Object.keys(REGIONAL_CITY_POLISH697).sort());assert.equal(new Set(Object.values(REGIONAL_LORE701)).size,5);assert.ok(Object.values(REGIONAL_LORE701).every(s=>s.length>45));
 });
+
+import {SPECIES as SPECIES702} from '../src/data/species.js';
+import {GUARDIAN_IDS702,GUARDIAN_ALLY_IDS702,guardianAllySpecies702,guardianSpeciesId702} from '../src/chapterThree/GuardianAllies702.js';
+import {guardianSummonStatus702,guardianUnlocked702,drawGuardianSummon702,exchangeGuardian702,GUARDIAN_SUMMON_RATES702} from '../src/chapterThree/GuardianSummon702.js';
+function summonFixture702(){
+ const f=fixture678();f.source.magicCircles={instances:[],unlocked:{}};f.state.magicCircles=structuredClone(f.source.magicCircles);f.state.player.crystals=20000;
+ const defs=new Map(guardianAllySpecies702(f.boot).map(s=>[s.id,s]));let seq=0;
+ const deps={speciesFor:id=>defs.get(id),createMonster:(id,opts)=>({id:'guardian-test-'+(++seq),speciesId:id,...opts}),createEquipment,createMagicCircleInstance};
+ const touch=id=>{const o=f.run.world.objects.find(v=>v.id===id);assert.ok(o);assert.ok(cityRememberPosition649(f.run,o));assert.ok(cityInteract649(f.run,o).ok);};
+ const win=(id,gate)=>{touch(gate);const opts={boot:f.boot,statsFor:calculatedStats,mpFor:maxMp};const t=id==='elvard'?beginCityGuardian681(f.state,f.run,opts):beginRegionalTrial686(f.state,f.run,{...opts,id});assert.ok(t);const b={cityGuardianTicket681:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:id,hp:0}],party:f.state.monsters};const result=id==='elvard'?settleCityGuardian681(f.state,f.run,t.ticket,b,'勝利',{boot:f.boot}):settleRegionalTrial686(f.state,f.run,t.ticket,b,'勝利',{boot:f.boot});assert.ok(result.ok);};
+ return {...f,deps,win};
+}
+test('Build702: only genuine GM guardian victories unlock summons, ordinary catalog unchanged',()=>{
+ const {source,state,boot,run,deps,win}=summonFixture702(),before=structuredClone(source);
+ assert.equal(guardianAllySpecies702(null).length,0);assert.equal(guardianAllySpecies702({...boot,city649:false}).length,0);
+ const species=guardianAllySpecies702(boot);assert.equal(species.length,5);assert.ok(species.every(s=>s.skills.length===4&&s.gachaExcluded&&s.fieldEncounter===false&&s.captureRate===0));assert.ok(GUARDIAN_ALLY_IDS702.every(id=>!Object.hasOwn(SPECIES702,id)));
+ assert.equal(Object.values(GUARDIAN_SUMMON_RATES702).reduce((a,b)=>a+b,0),100);
+ assert.equal(guardianSummonStatus702(state,run,boot).available,false);assert.equal(drawGuardianSummon702(state,run,boot,1,deps).reason,'locked');
+ win('elvard','gate:forest_road');assert.deepEqual(guardianUnlocked702(run),['elvard']);
+ assert.equal(drawGuardianSummon702(source,run,boot,1,deps).ok,false);assert.equal(drawGuardianSummon702(state,run,{...boot,city649:false},1,deps).ok,false);assert.equal(drawGuardianSummon702(state,createCityRun649(),boot,1,deps).ok,false);
+ assert.equal(exchangeGuardian702(state,run,boot,'nerevas','ticket',deps).ok,false);
+ const result=drawGuardianSummon702(state,run,boot,1,{...deps,random:()=>0});assert.ok(result.ok);assert.equal(result.results[0].id,'elvard');assert.equal(state.monsters.at(-1).speciesId,guardianSpeciesId702('elvard'));assert.equal(state.monsters.at(-1).equippedSkills.length,4);assert.equal(state.player.crystals,19900);
+ assert.match(monsterSpriteUrl(state.monsters.at(-1),'attack'),/elvard.*attack/);
+ const duplicate=drawGuardianSummon702(state,run,boot,1,{...deps,random:()=>0});assert.equal(duplicate.results[0].kind,'fragment');assert.equal(guardianSummonStatus702(state,run,boot).entries[0].fragments,20);assert.equal(state.monsters.length,2);assert.deepEqual(source,before);
+});
+test('Build702: draw branches, atomic rejection, circle factory and exchange',()=>{
+ const {source,state,boot,run,deps,win}=summonFixture702(),before=structuredClone(source);win('elvard','gate:forest_road');const snapshot=structuredClone(state);
+ assert.equal(drawGuardianSummon702(state,run,boot,10,{...deps,equipmentLimit:1}).reason,'full');assert.deepEqual(state,snapshot);
+ assert.equal(drawGuardianSummon702(state,run,boot,1,{...deps,random:()=>NaN}).reason,'invalid');assert.deepEqual(state,snapshot);
+ assert.equal(drawGuardianSummon702(state,run,boot,1,{...deps,random:()=>0,createMonster:()=>null}).reason,'invalid');assert.deepEqual(state,snapshot);
+ const stream=xs=>{let i=0;return()=>xs[i++]??.9};
+ assert.equal(drawGuardianSummon702(state,run,boot,1,{...deps,random:stream([.03,0,0])}).results[0].kind,'equipment');assert.equal(state.equipment[0].guardianSummon702,'elvard');
+ const previous=globalThis.__practiceBoot450;globalThis.__practiceBoot450=boot;
+ try{const result=drawGuardianSummon702(state,run,boot,1,{...deps,random:stream([.09,0])});assert.equal(result.ok,true);assert.equal(result.results[0].kind,'circle');assert.equal(state.magicCircles.instances.at(-1).source,'guardianSummon702');}finally{globalThis.__practiceBoot450=previous;}
+ assert.equal(drawGuardianSummon702(state,run,boot,1,{...deps,random:stream([.15,0])}).results[0].kind,'fragment');
+ assert.equal(drawGuardianSummon702(state,run,boot,1,{...deps,random:()=>.9}).results[0].kind,'training');assert.equal(state.inventory.experienceItemsLarge,3);
+ const ten=drawGuardianSummon702(state,run,boot,10,{...deps,random:stream(Array.from({length:10},()=>[.15,0]).flat())});assert.ok(ten.ok);assert.equal(guardianSummonStatus702(state,run,boot).entries[0].fragments,110);
+ assert.ok(exchangeGuardian702(state,run,boot,'elvard','fragment',deps).ok);assert.equal(guardianSummonStatus702(state,run,boot).entries[0].fragments,10);
+ assert.equal(exchangeGuardian702(state,run,boot,'elvard','fragment',deps).ok,false);
+ win('nerevas','gate:harbor_road');assert.deepEqual(guardianUnlocked702(run),['elvard','nerevas']);
+ assert.equal(exchangeGuardian702(state,run,boot,'nerevas','ticket',deps).reason,'short');
+ for(let i=0;i<9;i++)assert.ok(drawGuardianSummon702(state,run,boot,10,{...deps,random:()=>.9}).ok);
+ assert.ok(exchangeGuardian702(state,run,boot,'nerevas','ticket',deps).ok);assert.equal(guardianSummonStatus702(state,run,boot).tickets,4);assert.equal(state.monsters.at(-1).speciesId,guardianSpeciesId702('nerevas'));
+ assert.deepEqual(source,before);
+});

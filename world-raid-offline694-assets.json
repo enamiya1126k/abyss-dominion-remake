@@ -1503,5 +1503,7 @@
   "./assets/monsters/018_frost_slime/idle3.png",
   "./assets/monsters/028_orc/idle1.png",
   "./assets/monsters/028_orc/idle2.png",
-  "./assets/monsters/028_orc/idle3.png"
+  "./assets/monsters/028_orc/idle3.png",
+  "./src/chapterThree/GuardianAllies702.js",
+  "./src/chapterThree/GuardianSummon702.js"
 ]

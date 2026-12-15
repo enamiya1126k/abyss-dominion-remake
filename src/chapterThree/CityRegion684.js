@@ -152,7 +152,7 @@ export function claimForestReward685(s,r,b,id,{createEquipment,createMagicCircle
  if(!o||!same(r.position,o)||(id==='bark'?!l.hiddenRevealed||!!l.room:!ready(l,id)||l.room!==quests[id].room))return fail('contact');
  if(d.circleId){
   if(typeof createMagicCircleInstance!=='function')return fail('invalid');
-  if(s.magicCircles?.instances?.some(i=>i.circleId===d.circleId))return fail('conflict');
+  if(s.magicCircles?.instances?.some(i=>i.circleId===d.circleId&&i.source!=='guardianSummon702'))return fail('conflict');
   const item=createMagicCircleInstance(s,d.circleId,{level:1,source:'filnea685',locked:true,favorite:true});
   if(!item||item.circleId!==d.circleId||!s.magicCircles?.instances?.some(i=>i.instanceId===item.instanceId))return fail('invalid');
   s.magicCircles.unlocked[d.circleId]=true;

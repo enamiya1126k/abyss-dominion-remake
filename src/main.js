@@ -1574,8 +1574,9 @@ function renderChapterThreeCity649(){
  if(!run.layoutInitialized657){save.state.settings.explorePartyHudCollapsed=true;run.layoutInitialized657=true;}
  app.innerHTML=ChapterTwoScreen(save.state,profile);
  fieldModule.installCityLayout657(app.querySelector('.explore-screen'));
- const help=()=>fieldModule.openCityJournal680(game,run,'quests');
- const map=()=>{game?.saveChapterTwo?.();fieldModule.openCityJournal680(game,run,'map');};
+ const summonOptions702={state:save.state,boot:globalThis.__practiceBoot450,createMonster,speciesFor:id=>SPECIES[id],createEquipment,createMagicCircleInstance,onSummonChange:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run){game?.saveChapterTwo?.();render();}}};
+ const help=()=>fieldModule.openCityJournal680(game,run,'quests',summonOptions702);
+ const map=()=>{game?.saveChapterTwo?.();fieldModule.openCityJournal680(game,run,'map',summonOptions702);};
  const onPosition=()=>{
   const card=document.querySelector('[data-ch2-help]'),small=card?.querySelectorAll('small')?.[1],bar=card?.querySelector('i em');
   if(small){

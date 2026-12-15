@@ -159,7 +159,7 @@ export function claimHistoryReward690(s,r,b,id,{createEquipment,createMagicCircl
  const o=r.world.objects.find(v=>v.id===(id==='armor'?hidden:quests[id].npc));
  if(!same(r.position,o)||(id==='armor'?l.room||!l.hiddenRevealed:l.room!==quests[id].room||!ready(l,id)))return fail('contact');
  if(d.circleId){
-  if(typeof createMagicCircleInstance!=='function'||s.magicCircles?.instances?.some(i=>i.circleId===d.circleId))return fail('conflict');
+  if(typeof createMagicCircleInstance!=='function'||s.magicCircles?.instances?.some(i=>i.circleId===d.circleId&&i.source!=='guardianSummon702'))return fail('conflict');
   const item=createMagicCircleInstance(s,d.circleId,{level:1,source:'valdia690',locked:true,favorite:true});
   if(!item||item.circleId!==d.circleId||!s.magicCircles?.instances?.some(i=>i.instanceId===item.instanceId))return fail('invalid');s.magicCircles.unlocked[d.circleId]=true;
  }else{
