@@ -8,6 +8,7 @@ on:
       - 'index.html'
       - 'tests/build655-gm-integration.test.mjs'
       - 'tests/build706-chapter-three-save.test.mjs'
+      - 'tests/build707-normal-city.test.mjs'
       - 'tools/build655/**'
       - '.github/workflows/build655-gm.yml'
   pull_request:
@@ -16,6 +17,7 @@ on:
       - 'src/chapterThree/**'
       - 'tests/build650-city-detail.test.mjs'
       - 'tests/build706-chapter-three-save.test.mjs'
+      - 'tests/build707-normal-city.test.mjs'
       - 'tools/build655/**'
       - 'assets/chapter-three/**'
       - 'index.html'
@@ -48,6 +50,7 @@ jobs:
             /tests/build689-trade-draft.test.mjs
             /tests/build655-gm-integration.test.mjs
             /tests/build706-chapter-three-save.test.mjs
+            /tests/build707-normal-city.test.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -67,7 +70,7 @@ jobs:
           node --check src/ui/MonsterVisual.js
           node --check src/battle/BattleRules.js
           node --check src/ui/screens/BattleScreen.js
-          node --experimental-vm-modules --test tests/build633-gm-preview.test.mjs tests/build649-city-walk.test.mjs tests/build650-city-detail.test.mjs tests/build655-gm-integration.test.mjs tests/build689-trade-draft.test.mjs tests/build706-chapter-three-save.test.mjs
+          node --experimental-vm-modules --test tests/build633-gm-preview.test.mjs tests/build649-city-walk.test.mjs tests/build650-city-detail.test.mjs tests/build655-gm-integration.test.mjs tests/build689-trade-draft.test.mjs tests/build706-chapter-three-save.test.mjs tests/build707-normal-city.test.mjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -124,6 +127,7 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: sudo apt-get install -y fonts-noto-cjk
+      - run: node --experimental-vm-modules tools/build655/browser-normal707.mjs
       - run: node --experimental-vm-modules tools/build655/browser-city.mjs
       - uses: actions/upload-artifact@v4
         if: always()

@@ -3,7 +3,8 @@
 // currencies, inventory and owned monsters; do not use a second storage key.
 // This build deliberately does not enable normal play or write a GM snapshot.
 import {CHAPTER_THREE_SAVE_VERSION706,object706,require706,point706,validateBattleBasis706,initialBattleBasis706,bindBattleBasis706,withNormalChapterThreeDraft706} from './ChapterThreeSaveCodec706.js';
-import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
+import {chapterThreeUnlocked632,CHAPTER_THREE_PUBLIC_ENABLED706,CHAPTER_THREE_SAVE_KEY706} from './ChapterThreeGate632.js';
+export {CHAPTER_THREE_PUBLIC_ENABLED706,CHAPTER_THREE_SAVE_KEY706};
 import {createCityRun649,exportCapital706,restoreCapital706} from './CityWorld649.js';
 import {exportCityGuardian706,restoreCityGuardian706,cityGuardianRecord681} from './CityGuardian681.js';
 import {exportRegionalTrials706,restoreRegionalTrials706,regionalTrialRecord686} from './RegionalTrials686.js';
@@ -19,8 +20,6 @@ import {exportRoyalCampaign706,restoreRoyalCampaign706} from './RoyalCampaign691
 
 const regions={filnea:[exportForest706,restoreForest706,'elvard','valgrow'],riveria:[exportHarbor706,restoreHarbor706,'nerevas','thalass'],granbel:[exportMine706,restoreMine706,'gradios','ferrogon'],mercadia:[exportTrade706,restoreTrade706,'velx','mercadia_mimic'],valdia:[exportHistory706,restoreHistory706,'alzeon','valdia_wraith']};
 const regionIds=Object.keys(regions);
-export const CHAPTER_THREE_SAVE_KEY706='chapterThree706';
-export const CHAPTER_THREE_PUBLIC_ENABLED706=false;
 
 export function newChapterThreeCheckpoint706(state,deps){
  require706(chapterThreeUnlocked632(state),'Chapter II not complete');

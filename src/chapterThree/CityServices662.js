@@ -110,9 +110,11 @@ export function cityTrainingApply662(s,r,b,request,signature){
  return {ok:true,message:q.name+' の熟練EXP ＋'+fmt(q.amount),after:{...q.after}};
 }
 const progressText=p=>'熟練Lv.'+p.level+(p.need?'　EXP '+fmt(p.exp)+' / '+fmt(p.need):'　MASTER');
-export function openCityService662(g,{state,run,boot,service,monsterName=m=>m.nickname||m.speciesId,onClose=()=>{}}={}){
+export function openCityService662(g,{state,run,boot,service,monsterName=m=>m.nickname||m.speciesId,onClose=()=>{},normal=null}={}){
+ const readNormal=work=>normal?normal.inspect(work):work(state,run,boot);
+ const writeNormal=work=>normal?normal.act(work):work(state,run,boot);
  const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
- if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657||g.cityWorkshop661||g.cityService662||!cityServiceAllowed662(state,run,boot,service))return false;
+ if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657||g.cityWorkshop661||g.cityService662||readNormal((s,r,b)=>cityServiceAllowed662(s,r,b,service))!==true)return false;
  const doc=stage.ownerDocument,focus=doc.activeElement,paused=g.paused,exchange=service==='exchange',purchase=service==='east_market',numeric=exchange||purchase;
  const el=(tag,txt,css)=>{const n=doc.createElement(tag);if(txt!==undefined)n.textContent=txt;if(css)n.style.cssText=css;return n;};
  const panel=el('section',undefined,'padding:14px!important;max-height:calc(100% - 12px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;line-height:1.45;');
@@ -120,7 +122,7 @@ export function openCityService662(g,{state,run,boot,service,monsterName=m=>m.ni
  const title=purchase?'雑貨屋・旅の道具':exchange?'両替所・通貨交換':'育て屋・技能訓練';panel.setAttribute('aria-label',title);
  const h=el('h2',title,'margin:0 45px 6px 0;font:700 18px serif;color:#f6d8a0;'),exit=el('button','×');exit.type='button';exit.className='city-dialogue657-close';exit.setAttribute('aria-label','施設を閉じる');
  const info=el('p',purchase?'旅に必要な道具を購入できます。商品ごとに今回の試遊の在庫数が決まっています。':exchange?'魔晶石：購入 1,000,000 G／売却 500,000 G。捕獲結晶：売却 125,000 G。深淵の鍵：売却 1,000,000 G。全通貨合計100個まで。':'習得済みの固有スキルを訓練します。最大100熟練EXPずつ、熟練Lv.10まで。','font-size:12px;color:#dfd0b5;margin:4px 0;');
- const notice=el('p','GM試遊専用・仮料金。本編には保存されません。','font-size:11px;color:#c9ae80;margin:4px 0 10px;');
+ const notice=el('p',normal?'通常セーブに保存します（開発版・仮料金）。':'GM試遊専用・仮料金。本編には保存されません。','font-size:11px;color:#c9ae80;margin:4px 0 10px;');
  const primary=el('select'),secondary=el(numeric?'input':'select');primary.dataset.cityServicePrimary662='';secondary.dataset.cityServiceSecondary662='';
  if(numeric){secondary.type='number';secondary.min='1';secondary.max=purchase?'30':'100';secondary.step='1';secondary.inputMode='numeric';secondary.value='1';}
  const l1=el('label',purchase?'購入する商品':exchange?'両替の方向':'訓練する仲間'),l2=el('label',purchase?'購入個数':exchange?'交換する個数':'訓練するスキル');
@@ -136,8 +138,8 @@ export function openCityService662(g,{state,run,boot,service,monsterName=m=>m.ni
  else {option(primary,'','仲間を選択');for(const m of state.monsters)if(typeof m?.id==='string')option(primary,m.id,String(monsterName(m))+' Lv.'+String(m.level??1));if(primary.options.length>1)primary.value=primary.options[1].value;}
  let pending=null,changed=false,closed=false;
  const read=()=>purchase?{item:primary.value,quantity:secondary.value===''?NaN:Number(secondary.value)}:exchange?{direction:primary.value,quantity:secondary.value===''?NaN:Number(secondary.value)}:{monsterId:primary.value,skillId:secondary.value};
- const quote=()=>purchase?citySupplyQuote664(state,run,boot,read()):exchange?cityExchangeQuote662(state,run,boot,read()):cityTrainingQuote662(state,run,boot,read());
- const apply=signature=>purchase?citySupplyApply664(state,run,boot,read(),signature):exchange?cityExchangeApply662(state,run,boot,read(),signature):cityTrainingApply662(state,run,boot,read(),signature);
+ const quote=()=>readNormal((s,r,b)=>purchase?citySupplyQuote664(s,r,b,read()):exchange?cityExchangeQuote662(s,r,b,read()):cityTrainingQuote662(s,r,b,read()));
+ const apply=signature=>writeNormal((s,r,b)=>purchase?citySupplyApply664(s,r,b,read(),signature):exchange?cityExchangeApply662(s,r,b,read(),signature):cityTrainingApply662(s,r,b,read(),signature));
  const show=(n,v)=>{n.hidden=!v;n.style.display=v?'block':'none';};
  function reset(){pending=null;primary.disabled=primary.options.length<=1;secondary.disabled=!numeric&&secondary.options.length<=1;confirm.textContent='内容を確認';show(pay,false);show(cancel,false);}
  function render(){
@@ -152,7 +154,7 @@ export function openCityService662(g,{state,run,boot,service,monsterName=m=>m.ni
  }
  function refreshSkills(){
   if(purchase){secondary.max=String(CITY_SUPPLIES664[primary.value]?.limit??1);secondary.value='1';}
-  else if(!exchange){secondary.replaceChildren();option(secondary,'','スキルを選択');for(const k of cityTrainingOptions662(state,run,boot,primary.value))option(secondary,k.id,k.name);if(secondary.options.length>1)secondary.value=secondary.options[1].value;}
+  else if(!exchange){secondary.replaceChildren();option(secondary,'','スキルを選択');const choices=readNormal((s,r,b)=>cityTrainingOptions662(s,r,b,primary.value));for(const k of (Array.isArray(choices)?choices:[]))option(secondary,k.id,k.name);if(secondary.options.length>1)secondary.value=secondary.options[1].value;}
   reset();render();
  }
  function close(restore=true){if(closed)return;closed=true;doc.removeEventListener('keydown',key);panel.remove();for(const [n,v] of inert)n.inert=v;g.paused=paused;if(g.cityService662?.close===close)delete g.cityService662;if(restore){if(changed)onClose();else if(focus?.isConnected)focus.focus?.({preventScroll:true});}}
@@ -161,7 +163,7 @@ export function openCityService662(g,{state,run,boot,service,monsterName=m=>m.ni
  for(const [n] of inert)n.inert=true;g.cityService662={close};
  primary.addEventListener('change',refreshSkills);secondary.addEventListener(numeric?'input':'change',()=>{reset();render();});
  confirm.addEventListener('click',()=>{if(closed||pending)return;const q=quote();if(!q.ok||!q.affordable){reset();render();return;}pending=q.signature;primary.disabled=true;secondary.disabled=true;confirm.disabled=true;confirm.textContent='内容を確認しました';show(pay,true);show(cancel,true);status.textContent='確定すると資産を消費します。';});
- pay.addEventListener('click',()=>{if(closed||!pending)return;const signature=pending;pending=null;const result=apply(signature);if(result.ok)changed=true;reset();render();status.textContent=result.message;});
+ pay.addEventListener('click',()=>{if(closed||!pending)return;const signature=pending;pending=null;const result=apply(signature);if(result.ok){changed=true;if(normal){close(false);onClose(result);return;}}reset();render();status.textContent=result.message;});
  cancel.addEventListener('click',()=>{reset();render();});exit.addEventListener('click',()=>close());doc.addEventListener('keydown',key);
  stage.append(panel);refreshSkills();exit.focus?.({preventScroll:true});return true;
 }

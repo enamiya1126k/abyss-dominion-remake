@@ -1,0 +1,132 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import http from 'node:http';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
+import {loadNativeRuntime} from '../build631/native-harness.mjs';
+const ROOT=path.resolve(fileURLToPath(new URL('../../',import.meta.url)));
+const OUT=path.join(ROOT,'artifacts/build651-browser');
+await fs.mkdir(OUT,{recursive:true});
+const runtime=await loadNativeRuntime(ROOT);
+const key='abyss-dominion-remake-v001';
+const cases=[
+ {id:'first',floor:1,areas:0,cleared:false,ending:false},
+ {id:'chapter-two',floor:100,areas:2,cleared:false,ending:false},
+ {id:'mother-pending',floor:100,areas:5,cleared:false,ending:false},
+ {id:'mother-won',floor:100,areas:5,cleared:true,ending:false},
+ {id:'complete',floor:100,areas:5,cleared:true,ending:true},
+ {id:'mixed',floor:100,areas:5,cleared:true,ending:true}
+];
+const oldPoison=runtime.imports.allLearnedSkills(runtime.imports.createMonster('acid_slime',{level:40})).find(s=>s.status?.id==='poison'&&s.power>0);
+assert.ok(oldPoison,'Existing acid slime poison skill');
+function fixture(c){
+ const s=structuredClone(runtime.defaultState);
+ s.appVersion='3.1.315';s.player.currentFloor=1;s.player.maxFloor=c.floor;s.player.inRun=false;s.activeBattle=null;
+ if(c.id==='mixed'){
+  const old=runtime.imports.createMonster('acid_slime',{level:40,nickname:'旧章・酸スライム',equippedSkills:[oldPoison.id],skillLoadoutInitialized:true});
+  s.monsters=[old];s.party=[old.id];s.equipment=[];delete s.player.homePartySlots;
+ }
+ if(c.ending){s.monsters=Array.from({length:4},()=>runtime.imports.createMonster('slime',{level:50,attribute:'fire'}));s.party=s.monsters.map(m=>m.id);const sword=runtime.imports.createEquipment('weapon',{rarity:'R',affixes:[{id:'atkPct',value:5,quality:'normal',locked:false}]});sword.id='city-test-sword';s.equipment=[sword];s.player.gold=50000000;s.player.crystals=500;s.inventory.abyssKeys=100;s.inventory.captureCrystals=10;delete s.player.homePartySlots;}
+ s.settings.explorePartyHudCollapsed=true;s.settings.contextualGuide={disabled:true};s.settings.audioEnabled=false;s.settings.autoBattle=false;s.settings.battleSpeed=4;
+ s.campaign100.finalUnlocked=c.floor===100;s.campaign100.finalCompleted=c.floor===100;
+ if(c.floor===100){
+  s.chapterTwo376={introComplete:true,epilogueComplete:true,clears:1,serial:0,run:null,areaClears378:Object.fromEntries(Array.from({length:c.areas},(_,i)=>[i,1])),runs378:{},endingComplete378:c.areas===5,alliance380:{presentationAcknowledged396:true},dungeonHint377:false};
+  s.primordial422={phase:c.cleared?'cleared':'ready',cleared:c.cleared,endingRead:c.ending,introRead:true,completionSeen424:c.ending,position:{x:10,y:19},dialogues:{}};
+ }
+ for(let i=0;i<50;i++){
+  const scene=runtime.imports.nextCampaignStoryScene(s);
+  if(!scene)break;
+  runtime.imports.acknowledgeCampaignStoryScene(s,scene.id);
+ }
+ assert.equal(runtime.imports.nextCampaignStoryScene(s),null,'All already-read story scenes in synthetic fixture');
+ assert.equal(runtime.imports.chapterThreeUnlocked632(s),c.ending);
+ return s;
+}
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf'};
+
+const observer=String.raw`
+;Object.defineProperty(globalThis,'__normalObserve707',{value:(destination=null)=>{
+ if(!game?.normal707||!game.running)return null;
+ const r=chapterThreeNormalSession707.displayRun(),w=game.world,canvas=game.canvas,rect=canvas.getBoundingClientRect();
+ const v={position:{x:game.player.x,y:game.player.y},moving:game.player.path.length,interior:r.interiorId,objects:w.objects.map(o=>({id:o.id,x:o.x,y:o.y,type:o.type})),gm:Boolean(globalThis.__practiceBoot450)};
+ if(destination){
+  const goal={x:destination.x,y:destination.y},doors=w.objects.filter(o=>['door','exit'].includes(o.type)&&!(o.x===goal.x&&o.y===goal.y)&&!(o.x===game.player.x&&o.y===game.player.y));
+  const copy={...w,tiles:w.tiles.map(row=>row.slice())};for(const d of doors)copy.tiles[d.y][d.x]=1;
+  const route=path(copy,game.player,goal),candidates=route.length?route:[goal];
+  v.taps=candidates.slice(0,12).map(p=>{
+   const a=game.camera.world((p.x+.5)*TILE,(p.y+.5)*TILE),x=a.x*rect.width/canvas.width,y=a.y*rect.height/canvas.height;
+   const hit=chapterThreeCityModules649.worldModule.cityTarget649(r,p),final=p.x===goal.x&&p.y===goal.y;
+   return {x,y,world:p,final,valid:x>5&&y>5&&x<rect.width-5&&y<rect.height-5&&document.elementFromPoint(rect.left+x,rect.top+y)===canvas&&(!hit||(final&&hit.id===destination.id))};
+  }).filter(v=>v.valid);
+ }
+ return v;
+}});
+`;
+const server=http.createServer(async(req,res)=>{
+ try{
+  const u=new URL(req.url,'http://fixture.local');
+  if(u.pathname==='/favicon.ico'){res.writeHead(204);return res.end();}
+  const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));
+  if(!file.startsWith(ROOT+path.sep)){res.writeHead(403);return res.end();}
+  let data=await fs.readFile(file);
+  if(file===path.join(ROOT,'src/main.js'))data=Buffer.from(data.toString('utf8')+observer);
+  // Synthetic local test only: enable the compile-time release switch in the
+  // response. The actual repository file remains disabled and is asserted.
+  if(file===path.join(ROOT,'src/chapterThree/ChapterThreeGate632.js')){
+   const source=data.toString('utf8');assert.match(source,/CHAPTER_THREE_PUBLIC_ENABLED706=false/);
+   data=Buffer.from(source.replace('CHAPTER_THREE_PUBLIC_ENABLED706=false','CHAPTER_THREE_PUBLIC_ENABLED706=true'));
+  }
+  res.writeHead(200,{'content-type':types[path.extname(file)]??'application/octet-stream','cache-control':'no-store'});res.end(data);
+ }catch{res.writeHead(404);res.end('not found');}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
+let browser,context,page;const errors=[];
+try{
+ browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,locale:'ja-JP',hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block'});
+ await context.addInitScript(({state,key,origin})=>{
+  for(let proto=navigator;proto;proto=Object.getPrototypeOf(proto)){const descriptor=Object.getOwnPropertyDescriptor(proto,'serviceWorker');if(descriptor?.configurable)delete proto.serviceWorker;}
+  Object.defineProperty(globalThis,'WebSocket',{value:undefined,configurable:true});
+  if(location.origin===origin&&window===window.top&&!localStorage.getItem(key)){localStorage.setItem(key,JSON.stringify(state));localStorage.setItem('abyss-dominion-online-display-name','検証用冒険者');}
+ },{state:fixture(cases.find(c=>c.id==='complete')),key,origin});
+ await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+ page=await context.newPage();page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push(String(e)));page.on('dialog',d=>d.accept());
+ const boot=async()=>{await page.waitForFunction(()=>window.__abyssBootComplete||window.__abyssRuntimeFailure625);assert.equal(await page.evaluate(()=>window.__abyssRuntimeFailure625??null),null);};
+ const read=()=>page.evaluate(()=>window.__normalObserve707?.());
+ const raw=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+ const open=async()=>{await page.locator('#openExplore').tap();const modal=page.locator('.departure-modal').last();await modal.waitFor();await modal.locator('[data-depart-tab="chapterThree"]').tap();await modal.locator('[data-ch3-normal707]').tap();await page.waitForFunction(()=>window.__normalObserve707?.());assert.equal((await read()).gm,false);assert.equal(await page.locator('.practice-frame-shell450').count(),0);};
+ const get=async id=>{const o=(await read()).objects.find(o=>o.id===id);assert.ok(o,id);return o;};
+ const canvas=page.locator('#gameCanvas');
+ const walk=async(destination,interaction=null)=>{
+  for(let step=0;step<100;step++){
+   const v=await page.evaluate(d=>window.__normalObserve707(d),destination),tap=v.taps.at(-1);
+   assert.ok(tap,'no visible tap '+JSON.stringify({destination,position:v.position}));
+   const box=await canvas.boundingBox();await page.touchscreen.tap(box.x+tap.x,box.y+tap.y);
+   if(tap.final&&interaction){await interaction.waitFor();return;}
+   if(tap.final&&['door','exit'].includes(destination.type)){await page.waitForFunction(old=>{const n=window.__normalObserve707?.();return n&&n.interior!==old;},v.interior);return;}
+   await page.waitForFunction(p=>{const n=window.__normalObserve707?.();return n&&!n.moving&&n.position.x===p.x&&n.position.y===p.y;},tap.world);
+   if(tap.final)return;
+  }
+  throw Error('too many touch steps');
+ };
+ await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await boot();await open();
+ const initial=await raw();assert.ok(initial.chapterThree706);assert.equal(initial.chapterThree706.capital.interior,null);
+ await walk(await get('door:exchange'));assert.equal((await raw()).chapterThree706.capital.interior,'exchange');
+ const service=page.locator('[data-city-service662="exchange"]');await walk(await get('npc:inside:exchange'),service);
+ await service.locator('[data-city-service-secondary662]').fill('2');
+ await service.locator('[data-city-service-confirm662]').tap();await service.locator('[data-city-service-pay662]').tap();await service.waitFor({state:'detached'});
+ const paid=await raw();assert.equal(paid.player.gold,initial.player.gold-2000000);assert.equal(paid.player.crystals,initial.player.crystals+2);assert.equal(paid.chapterThree706.capital.exchange,2);
+ await page.screenshot({path:path.join(OUT,'707-normal-exchange.png')});
+ await page.reload({waitUntil:'domcontentloaded'});await boot();await open();
+ assert.equal((await read()).interior,'exchange');assert.deepEqual((await read()).position,paid.chapterThree706.position);
+ for(const [button,back] of [['pauseParty','backFormation'],['fieldEquipment','backEquipmentHome'],['pauseItems','backInventory']]){
+  await page.locator('#'+button).tap();await page.locator('#'+back).tap();await page.waitForFunction(()=>window.__normalObserve707?.());assert.deepEqual((await read()).position,paid.chapterThree706.position);
+ }
+ const exit=(await read()).objects.find(x=>x.type==='exit');await walk(exit);assert.equal((await raw()).chapterThree706.capital.interior,null);
+ await page.locator('#returnHome').tap();await page.locator('#openExplore').waitFor();await open();assert.equal((await read()).interior,null);
+ assert.equal((await raw()).player.crystals,paid.player.crystals);assert.deepEqual(errors,[]);
+ await fs.writeFile(path.join(OUT,'707-normal-report.json'),JSON.stringify({passed:true,scope:'Chromium synthetic save, real canvas touches, ordinary entry, purchase, reload, menu return and home return',errors},null,2));
+}catch(error){await page?.screenshot({path:path.join(OUT,'707-normal-failure.png')}).catch(()=>{});await fs.writeFile(path.join(OUT,'707-normal-report.json'),JSON.stringify({passed:false,error:String(error),errors},null,2));throw error;}
+finally{await context?.close();await browser?.close();await new Promise(resolve=>server.close(resolve));}
+

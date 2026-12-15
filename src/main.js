@@ -33,7 +33,7 @@ import {MOTHER_HOME_SKIN424,commitHomeSkin400} from './core/HomeSkinSystem400.js
 import {motherHalo423,drawMotherHalo423} from './primordial/Presentation423.js';
 import {MOTHER_ID422,MOTHER_ROOM422,MOTHER_ENEMY422,tuneMother422} from './primordial/Mother422.js';
 import {motherUnlocked422,motherState422,beginMother422,settleMother422} from './primordial/State422.js';
-import {chapterThreeUnlocked632,chapterThreeTab632,chapterThreeColumns632,chapterThreeGateMarkup632} from './chapterThree/ChapterThreeGate632.js';
+import {CHAPTER_THREE_PUBLIC_ENABLED706,CHAPTER_THREE_SAVE_KEY706,chapterThreeUnlocked632,chapterThreeTab632,chapterThreeColumns632,chapterThreeGateMarkup632} from './chapterThree/ChapterThreeGate632.js';
 import {bindChapterThreeGm633,prepareChapterThreePreview633,authorizeLocalChapterThreeGm655} from './chapterThree/ChapterThreeGm633.js';
 import {CHAPTER_THREE_PREVIEW_PROFILE634,createChapterThreePreviewRun634,moveChapterThreePreview634,settleChapterThreePreview634} from './chapterThree/ChapterThreePreview634.js';
 import {FRONTIER_GUARD_NAME637,prepareFrontierOpponent637} from './chapterThree/FrontierEnemies637.js';
@@ -250,7 +250,7 @@ function campaignBattleBossWasDefeated(state,floor,boss){
 }
 function floorBossDisplayFloor(definition){return floorBossCampaignDisplayFloor(definition)??Math.max(1,Math.floor(Number(definition?.floor)||1))}
 let chapterThreePreviewRun634=null;
-let chapterThreeCityRun649=null,chapterThreeCityModules649=null;
+let chapterThreeCityRun649=null,chapterThreeCityModules649=null,chapterThreeNormalSession707=null;
 let chapterThreeAqueductRun643=null;
 const SCREEN_SESSION_KEY="abyss-dominion:current-screen",INVITE_SESSION_KEY="abyss-dominion:last-party-invite",REFRESHABLE_SCREENS=new Set(["home","formation","onlineParty","monsters","settings","explore","campaignFinalFloor","gauntlet","equipment","shop","skills","abyssSkills","inventory","armory","storyArchive","campaignIntel","chapterTwo","chapterTwoField","primordial422","worldRaid428","race451"]);
 const POWER_RANKING_CACHE_KEY="abyss-dominion:power-ranking-cache:v1";
@@ -696,7 +696,7 @@ function render(){
  normalizeEquipmentState();
  if(screen==="campaignFinalFloor"&&campaignHeroLedger().rewind?.active)screen="home";
  const powerRecord=recordPartyCombatPower(save.state),collectionSync=syncCollectionRewardInbox(save.state),achievementSync=syncAchievementRewardInbox(save.state);if(powerRecord.changed||collectionSync.added||achievementSync.added)save.save();
- try{const refreshScreen=screen==="shop"&&onlineSecretRoomContext?"onlineParty":screen;if(REFRESHABLE_SCREENS.has(refreshScreen))sessionStorage.setItem(SCREEN_SESSION_KEY,refreshScreen)}catch{}
+ try{const refreshScreen=chapterThreeNormalSession707?"home":screen==="shop"&&onlineSecretRoomContext?"onlineParty":screen;if(REFRESHABLE_SCREENS.has(refreshScreen))sessionStorage.setItem(SCREEN_SESSION_KEY,refreshScreen)}catch{}
  if(!globalThis.__practiceBoot450?.preview634)schedulePowerRankingPublish();
  document.body.classList.toggle("phase2",hasCleared1000(save.state));
  if(!battle)audio.setScene(["explore","gauntlet","chapterTwoField"].includes(screen)?"explore":screen==="campaignFinalFloor"?"divine":"home");
@@ -754,6 +754,7 @@ function finishOnlinePartyNavigation(target="home"){
 }
 function go(s){
  if(saveProtectionPaused621)return;
+ if(chapterThreeNormalSession707&&!["chapterTwoField","formation","equipment","inventory","armory","detail","skills","abyssSkills"].includes(s)){const v=chapterThreeNormalSession707.close();if(!v.ok){showToast(v.message);return;}chapterThreeNormalSession707=null;}
  if(globalThis.__practiceBoot450?.preview634&&!["chapterTwoField","formation","equipment","inventory","armory","detail","skills","abyssSkills"].includes(s))s="chapterTwoField";
  if(game?.royal&&s!==screen)stopGame();
  if(s==="home"&&expeditionActive()){
@@ -1483,8 +1484,22 @@ function openChapterTwoDestinations({mode='chapterTwo',area=null}={}){
  const paint=()=>{
   if(tab==='chapterThree'){
    if(!chapterThreeUnlocked632(save.state)){tab='chapterTwo';return paint();}
-   modal.querySelector('.game-modal-body').innerHTML=`<div class="departure-dialog"><small class="departure-eyebrow">ABYSS DOMINION</small><nav class="departure379-tabs" aria-label="章の選択"${chapterThreeColumns632(save.state)}><button type="button" data-depart-tab="first">第一章</button><button type="button" data-depart-tab="royal">王室</button><button type="button" data-depart-tab="chapterTwo">第二章</button>${chapterThreeTab632(save.state,true)}</nav>${chapterThreeGateMarkup632(save.state)}${departureParty379(party)}</div>`;
+   modal.querySelector('.game-modal-body').innerHTML=`<div class="departure-dialog"><small class="departure-eyebrow">ABYSS DOMINION</small><nav class="departure379-tabs" aria-label="章の選択"${chapterThreeColumns632(save.state)}><button type="button" data-depart-tab="first">第一章</button><button type="button" data-depart-tab="royal">王室</button><button type="button" data-depart-tab="chapterTwo">第二章</button>${chapterThreeTab632(save.state,true)}</nav>${chapterThreeGateMarkup632(save.state,{normal:CHAPTER_THREE_PUBLIC_ENABLED706,resume:Object.hasOwn(save.state,CHAPTER_THREE_SAVE_KEY706)})}${departureParty379(party)}</div>`;
    modal.querySelectorAll('[data-depart-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.departTab==='first'){modal.remove();openExploreFloorSelector({chapterOneOnly:true});return}tab=b.dataset.departTab;paint()});
+   const normalButton=modal.querySelector('[data-ch3-normal707]');
+   if(normalButton)normalButton.onclick=async()=>{
+    if(!CHAPTER_THREE_PUBLIC_ENABLED706||battle||game?.running||saveProtectionPaused621||!chapterThreeUnlocked632(save.state)||save.readOnlyReason621||save.state.player.inRun||save.state.activeBattle)return showToast('拠点で再試行してください。');
+    normalButton.disabled=true;
+    try{
+     const [worldModule,fieldModule,normalModule]=await Promise.all([import('./chapterThree/CityWorld649.js?v=city649'),import('./chapterThree/CityField649.js?v=city649'),import('./chapterThree/ChapterThreeNormal707.js')]);
+     if(!modal.isConnected||battle||game?.running||saveProtectionPaused621)return;
+     const opened=normalModule.openNormalChapterThree707(save,{statsFor:calculatedStats,mpFor:maxMp});
+     if(!opened.ok){showToast(opened.message);return;}
+     chapterThreeCityModules649={worldModule,fieldModule};chapterThreeNormalSession707=opened.session;
+     modal.remove();screen='chapterTwoField';render();
+    }catch(error){console.error('Chapter III normal entry',error);showToast('第3章を開始できませんでした。');}
+    finally{if(normalButton.isConnected)normalButton.disabled=false;}
+   };
    bindChapterThreeGm633(modal,{getState:()=>save.state,canLaunch:()=>!battle&&!game?.running&&!save.state.activeBattle&&!save.state.player.inRun&&!saveProtectionPaused621&&!save.readOnlyReason621,authorize:authorizeLocalChapterThreeGm655,serverUrl:DEFAULT_ONLINE_SERVER_URL,launch:async scenario=>{
     if(scenario!=='mirror-battle'||!chapterThreeUnlocked632(save.state)||battle||game?.running||save.state.activeBattle||save.state.player.inRun||saveProtectionPaused621||save.readOnlyReason621)return {ok:false,message:'拠点で再試行してください。'};
     const prepared=prepareChapterThreePreview633(save.state,{statsFor:calculatedStats,mpFor:maxMp});if(!prepared.ok)return prepared;
@@ -1540,6 +1555,7 @@ function showChapterTwoMap(){
  modal.querySelectorAll('[data-ch2-map-room]').forEach(b=>b.onclick=()=>{modal.remove();const label=game?.chapterTwoNavigate?.(Number(b.dataset.ch2MapRoom));showToast(label?`${label}へ向かう入口まで移動します。`:'現在いる区画です。目的・遊び方から次の行動を確認できます。')});
 }
 function renderChapterTwo(field=false){
+ if(field&&chapterThreeNormalSession707)return renderNormalChapterThree707();
  if(globalThis.__practiceBoot450?.preview634&&globalThis.__practiceBoot450?.city649&&field&&chapterThreeCityRun649)return renderChapterThreeCity649();
  if(globalThis.__practiceBoot450?.preview634&&field&&chapterThreePreviewRun634)return renderChapterThreePreview634();
  stopGame();
@@ -1567,6 +1583,71 @@ function renderChapterTwo(field=false){
  if(!p.guideSeen377){requestAnimationFrame(()=>{if(screen!=='chapterTwoField'||battle||document.querySelector('.game-modal'))return;showChapterTwoHelp();chapterTwoCommit(()=>{chapterTwoState(save.state).guideSeen377=true;return{ok:true}})})}
 }
 
+function renderNormalChapterThree707(){
+ const normal=chapterThreeNormalSession707,modules=chapterThreeCityModules649;
+ if(!CHAPTER_THREE_PUBLIC_ENABLED706||!normal?.active()||!modules||globalThis.__practiceBoot450){chapterThreeNormalSession707=null;screen='home';return render();}
+ stopGame();
+ const run=normal.displayRun(),{worldModule,fieldModule}=modules;
+ if(!run){chapterThreeNormalSession707=null;screen='home';return render();}
+ const profile={...worldModule.cityProfile649(run),chapterLabel:'第3章'};
+ app.innerHTML=ChapterTwoScreen(save.state,profile);
+ fieldModule.installCityLayout657(app.querySelector('.explore-screen'));
+ const current=()=>screen==='chapterTwoField'&&chapterThreeNormalSession707===normal;
+ const repaint=(receipt)=>{if(!current())return;if(receipt?.message)showToast(receipt.message);render();};
+ const serviceOptions={state:save.state,run,normal,onClose:repaint};
+ const syncPosition=()=>{
+  const player=game?.player;if(player&&!normal.notePosition({x:player.x,y:player.y}))return false;
+  const card=document.querySelector('[data-ch2-help]'),small=card?.querySelectorAll('small')?.[1],region=worldModule.cityRegionalProgress687(run);
+  if(small)small.textContent=worldModule.cityDistrict649(run)+(region?'・発見 '+region.found+'/'+region.total:'・発見 '+run.visited.length+'/25区画');
+  return true;
+ };
+ const flush=()=>{const receipt=normal.flush();if(!receipt.ok){repaint(receipt);return false;}return true;};
+ const journal=initial=>{if(!flush())return;fieldModule.openCityJournal680(game,run,initial,{...serviceOptions,statsFor:calculatedStats,mpFor:maxMp,skillsFor:learnedSkills,onSummonChange:()=>repaint()});};
+ let invalidWalk=false;
+ game={city649:true,normal707:true};
+ fieldModule.mountCityField649(game,{canvas:document.getElementById('gameCanvas'),Entity,Camera,findPath:path,bindInput,updateTrail:updateExplorationPartyTrail,drawParty:explorationPartySceneObjects,TILE,run,
+  blocked:()=>Boolean(battle||!normal.active()||invalidWalk||document.querySelector('.game-modal')),
+  onPosition:()=>{if(!syncPosition()){invalidWalk=true;normal.discardWalk();requestAnimationFrame(()=>{if(current())repaint({message:'移動を保存できませんでした。'});});}},
+  onWalkEnd:()=>flush(),
+  interact:o=>normal.contact(o),
+  onResult:result=>{
+   // A transaction may have replaced every ledger and SaveService state.
+   // Remount before opening any modal; do not retain stale world references.
+   if(!result.ok){repaint(result);return;}
+   render();
+   if(!current()||!game?.normal707)return;
+   const fresh=normal.displayRun(),opts={state:save.state,run:fresh,normal,onClose:repaint};
+   if(result.transition)return;
+   if(result.guardian681){
+    const opened=normal.inspect((state,run,boot)=>fieldModule.openCityGuardian681(game,{state,run,boot,normal:true,guardianId:result.guardian681===true?'elvard':result.guardian681,statsFor:calculatedStats,mpFor:maxMp,skillsFor:learnedSkills,onTravel:id=>repaint(normal.enterRegion(id))}));
+    if(opened===true)return;
+   }
+   if(result.workshop661&&fieldModule.openCityWorkshop661(game,{...opts,slot:result.workshop661}))return;
+   if(result.service662&&fieldModule.openCityService662(game,{...opts,service:result.service662,monsterName:displayName}))return;
+   const facility=result.facility678,label=fieldModule.cityHospitalityActionLabel678(facility);
+   const restKey=['historyRest690','tradeRest689','mineRest688','harborRest687','forestRest685'].find(key=>result[key]);
+   const action678=restKey?{label:'部隊を休ませる（無料）',run:()=>{
+    const check={historyRest690:'historyRestAllowed690',tradeRest689:'tradeRestAllowed689',mineRest688:'mineRestAllowed688',harborRest687:'harborRestAllowed687',forestRest685:'forestRestAllowed685'}[restKey];
+    const receipt=normal.act((s,r,b)=>{if(!worldModule[check](s,r,b))return {ok:false};for(const id of s.party){const m=s.monsters.find(v=>v.id===id);if(m){m.currentHp=calculatedStats(m).hp;m.currentMp=maxMp(m);clearAilments(m);}}return {ok:true,message:'部隊を回復しました。'};});repaint(receipt);
+   }}:label?{label,run:()=>fieldModule.openCityHospitality678(game,{...opts,facility})}:undefined;
+   if(result.title)fieldModule.openCityDialogue657(game,{title:result.title,text:String(result.text??'').replaceAll('GM再戦','再戦').replaceAll('模擬再戦','再戦'),art677:result.art677,action678,required679:result.required679===true||Boolean(result.memoryReward698||result.reward677)||String(result.text??'').includes('【依頼更新】')});
+  }});
+ const mounted=game,dispose=game.disposeChapterTwo;
+ // Save only at stop/contact/visibility boundaries, never per animation
+ // frame; the ordinary writer lock prevents overwriting a competing tab.
+ const hidden=()=>{if(document.hidden&&current()&&game===mounted){const v=normal.flush();if(!v.ok)repaint(v);}};
+ const pagehide=()=>{if(current()&&game===mounted)normal.flush();};
+ document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',pagehide);
+ game.disposeChapterTwo=()=>{document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',pagehide);dispose();};
+ document.getElementById('centerCamera').onclick=()=>game?.centerChapterTwo?.();
+ const journalButton=document.getElementById('resourceHelp');journalButton.onclick=()=>journal('quests');journalButton.textContent='手帳';journalButton.setAttribute('aria-label','冒険手帳');
+ document.querySelector('[data-ch2-help]').onclick=()=>journal('quests');document.getElementById('miniMapToggle').onclick=()=>journal('map');syncPosition();
+ const menu=target=>{if(!flush())return;stopGame();snapshot=null;if(target==='formation')formationOrigin='chapterTwoField';else if(target==='equipment')navigationOrigin='chapterTwoField';else inventoryNavigationOrigin='chapterTwoField';go(target);};
+ document.getElementById('pauseParty').onclick=()=>menu('formation');document.getElementById('fieldEquipment').onclick=()=>menu('equipment');document.getElementById('pauseItems').onclick=()=>{inventoryCategory='consumable';menu('inventory');};
+ const homeButton=document.getElementById('returnHome');homeButton.innerHTML='<i>'+pixelIcon('rest')+'</i>拠点へ';homeButton.onclick=()=>{const v=normal.close();if(!v.ok){repaint(v);return;}chapterThreeNormalSession707=null;stopGame();go('home');};
+ document.getElementById('toggleExplorePartyHud').onclick=()=>{if(!flush())return;save.state.settings.explorePartyHudCollapsed=!save.state.settings.explorePartyHudCollapsed;save.save();render();};
+ document.querySelectorAll('[data-explore-monster]').forEach(b=>b.onclick=()=>{equipmentTarget=b.dataset.exploreMonster;menu('equipment');});
+}
 function renderChapterThreeCity649(){
  if(!globalThis.__practiceBoot450?.preview634||!globalThis.__practiceBoot450?.city649||!chapterThreeUnlocked632(save.state)||!chapterThreeCityRun649||!chapterThreeCityModules649)return;
  stopGame();

@@ -130,15 +130,17 @@ export function cityHospitalityApply678(s,r,b,facility,action,signature){
  const message=action==='rest'?'部隊の休息が完了しました。':action==='eat'?'旅のパンを食べました。':action==='buy'?'旅のパンを1個購入しました。':action.startsWith('rumor:')?'街道の情報を記録しました。':action==='meal-start'?'【依頼開始】旅人の昼食':action==='meal-report'?'【依頼完了】旅人の昼食 ／ 3,000G':action==='story-start'?'【序章開始】旅立ちの記録':'【序章完了】五つの街道';
  return {ok:true,message,gold:s.player.gold};
 }
-export function openCityHospitality678(g,{state,run,boot,facility,onClose=()=>{}}={}){
+export function openCityHospitality678(g,{state,run,boot,facility,onClose=()=>{},normal=null}={}){
+ const readNormal=work=>normal?normal.inspect(work):work(state,run,boot);
+ const writeNormal=work=>normal?normal.act(work):work(state,run,boot);
  const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
- if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657||g.cityWorkshop661||g.cityService662||!allowed(state,run,boot,facility))return false;
+ if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657||g.cityWorkshop661||g.cityService662||readNormal((s,r,b)=>allowed(s,r,b,facility))!==true)return false;
  const doc=stage.ownerDocument,focus=doc.activeElement,paused=g.paused;
  const el=(tag,txt,css)=>{const n=doc.createElement(tag);if(txt!==undefined)n.textContent=txt;if(css)n.style.cssText=css;return n;};
  const panel=el('section',undefined,'padding:12px!important;max-height:calc(100% - 12px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;line-height:1.5;');
  panel.className='city-dialogue657 city-service662';panel.dataset.cityHospitality678=facility;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',names[facility]+'・'+facilityTitle[facility]);
  const h=el('h2',names[facility]+'・'+facilityTitle[facility],'font:700 17px serif;color:#f6d8a0;margin:0 42px 8px 0;'),exit=el('button','×');exit.type='button';exit.className='city-dialogue657-close';exit.setAttribute('aria-label','施設を閉じる');
- const note=el('p','GM試遊専用・料金は仮設定。本編には保存されません。','font-size:11px;color:#c9ae80;margin:0 0 8px;');
+ const note=el('p',normal?'通常セーブに保存します（開発版・仮料金）。':'GM試遊専用・料金は仮設定。本編には保存されません。','font-size:11px;color:#c9ae80;margin:0 0 8px;');
  const journal=el('div',undefined,'white-space:pre-line;font-size:12px;color:#e3d4bb;border-bottom:1px solid #80694466;padding-bottom:8px;margin-bottom:8px;');journal.dataset.cityHospitalityJournal678='';
  const buttons=el('div',undefined,'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;');
  const summary=el('div',undefined,'white-space:pre-line;font-size:13px;line-height:1.5;margin:8px 0;padding:9px;border:1px solid #80694488;min-height:70px;');summary.dataset.cityHospitalitySummary678='';
@@ -152,7 +154,7 @@ export function openCityHospitality678(g,{state,run,boot,facility,onClose=()=>{}
  const inert=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
  let selection=cityHospitalityActions678(run,facility)[0]?.id,changed=false,closed=false,lastDetail=null;
  const instant=id=>id?.startsWith('rumor:')||['story-start','story-finish','meal-start','meal-report'].includes(id);
- const quote=()=>cityHospitalityQuote678(state,run,boot,facility,selection);
+ const quote=()=>readNormal((s,r,b)=>cityHospitalityQuote678(s,r,b,facility,selection));
  const show=(n,yes)=>{n.hidden=!yes;n.style.display=yes?'block':'none';};
  function render(message){
   const options=cityHospitalityActions678(run,facility);if(!options.some(v=>v.id===selection))selection=options[0]?.id;
@@ -170,7 +172,7 @@ export function openCityHospitality678(g,{state,run,boot,facility,onClose=()=>{}
  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
  g.paused=true;g.player?.setPath?.([]);g.input?.pts?.clear();if(g.input){g.input.pinch=null;g.input.drag=false;}
  for(const [n] of inert)n.inert=true;g.cityService662={close};
- function execute(){if(closed)return;const q=quote();if(!q.ok||!q.affordable)return render(q.message??'GOLDが不足しています。');const result=cityHospitalityApply678(state,run,boot,facility,selection,q.signature);if(result.ok){changed=true;lastDetail=q;}render(result.message);}
+ function execute(){if(closed)return;const q=quote();if(!q.ok||!q.affordable)return render(q.message??'GOLDが不足しています。');const result=writeNormal((s,r,b)=>cityHospitalityApply678(s,r,b,facility,selection,q.signature));if(result.ok){changed=true;lastDetail=q;if(normal){close(false);onClose(result);return;}}render(result.message);}
  confirm.addEventListener('click',()=>{if(!instant(selection)){lastDetail=null;execute();}});exit.addEventListener('click',()=>close());doc.addEventListener('keydown',key);
  stage.append(panel);render();exit.focus?.({preventScroll:true});return true;
 }

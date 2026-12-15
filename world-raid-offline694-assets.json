@@ -1512,5 +1512,6 @@
   "./assets/monsters/048_dark_knight/idle2.png",
   "./assets/monsters/048_dark_knight/idle3.png",
   "./src/chapterThree/ChapterThreeSaveCodec706.js",
-  "./src/chapterThree/ChapterThreePersistence706.js"
+  "./src/chapterThree/ChapterThreePersistence706.js",
+  "./src/chapterThree/ChapterThreeNormal707.js"
 ]

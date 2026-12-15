@@ -118,16 +118,18 @@ export function cityWorkshopApply661(s,r,b,request,signature){
  return {ok:true,affix:{...affix},cost:{...q.cost},after:q.after,message:q.action==='unlock'?'スロット解放：'+formatAffix(affix)+' を獲得しました。':formatAffix(q.previous)+' → '+formatAffix(affix)+' に強化しました。'};
 }
 
-export function openCityWorkshop661(g,{state,run,boot,slot,onClose=()=>{}}={}){
+export function openCityWorkshop661(g,{state,run,boot,slot,onClose=()=>{},normal=null}={}){
+ const readNormal=work=>normal?normal.inspect(work):work(state,run,boot);
+ const writeNormal=work=>normal?normal.act(work):work(state,run,boot);
  const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
- if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657||g.cityWorkshop661||g.cityService662||!cityWorkshopAllowed661(state,run,boot,slot))return false;
+ if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657||g.cityWorkshop661||g.cityService662||readNormal((s,r,b)=>cityWorkshopAllowed661(s,r,b,slot))!==true)return false;
  const doc=stage.ownerDocument,focus=doc.activeElement,paused=g.paused;
  const el=(tag,txt,css)=>{const n=doc.createElement(tag);if(txt!==undefined)n.textContent=txt;if(css)n.style.cssText=css;return n;};
  const panel=el('section',undefined,'padding:14px!important;max-height:calc(100% - 12px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;line-height:1.45;');
  panel.className='city-dialogue657 city-workshop661';panel.dataset.cityWorkshop661='';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',plans[slot].name);
  const title=el('h2',plans[slot].name,'margin:0 45px 6px 0;font:700 18px serif;color:#f6d8a0;'),exit=el('button','×');exit.className='city-dialogue657-close';exit.type='button';exit.setAttribute('aria-label','工房を閉じる');
  const desc=el('p',plans[slot].desc+' 最大4枠。新規効果はランダム。既存効果を1%ずつ強化し、料金は強化ごとに1.3倍（切り上げ）。','font-size:12px;margin:4px 0;color:#dfd0b5;');
- const notice=el('p','GM試遊専用・仮の加工料金。本編には保存されません。','font-size:11px;margin:4px 0 10px;color:#c9ae80;');
+ const notice=el('p',normal?'通常セーブに保存します（開発版・仮料金）。':'GM試遊専用・仮の加工料金。本編には保存されません。','font-size:11px;margin:4px 0 10px;color:#c9ae80;');
  const equipmentLabel=el('label','加工する装備'),equipment=el('select'),modeLabel=el('label','加工方法'),mode=el('select'),affixLabel=el('label','強化する追加効果'),affix=el('select');
  equipment.dataset.cityWorkshopEquipment661='';mode.dataset.cityWorkshopMode679='';affix.dataset.cityWorkshopAffix661='';
  for(const [label,select] of [[equipmentLabel,equipment],[modeLabel,mode],[affixLabel,affix]]){label.style.cssText='display:block;font-size:12px;color:#e8cf9e;margin-top:8px;';select.style.cssText='display:block;width:100%;min-height:42px;padding:6px;background:#29241e;color:#fff0d6;border:1px solid #9e8457;border-radius:3px;font-size:16px;';label.append(select);}
@@ -150,7 +152,7 @@ export function openCityWorkshop661(g,{state,run,boot,slot,onClose=()=>{}}={}){
  }
  function reset(){pending=null;confirm.textContent='加工内容を確認';pay.hidden=true;pay.style.display='none';cancel.hidden=true;cancel.style.display='none';equipment.disabled=equipment.options.length<=1;mode.disabled=!equipment.value;affix.disabled=mode.value!=='upgrade'||affix.options.length<=1;affixLabel.style.display=mode.value==='upgrade'?'block':'none';}
  function renderQuote(){
-  const q=cityWorkshopQuote661(state,run,boot,pick());cost.textContent='';confirm.disabled=!q.ok||!q.affordable;
+  const q=readNormal((s,r,b)=>cityWorkshopQuote661(s,r,b,pick()));cost.textContent='';confirm.disabled=!q.ok||!q.affordable;
   if(!q.ok){status.textContent=q.message;return;}
   cost.textContent=(q.action==='unlock'?'加工後 '+q.after+'/4枠 ／ 効果はランダム（通常・最低値）':formatAffix(q.previous)+' → '+formatAffix(q.affix)+' ／ 強化 '+q.progress.count+' → '+(q.progress.count+1)+' 回'+(q.maximum===null?' ／ 工房上限なし':' ／ 戦闘・報酬の合算上限 '+q.maximum+'%')+(q.nextCost===null?'':(q.maximum!==null&&q.affix.value>=q.maximum?'':'\n次回の料金 魔晶石 '+money('crystals',q.nextCost))))+'\n'+Object.keys(q.cost).map(k=>labels[k]+' '+money(k,q.cost[k])+' ／ 所持 '+money(k,q.balance[k])).join('\n');
   status.textContent=q.affordable?'内容を確認してから確定してください。':'不足：'+q.lacking.map(k=>labels[k]).join('、');
@@ -158,7 +160,7 @@ export function openCityWorkshop661(g,{state,run,boot,slot,onClose=()=>{}}={}){
  function refreshOptions(){
   const keep=affix.value;
   affix.replaceChildren();option(affix,'','強化する効果を選択');
-  const choices=cityWorkshopOptions661(state,run,boot,slot,equipment.value);
+  const rawChoices=readNormal((s,r,b)=>cityWorkshopOptions661(s,r,b,slot,equipment.value)),choices=Array.isArray(rawChoices)?rawChoices:[];
   for(const a of choices)option(affix,a.id,a.label+(a.capped?' ／ 上限':' ／ 強化'+a.count+'回・魔晶石 '+money('crystals',a.cost)));
   if(choices.some(a=>a.id===keep))affix.value=keep;else if(choices.length)affix.value=(choices.find(a=>!a.capped)??choices[0]).id;
   const i=state.equipment.find(i=>i.id===equipment.value&&i.slot===slot);
@@ -178,13 +180,13 @@ export function openCityWorkshop661(g,{state,run,boot,slot,onClose=()=>{}}={}){
  equipment.addEventListener('change',refreshOptions);mode.addEventListener('change',()=>{reset();renderQuote();});affix.addEventListener('change',()=>{reset();renderQuote();});
  confirm.addEventListener('click',()=>{
   if(closed||pending)return;
-  const q=cityWorkshopQuote661(state,run,boot,pick());if(!q.ok||!q.affordable){reset();renderQuote();return;}
+  const q=readNormal((s,r,b)=>cityWorkshopQuote661(s,r,b,pick()));if(!q.ok||!q.affordable){reset();renderQuote();return;}
   pending=q.signature;confirm.disabled=true;confirm.textContent='内容を確認しました';pay.hidden=false;pay.style.display='block';cancel.hidden=false;cancel.style.display='block';equipment.disabled=true;mode.disabled=true;affix.disabled=true;status.textContent=q.action==='unlock'?'確定後、ランダムな追加効果が1つ解放されます。':'この追加効果を強化しますか？　確認中は資産を消費しません。';
  });
  pay.addEventListener('click',()=>{
   if(closed||!pending)return;
   const signature=pending;pending=null;
-  const result=cityWorkshopApply661(state,run,boot,pick(),signature);if(result.ok)changed=true;
+  const result=writeNormal((s,r,b)=>cityWorkshopApply661(s,r,b,pick(),signature));if(result.ok){changed=true;if(normal){close(false);onClose(result);return;}}
   const keep=equipment.value;refreshEquipment(keep);refreshOptions();status.textContent=result.message;
  });
  cancel.addEventListener('click',()=>{reset();renderQuote();});exit.addEventListener('click',()=>close());doc.addEventListener('keydown',key);
