@@ -189,7 +189,7 @@ try{
  assert.deepEqual(won.codex,beforeWin.codex);
  await page.screenshot({path:path.join(OUT,'710-normal-victory.png')});
  await guardian.getByRole('button',{name:'探索へ戻る'}).tap();
- const journal=page.locator('[data-city-journal680]');
+ let journal=page.locator('[data-city-journal680]');
  await page.locator('#resourceHelp').tap();await journal.locator('[data-city-journal-tab680="preparation"]').tap();
  await journal.locator('[data-chapter-reward703]').tap();await journal.waitFor({state:'detached'});
  const rewarded=await raw();assert.equal(rewarded.player.crystals,won.player.crystals+100);assert.deepEqual(rewarded.chapterThree706.progressClaims,['elvard']);
@@ -219,7 +219,7 @@ try{
   await walk(await get('defense:royal_marshal'),guardian);
   assert.equal(await guardian.getAttribute('data-regional-trial686'),'royal_marshal');
  };
- const story711=page.locator('[data-royal-story691]');
+ let story711=page.locator('[data-royal-story691]');
  const advance711=async mode=>{
   await story711.waitFor();
   assert.equal(await story711.getAttribute('data-royal-story691'),mode);
@@ -239,6 +239,21 @@ try{
  const beforeRoyal711=await raw();
  assert.equal(beforeRoyal711.chapterThree706.royal,null);
  await guardian.locator('[data-royal-campaign-open691]').tap();
+ await advance711('intro');
+ // Leave during wave two. The first wave has actual kills, but the
+ // campaign hasn't ended. Reload must restore the entire pre-fight ledger.
+ await page.waitForFunction(()=>window.__normalBattleObserve708?.()?.ready===true&&window.__combatInfo711()?.stage===1);
+ await page.locator('#toggleBattleAuto').tap();
+ await page.waitForFunction(()=>window.__combatInfo711()?.stage===2,null,{timeout:90000});
+ const ledger711=s=>({chapter:s.chapterThree706,party:s.party,gold:s.player.gold,crystals:s.player.crystals,
+  vitals:s.monsters.filter(m=>s.party.includes(m.id)).map(m=>[m.id,m.currentHp,m.currentMp]),
+  mastery:s.equipment.map(e=>[e.id,e.mastery]),potions:s.inventory.potions});
+ assert.deepEqual(ledger711(await raw()),ledger711(beforeRoyal711));
+ await page.reload({waitUntil:'domcontentloaded'});await boot();await open();
+ assert.equal(await page.evaluate(()=>window.__normalBattleObserve708()),null);
+ assert.deepEqual(ledger711(await raw()),ledger711(beforeRoyal711),'wave-two reload returns to the army briefing without partial rewards');
+ console.log('Normal interrupted campaign restored');
+ await commander711();await guardian.locator('[data-royal-campaign-open691]').tap();
  await advance711('intro');
  for(let stage=1;stage<=6;stage++){
   await page.waitForFunction(n=>document.querySelector('[data-royal-story691="ending"]')||
@@ -273,6 +288,9 @@ try{
  assert.equal(epilogue711.chapterThree706.royal.aftermath.departureRead,true);
  await page.reload({waitUntil:'domcontentloaded'});await boot();await open();
  const reloaded711=await raw();
+ await page.locator('#resourceHelp').tap();
+ assert.doesNotMatch(await journal.innerText(),/GM砦|GM限定|試遊可/);
+ await journal.getByRole('button',{name:'冒険手帳を閉じる'}).tap();
  assert.deepEqual(reloaded711.chapterThree706.royal,epilogue711.chapterThree706.royal);
  assert.deepEqual(reloaded711.party,epilogue711.party);
  await commander711();
@@ -288,7 +306,49 @@ try{
  assert.deepEqual((await raw()).chapterThree706.progressClaims,finalClaim711.chapterThree706.progressClaims);
  assert.equal((await raw()).player.crystals,finalClaim711.player.crystals);
  assert.deepEqual(errors,[]);
- await fs.writeFile(path.join(OUT,'707-normal-report.json'),JSON.stringify({passed:true,scope:'Chromium synthetic save, real canvas touches, ordinary entry, purchase, reload, menu return, home return, native guardian retreat and reload, actual victory with strengthened synthetic party, mastery, first reward, deterministic test-only summon, formation, six royal battles, ending, prologue, rewards and reload',errors},null,2));
+
+ // A second isolated save goes through actual defeats. Speed alone lets
+ // the tester switch on auto before the opponent acts, without forcing HP
+ // or a particular verdict after boot.
+ const fragile=structuredClone(retreated);
+ const scout=runtime.imports.createMonster('slime',{level:1,attribute:'fire'});
+ scout.currentHp=1;scout.currentMp=0;
+ const shoes=runtime.imports.createEquipment('weapon',{rarity:'R',weaponType:'sword',base:{name:'検証用の軽剣',stats:{spd:300}},affixes:[]});
+ shoes.equippedBy=scout.id;scout.equipment={...scout.equipment,weaponRight:shoes.id};
+ fragile.monsters=[scout];fragile.party=[scout.id];fragile.equipment=[shoes];
+ fragile.settings.autoBattle=false;delete fragile.player.homePartySlots;
+ await context.close();await attach(fragile);await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await boot();await open();
+ guardian=page.locator('[data-city-guardian681]');story711=page.locator('[data-royal-story691]');journal=page.locator('[data-city-journal680]');
+ await walk(await get('gate:forest_road'),guardian);
+ await guardian.locator('[data-city-guardian-fight681]').tap();
+ await page.waitForFunction(()=>window.__normalBattleObserve708?.()?.ready===true);
+ await page.locator('#toggleBattleAuto').tap();
+ await guardian.locator('[data-city-guardian-result681="敗北"]').waitFor({timeout:60000});
+ const lost=await raw();assert.equal(lost.chapterThree706.guardian.cleared,false);assert.equal(lost.chapterThree706.guardian.attempts,2);
+ assert.equal(lost.chapterThree706.guardian.last,'敗北');assert.ok(lost.monsters[0].currentHp>1);
+ assert.deepEqual(lost.chapterThree706.progressClaims,[]);assert.equal(lost.player.crystals,retreated.player.crystals);
+ assert.equal(await guardian.locator('[data-city-guardian-travel684]').count(),0);
+ await guardian.getByRole('button',{name:'探索へ戻る'}).tap();
+ await page.reload({waitUntil:'domcontentloaded'});await boot();await open();
+ assert.deepEqual((await raw()).chapterThree706.guardian,lost.chapterThree706.guardian);
+ await commander711();assert.match(await guardian.locator('[data-defense-support690]').textContent(),/5\/5/);
+ await guardian.locator('[data-royal-campaign-open691]').tap();await advance711('intro');
+ await page.waitForFunction(()=>window.__normalBattleObserve708?.()?.ready===true);await page.locator('#toggleBattleAuto').tap();
+ await story711.waitFor({timeout:90000});
+ const defeated=await raw();assert.equal(defeated.chapterThree706.royal.wins,0);assert.equal(defeated.chapterThree706.royal.firstEnding.outcome,'defeat');
+ assert.equal(defeated.chapterThree706.royal.endingRead,false);
+ await page.screenshot({path:path.join(OUT,'711-normal-royal-defeat.png')});
+ await advance711('ending');
+ await page.locator('#resourceHelp').tap();assert.equal(await journal.locator('[data-city-journal-tab680="summon"]').count(),0);
+ await journal.locator('[data-city-journal-tab680="preparation"]').tap();
+ await journal.locator('[data-chapter-reward703]').tap();await journal.waitFor({state:'detached'});
+ await page.reload({waitUntil:'domcontentloaded'});await boot();await open();
+ const lossRestored=await raw();assert.equal(lossRestored.chapterThree706.royal.firstEnding.outcome,'defeat');
+ assert.equal(lossRestored.chapterThree706.royal.endingRead,true);assert.deepEqual(lossRestored.chapterThree706.progressClaims,['ending']);
+ assert.equal(lossRestored.player.crystals,defeated.player.crystals+100);
+ assert.equal(lossRestored.chapterThree706.royal.wins,0);assert.deepEqual(errors,[]);
+ console.log('Normal guardian and royal defeats, first ending and independent reward restored');
+ await fs.writeFile(path.join(OUT,'707-normal-report.json'),JSON.stringify({passed:true,scope:'Chromium synthetic save, real canvas touches, ordinary entry, purchase, reload, menu return, home return, native guardian retreat and reload, actual victory with strengthened synthetic party, mastery, first reward, deterministic test-only summon, formation, mid-campaign reload, six royal battles, ending, prologue, guardian and royal defeats, rewards and reload',errors},null,2));
 }catch(error){
  const combat=await page?.evaluate(()=>window.__combatInfo711?.()).catch(()=>null);
  console.error('Normal chapter III browser diagnostics',JSON.stringify({combat,errors,diagnostics}));

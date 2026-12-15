@@ -72,7 +72,7 @@ export function createValdiaRoom690(key){
   inspect(w,'valdia:chronicle',HISTORY_DISCOVERIES690['valdia:chronicle'],3,5,'record','騎士団の誓いと民を守った戦いの記録を読んだ。');
   inspect(w,'valdia:reconcile','誓約の祭壇',14,6,'record','記録を照合し、旧騎士団の誓いを復元した。北の王宮跡への封印が解除された。');
  }
- if(key==='inn')npc(w,'valdia:innkeeper','灯火の宿の主人',9,5,'tavern','消耗した部隊を休ませていきなさい。GM試遊では無料だよ。');
+ if(key==='inn')npc(w,'valdia:innkeeper','灯火の宿の主人',9,5,'tavern','消耗した部隊を休ませていきなさい。ここでは無料だよ。');
  add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='memorial'?'memorial':'inn',label:'古王都へ戻る',x:9,y:14,kind:'exit'});return polishRegionalWorld697(w,'valdia');
 }
 export function historyActive690(run){const l=run&&ledger.get(run);return Boolean(l?.active&&run.world===(l.room?l.rooms[l.room]:l.world)&&run.interiorId==null);}

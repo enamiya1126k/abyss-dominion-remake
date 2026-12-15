@@ -72,7 +72,7 @@ export function createMercadiaRoom689(key){
   inspect(w,'mercadia:register',TRADE_DISCOVERIES689['mercadia:register'],3,5,'record','原本の署名・印章・届け先を記録した。');
   inspect(w,'mercadia:audit','契約照合卓',14,6,'record','原本・荷札・印章の不一致を特定した。東の保税倉庫への封印が解除された。');
  }
- if(key==='inn')npc(w,'mercadia:innkeeper','旅商人の宿の主人',9,5,'tavern','消耗した部隊を休ませていきなさい。GM試遊では無料だよ。');
+ if(key==='inn')npc(w,'mercadia:innkeeper','旅商人の宿の主人',9,5,'tavern','消耗した部隊を休ませていきなさい。ここでは無料だよ。');
  add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='archive'?'library':'inn',label:'交易都市へ戻る',x:9,y:14,kind:'exit'});return polishRegionalWorld697(w,'mercadia');
 }
 export function tradeActive689(run){const l=run&&ledger.get(run);return Boolean(l?.active&&run.world===(l.room?l.rooms[l.room]:l.world)&&run.interiorId==null);}

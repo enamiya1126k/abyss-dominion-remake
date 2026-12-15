@@ -62,7 +62,7 @@ export function createForestRoom685(room){
  const npc=(id,label,text,role)=>add({id,type:'npc',district:w.interiorId,label,text,x:9,y:5,kind:'human',species659:'human',role659:role,look659:6});
  if(room==='workshop')npc('filnea:workshop-master','古樹工房の親方','森の記録を読んでこそ、古樹の力を受け継げる。','smith');
  if(room==='shrine'){npc('filnea:shrine-keeper','樹冠の司祭','古い祈りを読み解く者に、森の結界を授けよう。','priest');add({id:'filnea:relief',type:'inspect',district:w.interiorId,label:'樹冠の祭祀記録',text:'古樹の石碑と泉を結ぶ祈りが刻まれている。木の根の近くに、守護神からの贈り物が眠るという。',x:14,y:5,kind:'record'});}
- if(room==='lodge')npc('filnea:innkeeper','宿の主人','森の旅人には休息が必要です。GM試遊中は部隊を無料で休ませられます。','tavern');
+ if(room==='lodge')npc('filnea:innkeeper','宿の主人','森の旅人には休息が必要です。ここでは部隊を無料で休ませられます。','tavern');
  add({id:'exit:'+w.interiorId,type:'exit',district:room==='shrine'?'church':'inn',label:'街へ戻る',x:9,y:14,kind:'exit'});
  return polishRegionalWorld697(w,'filnea');
 }

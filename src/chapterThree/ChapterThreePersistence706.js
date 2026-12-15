@@ -2,7 +2,7 @@
 // entry must save this object with the same SaveService state transaction as
 // currencies, inventory and owned monsters; do not use a second storage key.
 // This build deliberately does not enable normal play or write a GM snapshot.
-import {CHAPTER_THREE_SAVE_VERSION706,object706,require706,point706,validateBattleBasis706,initialBattleBasis706,bindBattleBasis706,withNormalChapterThreeDraft706} from './ChapterThreeSaveCodec706.js';
+import {CHAPTER_THREE_SAVE_VERSION706,object706,require706,point706,validateBattleBasis706,initialBattleBasis706,bindBattleBasis706,withNormalChapterThreeDraft706,copyCityState711} from './ChapterThreeSaveCodec706.js';
 import {chapterThreeUnlocked632,CHAPTER_THREE_PUBLIC_ENABLED706,CHAPTER_THREE_SAVE_KEY706} from './ChapterThreeGate632.js';
 export {CHAPTER_THREE_PUBLIC_ENABLED706,CHAPTER_THREE_SAVE_KEY706};
 import {createCityRun649,exportCapital706,restoreCapital706} from './CityWorld649.js';
@@ -85,7 +85,7 @@ export function commitChapterThreeTransaction706(save,{mutate,initialize,boot}={
  if(!chapterThreeUnlocked632(original)||original.player?.inRun||original.activeBattle)return reject('locked');
  let draft,run,basis,receipt;
  try{
-  draft=structuredClone(original);
+  draft=copyCityState711(original);
   let decoded=readChapterThreeCheckpoint706(draft);
   if(!decoded){if(!initialize)return reject('missing');decoded=restoreChapterThreeCheckpoint706(newChapterThreeCheckpoint706(draft,initialize));}
   ({run,basis}=decoded);

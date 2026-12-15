@@ -72,7 +72,7 @@ export function cityWorkshopOptions661(s,r,b,slot,id){
  });
 }
 export function cityWorkshopQuote661(s,r,b,{slot,itemId,action,affixId}={}){
- if(!cityWorkshopAllowed661(s,r,b,slot))return fail('locked','この工房はGM都市試遊専用です。');
+ if(!cityWorkshopAllowed661(s,r,b,slot))return fail('locked','工房で装備を選び直してください。');
  const i=owned(s,b,slot,itemId);
  if(!i||i.affixes.length>4||i.affixes.some(a=>!a||typeof a.id!=='string')||new Set(i.affixes.map(a=>a.id)).size!==i.affixes.length)return fail('item','対象の装備を確認できません。');
  let cost,affix,candidates=[],before=i.affixes.length,after=before,previous=null,maximum=null,progress=null,nextCost=null;
@@ -129,7 +129,7 @@ export function openCityWorkshop661(g,{state,run,boot,slot,onClose=()=>{},normal
  panel.className='city-dialogue657 city-workshop661';panel.dataset.cityWorkshop661='';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',plans[slot].name);
  const title=el('h2',plans[slot].name,'margin:0 45px 6px 0;font:700 18px serif;color:#f6d8a0;'),exit=el('button','×');exit.className='city-dialogue657-close';exit.type='button';exit.setAttribute('aria-label','工房を閉じる');
  const desc=el('p',plans[slot].desc+' 最大4枠。新規効果はランダム。既存効果を1%ずつ強化し、料金は強化ごとに1.3倍（切り上げ）。','font-size:12px;margin:4px 0;color:#dfd0b5;');
- const notice=el('p',normal?'通常セーブに保存します（開発版・仮料金）。':'GM試遊専用・仮の加工料金。本編には保存されません。','font-size:11px;margin:4px 0 10px;color:#c9ae80;');
+ const notice=el('p',normal?'加工結果は通常セーブに保存されます。':'GM試遊専用・仮の加工料金。本編には保存されません。','font-size:11px;margin:4px 0 10px;color:#c9ae80;');
  const equipmentLabel=el('label','加工する装備'),equipment=el('select'),modeLabel=el('label','加工方法'),mode=el('select'),affixLabel=el('label','強化する追加効果'),affix=el('select');
  equipment.dataset.cityWorkshopEquipment661='';mode.dataset.cityWorkshopMode679='';affix.dataset.cityWorkshopAffix661='';
  for(const [label,select] of [[equipmentLabel,equipment],[modeLabel,mode],[affixLabel,affix]]){label.style.cssText='display:block;font-size:12px;color:#e8cf9e;margin-top:8px;';select.style.cssText='display:block;width:100%;min-height:42px;padding:6px;background:#29241e;color:#fff0d6;border:1px solid #9e8457;border-radius:3px;font-size:16px;';label.append(select);}

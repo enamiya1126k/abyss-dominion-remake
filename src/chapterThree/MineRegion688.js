@@ -63,7 +63,7 @@ export function createGranbelRoom688(key){
   inspect(w,'granbel:blueprint',GRANBEL_DISCOVERIES688['granbel:blueprint'],3,5,'record','制御図に安全な電源復旧手順が記されていた。');
   inspect(w,'granbel:power','坑道電源盤',14,6,'forge','制御図の手順で電源を復旧した。南の坑道の遮断機が開いた。');
  }
- if(key==='inn')npc(w,'granbel:innkeeper','鉱灯亭の主人',9,5,'tavern','消耗した部隊を休ませていきなさい。GM試遊では無料だよ。');
+ if(key==='inn')npc(w,'granbel:innkeeper','鉱灯亭の主人',9,5,'tavern','消耗した部隊を休ませていきなさい。ここでは無料だよ。');
  add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='control'?'church':'inn',label:'鉱山へ戻る',x:9,y:14,kind:'exit'});return polishRegionalWorld697(w,'granbel');
 }
 export function mineActive688(run){const l=run&&ledgers.get(run);return Boolean(l?.active&&run.world===(l.room?l.rooms[l.room]:l.world)&&run.interiorId==null);}

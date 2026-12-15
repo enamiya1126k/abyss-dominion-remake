@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {openNormalChapterThree707} from '../src/chapterThree/ChapterThreeNormal707.js';
 import {openNormalBattle708} from '../src/chapterThree/ChapterThreeBattle708.js';
-import {cityRememberPosition649,cityInteract649,cityQuestDestinations682} from '../src/chapterThree/CityWorld649.js';
+import {cityRememberPosition649,cityInteract649,cityQuestDestinations682,cityJournal680} from '../src/chapterThree/CityWorld649.js';
 import {cityGuardianRecord681} from '../src/chapterThree/CityGuardian681.js';
 import {royalCampaignStatus691,royalEnemyId691,completeRoyalEnding691,completeRoyalDeparture700} from '../src/chapterThree/RoyalCampaign691.js';
 import {chapterThreeWeaponIdentity710,recordWeaponKill,weaponMasteryDamageMultiplier} from '../src/services/WeaponMastery.js';
@@ -61,6 +61,7 @@ test('708: six royal waves remain one transaction; ending and prologue save inde
  assert.ok(session(save.reload()).inspect((s,r)=>royalCampaignStatus691(r).endingRead));
  assert.equal(n.enterRegion('past704').ok,false);
  assert.equal(cityQuestDestinations682(n.displayRun()).some(d=>d.id==='past704'),false);
+ assert.doesNotMatch(cityJournal680(n.displayRun()).complete.find(x=>x.id==='departure700').next,/GM|試遊/);
  assert.equal(cityQuestDestinations682(session(save.reload()).displayRun()).some(d=>d.id==='past704'),false);
 });
 

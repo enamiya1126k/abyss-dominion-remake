@@ -29,6 +29,22 @@ export function trial706(v,{reward=false}={}){
  if(reward){out.rewarded=bool706(v.rewarded);require706(!out.rewarded||cleared);}
  return out;
 }
+// Runtime-only party bonuses are deliberately non-enumerable in the main
+// game. Keep them on detached copies for quotes, healing and readiness,
+// without persisting or sharing a mutable reference with the live party.
+export function copyPartyEffects711(member,copy=structuredClone(member)){
+ for(const key of ['_equipmentSkills','_equipmentAuthorities','_abyssSkillEffects']){
+  const field=Object.getOwnPropertyDescriptor(member,key);
+  if(field&&!field.enumerable&&Object.hasOwn(field,'value'))
+   Object.defineProperty(copy,key,{value:structuredClone(field.value),enumerable:false,configurable:true,writable:true});
+ }
+ return copy;
+}
+export function copyCityState711(state){
+ const draft=structuredClone(state),party=new Set(state.party);
+ for(const [i,m] of state.monsters.entries())if(party.has(m.id))copyPartyEffects711(m,draft.monsters[i]);
+ return draft;
+}
 // Capture final calculated stats on first entry (not monster IDs or equipment
 // references). Future encounters will use this immutable basis after reload.
 export function initialBattleBasis706(state,{statsFor,mpFor}={}){
@@ -36,7 +52,7 @@ export function initialBattleBasis706(state,{statsFor,mpFor}={}){
  require706(typeof statsFor==='function'&&typeof mpFor==='function');
  return validateBattleBasis706(state.party.map(id=>{
   const matches=state.monsters.filter(m=>m.id===id);require706(matches.length===1);
-  const m=structuredClone(matches[0]),stats=statsFor(m);
+  const m=copyPartyEffects711(matches[0]),stats=statsFor(m);
   return {level:m.level,mp:mpFor(m),hp:stats.hp,atk:stats.atk,matk:stats.matk,def:stats.def,mdef:stats.mdef,spd:stats.spd};
  }));
 }

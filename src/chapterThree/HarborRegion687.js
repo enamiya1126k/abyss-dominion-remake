@@ -82,7 +82,7 @@ export function createRiveriaRoom687(key){
   inspect(w,'riveria:chart',RIVERIA_DISCOVERIES687['riveria:chart'],3,5,'record','航海図に点灯装置の調整手順が残っていた。');
   inspect(w,'riveria:beacon','灯台の点灯装置',14,6,'forge','航海図の手順で装置を調整すると、蒼い灯が港を照らし始めた。');
  }
- if(key==='inn')npc(w,'riveria:innkeeper','潮風亭の主人',9,5,'tavern','旅の間に消耗した部隊を休ませていきなさい。GM試遊では無料だよ。');
+ if(key==='inn')npc(w,'riveria:innkeeper','潮風亭の主人',9,5,'tavern','旅の間に消耗した部隊を休ませていきなさい。ここでは無料だよ。');
  add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='lighthouse'?'church':'inn',label:'港へ戻る',x:9,y:14,kind:'exit'});return polishRegionalWorld697(w,'riveria');
 }
 export function harborActive687(run){const l=run&&ledgers.get(run);return Boolean(l?.active&&run.world===(l.room?l.rooms[l.room]:l.world)&&run.interiorId==null);}

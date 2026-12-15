@@ -1,7 +1,6 @@
-import {ids706,require706} from './ChapterThreeSaveCodec706.js';
-// GM-only Chapter III preparation and one-time achievement rewards.
-// All progress is derived from the authentic combat/ending receipts, never
-// from client-supplied victory flags, and never from ordinary saves.
+import {ids706,require706,copyPartyEffects711} from './ChapterThreeSaveCodec706.js';
+// Chapter III preparation and one-time achievements use the authenticated
+// battle and ending receipts in the selected normal or GM session.
 import {guardianSummonAllowed702,guardianUnlocked702} from './GuardianSummon702.js';
 import {ELVARD681,cityGuardianRecord681} from './CityGuardian681.js';
 import {REGIONAL_TRIALS686,regionalTrialRecord686,defenseSupport690} from './RegionalTrials686.js';
@@ -42,7 +41,7 @@ export function chapterReadiness703(s,{statsFor,mpFor,skillsFor}={}){
  if(!Array.isArray(s?.party)||!Array.isArray(s?.monsters)||typeof statsFor!=='function'||typeof mpFor!=='function')return null;
  const members=s.party.slice(0,4).map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean),coverage={fire:0,lightning:0,light:0,dark:0};
  const rows=members.map(m=>{
-  const copy=structuredClone(m),stats=statsFor(copy),hp=Math.max(1,Number(stats?.hp)||1),mp=Math.max(1,Number(mpFor(copy))||1);
+  const copy=copyPartyEffects711(m),stats=statsFor(copy),hp=Math.max(1,Number(stats?.hp)||1),mp=Math.max(1,Number(mpFor(copy))||1);
   const hr=ratio(m.currentHp,hp),mr=ratio(m.currentMp,mp),known=new Set();
   if(hr>0&&typeof skillsFor==='function')for(const k of skillsFor(copy)??[]){
    if(Number(k.power)>0&&['attack','multiAttack'].includes(k.type))known.add(element(k.element??m.attribute));

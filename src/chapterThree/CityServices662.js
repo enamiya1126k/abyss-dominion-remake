@@ -25,10 +25,10 @@ export function cityServiceAllowed662(s,r,b,service){
  return !!((['exchange','nursery','east_market'].includes(service))&&b?.preview634===true&&b?.city649===true&&chapterThreeUnlocked632(b.state)&&chapterThreeUnlocked632(s)&&s!==b.state&&s?.player&&s.player!==b.state.player&&s?.inventory&&s.inventory!==b.state.inventory&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&r?.interiorId===service&&r.world?.interiorId===service);
 }
 export function cityExchangeQuote662(s,r,b,{direction,quantity}={}){
- if(!cityServiceAllowed662(s,r,b,'exchange'))return no('locked','この両替所はGM都市試遊専用です。');
+ if(!cityServiceAllowed662(s,r,b,'exchange'))return no('locked','両替所で手続きをやり直してください。');
  if(!['buy','sell','sellCapture','sellKey'].includes(direction)||!valid(quantity)||quantity<1||quantity>CITY_EXCHANGE_RATES662.limit)return no('quantity','1～100個の整数を指定してください。');
  const used=r.exchangeUsed662??0,remaining=CITY_EXCHANGE_RATES662.limit-used;
- if(!valid(used)||used>CITY_EXCHANGE_RATES662.limit||quantity>remaining)return no('limit','今回の試遊の両替上限は合計100個です。');
+ if(!valid(used)||used>CITY_EXCHANGE_RATES662.limit||quantity>remaining)return no('limit','両替できるのは全通貨合計で100個までです。');
  const item=exchangeInventory679[direction],key=item?.id??'crystals';
  const funds=item?{gold:s.player.gold,[key]:s.inventory[key]??0}:balances(s);if(!Object.values(funds).every(valid))return no('balance','所持資産を確認できません。');
  const gold=quantity*CITY_EXCHANGE_RATES662[direction],delta=direction==='buy'?{gold:-gold,[key]:quantity}:{gold,[key]:-quantity};
@@ -51,12 +51,12 @@ export const CITY_SUPPLIES664=Object.freeze({
  abyssKeys:Object.freeze({name:'深淵の鍵',price:2000000,limit:10})
 });
 export function citySupplyQuote664(s,r,b,{item,quantity}={}){
- if(!cityServiceAllowed662(s,r,b,'east_market'))return no('locked','この雑貨屋はGM都市試遊専用です。');
+ if(!cityServiceAllowed662(s,r,b,'east_market'))return no('locked','雑貨屋で購入手続きをやり直してください。');
  if(typeof item!=='string'||!Object.hasOwn(CITY_SUPPLIES664,item))return no('item','商品を選択してください。');
  const p=CITY_SUPPLIES664[item];
  if(!valid(quantity)||quantity<1||quantity>p.limit)return no('quantity','1～'+p.limit+'個の整数を指定してください。');
  const used=r.supplyUsed664?.[item]??0;
- if(!valid(used)||used>p.limit||quantity>p.limit-used)return no('limit','今回の試遊の在庫が不足しています。');
+ if(!valid(used)||used>p.limit||quantity>p.limit-used)return no('limit','在庫が不足しています。');
  const gold=s.player.gold,count=s.inventory[item]??0,cost=p.price*quantity;
  if(!valid(gold)||!valid(count))return no('balance','所持資産を確認できません。');
  if(count>Number.MAX_SAFE_INTEGER-quantity)return no('overflow','所持上限を超えるため購入できません。');
@@ -82,7 +82,7 @@ export function cityTrainingOptions662(s,r,b,id){
  const m=owned(s,b,id);return m?nativeSkills(m).map(k=>({id:k.id,name:k.name??k.id})): [];
 }
 export function cityTrainingQuote662(s,r,b,{monsterId,skillId}={}){
- if(!cityServiceAllowed662(s,r,b,'nursery'))return no('locked','この育て屋はGM都市試遊専用です。');
+ if(!cityServiceAllowed662(s,r,b,'nursery'))return no('locked','育て屋で訓練内容を確認してください。');
  const m=owned(s,b,monsterId);if(!m)return no('monster','仲間を選んでください。');
  const skill=cityTrainingOptions662(s,r,b,monsterId).find(k=>k.id===skillId);if(!skill)return no('skill','習得済みの固有スキルを選んでください。');
  const original=m.skillProgress?.[skillId],before={...skillProgressFor({skillProgress:{[skillId]:{...original}}},skillId)};
@@ -121,8 +121,8 @@ export function openCityService662(g,{state,run,boot,service,monsterName=m=>m.ni
  panel.className='city-dialogue657 city-service662';panel.dataset.cityService662=service;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
  const title=purchase?'雑貨屋・旅の道具':exchange?'両替所・通貨交換':'育て屋・技能訓練';panel.setAttribute('aria-label',title);
  const h=el('h2',title,'margin:0 45px 6px 0;font:700 18px serif;color:#f6d8a0;'),exit=el('button','×');exit.type='button';exit.className='city-dialogue657-close';exit.setAttribute('aria-label','施設を閉じる');
- const info=el('p',purchase?'旅に必要な道具を購入できます。商品ごとに今回の試遊の在庫数が決まっています。':exchange?'魔晶石：購入 1,000,000 G／売却 500,000 G。捕獲結晶：売却 125,000 G。深淵の鍵：売却 1,000,000 G。全通貨合計100個まで。':'習得済みの固有スキルを訓練します。最大100熟練EXPずつ、熟練Lv.10まで。','font-size:12px;color:#dfd0b5;margin:4px 0;');
- const notice=el('p',normal?'通常セーブに保存します（開発版・仮料金）。':'GM試遊専用・仮料金。本編には保存されません。','font-size:11px;color:#c9ae80;margin:4px 0 10px;');
+ const info=el('p',purchase?'旅に必要な道具を購入できます。商品ごとに在庫数が決まっています。':exchange?'魔晶石：購入 1,000,000 G／売却 500,000 G。捕獲結晶：売却 125,000 G。深淵の鍵：売却 1,000,000 G。全通貨合計100個まで。':'習得済みの固有スキルを訓練します。最大100熟練EXPずつ、熟練Lv.10まで。','font-size:12px;color:#dfd0b5;margin:4px 0;');
+ const notice=el('p',normal?'取引結果は通常セーブに保存されます。':'GM試遊専用・仮料金。本編には保存されません。','font-size:11px;color:#c9ae80;margin:4px 0 10px;');
  const primary=el('select'),secondary=el(numeric?'input':'select');primary.dataset.cityServicePrimary662='';secondary.dataset.cityServiceSecondary662='';
  if(numeric){secondary.type='number';secondary.min='1';secondary.max=purchase?'30':'100';secondary.step='1';secondary.inputMode='numeric';secondary.value='1';}
  const l1=el('label',purchase?'購入する商品':exchange?'両替の方向':'訓練する仲間'),l2=el('label',purchase?'購入個数':exchange?'交換する個数':'訓練するスキル');

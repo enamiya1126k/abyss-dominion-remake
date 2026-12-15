@@ -83,3 +83,31 @@ test('707: ordinary workshop commits affix and escalating price atomically, no c
  assert.equal(save.state.equipment[0].affixes[0].value,6);assert.equal(save.state.player.crystals,19990);
  const next=session.inspect((s,r,b)=>cityWorkshopQuote661(s,r,b,request));assert.equal(next.cost.crystals,13);
 });
+
+test('711: first-entry basis, readiness and actual inn payment agree on runtime bonuses',async()=>{
+ const {calculatedStats,createMonster}=await import('../src/models/Monster.js');
+ const {maxMp}=await import('../src/battle/SkillSystem.js');
+ const {chapterReadiness703}=await import('../src/chapterThree/ChapterThreeProgress703.js');
+ const s=source(),member=createMonster('slime',{level:100});s.monsters=[member];s.party=[member.id];
+ const baseHp=calculatedStats(member).hp;
+ const prepareParty=state=>{
+  const m=state.monsters[0];
+  Object.defineProperty(m,'_abyssSkillEffects',{value:{partyHpRate:.5},configurable:true});
+  Object.defineProperty(m,'_equipmentSkills',{value:[{type:'attack',element:'fire',power:1}],configurable:true});
+ };
+ prepareParty(s);const boostedHp=calculatedStats(member).hp;
+ assert.ok(boostedHp>baseHp);member.currentHp=Math.floor(boostedHp/2);member.currentMp=maxMp(member);
+ const save=storage(s),args={enabled:true,statsFor:calculatedStats,mpFor:maxMp,prepareParty,skillsFor:m=>m._equipmentSkills};
+ const n=openNormalChapterThree707(save,args).session;
+ assert.equal(save.state.chapterThree706.basis[0].hp,boostedHp);
+ assert.notEqual(save.state.monsters[0]._equipmentSkills,member._equipmentSkills);
+ const readiness=n.inspect(state=>chapterReadiness703(state,args));
+ assert.equal(readiness.hp,50);assert.equal(readiness.coverage.fire,1);
+ facility(n,'inn');
+ const q=n.inspect((s,r,b)=>cityHospitalityQuote678(s,r,b,'inn','rest'));
+ assert.ok(q.ok);assert.equal(q.rows[0].hpMax,boostedHp);
+ const paid=n.act((s,r,b)=>cityHospitalityApply678(s,r,b,'inn','rest',q.signature));
+ assert.ok(paid.ok,JSON.stringify(paid));assert.equal(save.state.monsters[0].currentHp,boostedHp);
+ assert.equal(save.state.player.gold,50000000-q.cost);assert.doesNotMatch(save.raw,/_equipmentSkills|_abyssSkillEffects/);
+ assert.equal(save.reload().state.monsters[0].currentHp,boostedHp);
+});

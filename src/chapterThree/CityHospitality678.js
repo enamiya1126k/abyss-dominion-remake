@@ -75,10 +75,10 @@ export function cityHospitalityActions678(r,facility){
  return [];
 }
 export function cityHospitalityQuote678(s,r,b,facility,action){
- if(!allowed(s,r,b,facility))return no('locked','GM都市試遊の該当施設でのみ利用できます。');
+ if(!allowed(s,r,b,facility))return no('locked','該当する施設でのみ利用できます。');
  if(!cityHospitalityActions678(r,facility).some(x=>x.id===action))return no('action','利用できない項目です。');
  const h=read(r),gold=s.player.gold;
- if(!valid(gold)||![h.bread,h.bought,h.eaten,h.rests].every(valid)||h.bread>h.bought||h.bought>CITY_BREAD678.stock||h.eaten>h.bought||!Array.isArray(h.rumors)||new Set(h.rumors).size!==h.rumors.length||h.rumors.some(id=>!CITY_RUMORS678.some(v=>v.id===id))||!['unseen','accepted','delivered','complete'].includes(h.meal)||!['unseen','started','complete'].includes(h.prologue))return no('balance','試遊データを確認できません。');
+ if(!valid(gold)||![h.bread,h.bought,h.eaten,h.rests].every(valid)||h.bread>h.bought||h.bought>CITY_BREAD678.stock||h.eaten>h.bought||!Array.isArray(h.rumors)||new Set(h.rumors).size!==h.rumors.length||h.rumors.some(id=>!CITY_RUMORS678.some(v=>v.id===id))||!['unseen','accepted','delivered','complete'].includes(h.meal)||!['unseen','started','complete'].includes(h.prologue))return no('balance','所持金と在庫を確認できません。');
  let cost=0,reward=0,rows=[],detail='',title='',art='';
  if(action==='rest'||action==='eat'){
   if(action==='eat'&&h.bread===0)return no('bread','パン屋で旅のパンを購入してください。');
@@ -89,7 +89,7 @@ export function cityHospitalityQuote678(s,r,b,facility,action){
   title=action==='rest'?'宿泊・全回復':'旅のパン・食事';art=action==='eat'?'bread':'woodExit';
   detail='編成中の'+rows.length+'体\nHP ＋'+fmt(hp)+'／MP ＋'+fmt(mp)+(action==='rest'?'\n状態異常解除 '+ailments+'件・戦闘不能も回復':'\n戦闘不能・状態異常は回復しません。旅のパン1個を消費。');
  }else if(action==='buy'){
-  if(h.bought>=CITY_BREAD678.stock)return no('stock','今回の試遊の販売分は売り切れです。');
+  if(h.bought>=CITY_BREAD678.stock)return no('stock','旅のパンは売り切れです。');
   cost=CITY_BREAD678.price;title='旅のパン';art='bread';detail='旅のパンを1個購入。宿屋またはパン屋で食べられます。\n生存中の部隊の最大HPの25%・最大MPの10%を回復。\n購入可能 残り'+(CITY_BREAD678.stock-h.bought)+'個';
  }else if(action.startsWith('rumor:')){
   const v=CITY_RUMORS678.find(x=>x.id===action.slice(6));if(!v)return no('action','情報が見つかりません。');
@@ -97,7 +97,7 @@ export function cityHospitalityQuote678(s,r,b,facility,action){
   title=v.label;detail=v.text;art='ledger';
  }else if(action==='meal-start'){
   if(h.meal!=='unseen')return no('quest',h.meal==='complete'?'依頼は完了しています。':'宿屋前の旅人ローザに旅のパンを一つ届けよう。');
-  title='依頼・旅人の昼食';art='bread';detail='宿屋前の旅人ローザは、旅の準備に忙しく昼食を買いに行けないそうだ。パン屋の旅のパンを一つ届け、酒場へ報告しよう。\n報酬 3,000G（GM試遊内のみ）';
+  title='依頼・旅人の昼食';art='bread';detail='宿屋前の旅人ローザは、旅の準備に忙しく昼食を買いに行けないそうだ。パン屋の旅のパンを一つ届け、酒場へ報告しよう。\n報酬 3,000G';
  }else if(action==='meal-report'){
   if(h.meal!=='delivered'||gold>Number.MAX_SAFE_INTEGER-MEAL_REWARD)return no('quest','報告できません。');
   reward=MEAL_REWARD;title='旅人の昼食・報告';art='bread';detail='ローザにパンが届いた。酒場の店主からお礼を受け取る。';
@@ -140,7 +140,7 @@ export function openCityHospitality678(g,{state,run,boot,facility,onClose=()=>{}
  const panel=el('section',undefined,'padding:12px!important;max-height:calc(100% - 12px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;line-height:1.5;');
  panel.className='city-dialogue657 city-service662';panel.dataset.cityHospitality678=facility;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',names[facility]+'・'+facilityTitle[facility]);
  const h=el('h2',names[facility]+'・'+facilityTitle[facility],'font:700 17px serif;color:#f6d8a0;margin:0 42px 8px 0;'),exit=el('button','×');exit.type='button';exit.className='city-dialogue657-close';exit.setAttribute('aria-label','施設を閉じる');
- const note=el('p',normal?'通常セーブに保存します（開発版・仮料金）。':'GM試遊専用・料金は仮設定。本編には保存されません。','font-size:11px;color:#c9ae80;margin:0 0 8px;');
+ const note=el('p',normal?'利用結果は通常セーブに保存されます。':'GM試遊専用・料金は仮設定。本編には保存されません。','font-size:11px;color:#c9ae80;margin:0 0 8px;');
  const journal=el('div',undefined,'white-space:pre-line;font-size:12px;color:#e3d4bb;border-bottom:1px solid #80694466;padding-bottom:8px;margin-bottom:8px;');journal.dataset.cityHospitalityJournal678='';
  const buttons=el('div',undefined,'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;');
  const summary=el('div',undefined,'white-space:pre-line;font-size:13px;line-height:1.5;margin:8px 0;padding:9px;border:1px solid #80694488;min-height:70px;');summary.dataset.cityHospitalitySummary678='';
