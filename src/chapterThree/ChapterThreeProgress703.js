@@ -1,3 +1,4 @@
+import {ids706,require706} from './ChapterThreeSaveCodec706.js';
 // GM-only Chapter III preparation and one-time achievement rewards.
 // All progress is derived from the authentic combat/ending receipts, never
 // from client-supplied victory flags, and never from ordinary saves.
@@ -58,4 +59,10 @@ export function chapterReadiness703(s,{statsFor,mpFor,skillsFor}={}){
  if(coverage.light<2||coverage.dark<2)hints.push('国王戦は光・闇をそれぞれ2体以上で扱えると王権崩壊を狙いやすい。');
  if(!hints.length)hints.push('基本の戦備は整っている。敵の固有能力と回復手段も確認しよう。');
  return {rows,count:n,alive,hp:mean('hp'),mp:mean('mp'),coverage,hints};
+}
+
+export function exportProgressClaims706(run){return [...(claimed.get(run)??[])];}
+export function restoreProgressClaims706(run,data){
+ const ready=rewardRows(run).filter(row=>row.ready).map(row=>row.id);
+ claimed.set(run,new Set(ids706(data,ready)));
 }

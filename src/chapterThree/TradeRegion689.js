@@ -1,3 +1,4 @@
+import {normalChapterThreeDraft706,regionData706,decodeRegion706,require706} from './ChapterThreeSaveCodec706.js';
 import {polishRegionalWorld697} from './RegionalCityPolish697.js';
 // GM-only trading city; independent of other regions and ordinary saves.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
@@ -78,6 +79,7 @@ export function tradeActive689(run){const l=run&&ledger.get(run);return Boolean(
 export function tradeRecord689(run){const l=run&&ledger.get(run);return {active:tradeActive689(run),visits:l?.visits??0,room:l?.room??null,discoveries:[...(l?.discoveries??[])],entered:[...(l?.entered??[])],quests:{...(l?.quests??{})},claimed:[...(l?.claimed??[])],audited:l?.discoveries.includes('mercadia:audit')??false};}
 export function tradeContext689(run,overview=false){if(!tradeActive689(run))return null;const l=ledger.get(run);return {world:overview?l.world:run.world,room:!overview&&l.room?roomId(l.room):null,position:overview&&l.room?l.returnPoint:run.position,title:!overview&&l.room?TRADE_ROOMS689[l.room]:MERCADIA689.name};}
 function allowed(s,r,b){
+ if(normalChapterThreeDraft706(s,r,b))return true;
  return Boolean(s&&r&&b?.preview634===true&&b.city649===true&&chapterThreeUnlocked632(s)&&chapterThreeUnlocked632(b.state)&&s!==b.state&&s.player&&s.player!==b.state.player&&s.inventory&&s.inventory!==b.state.inventory&&Array.isArray(s.party)&&s.party!==b.state.party&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&!s.monsters.some(m=>b.state.monsters?.includes(m))&&Array.isArray(s.equipment)&&s.equipment!==b.state.equipment&&!s.equipment.some(i=>b.state.equipment?.includes(i))&&(!s.magicCircles||s.magicCircles!==b.state.magicCircles));
 }
 export function enterTrade689(s,r,b){
@@ -174,3 +176,12 @@ export function claimTradeReward689(s,r,b,id,{createEquipment,createMagicCircleI
  l.claimed.push(id);if(id!=='mantle')l.quests[id]='complete';return {ok:true,name:d.name,visualAsset:d.visualAsset};
 }
 export function tradeRestAllowed689(s,r,b){const l=r&&ledger.get(r);return Boolean(allowed(s,r,b)&&tradeActive689(r)&&l.room==='inn'&&same(r.position,r.world.objects.find(o=>o.id==='mercadia:innkeeper')));}
+
+export function exportTrade706(run){return regionData706(ledger.get(run),'bossHint689');}
+export function restoreTrade706(run,data){
+ if(data===null)return null;
+ require706(regionalTrialRecord686(run,'velx').cleared,'Region locked');
+ const l=decodeRegion706(data,{rooms:TRADE_ROOMS689,discoveries:TRADE_DISCOVERIES689,rewards:TRADE_REWARDS689,quests,prerequisites:[['mercadia:audit',auditPrereqs]],world:createMercadiaWorld689(),makeRoom:createMercadiaRoom689,region:'mercadia',restoreGeometry:l=>{if(l.discoveries.includes('mercadia:audit')){for(let x=33;x<=34;x++)for(let y=17;y<=19;y++){l.world.tiles[y][x]=0;l.world.terrain[y][x]='plaza';}l.world.tradeOpened689=true;}},reveal:reveal,bossHint:'bossHint689'});
+ ledger.set(run,l);
+ return {world:l.world,room:l.room,active:l.active,activeWorld:l.room?l.rooms[l.room]:l.world};
+}

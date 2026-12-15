@@ -1510,5 +1510,7 @@
   "./src/chapterThree/PastThreshold704.js",
   "./assets/monsters/048_dark_knight/idle1.png",
   "./assets/monsters/048_dark_knight/idle2.png",
-  "./assets/monsters/048_dark_knight/idle3.png"
+  "./assets/monsters/048_dark_knight/idle3.png",
+  "./src/chapterThree/ChapterThreeSaveCodec706.js",
+  "./src/chapterThree/ChapterThreePersistence706.js"
 ]

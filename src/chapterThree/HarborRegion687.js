@@ -1,3 +1,4 @@
+import {normalChapterThreeDraft706,regionData706,decodeRegion706,require706} from './ChapterThreeSaveCodec706.js';
 import {polishRegionalWorld697} from './RegionalCityPolish697.js';
 // GM-only coastal exploration. No writes to the original save, server or
 // ordinary Chapter I/II progression. Independent of Filnea and its quest ledger.
@@ -88,6 +89,7 @@ export function harborActive687(run){const l=run&&ledgers.get(run);return Boolea
 export function harborRecord687(run){const l=run&&ledgers.get(run);return {active:harborActive687(run),visits:l?.visits??0,room:l?.room??null,discoveries:[...(l?.discoveries??[])],entered:[...(l?.entered??[])],quests:{...(l?.quests??{})},claimed:[...(l?.claimed??[])],beaconLit:l?.discoveries.includes('riveria:beacon')??false};}
 export function harborContext687(run,overview=false){if(!harborActive687(run))return null;const l=ledgers.get(run);return {world:overview?l.world:run.world,room:!overview&&l.room?roomId(l.room):null,position:overview&&l.room?l.returnPoint:run.position,title:!overview&&l.room?RIVERIA_ROOMS687[l.room]:RIVERIA687.name};}
 function allowed(s,r,b){
+ if(normalChapterThreeDraft706(s,r,b))return true;
  return Boolean(s&&r&&b?.preview634===true&&b.city649===true&&chapterThreeUnlocked632(s)&&chapterThreeUnlocked632(b.state)&&s!==b.state&&s.player&&s.player!==b.state.player&&s.inventory&&s.inventory!==b.state.inventory&&Array.isArray(s.party)&&s.party!==b.state.party&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&!s.monsters.some(m=>b.state.monsters?.includes(m))&&Array.isArray(s.equipment)&&s.equipment!==b.state.equipment&&!s.equipment.some(i=>b.state.equipment?.includes(i))&&(!s.magicCircles||s.magicCircles!==b.state.magicCircles));
 }
 export function enterHarbor687(s,r,b){
@@ -181,3 +183,12 @@ export function claimHarborReward687(s,r,b,id,{createEquipment,createMagicCircle
  l.claimed.push(id);if(id!=='scale')l.quests[id]='complete';return {ok:true,name:d.name,visualAsset:d.visualAsset};
 }
 export function harborRestAllowed687(s,r,b){const l=r&&ledgers.get(r);return Boolean(allowed(s,r,b)&&harborActive687(r)&&l.room==='inn'&&same(r.position,r.world.objects.find(o=>o.id==='riveria:innkeeper')));}
+
+export function exportHarbor706(run){return regionData706(ledgers.get(run),'bossHint687');}
+export function restoreHarbor706(run,data){
+ if(data===null)return null;
+ require706(regionalTrialRecord686(run,'nerevas').cleared,'Region locked');
+ const l=decodeRegion706(data,{rooms:RIVERIA_ROOMS687,discoveries:RIVERIA_DISCOVERIES687,rewards:RIVERIA_REWARDS687,quests,prerequisites:[['riveria:beacon',['riveria:chart']]],world:createRiveriaWorld687(),makeRoom:createRiveriaRoom687,region:'riveria',restoreGeometry:l=>{if(l.discoveries.includes('riveria:beacon')){const tower=l.world.buildings.find(b=>b.harborFacade687==='lighthouse');if(tower)tower.beaconLit687=true;}},reveal:reveal,bossHint:'bossHint687'});
+ ledgers.set(run,l);
+ return {world:l.world,room:l.room,active:l.active,activeWorld:l.room?l.rooms[l.room]:l.world};
+}

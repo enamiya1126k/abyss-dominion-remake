@@ -1,3 +1,4 @@
+import {normalChapterThreeDraft706,regionData706,decodeRegion706,require706} from './ChapterThreeSaveCodec706.js';
 import {polishRegionalWorld697} from './RegionalCityPolish697.js';
 // GM-only mining city. Independently unlocked after Gradios; the real mine
 // corridor stays blocked until the control-room power sequence is completed.
@@ -69,6 +70,7 @@ export function mineActive688(run){const l=run&&ledgers.get(run);return Boolean(
 export function mineRecord688(run){const l=run&&ledgers.get(run);return {active:mineActive688(run),visits:l?.visits??0,room:l?.room??null,discoveries:[...(l?.discoveries??[])],entered:[...(l?.entered??[])],quests:{...(l?.quests??{})},claimed:[...(l?.claimed??[])],powered:l?.discoveries.includes('granbel:power')??false};}
 export function mineContext688(run,overview=false){if(!mineActive688(run))return null;const l=ledgers.get(run);return {world:overview?l.world:run.world,room:!overview&&l.room?roomId(l.room):null,position:overview&&l.room?l.returnPoint:run.position,title:!overview&&l.room?GRANBEL_ROOMS688[l.room]:GRANBEL688.name};}
 function allowed(s,r,b){
+ if(normalChapterThreeDraft706(s,r,b))return true;
  return Boolean(s&&r&&b?.preview634===true&&b.city649===true&&chapterThreeUnlocked632(s)&&chapterThreeUnlocked632(b.state)&&s!==b.state&&s.player&&s.player!==b.state.player&&s.inventory&&s.inventory!==b.state.inventory&&Array.isArray(s.party)&&s.party!==b.state.party&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&!s.monsters.some(m=>b.state.monsters?.includes(m))&&Array.isArray(s.equipment)&&s.equipment!==b.state.equipment&&!s.equipment.some(i=>b.state.equipment?.includes(i))&&(!s.magicCircles||s.magicCircles!==b.state.magicCircles));
 }
 export function enterMine688(s,r,b){
@@ -162,3 +164,12 @@ export function claimMineReward688(s,r,b,id,{createEquipment,createMagicCircleIn
  l.claimed.push(id);if(id!=='plate')l.quests[id]='complete';return {ok:true,name:d.name,visualAsset:d.visualAsset};
 }
 export function mineRestAllowed688(s,r,b){const l=r&&ledgers.get(r);return Boolean(allowed(s,r,b)&&mineActive688(r)&&l.room==='inn'&&same(r.position,r.world.objects.find(o=>o.id==='granbel:innkeeper')));}
+
+export function exportMine706(run){return regionData706(ledgers.get(run),'bossHint688');}
+export function restoreMine706(run,data){
+ if(data===null)return null;
+ require706(regionalTrialRecord686(run,'gradios').cleared,'Region locked');
+ const l=decodeRegion706(data,{rooms:GRANBEL_ROOMS688,discoveries:GRANBEL_DISCOVERIES688,rewards:GRANBEL_REWARDS688,quests,prerequisites:[['granbel:power',['granbel:blueprint']]],world:createGranbelWorld688(),makeRoom:createGranbelRoom688,region:'granbel',restoreGeometry:l=>{if(l.discoveries.includes('granbel:power')){for(let y=24;y<=25;y++)for(let x=21;x<=23;x++){l.world.tiles[y][x]=0;l.world.terrain[y][x]='rail';}l.world.mineOpened688=true;const control=l.world.buildings.find(b=>b.mineFacade688==='control');if(control)control.powerOn688=true;}},reveal:reveal,bossHint:'bossHint688'});
+ ledgers.set(run,l);
+ return {world:l.world,room:l.room,active:l.active,activeWorld:l.room?l.rooms[l.room]:l.world};
+}

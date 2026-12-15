@@ -1,3 +1,4 @@
+import {normalChapterThreeDraft706} from './ChapterThreeSaveCodec706.js';
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 import {allLearnedSkills,skillProgressFor,skillMasteryNeedForLevel,SKILL_MASTERY_MAX_LEVEL} from '../battle/SkillSystem.js?v=3.1.89-build409';
 
@@ -5,7 +6,7 @@ import {cityFixtureRewardAmount677} from './CityFixtures677.js?v=3.1.348-build67
 
 // GM-only receipts. Never persist or grant the original player's balance.
 export function cityApplyFixtureReward677(s,r,b,id){
- if(!b?.preview634||!b?.city649||!chapterThreeUnlocked632(b.state)||!chapterThreeUnlocked632(s)||s===b.state||!s?.player||s.player===b.state.player||!r?.world)return {ok:false};
+ if(!normalChapterThreeDraft706(s,r,b)&&(!b?.preview634||!b?.city649||!chapterThreeUnlocked632(b.state)||!chapterThreeUnlocked632(s)||s===b.state||!s?.player||s.player===b.state.player||!r?.world))return {ok:false};
  const gold=cityFixtureRewardAmount677(r,id),before=s.player.gold;
  if(!Number.isSafeInteger(gold)||gold<=0||!Number.isSafeInteger(before)||before<0||before>Number.MAX_SAFE_INTEGER-gold)return {ok:false};
  s.player.gold=before+gold;r.fixture677.rewards[id].claimed=true;
@@ -20,6 +21,7 @@ const no=(reason,message)=>({ok:false,reason,message});
 const fmt=n=>n.toLocaleString('ja-JP');
 const balances=s=>({gold:s.player.gold,crystals:s.player.crystals});
 export function cityServiceAllowed662(s,r,b,service){
+ if(normalChapterThreeDraft706(s,r,b))return ['exchange','nursery','east_market'].includes(service)&&r?.interiorId===service&&r.world?.interiorId===service;
  return !!((['exchange','nursery','east_market'].includes(service))&&b?.preview634===true&&b?.city649===true&&chapterThreeUnlocked632(b.state)&&chapterThreeUnlocked632(s)&&s!==b.state&&s?.player&&s.player!==b.state.player&&s?.inventory&&s.inventory!==b.state.inventory&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&r?.interiorId===service&&r.world?.interiorId===service);
 }
 export function cityExchangeQuote662(s,r,b,{direction,quantity}={}){

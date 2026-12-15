@@ -1,3 +1,4 @@
+import {normalChapterThreeDraft706,object706,ids706,bool706,require706} from './ChapterThreeSaveCodec706.js';
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 // Build697: Regional city polish is GM-world-local and presentation-only.
 // Existing geometry, discovery counters, reward ledgers and guardian routes stay authoritative.
@@ -86,7 +87,7 @@ export function regionalMemoryInteract697(run,requested){
 export function claimRegionalMemoryReward698(state,run,boot,region){
  const d=Object.hasOwn(REGIONAL_CITY_POLISH697,region)?REGIONAL_CITY_POLISH697[region]:null,w=run?.world,s=d&&stateFor(run,region);
  if(!d||!s?.accepted||!s.revealed||!s.complete||s.rewardClaimed698||!w||w.indoors||w.regionPolish697!==region)return {ok:false};
- if(boot?.preview634!==true||boot?.city649!==true||!chapterThreeUnlocked632(boot.state)||!chapterThreeUnlocked632(state)||state===boot.state||!state?.player||state.player===boot.state.player||!state.inventory||state.inventory===boot.state.inventory)return {ok:false};
+ if(!normalChapterThreeDraft706(state,run,boot)&&(boot?.preview634!==true||boot?.city649!==true||!chapterThreeUnlocked632(boot.state)||!chapterThreeUnlocked632(state)||state===boot.state||!state?.player||state.player===boot.state.player||!state.inventory||state.inventory===boot.state.inventory))return {ok:false};
  const o=w.objects.find(v=>v.id===idFor(region,'secret')&&v.region697===region&&v.memory697==='secret');
  if(!o||!same(o,run.position)||w.tiles[o.y]?.[o.x]!==0)return {ok:false};
  const reward=REGIONAL_MEMORY_REWARD698,before=[state.player.gold,state.player.crystals,state.inventory.abyssKeys??0],delta=[reward.gold,reward.crystals,reward.abyssKeys];
@@ -171,4 +172,21 @@ export function drawRegionalGround697(c,w,t,wx,wy,x,y,s){
   if(region==='mercadia'&&t==='plaza'&&wx%4===0){box(0,2,16,1,'#88538988');box(0,12,16,1,'#be8d5299');}
   if(region==='filnea'&&n%4===0)box(3,3,2,1,'#7aab5c99');
  }
+}
+
+export function exportRegionalMemory706(run){
+ return Object.fromEntries([...(visits.get(run)??[])].map(([id,s])=>[id,{...s,seen:[...s.seen]}]));
+}
+export function restoreRegionalMemory706(run,data,worlds){
+ const map=new Map();
+ for(const [id,v] of Object.entries(object706(data,Object.keys(REGIONAL_CITY_POLISH697)))){
+  const d=REGIONAL_CITY_POLISH697[id],w=worlds[id];require706(w);
+  object706(v,['accepted','seen','revealed','complete','rewardClaimed698']);
+  const s={accepted:bool706(v.accepted),seen:new Set(ids706(v.seen,['clue-a','clue-b'])),revealed:bool706(v.revealed),complete:bool706(v.complete),rewardClaimed698:bool706(v.rewardClaimed698)};
+  require706((!s.seen.size||s.accepted)&&(!s.revealed||s.accepted&&s.seen.size===2)&&(!s.complete||s.revealed)&&(!s.rewardClaimed698||s.complete));
+  if(s.revealed){
+   const site=w.regionMemorySite697;require706(site&&w.tiles[site.y]?.[site.x]===0&&!w.objects.some(o=>same(o,site)));
+   w.objects.push({id:idFor(id,'secret'),...site,region697:id,memory697:'secret',type:'inspect',kind:'record',label:d.secret,text:d.story[3]});
+  }map.set(id,s);
+ }visits.set(run,map);
 }

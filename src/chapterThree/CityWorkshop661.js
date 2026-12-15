@@ -1,3 +1,4 @@
+import {normalChapterThreeDraft706} from './ChapterThreeSaveCodec706.js';
 import {AFFIX_DEFINITIONS,formatAffix} from '../data/equipmentAffixes.js?v=3.1.55-build375';
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 
@@ -14,6 +15,7 @@ const valid=n=>Number.isSafeInteger(n)&&n>=0;
 const balance=s=>({gold:s.player.gold,crystals:s.player.crystals,abyssKeys:s.inventory.abyssKeys??0});
 const money=(k,n)=>n.toLocaleString('ja-JP')+(k==='gold'?' G':' 個');
 export function cityWorkshopAllowed661(s,r,b,slot){
+ if(normalChapterThreeDraft706(s,r,b))return Object.hasOwn(plans,slot??'')&&r?.interiorId===slot&&r.world?.interiorId===slot;
  return !!(Object.hasOwn(plans,slot??'')&&b?.preview634===true&&b?.city649===true&&chapterThreeUnlocked632(b.state)&&chapterThreeUnlocked632(s)&&s!==b.state&&s?.player&&s.player!==b.state.player&&s?.inventory&&s.inventory!==b.state.inventory&&Array.isArray(s.equipment)&&s.equipment!==b.state.equipment&&r?.interiorId===slot&&r.world?.interiorId===slot);
 }
 function owned(s,b,slot,id){

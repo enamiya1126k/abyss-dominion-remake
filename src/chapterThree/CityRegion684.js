@@ -1,3 +1,4 @@
+import {normalChapterThreeDraft706,regionData706,decodeRegion706,require706} from './ChapterThreeSaveCodec706.js';
 import {polishRegionalWorld697} from './RegionalCityPolish697.js';
 // First regional exploration prototype. No persistent save, reward or network writes.
 import {cityGuardianStatus681,cityGuardianRecord681} from './CityGuardian681.js';
@@ -143,6 +144,7 @@ export function forestJournal685(run){
  return {active,complete,discoveries:l.discoveries.map(id=>({id,title:FILNEA_DISCOVERIES685[id],place:FOREST_REGION684.name,art:'ledger'})),entered:l.entered.length,visits:l.visits,claimed:[...l.claimed]};
 }
 function allowed685(s,r,b){
+ if(normalChapterThreeDraft706(s,r,b))return forestRegionActive684(r)&&cityGuardianRecord681(r).cleared;
  return Boolean(forestRegionActive684(r)&&cityGuardianRecord681(r).cleared&&b?.preview634===true&&b.city649===true&&chapterThreeUnlocked632(b.state)&&chapterThreeUnlocked632(s)&&s!==b.state&&s?.player&&s.player!==b.state.player&&s.inventory&&s.inventory!==b.state.inventory&&Array.isArray(s.party)&&s.party!==b.state.party&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&!s.monsters.some(m=>b.state.monsters?.includes(m))&&Array.isArray(s.equipment)&&s.equipment!==b.state.equipment&&!s.equipment.some(i=>b.state.equipment?.includes(i))&&(!s.magicCircles||s.magicCircles!==b.state.magicCircles));
 }
 export function claimForestReward685(s,r,b,id,{createEquipment,createMagicCircleInstance,equipmentLimit=500}={}){
@@ -169,4 +171,13 @@ export function claimForestReward685(s,r,b,id,{createEquipment,createMagicCircle
 }
 export function forestRestAllowed685(s,r,b){
  if(!allowed685(s,r,b))return false;const l=ledgers.get(r),npc=r.world.objects.find(o=>o.id==='filnea:innkeeper');return l.room==='lodge'&&same(r.position,npc);
+}
+
+export function exportForest706(run){return regionData706(ledgers.get(run),'bossHint686');}
+export function restoreForest706(run,data){
+ if(data===null)return null;
+ require706(cityGuardianRecord681(run).cleared,'Region locked');
+ const l=decodeRegion706(data,{rooms:FILNEA_ROOMS685,discoveries:FILNEA_DISCOVERIES685,rewards:FILNEA_REWARDS685,quests,prerequisites:[],world:createForestWorld684(),makeRoom:createForestRoom685,region:'filnea',restoreGeometry:l=>{},reveal:revealCache,bossHint:'bossHint686'});
+ ledgers.set(run,l);
+ return {world:l.world,room:l.room,active:l.active,activeWorld:l.room?l.rooms[l.room]:l.world};
 }

@@ -1,3 +1,4 @@
+import {normalChapterThreeDraft706,trial706,object706,ids706,require706,battleBasis706} from './ChapterThreeSaveCodec706.js';
 // GM-only optional encounters. The two ledgers are independent of Elvard and
 // the original save. Defeating Nerevas does not require the forest trial.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
@@ -192,7 +193,7 @@ function isolated(s,b){
  return Boolean(b?.preview634===true&&b.city649===true&&s&&s!==b.state&&chapterThreeUnlocked632(s)&&chapterThreeUnlocked632(b.state)&&s.player&&s.player!==b.state.player&&s.inventory&&s.inventory!==b.state.inventory&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&!s.monsters.some(m=>b.state.monsters?.includes(m))&&Array.isArray(s.party)&&s.party!==b.state.party&&Array.isArray(s.equipment)&&s.equipment!==b.state.equipment&&!s.equipment.some(i=>b.state.equipment?.includes(i)));
 }
 function allowed(s,r,b,id){
- const d=REGIONAL_TRIALS686[id];if(!d||!r||r.interiorId||!isolated(s,b))return false;
+ const d=REGIONAL_TRIALS686[id];if(!d||!r||r.interiorId||!(normalChapterThreeDraft706(s,r,b)||isolated(s,b)))return false;
  if(['nerevas','gradios','velx','alzeon'].includes(id)){if(r.world!==r.exterior||!r.routeBriefings680?.includes(d.route))return false;}
  else if(id==='valgrow'){if(r.world?.region686!=='filnea'||r.world.indoors||!cityGuardianRecord681(r).cleared)return false;}
  else if(id==='thalass'){if(r.world?.region687!=='riveria'||r.world.indoors||!regionalTrialRecord686(r,'nerevas').cleared)return false;}
@@ -234,12 +235,12 @@ export function regionalTrialPreview686(s,r,{boot,statsFor,mpFor,id}={}){
  if(typeof statsFor!=='function'||typeof mpFor!=='function')return null;
  // Initial GM snapshot fixes difficulty across first-challenge order and retries.
  // Later equipment, level-ups and reward claims cannot raise it.
- const base=structuredClone(boot.state.party.map(k=>boot.state.monsters.find(m=>m.id===k)).filter(Boolean));if(!base.length||base.length>4)return null;
- const stats=base.map(statsFor);if(stats.some(x=>!x||!['hp','atk','matk','def','mdef','spd'].every(k=>Number.isFinite(x[k])&&x[k]>=0)))return null;
+ const persisted=battleBasis706(r),base=persisted??structuredClone(boot.state.party.map(k=>boot.state.monsters.find(m=>m.id===k)).filter(Boolean));if(!base.length||base.length>4)return null;
+ const stats=persisted??base.map(statsFor);if(stats.some(x=>!x||!['hp','atk','matk','def','mdef','spd'].every(k=>Number.isFinite(x[k])&&x[k]>=0)))return null;
  const sum=k=>stats.reduce((n,x)=>n+bounded(x[k],0),0),avg=k=>sum(k)/base.length;
  const level=bounded(base.reduce((n,m)=>n+bounded(m.level,1,99999),0)/base.length,1,99999);
  const aid=id==='royal_marshal'?defenseSupport690(r):{hpRate:1,attackRate:1,defenseRate:1};
- return freeze({displayName:d.name,party:[{speciesId:'slime',cityGuardian681:d.id,name:d.name,role:d.role,race:d.race,rarity:d.rarity,level,customVisualAsset:d.asset,duel:{version:1,stats:{hp:bounded(sum('hp')*d.scale.hp*aid.hpRate),atk:bounded(avg('atk')*d.scale.atk*aid.attackRate),matk:bounded(avg('matk')*d.scale.matk*aid.attackRate),def:bounded(avg('def')*d.scale.def*aid.defenseRate,0),mdef:bounded(avg('mdef')*d.scale.mdef*aid.defenseRate,0),spd:bounded(Math.max(...stats.map(x=>x.spd))*d.scale.spd),crit:0,evasion:0,accuracy:105},maxMp:bounded(Math.max(120,...base.map(mpFor))),plus:0,rank:1,affection:0,skills:structuredClone(d.skills.slice(0,4)),circleId:'none',circleLevel:0,goldRate:1,affixes:{},signature:null,abyss:{},element:d.element}}]});
+ return freeze({displayName:d.name,party:[{speciesId:'slime',cityGuardian681:d.id,name:d.name,role:d.role,race:d.race,rarity:d.rarity,level,customVisualAsset:d.asset,duel:{version:1,stats:{hp:bounded(sum('hp')*d.scale.hp*aid.hpRate),atk:bounded(avg('atk')*d.scale.atk*aid.attackRate),matk:bounded(avg('matk')*d.scale.matk*aid.attackRate),def:bounded(avg('def')*d.scale.def*aid.defenseRate,0),mdef:bounded(avg('mdef')*d.scale.mdef*aid.defenseRate,0),spd:bounded(Math.max(...stats.map(x=>x.spd))*d.scale.spd),crit:0,evasion:0,accuracy:105},maxMp:bounded(Math.max(120,...base.map(persisted?m=>m.mp:mpFor))),plus:0,rank:1,affection:0,skills:structuredClone(d.skills.slice(0,4)),circleId:'none',circleLevel:0,goldRate:1,affixes:{},signature:null,abyss:{},element:d.element}}]});
 }
 export function beginRegionalTrial686(s,r,options={}){
  const opponent=regionalTrialPreview686(s,r,options);if(!opponent)return null;
@@ -426,4 +427,24 @@ export function regionalSubtitle686(b,e){
  if(['velx','mercadia_mimic'].includes(e.cityGuardian681)){const m=tradeMemory689(b,e);return (phase===2?(e.cityGuardian681==='velx'?'反故の審判':'契約破棄'):'第1形態')+' ／ '+(broken?'契約崩壊':(e.cityGuardian681==='velx'?'双印連携 ':'偽印放電 ')+m.tradeSources.length+'/2');}
  if(e.cityGuardian681==='thalass')return (phase===2?'反転潮流':'第1形態')+' ／ '+(broken?'潮殻崩壊':(turn(b)%2===1?'物理耐性・魔法有利':'魔法耐性・物理有利')+' ／ 亀裂 '+(m.round===turn(b)?m.charge:0)+'/2');
  return (phase===2?(sea?'深海の怒り':'古森の暴走'):'第1形態')+' ／ '+(broken?(sea?'水膜崩壊':'棘殻崩壊'):sea?['満潮','中潮','干潮'][tide686(b)]+'・水膜放電 '+m.charge+'/3':'棘殻連携 '+(m.round===turn(b)?m.charge:0)+'/3');
+}
+
+const regionalIds706=Object.keys(REGIONAL_TRIALS686).filter(id=>id!=='royal_king');
+export function defenseSupportFromIds706(ids){
+ const allies=DEFENSE_GUARDIANS690.filter(g=>ids.includes(g.id));
+ ids706(ids,DEFENSE_GUARDIANS690.map(g=>g.id));
+ return {allies:allies.map(g=>({id:g.id,name:g.name,aid:g.aid})),count:allies.length,hpRate:1-allies.reduce((sum,g)=>sum+g.hp,0),attackRate:1-allies.reduce((sum,g)=>sum+g.attack,0),defenseRate:1-allies.reduce((sum,g)=>sum+g.defense,0)};
+}
+export function exportRegionalTrials706(run){
+ const out={};for(const [id,l] of ledgers.get(run)??[]){
+  require706(regionalIds706.includes(id));out[id]={record:trial706({attempts:l.attempts,cleared:l.cleared,last:l.last,rewarded:l.rewarded},{reward:true}),support:l.lastSupport690?.allies.map(a=>a.id)??null};
+ }return out;
+}
+export function restoreRegionalTrials706(run,data){
+ const m=new Map();for(const [id,v] of Object.entries(object706(data,regionalIds706))){
+  object706(v,['record','support']);const l={...trial706(v.record,{reward:true}),opponent:null,pending:null};
+  if(v.support!==null){require706(id==='royal_marshal'&&l.attempts>0);l.lastSupport690=defenseSupportFromIds706(v.support);}
+  else require706(id!=='royal_marshal'||l.attempts===0);
+  m.set(id,l);
+ }ledgers.set(run,m);
 }

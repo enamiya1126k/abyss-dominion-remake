@@ -66,7 +66,7 @@ function nearCommander(r,commander){
 }
 export function enterPastThreshold704(s,r,b){
  const a=royalAftermathJournal700(r),f=royalCampaignStatus691(r),commander=r?.exterior?.objects?.find(o=>o.id==='defense:royal_marshal');
- if(!guardianSummonAllowed702(s,r,b)||!a?.departureRead||!f.firstEndingRead||f.active||r.world!==r.exterior||r.interiorId||!r.defenseBriefed690||!same(r.position,commander))return false;
+ if(b?.preview634!==true||b?.city649!==true||!guardianSummonAllowed702(s,r,b)||!a?.departureRead||!f.firstEndingRead||f.active||r.world!==r.exterior||r.interiorId||!r.defenseBriefed690||!same(r.position,commander))return false;
  const point=nearCommander(r,commander);if(!point)return false;
  let l=ledger.get(r);if(!l){l={world:createPastWorld704(),rooms:{},active:false,room:null,roomReturn:null,returnPoint:null,seen:new Set(),visits:0};ledger.set(r,l);}
  l.active=true;l.visits++;l.returnPoint={...point};l.room=null;l.roomReturn=null;r.world=l.world;r.room=0;r.position={...l.world.start};return true;

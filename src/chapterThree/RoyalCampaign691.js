@@ -1,7 +1,8 @@
+import {normalChapterThreeDraft706,object706,int706,bool706,enum706,ids706,require706,battleBasis706} from './ChapterThreeSaveCodec706.js';
 // Chapter III GM-only invasion. Five four-unit waves, then the king.
 // Nothing in this module writes the original save, server or Chapter I/II flags.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
-import {defenseSupport690,REGIONAL_TRIALS686,regionalFrameUrl686} from './RegionalTrials686.js';
+import {defenseSupport690,defenseSupportFromIds706,REGIONAL_TRIALS686,regionalFrameUrl686} from './RegionalTrials686.js';
 import {CAMPAIGN_STORY_CHARACTERS} from '../core/CampaignStorySystem.js';
 import {MOTHER_ATLAS422} from '../primordial/Mother422.js';
 const freeze=v=>{if(v&&typeof v==='object'&&!Object.isFrozen(v)){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;};
@@ -143,7 +144,7 @@ function atCommander(r){
  const o=r?.exterior?.objects?.find(x=>x.id===ROYAL_CAMPAIGN_CONTACT691);
  return Boolean(o&&r.world===r.exterior&&!r.interiorId&&r.defenseBriefed690&&r.position?.x===o.x&&r.position?.y===o.y);
 }
-function eligible(s,r,b){return isolated(s,b)&&atCommander(r);}
+function eligible(s,r,b){return (normalChapterThreeDraft706(s,r,b)||isolated(s,b))&&atCommander(r);}
 function partyMembers(s){if(!Array.isArray(s?.party)||s.party.length<1||s.party.length>4||new Set(s.party).size!==s.party.length)return [];return s.party.map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean);}
 export function royalCampaignStatus691(r){
  const l=r&&sessions.get(r);
@@ -153,13 +154,13 @@ export function canBeginRoyalCampaign691(s,r,b){
  const l=r&&sessions.get(r),party=partyMembers(s);
  return Boolean(eligible(s,r,b)&&!l?.active&&(!l?.ending||l.endingRead)&&party.length===s.party.length&&party.some(m=>m.currentHp>0));
 }
-function statSnapshot(s,b,statsFor,mpFor){
+function statSnapshot(s,b,statsFor,mpFor,r){
  if(typeof statsFor!=='function'||typeof mpFor!=='function')return null;
  const party=partyMembers(b.state);if(party.length!==b.state.party.length||!party.length)return null;
- const base=structuredClone(party),stats=base.map(statsFor),keys=['hp','atk','matk','def','mdef','spd'];
+ const persisted=battleBasis706(r),base=persisted??structuredClone(party),stats=persisted??base.map(statsFor),keys=['hp','atk','matk','def','mdef','spd'];
  if(stats.some(x=>!x||!keys.every(k=>Number.isFinite(x[k])&&x[k]>=0)))return null;
  const sum=k=>stats.reduce((n,x)=>n+clamp(x[k],0),0),avg=k=>sum(k)/base.length;
- return freeze({hp:avg('hp'),partyHp:sum('hp'),atk:avg('atk'),matk:avg('matk'),def:avg('def'),mdef:avg('mdef'),spd:Math.max(...stats.map(x=>x.spd)),mp:Math.max(120,...base.map(mpFor)),level:clamp(base.reduce((n,m)=>n+clamp(m.level,1,99999),0)/base.length,1,99999)});
+ return freeze({hp:avg('hp'),partyHp:sum('hp'),atk:avg('atk'),matk:avg('matk'),def:avg('def'),mdef:avg('mdef'),spd:Math.max(...stats.map(x=>x.spd)),mp:Math.max(120,...base.map(persisted?m=>m.mp:mpFor)),level:clamp(base.reduce((n,m)=>n+clamp(m.level,1,99999),0)/base.length,1,99999)});
 }
 const duel=(stats,skills,element,mp)=>({version:1,stats:{...stats,crit:0,evasion:0,accuracy:105},maxMp:clamp(mp),plus:0,rank:1,affection:0,skills:structuredClone(skills),circleId:'none',circleLevel:0,goldRate:1,affixes:{},signature:null,abyss:{},element});
 export function createRoyalStage691(stage,base,support){
@@ -185,7 +186,7 @@ function prepare(l,stage){
 }
 export function beginRoyalCampaign691(s,r,{boot,statsFor,mpFor}={}){
  if(!canBeginRoyalCampaign691(s,r,boot))return null;
- const base=statSnapshot(s,boot,statsFor,mpFor);if(!base)return null;
+ const base=statSnapshot(s,boot,statsFor,mpFor,r);if(!base)return null;
  let l=sessions.get(r);if(!l){l={attempts:0,wins:0,active:null,ending:null,endingRead:false,firstEnding:null};sessions.set(r,l);}
  l.attempts++;l.active={attempt:l.attempts,base,support:freeze(defenseSupport690(r)),stage:0,pending:null,opponent:null};
  r.exterior.royalAttack691=true;
@@ -240,4 +241,37 @@ export function completeRoyalEnding691(s,r,b){
  const l=r&&sessions.get(r);
  if(!eligible(s,r,b)||!l?.ending||l.active)return false;
  l.endingRead=true;l.firstEndingRead=true;r.exterior.royalAttack691=false;return true;
+}
+
+export function exportRoyalCampaign706(run){
+ const l=sessions.get(run);if(!l)return null;
+ require706(!l.aftermath?.located704.size,'GM-only citizen relocation is not a normal checkpoint');
+ const ending=e=>e?{outcome:e.outcome,stage:e.stage,attempt:e.attempt,support:e.support.allies.map(x=>x.id)}:null;
+ return {attempts:l.attempts,wins:l.wins,ending:ending(l.ending),firstEnding:ending(l.firstEnding),endingRead:l.endingRead===true,firstEndingRead:l.firstEndingRead===true,
+  aftermath:l.aftermath?{observed:[...l.aftermath.observed],relief:[...l.aftermath.relief],departureRead:l.aftermath.departureRead}:null};
+}
+export function restoreRoyalCampaign706(run,data){
+ if(data===null)return;
+ object706(data,['attempts','wins','ending','firstEnding','endingRead','firstEndingRead','aftermath']);
+ const attempts=int706(data.attempts),wins=int706(data.wins,0,attempts);
+ const readEnding=e=>{
+  if(e===null)return null;object706(e,['outcome','stage','attempt','support']);
+  const outcome=enum706(e.outcome,['victory','defeat']),stage=int706(e.stage,1,6);
+  require706(outcome!=='victory'||stage===6);
+  return freeze({outcome,stage,attempt:int706(e.attempt,1,attempts),support:defenseSupportFromIds706(e.support)});
+ };
+ const ending=readEnding(data.ending),firstEnding=readEnding(data.firstEnding);
+ const l={attempts,wins,active:null,ending,firstEnding,endingRead:bool706(data.endingRead),firstEndingRead:bool706(data.firstEndingRead)};
+ require706(Boolean(ending)===Boolean(firstEnding)&&Boolean(firstEnding)===Boolean(data.aftermath));
+ require706(!l.endingRead||l.firstEndingRead);require706(!l.firstEndingRead||firstEnding);
+ require706(!firstEnding||firstEnding.attempt<=ending.attempt);
+ require706(!firstEnding||firstEnding.attempt!==ending.attempt||JSON.stringify(firstEnding)===JSON.stringify(ending));
+ require706(wins===0?(!ending||ending.outcome!=='victory'&&firstEnding.outcome!=='victory'):Boolean(ending));
+ if(firstEnding){
+  applyRoyalAftermath700(run,l);const a=l.aftermath,v=object706(data.aftermath,['observed','relief','departureRead']);
+  a.observed=new Set(ids706(v.observed,a.rows.map(d=>d.id)));
+  a.relief=new Set(ids706(v.relief,a.rows.filter(d=>d.status==='changed'&&a.observed.has(d.id)).map(d=>d.id)));
+  a.departureRead=bool706(v.departureRead);require706(!a.departureRead||l.firstEndingRead);
+ }
+ run.exterior.royalAttack691=false;sessions.set(run,l);
 }

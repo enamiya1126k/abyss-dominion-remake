@@ -1,3 +1,4 @@
+import {object706,int706,bool706,enum706,ids706,point706,require706} from "./ChapterThreeSaveCodec706.js";
 import {pastActive704,pastContext704,pastRecord704,pastInteract704,pastDestinations704,enterPastThreshold704,PAST_THRESHOLD704} from './PastThreshold704.js';
 export {pastRecord704,enterPastThreshold704};
 import {regionalMemoryInteract697,regionalMemoryJournal697,regionalMemoryDestinations697,claimRegionalMemoryReward698} from './RegionalCityPolish697.js';
@@ -576,4 +577,75 @@ export function cityMapMarkup649(run,{overview=false,focus=null}={}){
  if(forest&&!room){const exit=w.objects.find(o=>o.id==='exit:filnea'||o.id==='exit:riveria'||o.id==='exit:granbel'||o.id==='exit:mercadia'||o.id==='exit:valdia'||o.id==='exit:past');if(exit){const east=exit.x>w.cols/2;labels.push('<text x="'+((exit.x+(east?-1:1))*scale)+'" y="'+((exit.y<4?exit.y+3:exit.y-2)*scale)+'" text-anchor="'+(east?'end':'start')+'" font-size="6" fill="#fff5d9" stroke="#201b14" stroke-width="1.5" paint-order="stroke">'+(w.pastThreshold704?'現世へ':'アウレシアへ')+'</text>');}}
  const title=forest?.title??(room?CITY_INTERIORS648[room].name:'中央都市アウレシア');
  return '<div class="chapter-two-map-dialog"><p style="margin:3px 0;color:#f0d3a0;font-weight:bold">'+mapEscape682(title)+'</p><svg viewBox="0 0 '+w.cols*scale+' '+w.rows*scale+'" role="img" aria-label="'+mapEscape682(title)+'の地図" style="background:#28251d;border:1px solid #8a7650;border-radius:4px">'+tiles.join('')+entrances.join('')+labels.join('')+here+markers.join('')+'</svg><p style="font-size:11px;line-height:1.6;margin:5px 0"><b style="color:#ff7770">●！ メイン</b>　<b style="color:#64b9ff">● サブ</b>　<b style="color:#78f8a6">● 現在地</b>　<span style="color:#f2d583">● 入口</span></p></div>';
+}
+
+// Persistence projection for the capital. All geometry comes from authored
+// factories; unopened rooms remain closed. Services retain their usage counters.
+export function exportCapital706(run){
+ return {
+  interior:run.interiorId,visited:[...run.visited],entered:[...run.entered],clues:[...run.clues],quest:run.quest,
+  delivery:run.delivery663,rumor:run.rumor664,history:run.history665,discoveries:[...run.discoveries666],
+  cacheRevealed:run.cacheRevealed666,archiveOpen:run.archiveOpen,residentTalks:{...run.residentTalks659},
+  briefings:[...(run.routeBriefings680??[])],defenseBriefed:run.defenseBriefed690===true,
+  fixture:structuredClone(run.fixture677??null),hospitality:structuredClone(run.hospitality678??null),
+  exchange:run.exchangeUsed662??0,supplies:{...run.supplyUsed664},workshop:structuredClone(run.workshopUpgrade679??[])
+ };
+}
+export function restoreCapital706(run,v){
+ object706(v,['interior','visited','entered','clues','quest','delivery','rumor','history','discoveries','cacheRevealed','archiveOpen','residentTalks','briefings','defenseBriefed','fixture','hospitality','exchange','supplies','workshop']);
+ run.interiorId=enum706(v.interior,[null,...interiorIds]);
+ run.visited=ids706(v.visited,CITY_DISTRICTS648.map(d=>d.id));require706(run.visited.includes(getDistrict(run.exterior.start).id));
+ run.entered=ids706(v.entered,interiorIds);require706(!run.interiorId||run.entered.includes(run.interiorId));
+ run.quest=enum706(v.quest,['unseen','accepted','found','complete']);
+ run.delivery663=enum706(v.delivery,['unseen','carrying','delivered','complete']);
+ run.rumor664=enum706(v.rumor,['unseen','heard','verified','complete']);
+ run.history665=enum706(v.history,['unseen','researching','authorized','opened','complete']);
+ run.discoveries666=ids706(v.discoveries,allDiscoveries666.map(d=>d.key));
+ run.cacheRevealed666=bool706(v.cacheRevealed);require706(!run.cacheRevealed666||tokenCount666(run)===3);
+ require706(!foundDiscovery666(run,'garden_cache')||run.cacheRevealed666);
+ if(run.cacheRevealed666)addDiscovery666(run.exterior,cache666);
+ run.archiveOpen=bool706(v.archiveOpen);
+ const interiors=Object.fromEntries(interiorIds.map(id=>[id,createCityInterior649(id,{archiveOpen:run.archiveOpen,prayerOpen665:['opened','complete'].includes(run.history665)})]));
+ const worlds=[run.exterior,...Object.values(interiors)],objects=worlds.flatMap(w=>w.objects);
+ run.clues=ids706(v.clues,objects.filter(o=>['stone','grave','altar','painting','chronicle','shelf','portrait','record'].includes(o.key)).map(o=>o.id));
+ require706(!['authorized','opened','complete'].includes(run.history665)||historyClues665.every(([id])=>run.clues.includes(id)));
+ run.residentTalks659={};for(const [id,n] of Object.entries(object706(v.residentTalks,objects.filter(o=>o.resident659).map(o=>o.resident659))))run.residentTalks659[id]=int706(n,1,100000);
+ run.routeBriefings680=ids706(v.briefings,CITY_ROUTES648.map(r=>r.id));
+ run.defenseBriefed690=bool706(v.defenseBriefed);
+ if(v.fixture!==null){
+  const f=object706(v.fixture,['inspected','quests','rewards']),known=worlds.flatMap(w=>w.buildings.filter(b=>!b.door).map(b=>(w.interiorId??'outdoor')+':'+b.id));
+  const inspected=ids706(f.inspected,known),quests={},rewards={};
+  for(const [id,status] of Object.entries(object706(f.quests,CITY_FIXTURE_QUESTS677.map(q=>q.id)))){
+   const q=CITY_FIXTURE_QUESTS677.find(q=>q.id===id);require706(inspected.includes(q.fixture));quests[id]=enum706(status,['found','complete']);
+  }
+  const gifts={'outdoor:bench:0':1000,'outdoor:flowers:2':1500,'outdoor:bench:4':2000};
+  const expected={};for(const q of CITY_FIXTURE_QUESTS677)if(quests[q.id]==='complete')expected['quest:'+q.id]=q.gold;
+  for(const [id,gold] of Object.entries(gifts))if(inspected.includes(id))expected['gift:'+id]=gold;
+  object706(f.rewards,Object.keys(expected));require706(Object.keys(f.rewards).length===Object.keys(expected).length,'Missing fixture reward receipt');
+  for(const [id,entry] of Object.entries(f.rewards)){object706(entry,['gold','claimed']);require706(entry.gold===expected[id]);rewards[id]={gold:entry.gold,claimed:bool706(entry.claimed)};}
+  run.fixture677={inspected,quests,rewards};
+ }
+ if(v.hospitality!==null){
+  const h=object706(v.hospitality,['bread','bought','eaten','rests','rumors','meal','prologue']);
+  const bought=int706(h.bought,0,10),bread=int706(h.bread,0,bought),eaten=int706(h.eaten,0,bought),rests=int706(h.rests),rumors=ids706(h.rumors,CITY_RUMORS678.map(x=>x.id));
+  const meal=enum706(h.meal,['unseen','accepted','delivered','complete']),prologue=enum706(h.prologue,['unseen','started','complete']);
+  require706(bread+eaten+(['delivered','complete'].includes(meal)?1:0)===bought);
+  require706(prologue!=='complete'||rumors.length===5);
+  run.hospitality678={bread,bought,eaten,rests,rumors,meal,prologue};
+ }
+ run.exchangeUsed662=int706(v.exchange,0,100);
+ const caps={potions:30,captureCrystals:20,abyssKeys:10};run.supplyUsed664={};
+ for(const [id,n] of Object.entries(object706(v.supplies,Object.keys(caps))))run.supplyUsed664[id]=int706(n,0,caps[id]);
+ require706(Array.isArray(v.workshop)&&v.workshop.length<=20000);
+ const keys=new Set();run.workshopUpgrade679=v.workshop.map(row=>{
+  object706(row,['itemId','index','affixId','count']);
+  require706(typeof row.itemId==='string'&&row.itemId.length>=1&&row.itemId.length<=128&&typeof row.affixId==='string'&&/^[A-Za-z][A-Za-z0-9]{0,63}$/.test(row.affixId));
+  const index=int706(row.index,0,3),count=int706(row.count,1,151),key=JSON.stringify([row.itemId,index,row.affixId]);require706(!keys.has(key));keys.add(key);
+  return {itemId:row.itemId,index,affixId:row.affixId,count};
+ });
+ if(run.interiorId){
+  const door=run.exterior.objects.find(o=>o.type==='door'&&o.district===run.interiorId);require706(door);
+  run.returnPoint=point706({x:door.x,y:door.y+1},run.exterior);run.world=interiors[run.interiorId];run.room=1;
+ }
+ return run;
 }

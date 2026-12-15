@@ -1,3 +1,4 @@
+import {normalChapterThreeDraft706,object706,int706,require706} from './ChapterThreeSaveCodec706.js';
 // Draws and exchange receipts live only in the authorized GM child and its city
 // run. Real character/equipment/circle factories are used on an isolated draft.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
@@ -18,6 +19,7 @@ const def=id=>id==='elvard'?ELVARD681:REGIONAL_TRIALS686[id];
 const natural=n=>Number.isSafeInteger(n)&&n>=0;
 const reject=reason=>({ok:false,reason});
 export function guardianSummonAllowed702(s,r,b){
+ if(normalChapterThreeDraft706(s,r,b))return Boolean(r?.exterior&&r.world&&s?.player&&s.inventory&&Array.isArray(s.party)&&Array.isArray(s.monsters)&&Array.isArray(s.equipment));
  const o=b?.state;
  return Boolean(r?.exterior&&r.world&&b?.preview634===true&&b.city649===true&&s&&o&&s!==o&&chapterThreeUnlocked632(s)&&chapterThreeUnlocked632(o)&&s.player&&s.player!==o.player&&s.inventory&&s.inventory!==o.inventory&&s.magicCircles!==o.magicCircles&&Array.isArray(s.party)&&s.party!==o.party&&Array.isArray(s.monsters)&&s.monsters!==o.monsters&&Array.isArray(s.equipment)&&s.equipment!==o.equipment&&!s.monsters.some(x=>o.monsters?.includes(x))&&!s.equipment.some(x=>o.equipment?.includes(x))&&!(s.magicCircles?.instances??[]).some(x=>o.magicCircles?.instances?.includes(x)));
 }
@@ -86,4 +88,13 @@ export function exchangeGuardian702(s,r,b,id,kind,deps={}){
  try{const d=draftFor(s),l=structuredClone(current(r));if(kind==='ticket'){if(l.tickets<100)return reject('short');l.tickets-=100;}else{if((l.fragments[id]??0)<100)return reject('short');l.fragments[id]-=100;}
   const result=addGuardian(d,id,deps);commit(s,r,d,l);return {ok:true,results:[result]};
  }catch{return reject('invalid');}
+}
+
+export function exportGuardianSummon706(run){return structuredClone(current(run));}
+export function restoreGuardianSummon706(run,data){
+ object706(data,['draws','tickets','fragments']);const draws=int706(data.draws),tickets=int706(data.tickets,0,draws),fragments={};
+ const unlocked=guardianUnlocked702(run);require706(draws===0||unlocked.length>0);
+ require706((draws-tickets)%100===0);
+ for(const [id,n] of Object.entries(object706(data.fragments,unlocked))){fragments[id]=int706(n,0,draws*20>Number.MAX_SAFE_INTEGER?Number.MAX_SAFE_INTEGER:draws*20);require706(n%10===0);}
+ record.set(run,{draws,tickets,fragments});
 }

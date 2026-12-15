@@ -1,3 +1,4 @@
+import {normalChapterThreeDraft706} from './ChapterThreeSaveCodec706.js';
 // Build678: city-only hospitality and preparation journal. No network or persistent save.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 import {calculatedStats} from '../models/Monster.js?v=3.1.90-build410';
@@ -45,6 +46,7 @@ export function cityHospitalityJournal678(r){
  return '【旅支度の記録】\n旅のパン：'+h.bread+'個／購入 '+h.bought+'/'+CITY_BREAD678.stock+'個\n宿泊：'+h.rests+'回\n街道の情報：'+h.rumors.length+'/5\n旅人の昼食：'+meal+'\n第3章 序章：'+prologue;
 }
 function allowed(s,r,b,facility){
+ if(normalChapterThreeDraft706(s,r,b))return Object.hasOwn(names,facility)&&r?.interiorId===facility&&r.world?.interiorId===facility;
  return !!(Object.hasOwn(names,facility)&&b?.preview634===true&&b?.city649===true&&chapterThreeUnlocked632(b.state)&&chapterThreeUnlocked632(s)&&s!==b.state&&s?.player&&s.player!==b.state.player&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&r?.interiorId===facility&&r.world?.interiorId===facility);
 }
 function partyPlan(s,b,mode){

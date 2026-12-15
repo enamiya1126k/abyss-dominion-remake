@@ -1,3 +1,4 @@
+import {normalChapterThreeDraft706,regionData706,decodeRegion706,require706} from './ChapterThreeSaveCodec706.js';
 import {polishRegionalWorld697} from './RegionalCityPolish697.js';
 // GM-only old capital; independent of other regions and ordinary saves.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
@@ -78,6 +79,7 @@ export function historyActive690(run){const l=run&&ledger.get(run);return Boolea
 export function historyRecord690(run){const l=run&&ledger.get(run);return {active:historyActive690(run),visits:l?.visits??0,room:l?.room??null,discoveries:[...(l?.discoveries??[])],entered:[...(l?.entered??[])],quests:{...(l?.quests??{})},claimed:[...(l?.claimed??[])],reconciled:l?.discoveries.includes('valdia:reconcile')??false};}
 export function historyContext690(run,overview=false){if(!historyActive690(run))return null;const l=ledger.get(run);return {world:overview?l.world:run.world,room:!overview&&l.room?roomId(l.room):null,position:overview&&l.room?l.returnPoint:run.position,title:!overview&&l.room?HISTORY_ROOMS690[l.room]:VALDIA690.name};}
 function allowed(s,r,b){
+ if(normalChapterThreeDraft706(s,r,b))return true;
  return Boolean(s&&r&&b?.preview634===true&&b.city649===true&&chapterThreeUnlocked632(s)&&chapterThreeUnlocked632(b.state)&&s!==b.state&&s.player&&s.player!==b.state.player&&s.inventory&&s.inventory!==b.state.inventory&&Array.isArray(s.party)&&s.party!==b.state.party&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&!s.monsters.some(m=>b.state.monsters?.includes(m))&&Array.isArray(s.equipment)&&s.equipment!==b.state.equipment&&!s.equipment.some(i=>b.state.equipment?.includes(i))&&(!s.magicCircles||s.magicCircles!==b.state.magicCircles));
 }
 export function enterHistory690(s,r,b){
@@ -174,3 +176,12 @@ export function claimHistoryReward690(s,r,b,id,{createEquipment,createMagicCircl
  l.claimed.push(id);if(id!=='armor')l.quests[id]='complete';return {ok:true,name:d.name,visualAsset:d.visualAsset};
 }
 export function historyRestAllowed690(s,r,b){const l=r&&ledger.get(r);return Boolean(allowed(s,r,b)&&historyActive690(r)&&l.room==='inn'&&same(r.position,r.world.objects.find(o=>o.id==='valdia:innkeeper')));}
+
+export function exportHistory706(run){return regionData706(ledger.get(run),'bossHint690');}
+export function restoreHistory706(run,data){
+ if(data===null)return null;
+ require706(regionalTrialRecord686(run,'alzeon').cleared,'Region locked');
+ const l=decodeRegion706(data,{rooms:HISTORY_ROOMS690,discoveries:HISTORY_DISCOVERIES690,rewards:HISTORY_REWARDS690,quests,prerequisites:[['valdia:reconcile',reconcilePrereqs]],world:createValdiaWorld690(),makeRoom:createValdiaRoom690,region:'valdia',restoreGeometry:l=>{if(l.discoveries.includes('valdia:reconcile')){for(let x=22;x<=24;x++)for(let y=14;y<=15;y++){l.world.tiles[y][x]=0;l.world.terrain[y][x]='plaza';}l.world.historyOpened690=true;}},reveal:reveal,bossHint:'bossHint690'});
+ ledger.set(run,l);
+ return {world:l.world,room:l.room,active:l.active,activeWorld:l.room?l.rooms[l.room]:l.world};
+}

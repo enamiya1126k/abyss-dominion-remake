@@ -1,3 +1,4 @@
+import {normalChapterThreeDraft706,trial706,battleBasis706} from './ChapterThreeSaveCodec706.js';
 // First city guardian. Authenticated GM child only. No persistent save or network.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 import {elvardFrameUrl681} from './ElvardCombat681.js';
@@ -24,7 +25,7 @@ export const ELVARD681=deepFreeze({
  hints:['炎属性の直撃3回で樹皮を炭化させ、装甲崩壊中に集中攻撃。','毒の治療・予防で再生を抑える。根印のついた仲間は審判の追撃に備えよう。','HP60%・25%の形態変化に注意。最終形態は防御と再生が弱くなる。']
 });
 function allowed(s,r,b){
- if(!r||!b?.preview634||!b?.city649||s===b.state||!chapterThreeUnlocked632(b.state)||!chapterThreeUnlocked632(s)||!s?.player||s.player===b.state.player||!s.inventory||s.inventory===b.state.inventory||!Array.isArray(s.party)||s.party===b.state.party||!Array.isArray(s.monsters)||s.monsters===b.state.monsters||!Array.isArray(s.equipment)||s.equipment===b.state.equipment)return false;
+ if(!normalChapterThreeDraft706(s,r,b)&&(!r||!b?.preview634||!b?.city649||s===b.state||!chapterThreeUnlocked632(b.state)||!chapterThreeUnlocked632(s)||!s?.player||s.player===b.state.player||!s.inventory||s.inventory===b.state.inventory||!Array.isArray(s.party)||s.party===b.state.party||!Array.isArray(s.monsters)||s.monsters===b.state.monsters||!Array.isArray(s.equipment)||s.equipment===b.state.equipment))return false;
  // The story is optional. A real, authenticated west-gate contact is still required.
  if(!r.routeBriefings680?.includes(ELVARD681.route)||r.interiorId||r.world!==r.exterior)return false;
  const gate=r.world?.objects?.find(o=>o.id==='gate:'+ELVARD681.route);
@@ -60,6 +61,7 @@ export function cityGuardianPreview681(s,r,{boot,statsFor,mpFor}={}){
  const prior=read(r)?.opponent;if(prior)return prior;
  // Match the other four guardians and the royal campaign: initial snapshot,
  // not the upgraded active party, defines the difficulty of this GM run.
+ const persisted=battleBasis706(r);if(persisted)return prepare(s,persisted,{statsFor:m=>m,mpFor:m=>m.mp});
  const ids=boot.state.party;if(!Array.isArray(ids)||ids.length<1||ids.length>4||new Set(ids).size!==ids.length)return null;
  const base=ids.map(id=>boot.state.monsters.find(m=>m.id===id));if(base.some(m=>!m))return null;
  return prepare(s,structuredClone(base),{statsFor,mpFor});
@@ -86,4 +88,10 @@ export function settleCityGuardian681(s,r,ticket,battle,result,{boot}={}){
  const first=result==='勝利'&&!l.cleared;
  if(result==='勝利')l.cleared=true;
  return {ok:true,won:result==='勝利',first,cleared:l.cleared,attempts:l.attempts};
+}
+
+export function exportCityGuardian706(run){const l=read(run);return l?trial706({attempts:l.attempts,cleared:l.cleared,last:l.last}):null;}
+export function restoreCityGuardian706(run,data){
+ if(data===null)return;
+ const v=trial706(data);ledgerByRun.set(run,{...v,opponent:null,pending:null});
 }
