@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'src/chapterThree/**'
+      - 'src/services/WeaponMastery.js'
       - 'src/main.js'
       - 'index.html'
       - 'tests/build655-gm-integration.test.mjs'
@@ -17,6 +18,7 @@ on:
     branches: [main]
     paths:
       - 'src/chapterThree/**'
+      - 'src/services/WeaponMastery.js'
       - 'tests/build650-city-detail.test.mjs'
       - 'tests/build706-chapter-three-save.test.mjs'
       - 'tests/build707-normal-city.test.mjs'
@@ -62,6 +64,8 @@ jobs:
           node-version: '24'
       - run: |
           node --check src/main.js
+          node --check src/services/WeaponMastery.js
+          node --check src/chapterThree/ChapterThreeBattle708.js
           node --check src/chapterThree/CityField649.js
           node --check src/chapterThree/CityRegion684.js
           node --check src/chapterThree/RegionalTrials686.js

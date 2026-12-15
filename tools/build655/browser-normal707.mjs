@@ -71,7 +71,13 @@ const server=http.createServer(async(req,res)=>{
   const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));
   if(!file.startsWith(ROOT+path.sep)){res.writeHead(403);return res.end();}
   let data=await fs.readFile(file);
-  if(file===path.join(ROOT,'src/main.js'))data=Buffer.from(data.toString('utf8')+observer);
+  if(file===path.join(ROOT,'src/main.js')){
+   const source=data.toString('utf8'),marker='normalModule.openNormalChapterThree707(save,{statsFor';
+   assert.ok(source.includes(marker));
+   // Only the synthetic test response fixes the summon roll; shipped rates
+   // and the actual native combat engine remain unchanged.
+   data=Buffer.from(source.replace(marker,'normalModule.openNormalChapterThree707(save,{random:()=>0,statsFor')+observer);
+  }
   // Synthetic local test only: enable the compile-time release switch in the
   // response. The actual repository file remains disabled and is asserted.
   if(file===path.join(ROOT,'src/chapterThree/ChapterThreeGate632.js')){
@@ -85,25 +91,28 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='h
 let browser,context,page;const errors=[],diagnostics=[];
 try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const attach=async state=>{
  context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,locale:'ja-JP',hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block'});
  await context.addInitScript(({state,key,origin})=>{
   for(let proto=navigator;proto;proto=Object.getPrototypeOf(proto)){const descriptor=Object.getOwnPropertyDescriptor(proto,'serviceWorker');if(descriptor?.configurable)delete proto.serviceWorker;}
   Object.defineProperty(globalThis,'WebSocket',{value:undefined,configurable:true});
   if(location.origin===origin&&window===window.top&&!localStorage.getItem(key)){localStorage.setItem(key,JSON.stringify(state));localStorage.setItem('abyss-dominion-online-display-name','検証用冒険者');}
- },{state:fixture(cases.find(c=>c.id==='complete')),key,origin});
+ },{state,key,origin});
  await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
  page=await context.newPage();page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push(String(e)));page.on('console',msg=>{if(['warn','error'].includes(msg.type())&&/normal city|Chapter III/i.test(msg.text())){diagnostics.push(msg.text());console.log(msg.text());}});page.on('dialog',d=>d.accept());
+ };
+ await attach(fixture(cases.find(c=>c.id==='complete')));
  const boot=async()=>{await page.waitForFunction(()=>window.__abyssBootComplete||window.__abyssRuntimeFailure625);assert.equal(await page.evaluate(()=>window.__abyssRuntimeFailure625??null),null);};
  const read=()=>page.evaluate(()=>window.__normalObserve707?.());
  const raw=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
  const open=async()=>{await page.locator('#openExplore').tap();const modal=page.locator('.departure-modal').last();await modal.waitFor();await modal.locator('[data-depart-tab="chapterThree"]').tap();await modal.locator('[data-ch3-normal707]').tap();await page.waitForFunction(()=>window.__normalObserve707?.());assert.equal((await read()).gm,false);assert.equal(await page.locator('.practice-frame-shell450').count(),0);};
  const get=async id=>{const o=(await read()).objects.find(o=>o.id===id);assert.ok(o,id);return o;};
- const canvas=page.locator('#gameCanvas');
+ const canvas=()=>page.locator('#gameCanvas');
  const walk=async(destination,interaction=null)=>{
   for(let step=0;step<100;step++){
    const v=await page.evaluate(d=>window.__normalObserve707(d),destination),tap=v.taps.at(-1);
    assert.ok(tap,'no visible tap '+JSON.stringify({destination,position:v.position}));
-   const box=await canvas.boundingBox();await page.touchscreen.tap(box.x+tap.x,box.y+tap.y);
+   const box=await canvas().boundingBox();await page.touchscreen.tap(box.x+tap.x,box.y+tap.y);
    if(tap.final&&interaction){await interaction.waitFor();return;}
    if(tap.final&&['door','exit'].includes(destination.type)){await page.waitForFunction(old=>{const n=window.__normalObserve707?.();return n&&n.interior!==old;},v.interior);return;}
    await page.waitForFunction(p=>{const n=window.__normalObserve707?.();return n&&!n.moving&&n.position.x===p.x&&n.position.y===p.y;},tap.world);
@@ -127,7 +136,7 @@ try{
  const exit=(await read()).objects.find(x=>x.type==='exit');await walk(exit);assert.equal((await raw()).chapterThree706.capital.interior,null);
  await page.locator('#returnHome').tap();await page.locator('#openExplore').waitFor();await open();assert.equal((await read()).interior,null);
  assert.equal((await raw()).player.crystals,paid.player.crystals);
- const guardian=page.locator('[data-city-guardian681]');await walk(await get('gate:forest_road'),guardian);
+ let guardian=page.locator('[data-city-guardian681]');await walk(await get('gate:forest_road'),guardian);
  const beforeBattle=await raw();assert.equal(beforeBattle.chapterThree706.guardian,null);
  await guardian.locator('[data-city-guardian-fight681]').tap();await page.waitForFunction(()=>window.__normalBattleObserve708?.()?.ready===true||document.querySelector('.game-toast')?.textContent?.includes('戦闘')||document.querySelector('.game-toast')?.textContent?.includes('オンライン')||document.querySelector('.game-toast')?.textContent?.includes('準備'));
  const active=await page.evaluate(()=>window.__normalBattleObserve708());assert.deepEqual(active,{normal:true,gm:false,id:'elvard',live:false,ready:true,party:4});
@@ -138,7 +147,58 @@ try{
  assert.equal(retreated.player.crystals,beforeBattle.player.crystals);assert.deepEqual(retreated.codex,beforeBattle.codex);
  await page.reload({waitUntil:'domcontentloaded'});await boot();await open();
  assert.equal((await raw()).chapterThree706.guardian.attempts,1);assert.deepEqual(errors,[]);
- await fs.writeFile(path.join(OUT,'707-normal-report.json'),JSON.stringify({passed:true,scope:'Chromium synthetic save, real canvas touches, ordinary entry, purchase, reload, menu return, home return, native guardian retreat and reload',errors},null,2));
+ // Seed a separate save from the actual retreat checkpoint. Strengthen the
+ // synthetic team AFTER the initial enemy basis is fixed, so the native
+ // battle can prove a real victory without changing production balance.
+ const boosted=structuredClone(retreated);
+ for(const m of boosted.monsters.filter(m=>boosted.party.includes(m.id))){
+  m.plus=5000;m.currentHp=null;m.currentMp=null;
+  const weapon=runtime.imports.createEquipment('weapon',{rarity:'R',affixes:[{id:'atkPct',value:5,quality:'normal',locked:false}]});
+  weapon.id='710-'+m.id;weapon.equippedBy=m.id;boosted.equipment.push(weapon);
+  m.equipment={...m.equipment,weaponRight:weapon.id};
+ }
+ delete boosted.player.homePartySlots;
+ await context.close();await attach(boosted);
+ await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await boot();await open();
+ guardian=page.locator('[data-city-guardian681]');
+ await walk(await get('gate:forest_road'),guardian);
+ const beforeWin=await raw();
+ await guardian.locator('[data-city-guardian-fight681]').tap();
+ await page.waitForFunction(()=>window.__normalBattleObserve708?.()?.ready===true);
+ await page.locator('#toggleBattleAuto').tap();
+ await guardian.locator('[data-city-guardian-result681="勝利"]').waitFor({timeout:90000});
+ const won=await raw();assert.equal(won.chapterThree706.guardian.cleared,true);assert.equal(won.chapterThree706.guardian.attempts,2);
+ const weapons=won.equipment.filter(e=>e.id.startsWith('710-'));
+ assert.equal(weapons.length,4);
+ assert.equal(weapons.reduce((n,e)=>n+(e.mastery?.bySpecies?.chapter3_elvard??0),0),1);
+ assert.equal(weapons.reduce((n,e)=>n+(e.mastery?.bySpecies?.slime??0),0),0);
+ assert.deepEqual(won.codex,beforeWin.codex);
+ await page.screenshot({path:path.join(OUT,'710-normal-victory.png')});
+ await guardian.getByRole('button',{name:'探索へ戻る'}).tap();
+ const journal=page.locator('[data-city-journal680]');
+ await page.locator('#resourceHelp').tap();await journal.locator('[data-city-journal-tab680="preparation"]').tap();
+ await journal.locator('[data-chapter-reward703]').tap();await journal.waitFor({state:'detached'});
+ const rewarded=await raw();assert.equal(rewarded.player.crystals,won.player.crystals+100);assert.deepEqual(rewarded.chapterThree706.progressClaims,['elvard']);
+ await page.locator('#resourceHelp').tap();await journal.locator('[data-city-journal-tab680="summon"]').tap();
+ await journal.locator('[data-guardian-summon702="1"]').tap();
+ await journal.getByText('獲得しました。編成・装備・魔法陣から確認できます。').waitFor();
+ const summoned=await raw(),ally=summoned.monsters.find(m=>m.speciesId==='guardian_elvard702');
+ assert.ok(ally,'real summon UI must create the native guardian');assert.equal(summoned.player.crystals,rewarded.player.crystals-100);assert.equal(summoned.chapterThree706.summon.draws,1);assert.equal(summoned.chapterThree706.summon.tickets,1);
+ await page.screenshot({path:path.join(OUT,'710-normal-summon.png')});
+ await journal.getByRole('button',{name:'冒険手帳を閉じる'}).tap();
+ await page.locator('#pauseParty').tap();
+ await page.locator('[data-formation-replace]').first().tap();
+ await page.locator('[data-formation-pick="'+ally.id+'"]').tap();
+ await page.locator('[data-formation-plain-replace]').tap();
+ const formed=await raw();assert.ok(formed.party.includes(ally.id));assert.equal(formed.party.length,4);
+ await page.locator('#backFormation').tap();await page.waitForFunction(()=>window.__normalObserve707?.());
+ await page.reload({waitUntil:'domcontentloaded'});await boot();await open();
+ const restored=await raw();assert.ok(restored.party.includes(ally.id));assert.deepEqual(restored.chapterThree706.progressClaims,['elvard']);assert.equal(restored.chapterThree706.summon.draws,1);
+ await page.locator('#resourceHelp').tap();await journal.locator('[data-city-journal-tab680="preparation"]').tap();
+ assert.equal(await journal.locator('[data-chapter-reward703]').isDisabled(),true);
+ await journal.getByRole('button',{name:'冒険手帳を閉じる'}).tap();
+ assert.deepEqual(errors,[]);
+ await fs.writeFile(path.join(OUT,'707-normal-report.json'),JSON.stringify({passed:true,scope:'Chromium synthetic save, real canvas touches, ordinary entry, purchase, reload, menu return, home return, native guardian retreat and reload, actual victory with strengthened synthetic party, mastery, first reward, deterministic test-only summon, formation and reload',errors},null,2));
 }catch(error){await page?.screenshot({path:path.join(OUT,'707-normal-failure.png')}).catch(()=>{});await fs.writeFile(path.join(OUT,'707-normal-report.json'),JSON.stringify({passed:false,error:String(error),errors,diagnostics,toast:await page?.locator('.game-toast').textContent({timeout:500}).catch(()=>null)},null,2));throw error;}
 finally{await context?.close();await browser?.close();await new Promise(resolve=>server.close(resolve));}
 

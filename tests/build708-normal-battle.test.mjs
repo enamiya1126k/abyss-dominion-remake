@@ -5,12 +5,14 @@ import {openNormalBattle708} from '../src/chapterThree/ChapterThreeBattle708.js'
 import {cityRememberPosition649,cityInteract649} from '../src/chapterThree/CityWorld649.js';
 import {cityGuardianRecord681} from '../src/chapterThree/CityGuardian681.js';
 import {royalCampaignStatus691,royalEnemyId691,completeRoyalEnding691,completeRoyalDeparture700} from '../src/chapterThree/RoyalCampaign691.js';
+import {chapterThreeWeaponIdentity710,recordWeaponKill,weaponMasteryDamageMultiplier} from '../src/services/WeaponMastery.js';
+import {REGIONAL_TRIALS686} from '../src/chapterThree/RegionalTrials686.js';
 const deps={enabled:true,statsFor:m=>({hp:m.level*100,atk:m.level*10,matk:m.level*8,def:m.level*5,mdef:m.level*5,spd:m.level*3}),mpFor:m=>m.level*10};
 const source=()=>({chapterTwo376:{areaClears378:{4:1}},primordial422:{cleared:true,endingRead:true},player:{inRun:false,gold:50000000,crystals:20000},inventory:{abyssKeys:5,potions:3},equipment:[{id:'old'}],magicCircles:{instances:[],unlocked:{}},monsters:[{id:'a',level:100,currentHp:10000,currentMp:1000}],party:['a'],codex:{encounters:{}},otherChapter:{kept:true}});
 function storage(s=source()){return {state:s,raw:JSON.stringify(s),calls:0,fail:false,coordination621:{ok:true},readOnlyReason621:null,save(){this.calls++;if(this.fail)return false;this.raw=JSON.stringify(this.state);return true;},reload(){return storage(JSON.parse(this.raw));}};}
 function session(save){const r=openNormalChapterThree707(save,deps);assert.ok(r.ok,JSON.stringify(r));return r.session;}
 function touch(n,id){assert.ok(n.act((s,r)=>{const o=r.world.objects.find(x=>x.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(r,o));return cityInteract649(r,o);}).ok);}
-function open(royal=false){const save=storage(),n=session(save);touch(n,royal?'defense:royal_marshal':'gate:forest_road');const b=n.beginBattle(royal?{royal:true}:{id:'elvard'});assert.ok(b.ok,JSON.stringify(b));return {save,n,b,l:b.lease};}
+function open(royal=false,seed=source()){const save=storage(seed),n=session(save);touch(n,royal?'defense:royal_marshal':'gate:forest_road');const b=n.beginBattle(royal?{royal:true}:{id:'elvard'});assert.ok(b.ok,JSON.stringify(b));return {save,n,b,l:b.lease};}
 function battle(l,started=l.started,result='勝利',royal=false){return {normalCityBattle708:true,specialBattleType:'practice450',resultSettled:true,turn:101,[royal?'royalCampaignTicket691':'cityGuardianTicket681']:started.ticket,party:l.facade.state.monsters,enemies:started.opponent.party.map((p,i)=>({id:royal?royalEnemyId691(started.ticket.stage,i):'enemy-city-elvard681',cityGuardian681:p.cityGuardian681,hp:result==='勝利'?0:100}))};}
 test('708: native combat draft never saves live assets before terminal receipt',()=>{
  const {save,n,b,l}=open(),raw=save.raw,calls=save.calls,d=l.facade.state;
@@ -58,4 +60,63 @@ test('708: six royal waves remain one transaction; ending and prologue save inde
  assert.ok(n.act((s,r,b)=>({ok:completeRoyalDeparture700(s,r,b)})).ok);
  assert.ok(session(save.reload()).inspect((s,r)=>royalCampaignStatus691(r).endingRead));
  assert.equal(n.enterRegion('past704').ok,false);
+});
+
+function masterySource710(){
+ const s=source();s.monsters[0].equipment={weaponRight:'sword',weaponLeft:'sword'};
+ s.equipment=[{id:'sword',slot:'weapon',mastery:{totalKills:499,byRace:{construct:499},bySpecies:{stone_golem:499}}}];return s;
+}
+function markKills710(b){
+ for(const e of b.enemies)if(e.hp===0)Object.assign(e,{speciesId:'slime',normalCityMastery710:true,weaponKillRecorded:true,defeatedByMonsterId:'a'});
+ return b;
+}
+test('710: authored normal city identities never count as compatibility slimes',()=>{
+ assert.deepEqual(chapterThreeWeaponIdentity710('elvard'),{speciesId:'chapter3_elvard',race:'construct'});
+ for(const d of Object.values(REGIONAL_TRIALS686))assert.deepEqual(chapterThreeWeaponIdentity710(d.id),{speciesId:'chapter3_'+d.id,race:d.race==='machine'?'construct':d.race});
+ for(const id of ['royal_blade','royal_shield','royal_mage','royal_medic','royal_hunter'])assert.equal(chapterThreeWeaponIdentity710(id).race,'human');
+ for(const id of ['slime','__proto__','constructor',null])assert.equal(chapterThreeWeaponIdentity710(id),null);
+ const s=masterySource710(),m=s.monsters[0],enemy={speciesId:'slime',cityGuardian681:'elvard',normalCityMastery710:true};
+ assert.equal(weaponMasteryDamageMultiplier(s,m,enemy),1);
+ assert.equal(recordWeaponKill(s,m.id,enemy).length,1);
+ assert.equal(weaponMasteryDamageMultiplier(s,m,enemy),1.05);
+ assert.equal(weaponMasteryDamageMultiplier(s,m,{speciesId:'slime'}),1);
+ assert.deepEqual(recordWeaponKill(s,m.id,{speciesId:'slime',cityGuardian681:'bogus',normalCityMastery710:true}),[]);
+ recordWeaponKill(s,m.id,{speciesId:'slime'});
+ assert.deepEqual(s.equipment[0].mastery.bySpecies,{stone_golem:499,chapter3_elvard:1,slime:1});
+});
+test('710: native guardian mastery replays once on successful save, ignoring draft mutations',()=>{
+ const {save,b,l}=open(false,masterySource710()),raw=save.raw,d=l.facade.state;
+ const result=markKills710(battle(l));recordWeaponKill(d,'a',result.enemies[0]);
+ d.equipment[0].mastery.totalKills=900000;
+ d.equipment[0].mastery.byRace.slime=9999;
+ assert.ok(l.settle(result,'勝利').ok);assert.equal(l.settle(result,'勝利').ok,false);assert.equal(save.raw,raw);
+ assert.ok(l.commit().ok);b.done();assert.equal(l.commit().ok,false);
+ assert.deepEqual(save.reload().state.equipment[0].mastery,{totalKills:500,byRace:{construct:500},bySpecies:{stone_golem:499,chapter3_elvard:1}});
+});
+test('710: abandoned transaction, writer failure and foreign finisher do not leak mastery',()=>{
+ for(const type of ['abandoned','failure','foreign']){
+  const {save,b,l}=open(false,masterySource710()),raw=save.raw,result=markKills710(battle(l));
+  if(type==='foreign')result.enemies[0].defeatedByMonsterId='not-in-party';
+  recordWeaponKill(l.facade.state,'a',result.enemies[0]);assert.ok(l.settle(result,'勝利').ok);
+  if(type==='abandoned')l.cancel();else{save.fail=type==='failure';assert.equal(l.commit().ok,type==='foreign');}
+  b.done();assert.equal(save.reload().state.equipment[0].mastery.totalKills,499);
+  if(type!=='foreign')assert.equal(save.raw,raw);
+ }
+});
+test('710: six royal waves record every verified soldier and king only after terminal save',()=>{
+ const {save,b,l}=open(true,masterySource710()),raw=save.raw,expected={stone_golem:499};let stage=l.started,count=0;
+ for(let i=1;i<=6;i++){
+  const result=markKills710(battle(l,stage,'勝利',true));
+  for(const e of result.enemies){count++;const key='chapter3_'+e.cityGuardian681;expected[key]=(expected[key]??0)+1;}
+  const receipt=l.settle(result,'勝利');assert.ok(receipt.ok);assert.equal(save.raw,raw);stage=receipt.next;
+ }
+ assert.equal(count,21);assert.ok(l.commit().ok);b.done();
+ const m=save.reload().state.equipment[0].mastery;assert.equal(m.totalKills,499+count);assert.deepEqual(m.bySpecies,expected);assert.equal(m.byRace.human,count);
+});
+test('710: royal withdrawals commit prior defeated waves, but never surviving enemies',()=>{
+ const {save,b,l}=open(true,masterySource710()),raw=save.raw,first=markKills710(battle(l,l.started,'勝利',true)),n=first.enemies.length;
+ const next=l.settle(first,'勝利').next;assert.ok(next);
+ const retreat=battle(l,next,'撤退',true);retreat.enemies[0].hp=0;markKills710(retreat);
+ assert.ok(l.settle(retreat,'撤退').ok);assert.equal(save.raw,raw);assert.ok(l.commit().ok);b.done();
+ assert.equal(save.reload().state.equipment[0].mastery.totalKills,499+n+1);
 });

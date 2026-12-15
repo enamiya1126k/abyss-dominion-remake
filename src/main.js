@@ -8246,7 +8246,7 @@ function startCityGuardianPractice681(guardianId='elvard',prepared=null){
   if(!duelReady450(opponent.party))throw Error('対戦相手を準備できませんでした');
   const enemies=opponent.party.map((m,i)=>{
    const e=makeDuelEnemy450(m,i,{species:SPECIES[m.speciesId],circle:null});
-   e.id='enemy-city-'+guardianId+(elvard?'681':'686');e.cityGuardian681=m.cityGuardian681;e.role=m.role;e.race=m.race;e.boss=true;e.floorBossPassive={name:def.passive.name};if(elvard)e.floorBossDomain={...ELVARD681.domain};
+   e.id='enemy-city-'+guardianId+(elvard?'681':'686');e.cityGuardian681=m.cityGuardian681;e.normalCityMastery710=normal;e.role=m.role;e.race=m.race;e.boss=true;e.floorBossPassive={name:def.passive.name};if(elvard)e.floorBossDomain={...ELVARD681.domain};
    e.duel450.skills=structuredClone(def.skills);e.statusProfile=elvard?{resistant:['poison','sleep','paralysis','freeze','charm','confusion','fear'],weak:['burn']}:{resistant:[...def.resistant],weak:[...def.weak]};
    registerDuelSkills450(e);return e;
   });
@@ -8276,7 +8276,7 @@ function startRoyalCampaignStage691(started){
  try{
   if(!duelReady450(opponent.party))throw Error('王国軍部隊を準備できませんでした');
   const king=ticket.stage===6,enemies=opponent.party.map((p,i)=>{
-   const e=makeDuelEnemy450(p,i,{species:SPECIES[p.speciesId],circle:null});e.id=royalEnemyId691(ticket.stage,i);e.cityGuardian681=p.cityGuardian681;e.role=p.role;e.race=p.race;e.boss=king;
+   const e=makeDuelEnemy450(p,i,{species:SPECIES[p.speciesId],circle:null});e.id=royalEnemyId691(ticket.stage,i);e.cityGuardian681=p.cityGuardian681;e.normalCityMastery710=normal;e.role=p.role;e.race=p.race;e.boss=king;
    if(king){const d=REGIONAL_TRIALS686.royal_king;e.floorBossPassive={name:d.passive.name};e.statusProfile={resistant:[...d.resistant],weak:[...d.weak]};}
    registerDuelSkills450(e);return e;
   });
