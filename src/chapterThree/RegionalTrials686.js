@@ -44,7 +44,7 @@ export const REGIONAL_TRIALS686=freeze({
  nerevas:{
   id:'nerevas',name:'蒼海竜ネレヴァス',title:'東門・蒼海竜の試練',contact:'gate:harbor_road',route:'harbor_road',element:'water',role:'mage',race:'dragon',rarity:'神話',asset:regionalFrameUrl686('nerevas'),theme:'蒼海の守護者 ／ 水・氷',
   quote:'海は奪う者にも、守る者にも同じ波を返す。お前たちがこの街を守る力を持つか、潮に問おう。',
-  passive:{name:'蒼潮の水膜',description:'満潮（1・4・7…ターン）中は被ダメージ55%軽減・攻撃30%増加。中潮は軽減30%、干潮は軽減10%。雷の直撃3回（同じ仲間は1ターン1回）で水膜崩壊、2ターン被ダメージ40%増加・満潮補正停止。HP35%以下で攻撃25%増加。四神話共鳴の無敵にも直接攻撃の35%が通る。'},
+  passive:{name:'蒼潮の水膜',description:'満潮（1・4・7…ターン）中は被ダメージ55%軽減・攻撃30%増加。中潮は軽減30%、干潮は軽減10%。雷の直撃3回（同じ仲間は1ターン1回）で水膜崩壊、2ターン被ダメージ40%増加・満潮補正停止。HP35%以下で攻撃25%増加。'},
   skills:[
    skill('nerevas686-fang','蒼潮の牙',{element:'water',power:1.65,mp:7,description:'水属性物理1.65倍。'}),
    skill('nerevas686-tide','深海の逆巻き',{element:'water',damageClass:'magic',power:1.25,mp:18,cooldown:1,allEnemies:true,slow:.28,description:'水属性全体魔法1.25倍、SPD28%低下・3ターン。'}),
@@ -52,12 +52,12 @@ export const REGIONAL_TRIALS686=freeze({
    skill('nerevas686-storm','海神の奔流',{element:'water',damageClass:'magic',power:1.5,mp:25,cooldown:2,allEnemies:true,slow:.35,description:'満潮またはHP35%以下に解禁。水属性全体魔法1.5倍・SPD35%低下。'})
   ],
   hints:['雷で水膜を崩すか、干潮で攻める。','満潮の全体攻撃はガード・障壁・速度対策で耐える。','HP35%以下は奔流が増え、回復を怠ると押し切られる。'],
-  scale:{hp:8.2,atk:2.0,matk:2.45,def:1.15,mdef:1.45,spd:1.18},pierce:.35,weak:['shock'],resistant:['freeze','sleep','charm','confusion','fear']
+  scale:{hp:6.6,atk:1.9,matk:2.1,def:1.15,mdef:1.45,spd:1.18},pierce:.35,weak:['shock'],resistant:['freeze','sleep','charm','confusion','fear']
  },
  valgrow:{
   id:'valgrow',name:'古森の暴獣ヴァルグロウ',title:'フィルネア・古森の暴獣',contact:'filnea:boss-valgrow',element:'earth',role:'tank',race:'beast',rarity:'深淵',asset:regionalFrameUrl686('valgrow'),theme:'森林地域ボス ／ 土・毒',
   quote:'……樹の奥から唸り声が響く。古森の力を暴走させる巨獣が、旅人の道を塞いでいる。',
-  passive:{name:'棘殻の反動',description:'通常は被ダメージ35%軽減。同じ味方の連続した直撃は2撃目以降さらに35%軽減（1ターン内）。風・炎属性の直撃は30%増加。異なる仲間3体の直撃で殻を崩し、2ターン被ダメージ35%増加。HP40%以下で攻撃30%増加。四神話共鳴の無敵にも直接攻撃の25%が通る。'},
+  passive:{name:'棘殻の反動',description:'通常は被ダメージ35%軽減。同じ味方の連続した直撃は2撃目以降さらに35%軽減（1ターン内）。風・炎属性の直撃は30%増加。異なる仲間3体の直撃で殻を崩し、2ターン被ダメージ35%増加。HP40%以下で攻撃30%増加。'},
   skills:[
    skill('valgrow686-claw','裂樹の爪',{element:'earth',power:1.5,mp:6,description:'土属性単体物理1.5倍。'}),
    skill('valgrow686-thorns','棘牙の嵐',{element:'earth',power:1.12,mp:16,cooldown:1,allEnemies:true,description:'土属性全体物理1.12倍。'}),
@@ -70,7 +70,7 @@ export const REGIONAL_TRIALS686=freeze({
  thalass:{
   id:'thalass',name:'深海甲獣タラッサ',title:'リヴェリア・深海甲獣',contact:'riveria:boss-thalass',element:'water',role:'tank',race:'beast',rarity:'深淵',asset:regionalFrameUrl686('thalass'),theme:'港湾地域ボス ／ 水・土',
   quote:'海底の鎖を引きずる巨甲獣が、桟橋の先で待ち構えている。',
-  passive:{name:'反転潮殻',description:'奇数ターンは物理を65%軽減・魔法を15%軽減。偶数ターンは魔法を65%軽減・物理を15%軽減。その他の攻撃は35%軽減。有利な攻撃種別で異なる味方2体が直撃すると、2ターン殻崩壊・被ダメージ40%増加。雷の直撃は25%増加。HP40%以下で攻撃30%増加。四神話共鳴の無敵に直接攻撃25%貫通。'},
+  passive:{name:'反転潮殻',description:'奇数ターンは物理を65%軽減・魔法を15%軽減。偶数ターンは魔法を65%軽減・物理を15%軽減。その他の攻撃は35%軽減。有利な攻撃種別で異なる味方2体が直撃すると、2ターン殻崩壊・被ダメージ40%増加。雷の直撃は25%増加。HP40%以下で攻撃30%増加。'},
   skills:[
    skill('thalass686-claw','碧殻の鋏',{element:'water',power:1.55,mp:7,description:'水属性単体物理1.55倍。'}),
    skill('thalass686-jet','深海水圧砲',{element:'water',damageClass:'magic',power:1.25,mp:18,cooldown:1,allEnemies:true,slow:.20,description:'水属性全体魔法1.25倍・SPD20%低下。'}),
@@ -83,21 +83,21 @@ export const REGIONAL_TRIALS686=freeze({
  gradios:{
   id:'gradios',name:'鋼殻機兵グラディオス',title:'南門・鋼殻機兵の試練',contact:'gate:mine_road',route:'mine_road',element:'earth',role:'tank',race:'machine',rarity:'神話',asset:regionalFrameUrl686('gradios'),theme:'鋼殻の守護者 ／ 土・雷',
   quote:'その力が街を護るためのものか、鋼の試練で証明せよ。私の装甲を砕けるなら、南の道を託そう。',
-  passive:{name:'三重鋼殻と反撃蓄積',description:'鋼殻3/2/1層で被ダメージ70/50/30%軽減。炎・雷の直撃は20%増加し、同じ仲間は各ターン1回まで装甲を1層破壊する。全層崩壊で2ターン被ダメージ45%増加。装甲中、異なる仲間または別ターンの物理直撃2回で反撃を蓄積、次の使用可能な行動で鋼殻反撃。崩壊すると反撃蓄積は解除。HP40%以下で攻撃30%増加、装甲上限2層。四神話共鳴の無敵に直接攻撃35%貫通。'},
+  passive:{name:'三重鋼殻と反撃蓄積',description:'鋼殻3/2/1層で被ダメージ70/50/30%軽減。炎・雷の直撃で1体につき各ターン1層破壊。炎は1.2倍。雷は土への属性不利0.8倍に鋼殻特効1.5倍が乗り、合計1.2倍。全層崩壊で2ターン被ダメージ45%増加。装甲中、異なる仲間または別ターンの物理直撃2回で反撃を蓄積、次の使用可能な行動で鋼殻反撃。崩壊すると反撃蓄積は解除。崩壊中は鋼王の震撃も封じる。HP40%以下で攻撃30%増加、装甲上限2層。'},
   skills:[
    skill('gradios686-crush','震鉄の鉄拳',{element:'earth',power:1.65,mp:8,description:'土属性単体物理1.65倍。'}),
    skill('gradios686-riposte','鋼殻反撃',{element:'earth',power:2.35,mp:16,cooldown:1,description:'反撃蓄積2で使用する土属性単体物理2.35倍。'}),
    skill('gradios686-thunder','磁雷震',{element:'lightning',damageClass:'magic',power:1.30,mp:20,cooldown:1,allEnemies:true,status:{id:'paralysis',name:'麻痺',chance:.30,turns:1,power:0},description:'雷属性全体魔法1.30倍・麻痺30%。'}),
    skill('gradios686-bind','鋼鎖磁縛',{element:'lightning',damageClass:'magic',power:1.05,mp:14,cooldown:2,allEnemies:true,slow:.25,description:'雷属性全体魔法1.05倍、SPD25%低下・3ターン。'}),
-   skill('gradios686-overdrive','鋼王の震撃',{element:'earth',power:1.25,hits:2,mp:25,cooldown:2,allEnemies:true,description:'HP40%以下で解禁。土属性全体物理1.25倍×2。'})
+   skill('gradios686-overdrive','鋼王の震撃',{element:'earth',power:1.25,hits:2,mp:25,cooldown:2,allEnemies:true,description:'HP40%以下で鋼殻がある時のみ。土属性全体物理1.25倍×2。'})
   ],
   hints:['炎・雷属性の攻撃で鋼殻を1層ずつ破壊する。','物理連打で反撃を蓄積させないように、魔法とガードを使う。','装甲が崩壊した2ターンに集中攻撃。最終形態は装甲が薄くなるが攻撃が増す。'],
-  scale:{hp:8.9,atk:2.35,matk:1.8,def:1.55,mdef:1.25,spd:.88},pierce:.35,weak:['burn','shock'],resistant:['poison','freeze','sleep','charm','confusion','fear']
+  scale:{hp:6.2,atk:2.05,matk:1.65,def:1.55,mdef:1.25,spd:.88},pierce:.35,weak:['burn','shock'],resistant:['poison','freeze','sleep','charm','confusion','fear']
  },
  ferrogon:{
   id:'ferrogon',name:'熔核機獣フェロガン',title:'グランベル・熔核機獣',contact:'granbel:boss-ferrogon',element:'fire',role:'attacker',race:'machine',rarity:'深淵',asset:regionalFrameUrl686('ferrogon'),theme:'鉱山地域ボス ／ 炎・土',
   quote:'熱を帯びた炉心が赤く脈動する。坑道の奥で暴走する機獣だ。',
-  passive:{name:'過熱炉心',description:'熱量2から開始し、毎ターン+1（最大5）。通常被ダメージ25%軽減、熱量4以上で45%軽減。熱量1ごとに攻撃10%増加。水・氷の直撃は25%増加し、同じ仲間は各ターン1回まで熱量を1減らす。熱量0で2ターン冷却崩壊、被ダメージ40%増加・熱量上昇停止。崩壊終了時に熱量2へ。HP40%以下で攻撃30%増加。四神話共鳴の無敵に直接攻撃25%貫通。'},
+  passive:{name:'過熱炉心',description:'熱量2から開始し、毎ターン+1（最大5）。通常被ダメージ25%軽減、熱量4以上で45%軽減。熱量1ごとに攻撃10%増加。水・氷の直撃は25%増加し、同じ仲間は各ターン1回まで熱量を1減らす。熱量0で2ターン冷却崩壊、被ダメージ40%増加・熱量上昇停止。崩壊終了時に熱量2へ。HP40%以下で攻撃30%増加。'},
   skills:[
    skill('ferrogon686-claw','熔鉄の爪',{element:'fire',power:1.55,mp:7,description:'炎属性単体物理1.55倍。'}),
    skill('ferrogon686-ram','鉱脈突進',{element:'earth',power:1.75,mp:12,cooldown:1,description:'土属性単体物理1.75倍。'}),
@@ -110,7 +110,7 @@ export const REGIONAL_TRIALS686=freeze({
  velx:{
   id:'velx',name:'契約魔ヴェルクス',title:'旧街道口・契約魔の試練',contact:'gate:trade_road',route:'trade_road',element:'dark',role:'mage',race:'demon',rarity:'神話',asset:regionalFrameUrl686('velx'),theme:'契約の守護者 ／ 闇・光',
   quote:'力を借りる者よ、契約には代償がある。力を奪われても、仲間を守り抜けるか？',
-  passive:{name:'双印の契約',description:'通常は被ダメージ55%軽減。光属性の直撃は25%増加。同一ターンに異なる2体が物理・魔法の両方を直撃させると2ターン契約崩壊、被ダメージ45%増加。3ターンごとの黒印で味方の強化を1つ奪い、70%で複写する（崩壊中は不使用）。HP40%以下で攻撃30%増加。四神話共鳴に35%貫通。'},
+  passive:{name:'双印の契約',description:'通常は被ダメージ55%軽減。光属性の直撃は25%増加。同一ターンに異なる2体が物理・魔法の両方を直撃させると2ターン契約崩壊、被ダメージ45%増加。3ターンごとの黒印で味方の強化を1つ奪い、70%で複写する（崩壊中は不使用）。HP40%以下で攻撃30%増加。'},
   skills:[
    skill('velx686-claw','黒印の爪',{element:'dark',power:1.65,mp:8,description:'闇属性単体物理1.65倍。'}),
    skill('velx686-seize','契約の徴収',{element:'dark',type:'buff',mp:17,cooldown:1,dispelOne:true,stealOneBuffRate:.70,description:'味方の強化を1つ解除し、70%で複写する。'}),
@@ -118,12 +118,12 @@ export const REGIONAL_TRIALS686=freeze({
    skill('velx686-judgment','反故の審判',{element:'light',damageClass:'magic',power:1.30,hits:2,mp:25,cooldown:2,description:'HP40%以下で解禁。光属性単体魔法1.3倍×2。'})
   ],
   hints:['同じ仲間に頼らず物理と魔法を別の仲間で当てる。','光の直撃が有効。強化は奪取直後や契約崩壊中に使う。','最終形態では大技に備える。'],
-  scale:{hp:8.6,atk:1.9,matk:2.45,def:1.25,mdef:1.45,spd:1.12},pierce:.35,weak:[],resistant:['sleep','charm','confusion','fear']
+  scale:{hp:7.8,atk:1.85,matk:2.35,def:1.25,mdef:1.45,spd:1.12},pierce:.35,weak:[],resistant:['sleep','charm','confusion','fear']
  },
  mercadia_mimic:{
   id:'mercadia_mimic',name:'偽契約の魔櫃ヴァウル',title:'メルカディア・偽契約の魔櫃',contact:'mercadia:boss-mimic',element:'dark',role:'tank',race:'machine',rarity:'深淵',asset:regionalFrameUrl686('mercadia_mimic'),theme:'交易地域ボス ／ 闇・土',
   quote:'破られた契約が形を得た。商人たちの積荷を守るため、偽りの印章を砕け。',
-  passive:{name:'偽印の護り',description:'通常被ダメージ45%軽減。光・雷の直撃は25%増加。同一ターンに異なる2体の光・雷直撃で2ターン崩壊、被ダメージ40%増加。HP40%以下で攻撃30%増加。四神話共鳴に25%貫通。'},
+  passive:{name:'偽印の護り',description:'通常被ダメージ45%軽減。光・雷の直撃は25%増加。同一ターンに異なる2体の光・雷直撃で2ターン崩壊、被ダメージ40%増加。HP40%以下で攻撃30%増加。'},
   skills:[
    skill('mercadia_mimic686-bite','封蝋の牙',{element:'dark',power:1.6,mp:7,description:'闇属性単体物理1.6倍。'}),
    skill('mercadia_mimic686-coin','呪貨の雨',{element:'earth',power:1.2,mp:18,cooldown:1,allEnemies:true,description:'土属性全体物理1.2倍。'}),
@@ -136,7 +136,7 @@ export const REGIONAL_TRIALS686=freeze({
  alzeon:{
   id:'alzeon',name:'忘却の聖騎士アルゼオン',title:'北門・忘却の聖騎士の試練',contact:'gate:historic_road',route:'historic_road',element:'light',role:'attacker',race:'human',rarity:'神話',asset:regionalFrameUrl686('alzeon'),theme:'追憶の守護者 ／ 光・闇',
   quote:'失われた誓いを継ぐ者よ。その力は復讐のためか、それとも民のためか。剣で答えよ。',
-  passive:{name:'追憶の聖鎧',description:'通常は被ダメージ60%軽減。闇属性の直撃は25%増加。同じターンに異なる仲間2体から闇の直撃を受けると2ターン聖鎧崩壊、被ダメージ45%増加。3ターンごとに強化効果を1つ解除（崩壊中は不使用）。HP40%以下で攻撃30%増加。四神話共鳴に35%貫通。'},
+  passive:{name:'追憶の聖鎧',description:'通常は被ダメージ60%軽減。闇属性の直撃は25%増加。同じターンに異なる仲間2体から闇の直撃を受けると2ターン聖鎧崩壊、被ダメージ45%増加。3ターンごとに強化効果を1つ解除（崩壊中は不使用）。HP40%以下で攻撃30%増加。'},
   skills:[
    skill('alzeon686-slash','誓光の連撃',{element:'light',power:1.25,hits:2,mp:8,description:'光属性単体物理1.25倍×2。'}),
    skill('alzeon686-dispel','忘却の宣告',{type:'buff',element:'light',mp:16,cooldown:1,dispelOne:true,description:'味方の強化効果を1つ解除する。'}),
@@ -144,12 +144,12 @@ export const REGIONAL_TRIALS686=freeze({
    skill('alzeon686-final','終誓の刃',{element:'dark',power:1.45,hits:2,mp:25,cooldown:2,description:'HP40%以下で解禁。闇属性単体物理1.45倍×2。'})
   ],
   hints:['異なる2体の闇属性直撃で聖鎧を崩す。','強化は忘却の宣告直後や聖鎧崩壊中に使う。','終誓の刃に備えHP・防御を確保する。'],
-  scale:{hp:9.2,atk:2.55,matk:1.65,def:1.45,mdef:1.35,spd:1.17},pierce:.35,weak:[],resistant:['sleep','charm','confusion','fear']
+  scale:{hp:6.2,atk:1.90,matk:1.55,def:1.45,mdef:1.35,spd:1.17},pierce:.35,weak:[],resistant:['sleep','charm','confusion','fear']
  },
  valdia_wraith:{
   id:'valdia_wraith',name:'廃王の残影レグナス',title:'ヴァルディア・廃王の残影',contact:'valdia:boss-wraith',element:'dark',role:'mage',race:'undead',rarity:'深淵',asset:regionalFrameUrl686('valdia_wraith'),theme:'古王都地域ボス ／ 闇・光',
   quote:'朽ちた王座に、終わらない命令が響く。民を忘れた王の残影を鎮めよ。',
-  passive:{name:'亡国の残響',description:'通常被ダメージ45%軽減。光の直撃は30%増加。同一ターンに異なる2体の光直撃で2ターン残響崩壊、被ダメージ40%増加。HP40%以下で攻撃30%増加。四神話共鳴に25%貫通。'},
+  passive:{name:'亡国の残響',description:'通常被ダメージ45%軽減。光の直撃は30%増加。同一ターンに異なる2体の光直撃で2ターン残響崩壊、被ダメージ40%増加。HP40%以下で攻撃30%増加。'},
   skills:[
    skill('valdia_wraith686-claw','残影の剣',{element:'dark',power:1.65,mp:7,description:'闇属性単体物理1.65倍。'}),
    skill('valdia_wraith686-curse','王命の呪縛',{element:'dark',damageClass:'magic',power:1.15,mp:17,cooldown:1,allEnemies:true,slow:.20,description:'闇属性全体魔法1.15倍・SPD20%低下。'}),
@@ -162,7 +162,7 @@ export const REGIONAL_TRIALS686=freeze({
  royal_marshal:{
   id:'royal_marshal',name:'国王軍・征伐元帥ヴァルゼン',title:'アウレシア防衛戦',contact:'defense:royal_marshal',element:'light',role:'attacker',race:'human',rarity:'神話',asset:regionalFrameUrl686('royal_marshal'),theme:'国王軍総攻撃 ／ 光・土',
   quote:'王命に従い、魔物との共存を終わらせる。抵抗する者は全て、王国への反逆者だ。',
-  passive:{name:'王国軍の包囲陣',description:'通常被ダメージ50%軽減。同じターンに異なる3体の直撃で2ターン包囲崩壊、被ダメージ40%増加。HP40%以下で攻撃30%増加。未撃破の守護者が防衛に参加し、元帥の初期HP・攻撃能力・防御能力を減らす。四神話共鳴に40%貫通。'},
+  passive:{name:'王国軍の包囲陣',description:'通常被ダメージ50%軽減。同じターンに異なる3体の直撃で2ターン包囲崩壊、被ダメージ40%増加。HP40%以下で攻撃30%増加。未撃破の守護者が防衛に参加し、元帥の初期HP・攻撃能力・防御能力を減らす。'},
   skills:[
    skill('royal_marshal686-slash','王軍の断罪剣',{element:'light',power:1.65,mp:8,description:'光属性単体物理1.65倍。'}),
    skill('royal_marshal686-volley','総攻撃',{element:'earth',power:1.25,mp:18,cooldown:1,allEnemies:true,description:'土属性全体物理1.25倍。'}),
@@ -175,7 +175,7 @@ export const REGIONAL_TRIALS686=freeze({
  royal_king:{
   id:'royal_king',name:'人間界の国王',title:'終戦・王冠の権能',contact:'defense:royal_marshal',element:'light',role:'attacker',race:'human',rarity:'神話',asset:regionalFrameUrl686('royal_king'),theme:'第三章最終戦 ／ 王権・光と闇',
   quote:'魔物が力を持つ世界など認めぬ。王たる私が、この世界の秩序を決める。',
-  passive:{name:'偽りの王権',description:'HP65%・25%で不可逆の形態変化。通常被ダメージ65%／55%／40%軽減。奇数ターンは闇、偶数ターンは光の直撃が30%増加。異なる2体の有利属性直撃で2ターン王権崩壊、被ダメージ50%増加。最終形態は属性不問で異なる2体の直撃。3ターンごとの強化奪取（80%複写、崩壊中は使用しない）。第2／3形態の攻撃30%／60%増加。四神話共鳴にも直接攻撃45%貫通。'},
+  passive:{name:'偽りの王権',description:'HP65%・25%で不可逆の形態変化。通常被ダメージ65%／55%／40%軽減。奇数ターンは闇、偶数ターンは光の直撃が30%増加。異なる2体の有利属性直撃で2ターン王権崩壊、被ダメージ50%増加。最終形態は属性不問で異なる2体の直撃。3ターンごとの強化奪取（80%複写、崩壊中は使用しない）。第2／3形態の攻撃30%／60%増加。'},
   skills:[
    skill('royal_king686-slash','王剣・断絶',{element:'light',power:1.7,mp:8,description:'光属性単体物理1.7倍。'}),
    skill('royal_king686-usurp','偽王の勅命',{type:'buff',element:'dark',mp:18,cooldown:1,dispelOne:true,stealOneBuffRate:.80,description:'味方の強化を1つ奪い、80%で複写。'}),
@@ -183,7 +183,7 @@ export const REGIONAL_TRIALS686=freeze({
    skill('royal_king686-last','滅国の勅令',{element:'light',damageClass:'magic',power:1.30,hits:2,mp:30,cooldown:2,allEnemies:true,description:'最終形態で解禁。光属性全体魔法1.3倍×2。'})
   ],
   hints:['奇数ターンは闇、偶数ターンは光を異なる2体で当てる。','最終形態では属性不問の連携が有効。','王権崩壊中に集中攻撃。HP・MPは連戦から持ち越される。'],
-  scale:{hp:15,atk:3.25,matk:3.0,def:1.8,mdef:1.85,spd:1.24},pierce:.45,weak:[],resistant:['poison','sleep','freeze','charm','confusion','fear']
+  scale:{hp:8.8,atk:2.55,matk:2.3,def:1.55,mdef:1.6,spd:1.24},pierce:.45,weak:[],resistant:['poison','sleep','freeze','charm','confusion','fear']
  }
 });
 const ledgers=new WeakMap(),same=(a,b)=>a?.x===b?.x&&a?.y===b?.y;
@@ -321,7 +321,9 @@ function mineIncoming688(b,e,amount,{sourceId,element,damageClass,source,log}){
   if(!broken&&source&&damageClass==='physical'&&!m.counterSources.includes(sourceId)){
    m.counterSources.push(sourceId);m.counter=Math.min(2,m.counter+1);if(m.counter===2)log('鋼殻反撃準備！ 次の攻撃に注意。');
   }
-  const factor=(weak?1.20:1)*(broken?1.45:Math.max(.3,1-(.1+.2*m.plates))),cap=broken?.30:.16;
+  // Native lightning vs earth is 0.8. Keep the affinity popup accurate and apply the armor bonus separately.
+  const bonus=weak?(element==='fire'?1.20:1.50):1;
+  const factor=bonus*(broken?1.45:Math.max(.3,1-(.1+.2*m.plates))),cap=broken?.30:.16;
   return Math.max(1,Math.min(Math.max(1,Math.floor(e.maxHp*cap)),Math.floor(amount*factor+1e-9)));
  }
  const m=heatMemory688(b,e),weak=source&&['water','ice'].includes(element);
@@ -408,7 +410,7 @@ export function regionalChooseAction686(b,e){
  const can=suffix=>e.duel450?.skills?.find(s=>s.id===e.cityGuardian681+'686-'+suffix&&(e.duelReadyTurns450[s.id]??0)<=t&&Number(s.mp??0)<=e.currentMp);
  let s;if(sea){if(phase===2||tide686(b)===0&&!regionalBroken686(b,e))s=can('storm');s??=tide686(b)===1?can('tide'):can('ice');s??=can('fang');}
  else if(e.cityGuardian681==='thalass'){if(phase===2)s=can('fury');s??=t%2===0?can('jet'):can('anchor');s??=can('claw');}
- else if(e.cityGuardian681==='gradios'){const m=steelMemory688(b,e);if(m.counter>=2&&!regionalBroken686(b,e)){s=can('riposte');if(s)m.counter=0;}if(!s&&phase===2)s=can('overdrive');s??=t%3===0?can('thunder'):t%3===2&&!regionalBroken686(b,e)?can('bind'):null;s??=can('crush');}
+ else if(e.cityGuardian681==='gradios'){const m=steelMemory688(b,e);if(m.counter>=2&&!regionalBroken686(b,e)){s=can('riposte');if(s)m.counter=0;}if(!s&&phase===2&&!regionalBroken686(b,e))s=can('overdrive');s??=t%3===0?can('thunder'):t%3===2&&!regionalBroken686(b,e)?can('bind'):null;s??=can('crush');}
  else if(e.cityGuardian681==='ferrogon'){const m=heatMemory688(b,e);if(!regionalBroken686(b,e)&&(m.heat>=4||phase===2))s=can('eruption');s??=t%2===0?can('spark'):can('ram');s??=can('claw');}
  else if(e.cityGuardian681==='royal_king'){if(t%3===0&&!regionalBroken686(b,e))s=can('usurp');if(!s&&phase===3)s=can('last');if(!s&&(phase>=2||t%2===0))s=can('judgment');s??=can('slash');}
  else if(e.cityGuardian681==='alzeon'||e.cityGuardian681==='royal_marshal'){if(t%3===0&&!regionalBroken686(b,e))s=can('dispel');if(!s&&phase===2)s=can('final');s??=t%2===0?can(e.cityGuardian681==='alzeon'?'wave':'volley'):null;s??=can('slash');}

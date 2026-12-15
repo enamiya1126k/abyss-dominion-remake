@@ -1,4 +1,5 @@
 import {ids706,require706,copyPartyEffects711} from './ChapterThreeSaveCodec706.js';
+import {MYTHIC_SERIAL_SPECIES} from '../data/mythicSerialSpecies.js?v=3.1.39-build359';
 // Chapter III preparation and one-time achievements use the authenticated
 // battle and ending receipts in the selected normal or GM session.
 import {guardianSummonAllowed702,guardianUnlocked702} from './GuardianSummon702.js';
@@ -37,27 +38,62 @@ export function claimChapterProgress703(s,r,b){
 }
 const ratio=(n,max)=>n==null?1:Number.isFinite(Number(n))?Math.max(0,Math.min(1,Number(n)/max)):0;
 const element=e=>({thunder:'lightning','雷':'lightning','炎':'fire','光':'light','闇':'dark'})[e]??e;
+// Count loadout options, not hits. A weapon and a skill on one ally cannot
+// supply two participants for a break. MP is shown separately.
+function attackOptions712(s,m,stats,skillsFor){
+ const hero=MYTHIC_SERIAL_SPECIES[m.speciesId],base=hero?.element??m.attribute;
+ const weapons=[m.equipment?.weaponRight,m.equipment?.weaponLeft].filter(Boolean).map(id=>s.equipment?.find(w=>w.id===id));
+ const magic=!hero&&(stats?.matk>stats?.atk||weapons.some(w=>['staff','book'].includes(w?.weaponType)||(w?.stats?.matk??0)>(w?.stats?.atk??0)));
+ const elements=new Set([element(base)]),classes=new Set([magic?'magic':'physical']);
+ for(const k of skillsFor?.(m)??[]){
+  if(!(Number(k?.power)>0)||!['attack','multiAttack','drain'].includes(k.type)||k.fillHpDrain||k.selfSacrificeHpDamage)continue;
+  if(!k.randomElement)elements.add(element(k.element??base));
+  classes.add(k.damageClass??'physical');
+ }
+ return {elements,classes};
+}
 export function chapterReadiness703(s,{statsFor,mpFor,skillsFor}={}){
  if(!Array.isArray(s?.party)||!Array.isArray(s?.monsters)||typeof statsFor!=='function'||typeof mpFor!=='function')return null;
- const members=s.party.slice(0,4).map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean),coverage={fire:0,lightning:0,light:0,dark:0};
+ const members=[...new Set(s.party.slice(0,4))].map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean),coverage={fire:0,lightning:0,light:0,dark:0};
+ const physical=[],magic=[];
+ let steel=0;
  const rows=members.map(m=>{
   const copy=copyPartyEffects711(m),stats=statsFor(copy),hp=Math.max(1,Number(stats?.hp)||1),mp=Math.max(1,Number(mpFor(copy))||1);
-  const hr=ratio(m.currentHp,hp),mr=ratio(m.currentMp,mp),known=new Set();
-  if(hr>0&&typeof skillsFor==='function')for(const k of skillsFor(copy)??[]){
-   if(Number(k.power)>0&&['attack','multiAttack'].includes(k.type))known.add(element(k.element??m.attribute));
+  const hr=ratio(m.currentHp,hp),mr=ratio(m.currentMp,mp);
+  if(hr>0){
+   const {elements,classes}=attackOptions712(s,copy,stats,skillsFor);
+   for(const e of Object.keys(coverage))if(elements.has(e))coverage[e]++;
+   if(elements.has('fire')||elements.has('lightning'))steel++;
+   if(classes.has('physical'))physical.push(m.id);
+   if(classes.has('magic'))magic.push(m.id);
   }
-  for(const e of Object.keys(coverage))if(known.has(e))coverage[e]++;
-  return {id:m.id,name:m.nickname??m.speciesId,level:m.level,hp:Math.round(hr*100),mp:Math.round(mr*100)};
+  return {id:m.id,name:m.nickname||m.speciesId,level:m.level,alive:hr>0,hp:Math.round(hr*100),mp:Math.round(mr*100)};
  });
- const n=rows.length,alive=rows.filter(x=>x.hp>0).length,mean=k=>n?Math.round(rows.reduce((a,x)=>a+x[k],0)/n):0,hints=[];
+ const n=rows.length,alive=rows.filter(x=>x.alive).length,mean=k=>n?Math.round(rows.reduce((a,x)=>a+x[k],0)/n):0,hints=[];
+ const counters={steel,physical:physical.length,magic:magic.length,mixed:physical.some(p=>magic.some(m=>m!==p))};
  if(n<4)hints.push('4体編成を推奨。少人数でも挑戦は可能。');
  if(alive<n)hints.push('戦闘不能の仲間を回復しよう。');
  if(mean('hp')<80||mean('mp')<70)hints.push('宿屋などでHP・MPを補給しよう。');
  if(!coverage.fire)hints.push('エルヴァード・グラディオスには炎属性の攻撃が有効。');
  if(!coverage.lightning)hints.push('ネレヴァス・グラディオスには雷属性の攻撃が有効。');
- if(coverage.light<2||coverage.dark<2)hints.push('国王戦は光・闇をそれぞれ2体以上で扱えると王権崩壊を狙いやすい。');
+ if(!counters.mixed)hints.push('ヴェルクスには物理と魔法を別々の仲間で当てよう。');
+ if(coverage.dark<2)hints.push('アルゼオンには同じターンに2体で闇の直撃を狙おう。');
+ if(coverage.light<2||coverage.dark<2)hints.push('国王には奇数ターンに闇、偶数ターンに光を2体で当てよう。');
  if(!hints.length)hints.push('基本の戦備は整っている。敵の固有能力と回復手段も確認しよう。');
- return {rows,count:n,alive,hp:mean('hp'),mp:mean('mp'),coverage,hints};
+ return {rows,count:n,alive,hp:mean('hp'),mp:mean('mp'),coverage,counters,hints};
+}
+
+export function guardianAdvice712(id,prep){
+ if(!prep||!guardians.includes(id))return '';
+ if(!prep.alive)return '宿屋で仲間を回復してから挑もう。';
+ const {coverage:c,counters:k}=prep;
+ switch(id){
+  case 'elvard':return c.fire?'炎 '+c.fire+'体。炎を計3回当てて再生を止めよう。1体につき毎ターン1回まで。':'炎の攻撃を用意しよう。毒を治すと敵の再生を抑えられる。';
+  case 'nerevas':return c.lightning?'雷 '+c.lightning+'体。雷を計3回当てて水膜を崩そう。1体につき毎ターン1回まで。':'雷の攻撃がない時は、干潮の3・6・9…ターンに集中攻撃。';
+  case 'gradios':return k.steel?'炎・雷を使える仲間 '+k.steel+'体。1体につき毎ターン1層ずつ鋼殻を壊そう。':'炎か雷で鋼殻を壊そう。物理の連打は反撃を招く。';
+  case 'velx':return k.mixed?'物理 '+k.physical+'体・魔法 '+k.magic+'体。同じターンに別々の仲間で両方を当てよう。':prep.alive<2?'契約を崩すには2体で物理と魔法を分担しよう。':(k.magic?'物理':'魔法')+'攻撃を加え、同じターンに物理と魔法を別々の仲間で当てよう。';
+  case 'alzeon':return c.dark>=2?'闇 '+c.dark+'体。同じターンに異なる2体で闇を当てて聖鎧を崩そう。':'聖鎧を崩すには闇の攻撃ができる仲間をあと'+(2-c.dark)+'体。1体の連撃は1回分。';
+ }
 }
 
 export function exportProgressClaims706(run){return [...(claimed.get(run)??[])];}

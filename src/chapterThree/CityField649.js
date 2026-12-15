@@ -1,4 +1,4 @@
-import {chapterProgress703,claimChapterProgress703,chapterReadiness703} from './ChapterThreeProgress703.js';
+import {chapterProgress703,claimChapterProgress703,chapterReadiness703,guardianAdvice712} from './ChapterThreeProgress703.js';
 import {guardianSummonStatus702,drawGuardianSummon702,exchangeGuardian702} from './GuardianSummon702.js';
 import {createCityGround667,drawCityGround667,cityBuilding650,cityProp650,cityQuestArtSpec677} from './CityArt650.js?v=city650';
 import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityJournal680,cityMapMarkup649,cityQuestDestinations682,cityQuestMarkers682,cityRegionalContext687,cityRegionalProgress687} from './CityWorld649.js?v=city649';
@@ -131,10 +131,16 @@ export function openCityJournal680(g,run,initial='quests',{state,boot,createMons
   for(const [id,label] of Object.entries(sections)){const b=el('button',label,'min-height:40px;font-size:13px;padding:4px;');b.type='button';b.dataset.cityJournalTab680=id;b.setAttribute('aria-pressed',String(id===selected));if(id===selected)b.style.outline='2px solid #e5c58c';b.addEventListener('click',()=>{selected=id;mapFocus=null;overview=false;render();panel.scrollTop=0;});tabs.append(b);}
   panel.dataset.cityJournalSection680=selected;
   if(selected==='preparation'){
-   const p=progress(),prep=chapterReadiness703(state,{statsFor,mpFor,skillsFor});if(!p?.rows)return;
+   const p=progress();if(!p?.rows)return;
+   const prepare=s=>chapterReadiness703(s,{statsFor,mpFor,skillsFor}),prep=normal?normal.inspect(prepare):prepare(state);
    heading('第三章・攻略記録');
    tile('自由攻略の進捗','守護者 '+p.guardians+'/5 ／ 地域ボス '+p.regions+'/5\n国王軍の決着 '+(p.finale?'記録済み':'未到達')+' ／ 勝利 '+(p.won?'達成':'未達成')+'\n温存守護者 '+p.support+'/5（援軍）'+(p.citizens?'\n市民調査 '+p.citizens.seen+'/'+p.citizens.total+'・救護連絡 '+p.citizens.relief+'人':''),'banner');
-   if(prep){heading('現在の戦備');tile('編成 '+prep.count+'/4・生存 '+prep.alive+'体','平均HP '+prep.hp+'% ／ 平均MP '+prep.mp+'%\n炎 '+prep.coverage.fire+'体・雷 '+prep.coverage.lightning+'体・光 '+prep.coverage.light+'体・闇 '+prep.coverage.dark+'体（装備中の攻撃スキル）','ledger');for(const m of prep.rows)tile(m.name,'Lv.'+m.level+' ／ HP '+m.hp+'% ／ MP '+m.mp+'%','ledger');tile('攻略の助言',prep.hints.join('\n')+'\n守護者を倒す順序は自由。召喚は必須ではありません。','ledger');}
+   if(prep?.rows){
+    heading('現在の戦備');
+    tile('編成 '+prep.count+'/4・生存 '+prep.alive+'体','平均HP '+prep.hp+'% ／ 平均MP '+prep.mp+'%\n生存中の仲間の通常攻撃と装備中の技\n炎 '+prep.coverage.fire+'体・雷 '+prep.coverage.lightning+'体・光 '+prep.coverage.light+'体・闇 '+prep.coverage.dark+'体\n物理 '+prep.counters.physical+'体・魔法 '+prep.counters.magic+'体','ledger');
+    for(const m of prep.rows)tile(m.name,'Lv.'+m.level+' ／ HP '+(m.alive&&!m.hp?'1%未満':m.hp+'%')+' ／ MP '+m.mp+'%','ledger');
+    tile('攻略の助言',prep.hints.join('\n')+'\n守護者を倒す順序は自由。召喚は必須ではありません。','ledger');
+   }
    heading('初回攻略報酬・魔晶石');
    tile('獲得済み '+p.received+' / '+p.total,'未受領 '+p.available+'個。再戦で同じ報酬は増えません。','banner');
    const claim=el('button',p.available?'未受領報酬をまとめて受け取る（'+p.available+'個）':'現在受け取れる報酬はありません','display:block;width:100%;min-height:48px;background:#382b1b;color:#f6e1b8;border:1px solid #c8a369;');claim.type='button';claim.dataset.chapterReward703='';claim.disabled=!p.available;
@@ -245,12 +251,29 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,skillsFor,o
  const back=el('button','探索へ戻る','display:block;width:100%;min-height:42px;font-size:13px;margin-top:5px;');back.type='button';
  const details=el('details',undefined,'border:1px solid #80694466;margin:8px 0;padding:7px;');const summary=el('summary','固有能力・攻略のヒント（開く）','color:#e8c88e;font-weight:bold;font-size:13px;cursor:pointer;');details.append(summary,detail);
  panel.append(title,exit,hero,record);
+ if(!result&&def.route){
+  const advice=guardianAdvice712(guardianId,chapterReadiness703(state,{statsFor,mpFor,skillsFor}));
+  if(advice){
+   const tip=el('p',advice,'padding:7px 9px;border-left:2px solid #ba9655;background:#241e15;margin:6px 0;color:#f5dda9;font-size:13px;line-height:1.5;');
+   tip.dataset.guardianAdvice712=guardianId;panel.append(tip);
+  }
+  if(!status.cleared)note.textContent+='\n勝利後、この守護者は国王軍戦の援軍から外れます。';
+ }
  if(guardianId==='royal_marshal'){
   const d=defenseBrief690(run),aid=result&&d.lastSupport?d.lastSupport:d,percent=n=>Math.round((1-n)*100)+'%';
   const a=el('section',undefined,'padding:8px;border:1px solid #9a7b4777;background:#241e15;margin:8px 0;white-space:pre-line;font-size:12px;color:#ead9b2;');a.dataset.defenseSupport690='';
-  a.append(el('strong',(result?'今回の援軍':'今回参加する守護者')+' '+aid.count+'/5','display:block;color:#f5d69a;font-size:14px;margin-bottom:4px;'),el('div',aid.allies.length?aid.allies.map(g=>g.name+'：'+g.aid).join('\n'):'守護者援軍なし。自身の部隊だけで挑む。'),el('div','元帥の初期HP −'+percent(aid.hpRate)+' ／ ATK・MATK −'+percent(aid.attackRate)+' ／ DEF・MDEF −'+percent(aid.defenseRate),'margin-top:6px;color:#d7c68a;'),el('div','準備が整うまで自由に探索できます。撃破済み守護者は援軍に参加しません。','margin-top:5px;color:#c8bda6;'));
+  a.append(el('strong',(result?'今回の援軍':'今回参加する守護者')+' '+aid.count+'/5','display:block;color:#f5d69a;font-size:14px;margin-bottom:4px;'),el('div',aid.allies.length?aid.allies.map(g=>g.name+'：'+g.aid).join('\n'):'守護者援軍なし。自身の部隊だけで挑む。'),el('div','前哨戦・全5部隊・国王に適用\n初期HP −'+percent(aid.hpRate)+' ／ ATK・MATK −'+percent(aid.attackRate)+' ／ DEF・MDEF −'+percent(aid.defenseRate),'margin-top:6px;color:#d7c68a;'),el('div','準備が整うまで自由に探索できます。撃破済み守護者は援軍に参加しません。','margin-top:5px;color:#c8bda6;'));
   panel.append(a);
-  const prep=chapterReadiness703(state,{statsFor,mpFor,skillsFor});if(prep){const readiness=el('div',undefined,'padding:8px;border:1px solid #80694488;background:#211c16;white-space:pre-line;font-size:12px;margin:6px 0;color:#e7dac5;');readiness.dataset.royalReadiness703='';readiness.append(el('strong','開戦前の戦備','display:block;color:#f6d8a0;'),el('div','編成 '+prep.count+'/4 ／ 生存 '+prep.alive+'体\n平均HP '+prep.hp+'% ／ MP '+prep.mp+'%\n光属性攻撃 '+prep.coverage.light+'体・闇属性攻撃 '+prep.coverage.dark+'体\n'+prep.hints.join('\n')+'\n強制条件ではありません。装備を整えると初期戦力基準の敵に対して有利になります。'));panel.append(readiness);}
+  const prep=chapterReadiness703(state,{statsFor,mpFor,skillsFor});
+  if(prep){
+   const readiness=el('div',undefined,'padding:8px;border:1px solid #80694488;background:#211c16;white-space:pre-line;font-size:12px;margin:6px 0;color:#e7dac5;');
+   readiness.dataset.royalReadiness703='';
+   const recover=prep.alive<prep.count||prep.hp<80||prep.mp<70?'\n宿屋で回復してから連戦に備えよう。':'';
+   readiness.append(el('strong','開戦前の戦備','display:block;color:#f6d8a0;'),el('div','編成 '+prep.count+'/4 ／ 生存 '+prep.alive+'体\n平均HP '+prep.hp+'% ／ MP '+prep.mp+'%'+recover),
+    el('strong','国王戦　闇 '+prep.coverage.dark+'体・光 '+prep.coverage.light+'体','display:block;margin-top:5px;color:#f6d8a0;'),
+    el('div','奇数ターンは闇、偶数ターンは光。同じターンに異なる2体で当てると王権が崩れる。国王のHPが25%以下になると属性は自由。'));
+   panel.append(readiness);
+  }
   const finale=royalCampaignStatus691(run);
   if(finale.ending){
    const ending=el('button',finale.endingRead?'第3章の結末をもう一度見る':'第3章の結末を見る','display:block;width:100%;min-height:46px;margin:6px 0;color:#f6e1b8;background:#382b1b;border:1px solid #c8a369;font-weight:bold;');ending.type='button';ending.dataset.royalEndingOpen691='';

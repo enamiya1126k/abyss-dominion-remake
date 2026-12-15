@@ -1,5 +1,5 @@
 import {normalChapterThreeDraft706,trial706,battleBasis706} from './ChapterThreeSaveCodec706.js';
-// First city guardian. Authenticated GM child only. No persistent save or network.
+// Encounter state belongs to the authenticated GM run or ordinary battle draft.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 import {elvardFrameUrl681} from './ElvardCombat681.js';
 
@@ -13,7 +13,7 @@ export const ELVARD681=deepFreeze({
  element:'earth',role:'tank',race:'construct',rarity:'神話',
  title:'西門・森護神の試練',
  quote:'我は森の息吹を守る者。力を振るうだけなら、根はお前を拒む。仲間を守り、生命を奪わずに力を示せ。',
- passive:{name:'樹冠の守り',description:'通常は被ダメージ60%軽減・毎ラウンドHP4%＋毒状態の敵1体ごとに2%再生。炎の直撃3回（同じ仲間は各ラウンド1回）で装甲崩壊、発生を含む2ラウンド再生停止・被ダメージ60%増加。炎直撃はさらに35%増幅。通常時の1撃上限は最大HP12%、崩壊中30%、最終形態18%。最終形態は軽減35%・再生1%＋毒1体ごと1%。四神話共鳴の無敵にも直接攻撃の35%が通る（防御・軽減・障壁は有効）。'},
+ passive:{name:'樹冠の守り',description:'通常は被ダメージ60%軽減・毎ラウンドHP2%＋毒状態の敵1体ごとに1%再生。炎の直撃3回（同じ仲間は各ラウンド1回）で装甲崩壊、発生を含む2ラウンド再生停止・被ダメージ60%増加。炎直撃はさらに35%増幅。通常時の1撃上限は最大HP12%、崩壊中30%、最終形態18%。最終形態は軽減35%・再生1%＋毒1体ごと0.5%。'},
  domain:{name:'根印の審判',effect:'rootWindRelay',markName:'根印',bonusHits:1,powerMultiplier:1.4},
  skills:[
   skill('root','鹿角穿ち',{element:'earth',power:1.85,mp:8,cooldown:0,applyMark:'elvard-root',description:'土属性単体物理1.85倍。命中時に根印を付与。'}),
@@ -53,7 +53,7 @@ function prepare(s,members,{statsFor,mpFor}){
  const level=bounded(members.reduce((n,m)=>n+bounded(m.level,1,99999),0)/members.length,1,99999);
  const mp=bounded(Math.max(80,...members.map(m=>bounded(mpFor(m)))),80);
  return deepFreeze({displayName:ELVARD681.name,party:[{speciesId:'slime',cityGuardian681:ELVARD681.id,name:ELVARD681.name,role:ELVARD681.role,race:ELVARD681.race,rarity:ELVARD681.rarity,level,customVisualAsset:ELVARD681.asset,
-  duel:{version:1,stats:{hp:bounded(sum('hp')*7.5),atk:bounded(avg('atk')*2.25),matk:bounded(avg('matk')*2.10),def:bounded(avg('def')*1.35,0),mdef:bounded(avg('mdef')*1.35,0),spd:bounded(Math.max(...stats.map(x=>x.spd))*1.02),crit:0,evasion:0,accuracy:105},maxMp:mp,plus:0,rank:1,affection:0,skills:structuredClone(ELVARD681.skills.slice(0,4)),circleId:'none',circleLevel:0,goldRate:1,affixes:{},signature:null,abyss:{},element:ELVARD681.element}}]});
+  duel:{version:1,stats:{hp:bounded(sum('hp')*5.6),atk:bounded(avg('atk')*2.05),matk:bounded(avg('matk')*1.95),def:bounded(avg('def')*1.35,0),mdef:bounded(avg('mdef')*1.35,0),spd:bounded(Math.max(...stats.map(x=>x.spd))*1.02),crit:0,evasion:0,accuracy:105},maxMp:mp,plus:0,rank:1,affection:0,skills:structuredClone(ELVARD681.skills.slice(0,4)),circleId:'none',circleLevel:0,goldRate:1,affixes:{},signature:null,abyss:{},element:ELVARD681.element}}]});
 }
 export function cityGuardianPreview681(s,r,{boot,statsFor,mpFor}={}){
  const status=cityGuardianStatus681(s,r,boot);if(!['ready','cleared'].includes(status.status))return null;

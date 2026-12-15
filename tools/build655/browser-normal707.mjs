@@ -144,6 +144,10 @@ try{
  assert.equal((await raw()).player.crystals,paid.player.crystals);
  let guardian=page.locator('[data-city-guardian681]');await walk(await get('gate:forest_road'),guardian);
  const beforeBattle=await raw();assert.equal(beforeBattle.chapterThree706.guardian,null);
+ const tip712=guardian.locator('[data-guardian-advice712="elvard"]');
+ assert.match(await tip712.textContent(),/炎 4体/);
+ assert.match(await guardian.textContent(),/援軍から外れます/);
+ assert.ok(await guardian.evaluate(panel=>panel.scrollWidth<=panel.clientWidth+1),'guardian advice fits the mobile panel');
  await guardian.locator('[data-city-guardian-fight681]').tap();await page.waitForFunction(()=>window.__normalBattleObserve708?.()?.ready===true||document.querySelector('.game-toast')?.textContent?.includes('戦闘')||document.querySelector('.game-toast')?.textContent?.includes('オンライン')||document.querySelector('.game-toast')?.textContent?.includes('準備'));
  const active=await page.evaluate(()=>window.__normalBattleObserve708());assert.deepEqual(active,{normal:true,gm:false,id:'elvard',live:false,ready:true,party:4});
  assert.deepEqual(await raw(),beforeBattle,'native battle start must not write ordinary save');
@@ -218,6 +222,8 @@ try{
  const commander711=async()=>{
   await walk(await get('defense:royal_marshal'),guardian);
   assert.equal(await guardian.getAttribute('data-regional-trial686'),'royal_marshal');
+  assert.match(await guardian.locator('[data-royal-readiness703]').textContent(),/奇数ターンは闇、偶数ターンは光/);
+  assert.match(await guardian.locator('[data-defense-support690]').textContent(),/全5部隊・国王/);
  };
  let story711=page.locator('[data-royal-story691]');
  const advance711=async mode=>{

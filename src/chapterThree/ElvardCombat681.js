@@ -1,4 +1,4 @@
-// The only consumers are the authenticated GM forest guardian trial.
+// Scoped to the forest trial in GM and normal Chapter III sessions.
 // No ordinary enemy, catalog record, save schema or combat formula is altered.
 export const ELVARD_NATIVE_FRAMES683=Object.freeze(['idle1','idle2','idle3','walk1','walk2','attack','damage','down']);
 export const ELVARD_FRAMES681=ELVARD_NATIVE_FRAMES683;
@@ -36,7 +36,7 @@ export function elvardIncoming681(b,e,amount,{sourceId,element,log=()=>{}}={}){
 export function elvardRegen681(b,e,poisoned){
  if(!isElvardTrial681(b,e)||e.hp<=0||elvardBroken681(b,e))return 0;
  const phase=elvardPhase681(b,e),n=Math.max(0,Math.min(4,Math.floor(Number(poisoned)||0)));
- return phase===3?.01+.01*n:.04+.02*n;
+ return phase===3?.01+.005*n:.02+.01*n;
 }
 export function elvardChooseAction681(b,e){
  if(!isElvardTrial681(b,e))return null;

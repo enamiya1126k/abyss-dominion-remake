@@ -44,7 +44,7 @@ export async function loadNativeRuntime(sourceRoot = repository) {
   return {imports, sourceRoot, defaultState, identity: {main: hash(source), dependencies}, script: new vm.Script(parts.join('\n'), {filename: 'native-main631.js'})};
 }
 
-function createContext(runtime, state, seed) {
+export function createContext(runtime, state, seed) {
   const timers = [];
   const epoch = Date.parse(FIXTURE_TIME);
   class FixtureDate extends Date {
