@@ -1,3 +1,4 @@
+import {undoAqueduct648} from './build648-expected-delta.mjs';
 // Undo exactly reviewed Build647 integration for strict historical regression comparisons.
 const patches={
   "src/main.js": [
@@ -65,4 +66,4 @@ const patches={
     ]
   ]
 };
-export function undoAqueduct647(path,source){for(const [after,before] of [...(patches[path]??[])].reverse()){if(source.split(after).length!==2)throw Error('Unexpected Build647 delta: '+path);source=source.replace(after,()=>before);}return source;}
+export function undoAqueduct647(path,source){source=undoAqueduct648(path,source);for(const [after,before] of [...(patches[path]??[])].reverse()){if(source.split(after).length!==2)throw Error('Unexpected Build647 delta: '+path);source=source.replace(after,()=>before);}return source;}

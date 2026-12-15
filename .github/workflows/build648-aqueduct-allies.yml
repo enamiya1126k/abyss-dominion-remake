@@ -1,0 +1,26 @@
+name: Build648 aqueduct allies foundation
+on:
+  push:
+    branches: [build648-aqueduct-allies]
+permissions:
+  contents: read
+jobs:
+  native-allies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/**
+            /tests/build648-aqueduct-allies.test.mjs
+            /tests/helpers/build648-expected-delta.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          git fetch --no-tags --depth=1 origin b41d62a3b70513ab0244cbf13258937d07d9d44e
+          node --check src/chapterThree/AqueductAllies648.js
+          node --experimental-vm-modules --test tests/build648-aqueduct-allies.test.mjs

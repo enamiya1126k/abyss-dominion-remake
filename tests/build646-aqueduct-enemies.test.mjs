@@ -1,3 +1,4 @@
+import {undoAqueduct648} from './helpers/build648-expected-delta.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -162,7 +163,7 @@ test('draw and failed launch release only the exact ticket and never unlock a re
 test('only exact GM integrations are changed compared with production Build645; version and cache stay consistent',()=>{
  const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'),old=p=>execFileSync('git',['show','954d292243a6fbb2d3f828c2eec764555c41bbd2:'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
  for(const p of ['src/main.js','src/core/config.js','src/core/NoticeSystem.js','src/chapterThree/ChapterThreeGate632.js'])assert.equal(undoAqueduct646(p,read(p)),old(p),p);
- for(const p of ['src/chapterTwo/ChapterTwoField.js','src/chapterTwo/ChapterTwoScreen.js','src/battle/BattleRules.js','src/battle/SkillSystem.js','src/ui/screens/BattleScreen.js','src/ui/screens/ExploreScreen.js','src/data/species.js','src/data/equipment.js','src/services/SaveService.js','online-server/server.js','online-server/src/ChapterThreeGm633.js','src/core/SerialCodeSystem.js','src/chapterThree/Aqueduct643.js','src/chapterThree/FrontierBoss642.js'])assert.equal(read(p),old(p),p);
+ for(const p of ['src/chapterTwo/ChapterTwoField.js','src/chapterTwo/ChapterTwoScreen.js','src/battle/BattleRules.js','src/battle/SkillSystem.js','src/ui/screens/BattleScreen.js','src/ui/screens/ExploreScreen.js','src/data/species.js','src/data/equipment.js','src/services/SaveService.js','online-server/server.js','online-server/src/ChapterThreeGm633.js','src/core/SerialCodeSystem.js','src/chapterThree/Aqueduct643.js','src/chapterThree/FrontierBoss642.js'])assert.equal(undoAqueduct648(p,read(p)),old(p),p);
  assert.match(read('src/core/config.js'),/APP_VERSION="3\.1\.326"/);
  assert.match(read('index.html'),/const ASSET_BUILD = "build647"/);
  const current=JSON.parse(read('world-raid-offline646-assets.json')),previous=JSON.parse(read('world-raid-offline645-assets.json'));

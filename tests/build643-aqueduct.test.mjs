@@ -1,3 +1,4 @@
+import {undoAqueduct648} from './helpers/build648-expected-delta.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -68,6 +69,6 @@ test('aqueduct has its own four split textures and two terminal assets with no o
 test('ordinary chapter, shared exploration/battle, previous GM map, catalogs and save/server remain byte-identical outside exact new GM integration',()=>{
  const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'),old=p=>execFileSync('git',['show','585948b3d36b09f54d2308b225cae1026778f8cf:'+p],{encoding:'utf8',maxBuffer:4*1024*1024});
  for(const p of ['src/main.js','src/core/config.js','src/core/NoticeSystem.js','src/chapterThree/ChapterThreeGate632.js'])assert.equal(undoAqueduct645(p,read(p)),old(p),p);
- for(const p of ['src/core/DungeonSectionSystem.js','src/chapterTwo/ChapterTwoField.js','src/chapterTwo/ChapterTwoScreen.js','src/chapterThree/ChapterThreePreview634.js','src/chapterThree/FrontierBoss642.js','src/chapterThree/FrontierStory641.js','src/battle/BattleRules.js','src/battle/SkillSystem.js','src/ui/screens/BattleScreen.js','src/ui/screens/ExploreScreen.js','src/data/species.js','src/data/equipment.js','src/services/SaveService.js','online-server/server.js','online-server/src/ChapterThreeGm633.js','src/core/SerialCodeSystem.js','tests/gm-chapter-two-skip.test.mjs'])assert.equal(read(p),old(p),p);
+ for(const p of ['src/core/DungeonSectionSystem.js','src/chapterTwo/ChapterTwoField.js','src/chapterTwo/ChapterTwoScreen.js','src/chapterThree/ChapterThreePreview634.js','src/chapterThree/FrontierBoss642.js','src/chapterThree/FrontierStory641.js','src/battle/BattleRules.js','src/battle/SkillSystem.js','src/ui/screens/BattleScreen.js','src/ui/screens/ExploreScreen.js','src/data/species.js','src/data/equipment.js','src/services/SaveService.js','online-server/server.js','online-server/src/ChapterThreeGm633.js','src/core/SerialCodeSystem.js','tests/gm-chapter-two-skip.test.mjs'])assert.equal(undoAqueduct648(p,read(p)),old(p),p);
  assert.match(read('src/core/config.js'),/SAVE_SCHEMA_VERSION=84/);
 });
