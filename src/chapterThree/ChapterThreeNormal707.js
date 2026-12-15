@@ -1,6 +1,7 @@
 // Native ordinary exploration controller. No iframe, GM boot or secondary
 // save. Pending walk steps are applied to a fresh checkpoint in the same
 // transaction as contact effects, so failed writes cannot consume discoveries.
+import {openNormalBattle708} from './ChapterThreeBattle708.js';
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 import {CHAPTER_THREE_PUBLIC_ENABLED706,CHAPTER_THREE_SAVE_KEY706,readChapterThreeCheckpoint706,commitChapterThreeTransaction706} from './ChapterThreePersistence706.js';
 import {withNormalChapterThreeDraft706} from './ChapterThreeSaveCodec706.js';
@@ -84,6 +85,12 @@ export function openNormalChapterThree707(save,{enabled=CHAPTER_THREE_PUBLIC_ENA
   });
  }
  function enterRegion(id){return Object.hasOwn(travel,id)?act((s,r,b)=>({ok:travel[id](s,r,b)===true})):fail('region');}
+ function beginBattle(options){
+  if(!active()||!flush().ok)return fail();
+  const opened=openNormalBattle708(save,{...options,enabled,statsFor,mpFor});
+  if(!opened.ok)return opened;busy=true;let done=false;
+  return {...opened,done:()=>{if(done)return;done=true;opened.lease.cancel();busy=false;recover();}};
+ }
  function close(){const result=flush();if(result.ok)closed=true;return result;}
- return {ok:true,session:Object.freeze({displayRun,notePosition,contact,flush,inspect,act,enterRegion,close,active,discardWalk:recover})};
+ return {ok:true,session:Object.freeze({displayRun,notePosition,contact,flush,inspect,act,enterRegion,beginBattle,close,active,discardWalk:recover})};
 }

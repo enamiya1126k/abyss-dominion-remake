@@ -70,7 +70,7 @@ test('707: game route is release-gated and normal canvas has transaction and dis
  assert.match(main,/if\(field&&chapterThreeNormalSession707\)return renderNormalChapterThree707\(\)/);
  assert.match(main,/normal:CHAPTER_THREE_PUBLIC_ENABLED706/);assert.match(main,/interact:o=>normal\.contact\(o\)/);
  assert.match(main,/onWalkEnd:\(\)=>flush\(\)/);assert.match(main,/removeEventListener\('pagehide',pagehide\)/);
- assert.match(field,/fight\.disabled=normal\|\|!preview/);
+ assert.match(field,/fight\.disabled=!preview/);
 });
 test('707: ordinary workshop commits affix and escalating price atomically, no charge on failed write',()=>{
  const state=source();state.equipment=[{id:'sword',slot:'weapon',affixes:[{id:'atkPct',value:5,quality:'normal',locked:false}]}];

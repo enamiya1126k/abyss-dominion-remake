@@ -46,7 +46,8 @@ function fixture(c){
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf'};
 
 const observer=String.raw`
-;Object.defineProperty(globalThis,'__normalObserve707',{value:(destination=null)=>{
+;Object.defineProperty(globalThis,'__normalBattleObserve708',{value:()=>normalBattle708&&battle?{normal:battle.normalCityBattle708,gm:Boolean(globalThis.__practiceBoot450),id:battle.cityGuardianTicket681?.guardianId,live:realSave708.state===save.state,ready:battle.guideReady,party:battle.party.length}:null});
+Object.defineProperty(globalThis,'__normalObserve707',{value:(destination=null)=>{
  if(!game?.normal707||!game.running)return null;
  const r=chapterThreeNormalSession707.displayRun(),w=game.world,canvas=game.canvas,rect=canvas.getBoundingClientRect();
  const v={position:{x:game.player.x,y:game.player.y},moving:game.player.path.length,interior:r.interiorId,objects:w.objects.map(o=>({id:o.id,x:o.x,y:o.y,type:o.type})),gm:Boolean(globalThis.__practiceBoot450)};
@@ -125,8 +126,19 @@ try{
  }
  const exit=(await read()).objects.find(x=>x.type==='exit');await walk(exit);assert.equal((await raw()).chapterThree706.capital.interior,null);
  await page.locator('#returnHome').tap();await page.locator('#openExplore').waitFor();await open();assert.equal((await read()).interior,null);
- assert.equal((await raw()).player.crystals,paid.player.crystals);assert.deepEqual(errors,[]);
- await fs.writeFile(path.join(OUT,'707-normal-report.json'),JSON.stringify({passed:true,scope:'Chromium synthetic save, real canvas touches, ordinary entry, purchase, reload, menu return and home return',errors},null,2));
+ assert.equal((await raw()).player.crystals,paid.player.crystals);
+ const guardian=page.locator('[data-city-guardian681]');await walk(await get('gate:forest_road'),guardian);
+ const beforeBattle=await raw();assert.equal(beforeBattle.chapterThree706.guardian,null);
+ await guardian.locator('[data-city-guardian-fight681]').tap();await page.waitForFunction(()=>window.__normalBattleObserve708?.()?.ready===true);
+ const active=await page.evaluate(()=>window.__normalBattleObserve708());assert.deepEqual(active,{normal:true,gm:false,id:'elvard',live:false,ready:true,party:4});
+ assert.deepEqual(await raw(),beforeBattle,'native battle start must not write ordinary save');
+ await page.screenshot({path:path.join(OUT,'708-normal-guardian.png')});
+ await page.locator('#escapeBattle').tap();await guardian.locator('[data-city-guardian-result681="撤退"]').waitFor();
+ const retreated=await raw();assert.equal(retreated.chapterThree706.guardian.attempts,1);assert.equal(retreated.chapterThree706.guardian.cleared,false);
+ assert.equal(retreated.player.crystals,beforeBattle.player.crystals);assert.deepEqual(retreated.codex,beforeBattle.codex);
+ await page.reload({waitUntil:'domcontentloaded'});await boot();await open();
+ assert.equal((await raw()).chapterThree706.guardian.attempts,1);assert.deepEqual(errors,[]);
+ await fs.writeFile(path.join(OUT,'707-normal-report.json'),JSON.stringify({passed:true,scope:'Chromium synthetic save, real canvas touches, ordinary entry, purchase, reload, menu return, home return, native guardian retreat and reload',errors},null,2));
 }catch(error){await page?.screenshot({path:path.join(OUT,'707-normal-failure.png')}).catch(()=>{});await fs.writeFile(path.join(OUT,'707-normal-report.json'),JSON.stringify({passed:false,error:String(error),errors},null,2));throw error;}
 finally{await context?.close();await browser?.close();await new Promise(resolve=>server.close(resolve));}
 

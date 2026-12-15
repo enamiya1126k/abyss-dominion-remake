@@ -9,6 +9,7 @@ on:
       - 'tests/build655-gm-integration.test.mjs'
       - 'tests/build706-chapter-three-save.test.mjs'
       - 'tests/build707-normal-city.test.mjs'
+      - 'tests/build708-normal-battle.test.mjs'
       - 'tools/build655/**'
       - '.github/workflows/build655-gm.yml'
   pull_request:
@@ -18,6 +19,7 @@ on:
       - 'tests/build650-city-detail.test.mjs'
       - 'tests/build706-chapter-three-save.test.mjs'
       - 'tests/build707-normal-city.test.mjs'
+      - 'tests/build708-normal-battle.test.mjs'
       - 'tools/build655/**'
       - 'assets/chapter-three/**'
       - 'index.html'
@@ -51,6 +53,7 @@ jobs:
             /tests/build655-gm-integration.test.mjs
             /tests/build706-chapter-three-save.test.mjs
             /tests/build707-normal-city.test.mjs
+            /tests/build708-normal-battle.test.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -70,7 +73,7 @@ jobs:
           node --check src/ui/MonsterVisual.js
           node --check src/battle/BattleRules.js
           node --check src/ui/screens/BattleScreen.js
-          node --experimental-vm-modules --test tests/build633-gm-preview.test.mjs tests/build649-city-walk.test.mjs tests/build650-city-detail.test.mjs tests/build655-gm-integration.test.mjs tests/build689-trade-draft.test.mjs tests/build706-chapter-three-save.test.mjs tests/build707-normal-city.test.mjs
+          node --experimental-vm-modules --test tests/build633-gm-preview.test.mjs tests/build649-city-walk.test.mjs tests/build650-city-detail.test.mjs tests/build655-gm-integration.test.mjs tests/build689-trade-draft.test.mjs tests/build706-chapter-three-save.test.mjs tests/build707-normal-city.test.mjs tests/build708-normal-battle.test.mjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
