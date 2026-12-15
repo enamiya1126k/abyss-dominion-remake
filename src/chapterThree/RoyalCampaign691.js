@@ -109,16 +109,25 @@ export function reportRoyalRelief701(s,r,b){
  for(const id of ids)a.relief.add(id);
  return {ok:true,added:ids.length,total:a.relief.size};
 }
+// Public release scope: Chapter IV stops at this prologue. The existing
+// threshold map is a separate authenticated GM prototype, not a release requirement.
+// No future-chapter truth or full character reveal belongs in this sequence.
+export const CHAPTER_FOUR_PROLOGUE705=freeze([
+ {title:'鏡の向こうの救難信号',art:asset('time-rift'),cast:['lionel','myth_hide'],speaker:'ひで',text:'記録鏡に反応があります。こちらから消えた住民の魔力と一致する波形が、向こう側に残っています。まだ、手掛かりは途切れていません。'},
+ {title:'失われた名前',art:asset('ruined-city'),cast:['myth_enami','myth_yori'],speaker:'勇者一行',text:'えなみ「姿が変わっても、あの街で暮らしていた人たちです。向こうにいるなら、僕らは会いに行きます。」\nより「うん。帰ってきたら、またみんなで飯を食おう。」'},
+ {title:'かつての軍旗',art:asset('time-rift'),cast:['lionel','sairan'],speaker:'サイラーン',text:'鏡に映った旗をよく見せろ。……その紋は、余の軍のものだ。今の軍ではない。滅びる前の、我が軍だ。'},
+ {title:'戻らないはずの時間',art:asset('time-rift'),cast:['lionel','myth_hide'],speaker:'リオネル',text:'陛下。記録の中の景色であれば、同じ光景を繰り返すはずです。……ですが、旗の揺れも、灯火の位置も、先ほどとは違います。向こうにも時間が流れているのです。'},
+ {title:'帰る道を残して',art:asset('time-rift'),cast:['ionea'],speaker:'原母イオネア',text:'私はこの世界を消しません。あなたたちが歩んだ時間は、そのまま残します。向こう側への道を開きましょう。戻る道も、必ず残します。'},
+ {title:'見知らぬ救援者',art:asset('time-rift'),speaker:'記録鏡の声',text:'……境界監視隊より報告。裂け目から流れ着いた者を保護した。種族は不問。生きている者を、すべて城へ運べ。'},
+ {title:'見覚えのある門',art:asset('time-rift'),cast:['myth_rion','myth_hide'],speaker:'勇者一行',text:'りおん「おっと、あの城門……オレらが迷宮で見たものと似てるな。」\nひで「似ているというより、同じ造りです。でも、崩れた跡がどこにもありません。」'},
+ {title:'聞き覚えのある声',art:asset('time-rift'),speaker:'鏡の向こうの声',text:'「王へ報告を。救援隊の帰還を確認した。次の軍議まで、保護した者たちには静かな寝床を。」'},
+ {title:'滅びたはずの世界',art:asset('time-rift'),cast:['lionel','sairan'],speaker:'リオネル',text:'……今の声は……。\n陛下。あちらの城には、まだ誰かがいるのです。\n私たちが、二度と帰れないと思っていた、あの時代に。'},
+ {title:'CHAPTER IV — 旧魔王軍の時代',art:asset('time-rift'),speaker:'第4章・序幕',text:'滅びたはずの城に、再び灯がともる。\nそして、閉ざされた王室の奥から、一つの命令が響いた。\n「――客人を、余のもとへ通せ。」',chapterCard705:true}
+]);
 export function royalDeparturePages700(s,r,b){
  const l=r&&sessions.get(r),a=l?.aftermath;
  if(!eligible(s,r,b)||!l?.endingRead||!a||l.active)return null;
- return [
-  {title:'鏡の向こうの救難信号',art:asset('time-rift'),cast:['lionel','myth_hide'],speaker:'ひで',text:'記録鏡に反応があります。こちらから消えた住民の魔力と一致する波形が、向こう側に残っています。まだ、手掛かりは途切れていません。'},
-  {title:'かつての軍旗',art:asset('time-rift'),cast:['lionel','sairan'],speaker:'サイラーン',text:'鏡に映った旗をよく見せろ。……その紋は、余の軍のものだ。今の軍ではない。滅びる前の、我が軍だ。'},
-  {title:'帰る道を残して',art:asset('time-rift'),cast:['ionea'],speaker:'原母イオネア',text:'私はこの世界を消しません。あなたたちが歩んだ時間は、そのまま残します。向こう側への道を開きましょう。戻る道も、必ず残します。'},
-  {title:'見知らぬ救援者',art:asset('time-rift'),speaker:'記録鏡の声',text:'……境界監視隊より報告。裂け目から流れ着いた者を保護した。種族は不問。生きている者を、すべて城へ運べ。'},
-  {title:'CHAPTER IV — 旧魔王軍の時代',art:asset('time-rift'),speaker:'第3章・終幕',text:'懐かしい軍旗が風に揺れる。鏡の向こうでは、滅びたはずの城に明かりがともっていた。\n次章へ続く。防衛隊長から記録鏡を通り、旧世界・境界監視砦へ渡れる。現世の街には自由に戻れる。GM試遊では砦と保護された住民との再会まで。'}
- ];
+ return CHAPTER_FOUR_PROLOGUE705.map(p=>({...p,...(p.cast?{cast:[...p.cast]}:{})}));
 }
 export function completeRoyalDeparture700(s,r,b){
  const l=r&&sessions.get(r);

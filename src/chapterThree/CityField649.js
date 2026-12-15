@@ -256,7 +256,7 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,skillsFor,o
     const a=royalAftermathJournal700(run),door=el('button',a?.departureRead?'旧世界への導入をもう一度見る':'記録鏡を調べる・旧世界への導入','display:block;width:100%;min-height:48px;margin:6px 0;color:#f6e1b8;background:#382b1b;border:1px solid #c8a369;font-weight:bold;');door.type='button';door.dataset.royalDepartureOpen700='';
     bindCityFreshActivation684(door,()=>{if(closed)return;close(false);openRoyalStory691(g,{state,run,boot,mode:'departure'});});panel.append(door);
     if(a?.departureRead&&typeof onTravel==='function'){
-     const cross=el('button','過去世界へ渡る・境界監視砦','display:block;width:100%;min-height:52px;margin:6px 0;color:#f4dfc1;background:#443047;border:1px solid #bf9dc7;font-weight:bold;');cross.type='button';cross.dataset.pastTravel704='';bindCityFreshActivation684(cross,()=>{if(closed)return;close(false);onTravel('past704');});panel.append(cross,el('p','現世の街と旧世界は別々に存在する。砦の記録鏡からいつでも戻れる。','font-size:12px;color:#d8c6a4;'));
+     const cross=el('button','GM限定・境界監視砦を試遊する','display:block;width:100%;min-height:52px;margin:6px 0;color:#f4dfc1;background:#443047;border:1px solid #bf9dc7;font-weight:bold;');cross.type='button';cross.dataset.pastTravel704='';bindCityFreshActivation684(cross,()=>{if(closed)return;close(false);onTravel('past704');});panel.append(cross,el('p','第4章本編は開発中。この砦の試遊はGM限定。記録鏡から現世に戻れる。','font-size:12px;color:#d8c6a4;'));
     }
     if(a){
      const aid=el('button','救護の連絡 '+a.pending+'人','display:block;width:100%;min-height:44px;margin:6px 0;color:#f6e1b8;background:#382b1b;border:1px solid #c8a369;'),noteAid=el('p','確認した変異市民へ水・食料を届けるよう依頼する。姿は戻さず、所在も変えない。','font-size:12px;color:#d8c6a4;');aid.type='button';aid.dataset.royalRelief701='';aid.disabled=!a.pending;
@@ -291,8 +291,8 @@ export function openRoyalStory691(g,{state,run,boot,mode='intro',onStart=()=>fal
  const doc=stage.ownerDocument,el=(tag,txt,css)=>{const n=doc.createElement(tag);if(txt!==undefined)n.textContent=txt;if(css)n.style.cssText=css;return n;};
  const focus=doc.activeElement,paused=g.paused;
  const panel=el('section',undefined,'padding:14px!important;max-height:calc(100% - 12px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;background:#211a14!important;color:#f1dfbc;');
- panel.className='city-dialogue657 city-guardian681';panel.dataset.royalStory691=mode;panel.dataset.royalStoryCount700=String(pages.length);panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',intro?'第三章・国王軍総攻撃':'第三章・エンディング');
- const tag=el('div',intro?'CHAPTER III / INVASION':'CHAPTER III / FINALE','font-size:11px;letter-spacing:2px;color:#c4a56f;');
+ panel.className='city-dialogue657 city-guardian681';panel.dataset.royalStory691=mode;panel.dataset.royalStoryCount700=String(pages.length);panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',intro?'第三章・国王軍総攻撃':departure?'第四章・序幕':'第三章・エンディング');
+ const tag=el('div',intro?'CHAPTER III / INVASION':departure?'CHAPTER IV / PROLOGUE':'CHAPTER III / FINALE','font-size:11px;letter-spacing:2px;color:#c4a56f;');
  const title=el('h2',undefined,'font:700 20px serif;margin:6px 0;color:#f7dfaa;');
  const scene=el('div',undefined,'position:relative;width:100%;height:clamp(125px,28vh,205px);overflow:hidden;background:#121211;border:1px solid #78613d;');
  const image=el('img',undefined,'display:block;width:100%;height:100%;object-fit:cover;');image.alt='';
@@ -322,10 +322,12 @@ export function openRoyalStory691(g,{state,run,boot,mode='intro',onStart=()=>fal
  const next=el('button',undefined,'display:block;width:100%;min-height:48px;margin-top:6px;background:#4a3120;color:#f7e2b7;border:1px solid #c9a66a;font-weight:bold;');next.type='button';next.dataset.royalStoryNext691='';
  const back=el('button','前のページ','display:block;width:100%;min-height:40px;margin-top:5px;');back.type='button';back.dataset.royalStoryPrev691='';
  const leave=el('button',intro?'準備に戻る':'後で読む','display:block;width:100%;min-height:40px;margin-top:5px;');leave.type='button';leave.dataset.royalStoryClose691='';
- panel.append(tag,title,scene,speaker,body,progress,next,back,leave);
+ const chapterNotice=el('aside',undefined,'border:1px solid #9b8051;padding:12px 10px;margin:12px 0;background:#181510;text-align:center;color:#f4ddb0;line-height:1.55;');chapterNotice.dataset.chapterFourTeaser705='';chapterNotice.hidden=true;
+ chapterNotice.append(el('strong','第4章 実装作業中！','display:block;font:700 17px serif;margin-bottom:5px;'),el('div','第3章の探索・育成・未攻略の守護者には引き続き挑戦できます。','font-size:12px;'));
+ panel.append(tag,title,scene,speaker,body,chapterNotice,progress,next,back,leave);
  const inert=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
  let page=0,closed=false;
- const renderPage=()=>{const p=pages[page];title.textContent=p.title;image.src=p.art;renderCast(p);speaker.textContent=p.speaker;body.textContent=p.text;progress.textContent=(page+1)+' / '+pages.length;next.textContent=page===pages.length-1?(intro?'迎撃を開始する':departure?'導入を記録して現世へ戻る':mode==='original'?'回想を閉じる':'終幕を記録して街を調べる'):'次へ';back.disabled=page===0;panel.scrollTop=0;};
+ const renderPage=()=>{const p=pages[page];title.textContent=p.title;image.src=p.art;renderCast(p);speaker.textContent=p.speaker;body.textContent=p.text;chapterNotice.hidden=p.chapterCard705!==true;progress.textContent=(page+1)+' / '+pages.length;next.textContent=page===pages.length-1?(intro?'迎撃を開始する':departure?'序幕を記録して第3章へ戻る':mode==='original'?'回想を閉じる':'終幕を記録して街を調べる'):'次へ';back.disabled=page===0;panel.scrollTop=0;};
  const close=(restore=true)=>{if(closed)return;closed=true;doc.removeEventListener('keydown',key);panel.remove();for(const [n,v] of inert)n.inert=v;g.paused=paused;if(g.cityService662?.close===close)delete g.cityService662;if(restore&&focus?.isConnected)focus.focus?.({preventScroll:true});};
  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
  bindCityFreshActivation684(next,()=>{if(closed)return;if(page<pages.length-1){page++;renderPage();return;}if(intro){close(false);onStart();}else if(mode==='original'||(departure?completeRoyalDeparture700(state,run,boot):completeRoyalEnding691(state,run,boot))){close();g.cityQuestMarkers682=cityQuestMarkers682(run);g.cityMiniLayer=null;}});

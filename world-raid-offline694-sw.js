@@ -1,4 +1,4 @@
-const CACHE='abyss-world-offline-build694-threshold704-r14';
+const CACHE='abyss-world-offline-build694-prologue705-r15';
 const base=new URL('./',self.location.href);
 const READY=new URL('__offline-ready683',base).href;
 const key=url=>{const u=new URL(url,base);u.search='';u.hash='';return u.href;};

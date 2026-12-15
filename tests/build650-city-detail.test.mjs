@@ -1557,3 +1557,16 @@ test('Build704: genuine ending unlocks independent old world, real contact confi
  const rows=royalAftermathJournal700(run).rows;for(const id of ['lino','fina','marin'])assert.equal(rows.find(d=>d.id===id).status,'protected');assert.equal(exterior.objects.find(o=>o.id===missing.id),missing);assert.match(contact(missing.id).text,/生存を確認/);
  touch();assert.ok(enterPastThreshold704(state,run,boot));assert.equal(pastRecord704(run).visits,2);assert.equal(pastRecord704(run).protected,3);assert.ok(contact('exit:past').transition);assert.deepEqual(state,after);assert.deepEqual(source,original);
 });
+
+import {CHAPTER_FOUR_PROLOGUE705} from '../src/chapterThree/RoyalCampaign691.js';
+test('Build705: Chapter IV prologue is the release cliffhanger; no new exploration is opened by reading individual pages',()=>{
+ const {source,state,run,boot,opts,touch,members,settle}=royalFixture691(),before=structuredClone(source);touch();
+ assert.equal(royalDeparturePages700(state,run,boot),null);
+ const t=beginRoyalCampaign691(state,run,opts);assert.ok(t);for(const m of members())m.currentHp=0;assert.ok(settle(t,'敗北',100).ok);
+ assert.ok(completeRoyalEnding691(state,run,boot));
+ const p=royalDeparturePages700(state,run,boot);assert.equal(p.length,10);assert.equal(p.at(-1).chapterCard705,true);assert.match(p.at(-1).title,/CHAPTER IV/);assert.equal(p.filter(x=>x.chapterCard705).length,1);
+ assert.equal(royalAftermathJournal700(run).departureRead,false);assert.equal(enterPastThreshold704(state,run,boot),false);
+ p[0].title='changed';p[0].cast.length=0;assert.equal(CHAPTER_FOUR_PROLOGUE705[0].title,'鏡の向こうの救難信号');assert.ok(CHAPTER_FOUR_PROLOGUE705[0].cast.length>0);
+ assert.ok(completeRoyalDeparture700(state,run,boot));assert.equal(royalAftermathJournal700(run).departureRead,true);assert.deepEqual(source,before);
+ assert.equal(royalDeparturePages700(source,run,boot),null);
+});

@@ -472,7 +472,7 @@ export function cityJournal680(run){
  const finale=royalCampaignStatus691(run);if(finale.ending){(finale.endingRead?complete:active).push({id:'finale691',title:'第三章・王冠の落日',next:finale.endingRead?'終幕読了／市民の記録・次章への導入':'防衛隊長のところで結末を見る',art:'banner'});}
  const aftermath=royalAftermathJournal700(run);
  if(aftermath&&finale.endingRead){(aftermath.seen===aftermath.total?complete:active).push({id:'aftermath700',title:'失われた市民の記録',next:'所在・手掛かり確認 '+aftermath.seen+'/'+aftermath.total+'（任意）',art:'ledger'});if(aftermath.pending)active.push({id:'relief701',title:'救護の連絡',next:'防衛隊長へ連絡できる住民 '+aftermath.pending+'人（任意）',art:'ledger'});
- (aftermath.departureRead?complete:active).push({id:'departure700',title:'旧世界への導入',next:aftermath.departureRead?'導入読了／防衛隊長から境界監視砦へ':'中央広場の防衛隊長へ',art:'banner'});}
+ (aftermath.departureRead?complete:active).push({id:'departure700',title:'旧世界への導入',next:aftermath.departureRead?'序幕読了／第4章本編は開発中（GM砦試遊可）':'中央広場の防衛隊長へ',art:'banner'});}
  const past=pastRecord704(run);if(past.visits)(past.found===past.total?complete:active).push({id:'past704',title:'旧世界・境界監視砦',next:'発見 '+past.found+'/'+past.total+' ／ 保護確認 '+past.protected+'/3',art:'ledger'});
  const defense=defenseBrief690(run);if(defense.briefed||defense.cleared){(defense.cleared?complete:active).push({id:'defense690',title:'アウレシア防衛戦',next:defense.cleared?'防衛成功・探索は継続可能':'中央広場の防衛隊長へ／守護者援軍 '+defense.count+'/5（任意）',art:'banner'});}
  return {road,active,complete,discoveries,regionalMemories697:memories697.discoveries,forest,harbor,mine,trade,historyRegion,defense,finale,aftermath,past,found:found.length,total:allDiscoveries666.length,tokens:tokenCount666(run),tokenHint:tokenCount666(run)===3&&!foundDiscovery666(run,'garden_cache')?(run.cacheRevealed666?'南庭園の石箱を調べる':'石工オットに話す'):'',inspected:run.fixture677?.inspected?.length??0,visited:run.visited.length,entered:run.entered.length,bread:h.bread??0};
@@ -500,7 +500,7 @@ export function cityQuestDestinations682(run){
  const aftermath=royalAftermathJournal700(run);if(aftermath&&finale.endingRead){
   for(const d of aftermath.rows)if(!d.seen)side('citizen701:'+d.id,d.place+'・住民の手掛かり','resident659:'+d.id);
   if(aftermath.pending)side('relief701','防衛隊長・救護の連絡','defense:royal_marshal');
-  if(!aftermath.departureRead)side('departure700','旧世界への導入','defense:royal_marshal');else if(!pastRecord704(run).visits)side('past704','記録鏡・旧世界へ渡る','defense:royal_marshal');
+  if(!aftermath.departureRead)side('departure700','旧世界への導入','defense:royal_marshal');else if(!pastRecord704(run).visits)side('past704','GM限定・境界監視砦の試遊','defense:royal_marshal');
  }
  const guide=()=>side('story','任意・旅人案内所／ミレイ','npc:inside:north_avenue','north_avenue');
  if(h.prologue!=='started'&&h.prologue!=='complete')guide();
