@@ -129,7 +129,7 @@ function eligible(s,r,b){return isolated(s,b)&&atCommander(r);}
 function partyMembers(s){if(!Array.isArray(s?.party)||s.party.length<1||s.party.length>4||new Set(s.party).size!==s.party.length)return [];return s.party.map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean);}
 export function royalCampaignStatus691(r){
  const l=r&&sessions.get(r);
- return {active:Boolean(l?.active),stage:l?.active?.stage??0,attempts:l?.attempts??0,wins:l?.wins??0,ending:l?.ending?structuredClone(l.ending):null,endingRead:l?.endingRead===true,firstEnding:l?.firstEnding?structuredClone(l.firstEnding):null,support:l?.active?structuredClone(l.active.support):null};
+ return {active:Boolean(l?.active),stage:l?.active?.stage??0,attempts:l?.attempts??0,wins:l?.wins??0,ending:l?.ending?structuredClone(l.ending):null,endingRead:l?.endingRead===true,firstEndingRead:l?.firstEndingRead===true,firstEnding:l?.firstEnding?structuredClone(l.firstEnding):null,support:l?.active?structuredClone(l.active.support):null};
 }
 export function canBeginRoyalCampaign691(s,r,b){
  const l=r&&sessions.get(r),party=partyMembers(s);
@@ -221,5 +221,5 @@ export function royalEndingPages691(s,r,b,{original=false}={}){
 export function completeRoyalEnding691(s,r,b){
  const l=r&&sessions.get(r);
  if(!eligible(s,r,b)||!l?.ending||l.active)return false;
- l.endingRead=true;r.exterior.royalAttack691=false;return true;
+ l.endingRead=true;l.firstEndingRead=true;r.exterior.royalAttack691=false;return true;
 }

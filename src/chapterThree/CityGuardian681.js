@@ -57,7 +57,12 @@ function prepare(s,members,{statsFor,mpFor}){
 export function cityGuardianPreview681(s,r,{boot,statsFor,mpFor}={}){
  const status=cityGuardianStatus681(s,r,boot);if(!['ready','cleared'].includes(status.status))return null;
  const members=membersFor(s,boot);if(!members)return null;
- return read(r)?.opponent??prepare(s,members,{statsFor,mpFor});
+ const prior=read(r)?.opponent;if(prior)return prior;
+ // Match the other four guardians and the royal campaign: initial snapshot,
+ // not the upgraded active party, defines the difficulty of this GM run.
+ const ids=boot.state.party;if(!Array.isArray(ids)||ids.length<1||ids.length>4||new Set(ids).size!==ids.length)return null;
+ const base=ids.map(id=>boot.state.monsters.find(m=>m.id===id));if(base.some(m=>!m))return null;
+ return prepare(s,structuredClone(base),{statsFor,mpFor});
 }
 export function beginCityGuardian681(s,r,options={}){
  const opponent=cityGuardianPreview681(s,r,options);if(!opponent)return null;

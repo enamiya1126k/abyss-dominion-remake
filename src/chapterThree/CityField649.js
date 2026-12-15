@@ -1,3 +1,4 @@
+import {chapterProgress703,claimChapterProgress703,chapterReadiness703} from './ChapterThreeProgress703.js';
 import {guardianSummonStatus702,drawGuardianSummon702,exchangeGuardian702} from './GuardianSummon702.js';
 import {createCityGround667,drawCityGround667,cityBuilding650,cityProp650,cityQuestArtSpec677} from './CityArt650.js?v=city650';
 import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityJournal680,cityMapMarkup649,cityQuestDestinations682,cityQuestMarkers682,cityRegionalContext687,cityRegionalProgress687} from './CityWorld649.js?v=city649';
@@ -96,7 +97,7 @@ export function installCityLayout657(screen){
  return true;
 }
 // Shared city-only book and map panel; reuses the native paused UI lifecycle.
-export function openCityJournal680(g,run,initial='quests',{state,boot,createMonster,speciesFor,createEquipment,createMagicCircleInstance,onSummonChange=()=>{}}={}){
+export function openCityJournal680(g,run,initial='quests',{state,boot,createMonster,speciesFor,createEquipment,createMagicCircleInstance,statsFor,mpFor,skillsFor,onSummonChange=()=>{}}={}){
  const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
  if(!g?.city649||!g.running||!stage||!screen||!run||g.cityDialogue657||g.cityWorkshop661||g.cityService662)return false;
  const doc=stage.ownerDocument,focus=doc.activeElement,paused=g.paused;
@@ -106,8 +107,9 @@ export function openCityJournal680(g,run,initial='quests',{state,boot,createMons
  const title=el('h2','冒険手帳','margin:0 45px 8px 0;font:700 19px serif;color:#f6d8a0;'),exit=el('button','×');exit.type='button';exit.className='city-dialogue657-close';exit.setAttribute('aria-label','冒険手帳を閉じる');
  const tabs=el('div',undefined,'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0 10px;'),content=el('div');content.dataset.cityJournalContent680='';
  const sections={quests:'依頼',roads:'守護者・街道',discoveries:'発見',map:'地図・遊び方'};
+ if(chapterProgress703(state,run,boot))sections.preparation='戦備・攻略報酬';
  if(guardianSummonStatus702(state,run,boot).available)sections.summon='五護神召喚';
- let selected=Object.hasOwn(sections,initial)?initial:'quests',closed=false,overview=false,mapFocus=null,summonDirty=false,summonBusy=false,summonResults=[],summonNotice='';
+ let selected=Object.hasOwn(sections,initial)?initial:'quests',closed=false,overview=false,mapFocus=null,summonDirty=false,summonBusy=false,summonResults=[],summonNotice='',progressNotice='';
  const tile=(head,detail,art,portrait,questId=null)=>{
   const a=el('article',undefined,'border:1px solid #80694488;padding:8px;margin:5px 0;overflow:hidden;min-height:34px;');
   const spec=cityQuestArtSpec677(art);
@@ -126,8 +128,19 @@ export function openCityJournal680(g,run,initial='quests',{state,boot,createMons
   const j=cityJournal680(run);tabs.replaceChildren();content.replaceChildren();
   for(const [id,label] of Object.entries(sections)){const b=el('button',label,'min-height:40px;font-size:13px;padding:4px;');b.type='button';b.dataset.cityJournalTab680=id;b.setAttribute('aria-pressed',String(id===selected));if(id===selected)b.style.outline='2px solid #e5c58c';b.addEventListener('click',()=>{selected=id;mapFocus=null;overview=false;render();panel.scrollTop=0;});tabs.append(b);}
   panel.dataset.cityJournalSection680=selected;
-  if(selected==='summon'){
-   const info=guardianSummonStatus702(state,run,boot),deps={createMonster,speciesFor,createEquipment,createMagicCircleInstance};
+  if(selected==='preparation'){
+   const p=chapterProgress703(state,run,boot),prep=chapterReadiness703(state,{statsFor,mpFor,skillsFor});if(!p)return;
+   heading('第三章・攻略記録');
+   tile('自由攻略の進捗','守護者 '+p.guardians+'/5 ／ 地域ボス '+p.regions+'/5\n国王軍の決着 '+(p.finale?'記録済み':'未到達')+' ／ 勝利 '+(p.won?'達成':'未達成')+'\n温存守護者 '+p.support+'/5（援軍）'+(p.citizens?'\n市民調査 '+p.citizens.seen+'/'+p.citizens.total+'・救護連絡 '+p.citizens.relief+'人':''),'banner');
+   if(prep){heading('現在の戦備');tile('編成 '+prep.count+'/4・生存 '+prep.alive+'体','平均HP '+prep.hp+'% ／ 平均MP '+prep.mp+'%\n炎 '+prep.coverage.fire+'体・雷 '+prep.coverage.lightning+'体・光 '+prep.coverage.light+'体・闇 '+prep.coverage.dark+'体（装備中の攻撃スキル）','ledger');for(const m of prep.rows)tile(m.name,'Lv.'+m.level+' ／ HP '+m.hp+'% ／ MP '+m.mp+'%','ledger');tile('攻略の助言',prep.hints.join('\n')+'\n守護者を倒す順序は自由。召喚は必須ではありません。','ledger');}
+   heading('初回攻略報酬・魔晶石');
+   tile('獲得済み '+p.received+' / '+p.total,'未受領 '+p.available+'個。再戦で同じ報酬は増えません。','banner');
+   const claim=el('button',p.available?'未受領報酬をまとめて受け取る（'+p.available+'個）':'現在受け取れる報酬はありません','display:block;width:100%;min-height:48px;background:#382b1b;color:#f6e1b8;border:1px solid #c8a369;');claim.type='button';claim.dataset.chapterReward703='';claim.disabled=!p.available;
+   bindCityFreshActivation684(claim,()=>{if(closed||claim.disabled||!claim.isConnected)return;const v=claimChapterProgress703(state,run,boot);progressNotice=v.ok?'魔晶石 '+v.amount+'個を受け取った。':'報酬を受け取れませんでした。';if(v.ok)summonDirty=true;render();});content.append(claim);
+   if(progressNotice)content.append(el('p',progressNotice,'font-size:13px;color:#f0d9a0;'));
+   for(const v of p.rows)tile(v.title,'魔晶石 '+v.value+'個 ／ '+(v.claimed?'受領済み':v.ready?'受領可能':'未達成'),'ledger');
+  }else if(selected==='summon'){
+   const info=guardianSummonStatus702(state,run,boot),deps={createMonster,speciesFor,createEquipment,createMagicCircleInstance,statsFor,mpFor};
    const runAction=action=>{if(closed||summonBusy)return;summonBusy=true;try{const result=action();if(result.ok){summonDirty=true;summonResults=result.results;summonNotice='獲得しました。編成・装備・魔法陣から確認できます。';}else{summonResults=[];summonNotice=({locked:'解禁条件を確認してください。',crystals:'魔晶石が不足しています。',full:'魔物・装備・魔法陣の所持枠に空きを作ってください。',short:'交換に必要な証・欠片が足りません。',invalid:'召喚を確定できませんでした。魔晶石は消費されていません。'})[result.reason]??'召喚できませんでした。';}}finally{summonBusy=false;}render();};
    heading('CHAPTER III / 五護神召喚');
    tile('試遊限定・守護者との契約','試練に勝利した守護者のみ抽選対象。国王軍と地域ボスは排出されません。\n魔晶石 '+Number(info.crystals).toLocaleString()+' ／ 召喚の証 '+info.tickets+' ／ 累計 '+info.draws+'回','banner');
@@ -145,6 +158,7 @@ export function openCityJournal680(g,run,initial='quests',{state,boot,createMons
    if(cityRegionalProgress687(run))tile(cityRegionalProgress687(run).name,'施設を訪ね、任意依頼や隠された力を探す。帰還は自由。','ledger',null,'return-aurecia');
    else tile('メイン・守護者の試練',j.road.next+'\n守護者情報 '+j.road.count+'/5','ledger',null,'main');
    if(!cityRegionalProgress687(run))tile('任意・旅立ちの記録',j.road.storyNext+'\n街道情報 '+j.road.rumors+'/5','ledger',null,'story');
+   if(sections.preparation)tile('戦備・攻略報酬','HP・MP、属性構成と初回攻略報酬を戦備タブで確認できます。','banner');
    if(sections.summon)tile('五護神召喚','守護者の試練で解放済み。上部の五護神召喚タブから利用できます。','banner');
    if(!cityRegionalProgress687(run)&&!j.finale.ending)tile('任意・国王軍総攻撃','中央広場の防衛隊長へ。5部隊＋国王。開戦は自分で選べる。\n温存守護者 '+j.defense.count+'/5','banner',null,'defense690');
    if(j.aftermath){heading('市民の所在記録');tile('確認 '+j.aftermath.seen+'/'+j.aftermath.total,'姿が変わっていても同じ住民です。調査は任意。\n救護連絡 '+j.aftermath.relief+'人 ／ 連絡待ち '+j.aftermath.pending+'人','ledger');for(const d of j.aftermath.rows)tile(d.name??'未確認の住民',d.place+' ／ '+(d.status==='changed'?(d.relief?'変異・救護連絡済み':'変異・生存'):d.status==='missing'?'所在不明・手掛かりあり':d.status==='evacuated'?'避難済み':'未確認'),'ledger',null,'citizen701:'+d.id);}
@@ -199,7 +213,7 @@ export function bindCityFreshActivation684(button,action){
  button.addEventListener('click',e=>{const ok=armed||e.detail===0;armed=false;pointer=null;if(!ok){e.preventDefault();e.stopPropagation();return;}action(e);});
 }
 // Guardian confirmation and result share the town's dark gold panel.
-export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=>false,onTravel=null,onReward=null,onRoyalCampaign=null,guardianId='elvard',result=null}={}){
+export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,skillsFor,onFight=()=>false,onTravel=null,onReward=null,onRoyalCampaign=null,guardianId='elvard',result=null}={}){
  const stage=g?.canvas?.closest('.explore-stage'),screen=stage?.closest('.city-layout657');
  if(!g?.city649||!g.running||!stage||!screen||g.cityDialogue657||g.cityWorkshop661||g.cityService662)return false;
  const isElvard=guardianId==='elvard',def=isElvard?ELVARD681:REGIONAL_TRIALS686[guardianId];if(!def)return false;
@@ -227,6 +241,7 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=
   const a=el('section',undefined,'padding:8px;border:1px solid #9a7b4777;background:#241e15;margin:8px 0;white-space:pre-line;font-size:12px;color:#ead9b2;');a.dataset.defenseSupport690='';
   a.append(el('strong',(result?'今回の援軍':'今回参加する守護者')+' '+aid.count+'/5','display:block;color:#f5d69a;font-size:14px;margin-bottom:4px;'),el('div',aid.allies.length?aid.allies.map(g=>g.name+'：'+g.aid).join('\n'):'守護者援軍なし。自身の部隊だけで挑む。'),el('div','元帥の初期HP −'+percent(aid.hpRate)+' ／ ATK・MATK −'+percent(aid.attackRate)+' ／ DEF・MDEF −'+percent(aid.defenseRate),'margin-top:6px;color:#d7c68a;'),el('div','準備が整うまで自由に探索できます。撃破済み守護者は援軍に参加しません。','margin-top:5px;color:#c8bda6;'));
   panel.append(a);
+  const prep=chapterReadiness703(state,{statsFor,mpFor,skillsFor});if(prep){const readiness=el('div',undefined,'padding:8px;border:1px solid #80694488;background:#211c16;white-space:pre-line;font-size:12px;margin:6px 0;color:#e7dac5;');readiness.dataset.royalReadiness703='';readiness.append(el('strong','開戦前の戦備','display:block;color:#f6d8a0;'),el('div','編成 '+prep.count+'/4 ／ 生存 '+prep.alive+'体\n平均HP '+prep.hp+'% ／ MP '+prep.mp+'%\n光属性攻撃 '+prep.coverage.light+'体・闇属性攻撃 '+prep.coverage.dark+'体\n'+prep.hints.join('\n')+'\n強制条件ではありません。装備を整えると初期戦力基準の敵に対して有利になります。'));panel.append(readiness);}
   const finale=royalCampaignStatus691(run);
   if(finale.ending){
    const ending=el('button',finale.endingRead?'第3章の結末をもう一度見る':'第3章の結末を見る','display:block;width:100%;min-height:46px;margin:6px 0;color:#f6e1b8;background:#382b1b;border:1px solid #c8a369;font-weight:bold;');ending.type='button';ending.dataset.royalEndingOpen691='';

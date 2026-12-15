@@ -1500,3 +1500,32 @@ test('Build702: draw branches, atomic rejection, circle factory and exchange',()
  assert.ok(exchangeGuardian702(state,run,boot,'nerevas','ticket',deps).ok);assert.equal(guardianSummonStatus702(state,run,boot).tickets,4);assert.equal(state.monsters.at(-1).speciesId,guardianSpeciesId702('nerevas'));
  assert.deepEqual(source,before);
 });
+
+import {chapterProgress703,claimChapterProgress703,chapterReadiness703,CHAPTER_THREE_REWARD_TOTAL703} from '../src/chapterThree/ChapterThreeProgress703.js';
+test('Build703: all guardian difficulty uses initial party even before first encounter, and upgrades remain effective',()=>{
+ const {source,state,boot,run}=fixture678(),initial=structuredClone(source),gate=run.world.objects.find(o=>o.id==='gate:forest_road');
+ cityRememberPosition649(run,gate);cityInteract649(run,gate);const opts={boot,statsFor:calculatedStats,mpFor:maxMp};
+ const before=cityGuardianPreview681(state,run,opts);state.monsters[0].level=300;state.monsters[0].currentHp=calculatedStats(state.monsters[0]).hp;assert.ok(calculatedStats(state.monsters[0]).hp>calculatedStats(source.monsters[0]).hp);
+ assert.deepEqual(cityGuardianPreview681(state,run,opts),before);assert.deepEqual(beginCityGuardian681(state,run,opts).opponent,before);assert.deepEqual(source,initial);
+});
+test('Build703: verified milestones provide exactly one chapter reward each, no duplicate payout or parent mutation',()=>{
+ const {source,state,boot,run,win}=summonFixture702(),before=structuredClone(source),wallet=state.player.crystals;
+ const p=chapterProgress703(state,run,boot);assert.equal(p.rows.reduce((n,x)=>n+x.value,0),CHAPTER_THREE_REWARD_TOTAL703);assert.equal(p.available,0);
+ assert.equal(claimChapterProgress703(state,run,boot).ok,false);assert.equal(claimChapterProgress703(source,run,boot).ok,false);
+ win('elvard','gate:forest_road');assert.equal(chapterProgress703(state,run,boot).available,100);assert.equal(claimChapterProgress703(state,run,boot).amount,100);assert.equal(state.player.crystals,wallet+100);assert.equal(claimChapterProgress703(state,run,boot).ok,false);
+ win('nerevas','gate:harbor_road');assert.equal(chapterProgress703(state,run,boot).available,100);
+ assert.equal(claimChapterProgress703(state,run,{...boot,city649:false}).ok,false);assert.equal(claimChapterProgress703(state,run,boot).amount,100);assert.equal(chapterProgress703(state,run,boot).received,200);
+ const commander=run.world.objects.find(o=>o.id==='defense:royal_marshal');cityRememberPosition649(run,commander);cityInteract649(run,commander);
+ let t=beginRoyalCampaign691(state,run,{boot,statsFor:calculatedStats,mpFor:maxMp});assert.ok(t);assert.equal(claimChapterProgress703(state,run,boot).ok,false);
+ for(let stage=1;stage<=6;stage++){
+  const res=settleRoyalCampaign691(state,run,t.ticket,{royalCampaignTicket691:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:t.opponent.party.map((p,i)=>({id:royalEnemyId691(stage,i),cityGuardian681:p.cityGuardian681,hp:0})),party:state.monsters},'勝利',{boot});
+  assert.ok(res.ok);if(stage<6)t=res.next;
+ }
+ assert.equal(chapterProgress703(state,run,boot).available,100);assert.ok(completeRoyalEnding691(state,run,boot));assert.equal(chapterProgress703(state,run,boot).available,200);assert.equal(claimChapterProgress703(state,run,boot).amount,200);assert.equal(chapterProgress703(state,run,boot).received,400);
+ assert.equal(state.player.crystals,wallet+400);assert.deepEqual(source,before);
+});
+test('Build703: preparation examines equipped attack types and recovery without mutating party',()=>{
+ const s={party:['a','b'],monsters:[{id:'a',level:90,nickname:'A',currentHp:80,currentMp:20,attribute:'fire'},{id:'b',level:91,nickname:'B',currentHp:0,currentMp:100,attribute:'dark'}]},before=structuredClone(s);
+ const p=chapterReadiness703(s,{statsFor:()=>({hp:100}),mpFor:()=>100,skillsFor:m=>{m.extra='only clone';return [{type:'attack',power:1,element:m.attribute},{type:'multiAttack',power:1,element:'thunder'},{type:'buff',power:1,element:'light'}];}});
+ assert.equal(p.alive,1);assert.equal(p.hp,40);assert.equal(p.mp,60);assert.deepEqual(p.coverage,{fire:1,lightning:1,light:0,dark:0});assert.ok(p.hints.some(x=>/4体/.test(x)));assert.deepEqual(s,before);
+});

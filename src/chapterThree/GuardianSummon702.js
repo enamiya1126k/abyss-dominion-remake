@@ -34,6 +34,7 @@ function addGuardian(s,id,deps){
  const m=deps.createMonster(sid,{level:levelFor(s),nickname:sp.name,rank:1,locked:true,favorite:true,obtainedMethod:'guardianSummon702',equippedSkills:sp.authoredSkills.map(x=>x.id),skillLoadoutInitialized:true});
  if(m?.speciesId!==sid||!m.id||s.monsters.some(x=>x.id===m.id))throw Error('monster');
  m.summonRarity='神話';m.summonTier='神話';m.customVisualAsset=sp.customVisualAsset;m.guardianAlly702=id;
+ if(typeof deps.statsFor==='function'&&typeof deps.mpFor==='function'){const hp=deps.statsFor(m)?.hp,mp=deps.mpFor(m);if(!Number.isFinite(hp)||hp<=0||!Number.isFinite(mp)||mp<=0)throw Error('vitals');m.currentHp=Math.floor(hp);m.currentMp=Math.floor(mp);}
  s.monsters.push(m);return {kind:'guardian',name:sp.name,asset:sp.customVisualAsset,id};
 }
 function addGear(s,id,d,deps){

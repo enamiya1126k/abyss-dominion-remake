@@ -1574,7 +1574,7 @@ function renderChapterThreeCity649(){
  if(!run.layoutInitialized657){save.state.settings.explorePartyHudCollapsed=true;run.layoutInitialized657=true;}
  app.innerHTML=ChapterTwoScreen(save.state,profile);
  fieldModule.installCityLayout657(app.querySelector('.explore-screen'));
- const summonOptions702={state:save.state,boot:globalThis.__practiceBoot450,createMonster,speciesFor:id=>SPECIES[id],createEquipment,createMagicCircleInstance,onSummonChange:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run){game?.saveChapterTwo?.();render();}}};
+ const summonOptions702={state:save.state,boot:globalThis.__practiceBoot450,createMonster,speciesFor:id=>SPECIES[id],createEquipment,createMagicCircleInstance,statsFor:calculatedStats,mpFor:maxMp,skillsFor:learnedSkills,onSummonChange:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run){game?.saveChapterTwo?.();render();}}};
  const help=()=>fieldModule.openCityJournal680(game,run,'quests',summonOptions702);
  const map=()=>{game?.saveChapterTwo?.();fieldModule.openCityJournal680(game,run,'map',summonOptions702);};
  const onPosition=()=>{
@@ -1588,7 +1588,7 @@ function renderChapterThreeCity649(){
  game={preview634:true,city649:true};
  fieldModule.mountCityField649(game,{canvas:document.getElementById('gameCanvas'),Entity,Camera,findPath:path,bindInput,updateTrail:updateExplorationPartyTrail,drawParty:explorationPartySceneObjects,TILE,run,onPosition,blocked:()=>Boolean(battle||document.querySelector('.game-modal')),onResult:result=>{
   if(result.transition){render();return;}
-  if(result.guardian681&&fieldModule.openCityGuardian681(game,{state:save.state,run,boot:globalThis.__practiceBoot450,statsFor:calculatedStats,mpFor:maxMp,guardianId:result.guardian681===true?'elvard':result.guardian681,onFight:startCityGuardianPractice681,onTravel:travelCityRegion687,onReward:receiveRegionalReward687,onRoyalCampaign:startRoyalCampaign691}))return;
+  if(result.guardian681&&fieldModule.openCityGuardian681(game,{state:save.state,run,boot:globalThis.__practiceBoot450,statsFor:calculatedStats,mpFor:maxMp,skillsFor:learnedSkills,guardianId:result.guardian681===true?'elvard':result.guardian681,onFight:startCityGuardianPractice681,onTravel:travelCityRegion687,onReward:receiveRegionalReward687,onRoyalCampaign:startRoyalCampaign691}))return;
   if(result.workshop661&&fieldModule.openCityWorkshop661(game,{state:save.state,run,boot:globalThis.__practiceBoot450,slot:result.workshop661,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
   if(result.service662&&fieldModule.openCityService662(game,{state:save.state,run,boot:globalThis.__practiceBoot450,service:result.service662,monsterName:displayName,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
   if(result.forestReward685||result.harborReward687||result.mineReward688||result.tradeReward689||result.historyReward690){
@@ -8163,7 +8163,7 @@ function finishCityGuardianPractice681(current,result){
  if(result==='敗北')fullyRecoverParty();
  document.querySelector('.battle-screen')?.remove();app.classList.remove('battle-active');battle=null;
  screen='chapterTwoField';render();
- if(game?.city649&&chapterThreeCityRun649===run)chapterThreeCityModules649?.fieldModule.openCityGuardian681(game,{state:save.state,run,boot,statsFor:calculatedStats,mpFor:maxMp,guardianId:id,onFight:startCityGuardianPractice681,onTravel:travelCityRegion687,onReward:receiveRegionalReward687,onRoyalCampaign:startRoyalCampaign691,result:receipt.ok?result:'記録失敗'});
+ if(game?.city649&&chapterThreeCityRun649===run)chapterThreeCityModules649?.fieldModule.openCityGuardian681(game,{state:save.state,run,boot,statsFor:calculatedStats,mpFor:maxMp,skillsFor:learnedSkills,guardianId:id,onFight:startCityGuardianPractice681,onTravel:travelCityRegion687,onReward:receiveRegionalReward687,onRoyalCampaign:startRoyalCampaign691,result:receipt.ok?result:'記録失敗'});
 }
 function startAqueductBossPractice647(){
  const boot=globalThis.__practiceBoot450,run=chapterThreeAqueductRun643,frontier=chapterThreePreviewRun634;
