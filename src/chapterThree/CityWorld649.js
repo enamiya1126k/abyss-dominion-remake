@@ -1,5 +1,5 @@
 import {AFFIX_DEFINITIONS} from '../data/equipmentAffixes.js?v=3.1.55-build375';
-import {object706,int706,bool706,enum706,ids706,point706,require706} from "./ChapterThreeSaveCodec706.js";
+import {object706,int706,bool706,enum706,ids706,point706,require706,battleBasis706} from "./ChapterThreeSaveCodec706.js";
 import {pastActive704,pastContext704,pastRecord704,pastInteract704,pastDestinations704,enterPastThreshold704,PAST_THRESHOLD704} from './PastThreshold704.js';
 export {pastRecord704,enterPastThreshold704};
 import {regionalMemoryInteract697,regionalMemoryJournal697,regionalMemoryDestinations697,claimRegionalMemoryReward698} from './RegionalCityPolish697.js';
@@ -502,7 +502,7 @@ export function cityQuestDestinations682(run){
  const aftermath=royalAftermathJournal700(run);if(aftermath&&finale.endingRead){
   for(const d of aftermath.rows)if(!d.seen)side('citizen701:'+d.id,d.place+'・住民の手掛かり','resident659:'+d.id);
   if(aftermath.pending)side('relief701','防衛隊長・救護の連絡','defense:royal_marshal');
-  if(!aftermath.departureRead)side('departure700','旧世界への導入','defense:royal_marshal');else if(!pastRecord704(run).visits)side('past704','GM限定・境界監視砦の試遊','defense:royal_marshal');
+  if(!aftermath.departureRead)side('departure700','旧世界への導入','defense:royal_marshal');else if(!battleBasis706(run)&&!pastRecord704(run).visits)side('past704','GM限定・境界監視砦の試遊','defense:royal_marshal');
  }
  const guide=()=>side('story','任意・旅人案内所／ミレイ','npc:inside:north_avenue','north_avenue');
  if(h.prologue!=='started'&&h.prologue!=='complete')guide();

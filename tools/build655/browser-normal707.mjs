@@ -47,6 +47,12 @@ const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript
 
 const observer=String.raw`
 ;Object.defineProperty(globalThis,'__normalBattleObserve708',{value:()=>normalBattle708&&battle?{normal:battle.normalCityBattle708,gm:Boolean(globalThis.__practiceBoot450),id:battle.cityGuardianTicket681?.guardianId,live:realSave708.state===save.state,ready:battle.guideReady,party:battle.party.length}:null});
+Object.defineProperty(globalThis,'__combatInfo711',{value:()=>normalBattle708&&battle?{
+ turn:battle.turn,stage:battle.royalCampaignTicket691?.stage,auto:battle.auto,busy:battle.busy,
+ members:battle.party.map(m=>({id:m.id,hp:m.currentHp,atk:calculatedStats(m).atk,weapon:m.equipment?.weaponRight,
+  effects:['_equipmentSkills','_equipmentAuthorities','_abyssSkillEffects'].every(k=>Object.hasOwn(m,k)&&!Object.prototype.propertyIsEnumerable.call(m,k))})),
+ enemies:battle.enemies.map(e=>({id:e.cityGuardian681,hp:e.hp,max:e.maxHp}))
+}:null});
 Object.defineProperty(globalThis,'__normalObserve707',{value:(destination=null)=>{
  if(!game?.normal707||!game.running)return null;
  const r=chapterThreeNormalSession707.displayRun(),w=game.world,canvas=game.canvas,rect=canvas.getBoundingClientRect();
@@ -153,7 +159,9 @@ try{
  const boosted=structuredClone(retreated);
  for(const m of boosted.monsters.filter(m=>boosted.party.includes(m.id))){
   m.plus=5000;m.currentHp=null;m.currentMp=null;
-  const weapon=runtime.imports.createEquipment('weapon',{rarity:'R',affixes:[{id:'atkPct',value:5,quality:'normal',locked:false}]});
+  // Slime's limit-break ATK growth rounds to zero. Use a reproducible
+  // test-only native weapon, then verify its effective stats after reload.
+  const weapon=runtime.imports.createEquipment('weapon',{rarity:'R',weaponType:'sword',base:{name:'検証用の剣',stats:{atk:20000,matk:20000,spd:500,accuracy:80}},affixes:[]});
   weapon.id='710-'+m.id;weapon.equippedBy=m.id;boosted.equipment.push(weapon);
   m.equipment={...m.equipment,weaponRight:weapon.id};
  }
@@ -165,8 +173,14 @@ try{
  const beforeWin=await raw();
  await guardian.locator('[data-city-guardian-fight681]').tap();
  await page.waitForFunction(()=>window.__normalBattleObserve708?.()?.ready===true);
+ const combat=await page.evaluate(()=>window.__combatInfo711());
+ assert.equal(combat.members.length,4);
+ assert.ok(combat.members.every(m=>m.effects&&m.weapon==='710-'+m.id&&m.atk>combat.enemies[0].max),JSON.stringify(combat));
  await page.locator('#toggleBattleAuto').tap();
- await guardian.locator('[data-city-guardian-result681="勝利"]').waitFor({timeout:90000});
+ await page.waitForFunction(()=>window.__combatInfo711()?.auto===true||!!document.querySelector('[data-city-guardian-result681]'));
+ await guardian.locator('[data-city-guardian-result681]').waitFor({timeout:90000});
+ assert.equal(await guardian.locator('[data-city-guardian-result681]').getAttribute('data-city-guardian-result681'),'勝利');
+ console.log('Normal Elvard victory');
  const won=await raw();assert.equal(won.chapterThree706.guardian.cleared,true);assert.equal(won.chapterThree706.guardian.attempts,2);
  const weapons=won.equipment.filter(e=>e.id.startsWith('710-'));
  assert.equal(weapons.length,4);
@@ -190,6 +204,7 @@ try{
  await page.locator('[data-formation-replace]').first().tap();
  await page.locator('[data-formation-pick="'+ally.id+'"]').tap();
  await page.locator('[data-formation-plain-replace]').tap();
+ console.log('Normal summon and party change');
  const formed=await raw();assert.ok(formed.party.includes(ally.id));assert.equal(formed.party.length,4);
  await page.locator('#backFormation').tap();await page.waitForFunction(()=>window.__normalObserve707?.());
  await page.reload({waitUntil:'domcontentloaded'});await boot();await open();
@@ -198,7 +213,85 @@ try{
  assert.equal(await journal.locator('[data-chapter-reward703]').isDisabled(),true);
  await journal.getByRole('button',{name:'冒険手帳を閉じる'}).tap();
  assert.deepEqual(errors,[]);
- await fs.writeFile(path.join(OUT,'707-normal-report.json'),JSON.stringify({passed:true,scope:'Chromium synthetic save, real canvas touches, ordinary entry, purchase, reload, menu return, home return, native guardian retreat and reload, actual victory with strengthened synthetic party, mastery, first reward, deterministic test-only summon, formation and reload',errors},null,2));
-}catch(error){await page?.screenshot({path:path.join(OUT,'707-normal-failure.png')}).catch(()=>{});await fs.writeFile(path.join(OUT,'707-normal-report.json'),JSON.stringify({passed:false,error:String(error),errors,diagnostics,toast:await page?.locator('.game-toast').textContent({timeout:500}).catch(()=>null)},null,2));throw error;}
+ // Use the newly summoned ally and the three surviving boosted fixture members.
+ // No injected battle results. Each wave currently starts in manual mode.
+ const commander711=async()=>{
+  await walk(await get('defense:royal_marshal'),guardian);
+  assert.equal(await guardian.getAttribute('data-regional-trial686'),'royal_marshal');
+ };
+ const story711=page.locator('[data-royal-story691]');
+ const advance711=async mode=>{
+  await story711.waitFor();
+  assert.equal(await story711.getAttribute('data-royal-story691'),mode);
+  const count=Number(await story711.getAttribute('data-royal-story-count700'));
+  assert.ok(Number.isInteger(count)&&count>0&&count<=50);
+  for(let i=0;i<count;i++){
+   if(mode==='departure'&&i===count-1){
+    const teaser=story711.locator('[data-chapter-four-teaser705]');
+    await teaser.waitFor();assert.match(await teaser.textContent(),/第4章 実装作業中/);
+   }
+   await story711.locator('[data-royal-story-next691]').tap();
+  }
+  await story711.waitFor({state:'detached'});
+ };
+ await commander711();
+ assert.match(await guardian.locator('[data-defense-support690]').textContent(),/4\/5/);
+ const beforeRoyal711=await raw();
+ assert.equal(beforeRoyal711.chapterThree706.royal,null);
+ await guardian.locator('[data-royal-campaign-open691]').tap();
+ await advance711('intro');
+ for(let stage=1;stage<=6;stage++){
+  await page.waitForFunction(n=>document.querySelector('[data-royal-story691="ending"]')||
+   (window.__normalBattleObserve708?.()?.ready===true&&window.__combatInfo711()?.stage===n),stage,{timeout:90000});
+  const wave=await page.evaluate(()=>window.__normalBattleObserve708?.());
+  assert.ok(wave?.normal&&wave.ready&&!wave.gm&&!wave.live,'ordinary wave '+stage+' must run on a detached save');
+  assert.equal(wave.party,4);
+  const details=await page.evaluate(()=>window.__combatInfo711());
+  assert.equal(details.enemies.length,stage===6?1:4);
+  assert.ok(details.members.some(m=>m.id===ally.id),'summoned guardian participates in royal battle');
+  assert.ok(details.members.every(m=>m.effects));
+  console.log('Normal royal battle',stage,'/ 6');
+  assert.deepEqual((await raw()).chapterThree706,beforeRoyal711.chapterThree706,'no partial write in wave '+stage);
+  const auto=page.locator('#toggleBattleAuto');
+  if(!details.auto)await auto.tap();
+ }
+ await story711.waitFor({timeout:90000});
+ const afterRoyal711=await raw(),campaign711=afterRoyal711.chapterThree706.royal;
+ assert.equal(campaign711.wins,1);assert.equal(campaign711.attempts,1);
+ assert.equal(campaign711.ending.outcome,'victory');assert.equal(campaign711.ending.stage,6);
+ assert.deepEqual(campaign711.ending.support,['nerevas','gradios','velx','alzeon']);
+ assert.deepEqual(campaign711.firstEnding,campaign711.ending);
+ assert.equal(campaign711.endingRead,false);assert.deepEqual(afterRoyal711.party,beforeRoyal711.party);
+ assert.deepEqual(afterRoyal711.codex,beforeRoyal711.codex);
+ await page.screenshot({path:path.join(OUT,'711-normal-royal-victory.png')});
+ await advance711('ending');
+ const readRoyal711=(await raw()).chapterThree706.royal;
+ assert.equal(readRoyal711.endingRead,true);assert.equal(readRoyal711.firstEndingRead,true);
+ await commander711();await guardian.locator('[data-royal-departure-open700]').tap();
+ await advance711('departure');
+ const epilogue711=await raw();
+ assert.equal(epilogue711.chapterThree706.royal.aftermath.departureRead,true);
+ await page.reload({waitUntil:'domcontentloaded'});await boot();await open();
+ const reloaded711=await raw();
+ assert.deepEqual(reloaded711.chapterThree706.royal,epilogue711.chapterThree706.royal);
+ assert.deepEqual(reloaded711.party,epilogue711.party);
+ await commander711();
+ assert.equal(await guardian.locator('[data-past-travel704]').count(),0);
+ assert.equal(await guardian.locator('[data-royal-departure-open700]').isEnabled(),true);
+ await guardian.getByRole('button',{name:'探索へ戻る'}).tap();
+ await page.locator('#resourceHelp').tap();await journal.locator('[data-city-journal-tab680="preparation"]').tap();
+ await journal.locator('[data-chapter-reward703]').tap();await journal.waitFor({state:'detached'});
+ const finalClaim711=await raw();
+ assert.equal(finalClaim711.player.crystals,reloaded711.player.crystals+200);
+ assert.deepEqual([...finalClaim711.chapterThree706.progressClaims].sort(),['elvard','ending','royal_win']);
+ await page.reload({waitUntil:'domcontentloaded'});await boot();await open();
+ assert.deepEqual((await raw()).chapterThree706.progressClaims,finalClaim711.chapterThree706.progressClaims);
+ assert.equal((await raw()).player.crystals,finalClaim711.player.crystals);
+ assert.deepEqual(errors,[]);
+ await fs.writeFile(path.join(OUT,'707-normal-report.json'),JSON.stringify({passed:true,scope:'Chromium synthetic save, real canvas touches, ordinary entry, purchase, reload, menu return, home return, native guardian retreat and reload, actual victory with strengthened synthetic party, mastery, first reward, deterministic test-only summon, formation, six royal battles, ending, prologue, rewards and reload',errors},null,2));
+}catch(error){
+ const combat=await page?.evaluate(()=>window.__combatInfo711?.()).catch(()=>null);
+ console.error('Normal chapter III browser diagnostics',JSON.stringify({combat,errors,diagnostics}));
+ await page?.screenshot({path:path.join(OUT,'707-normal-failure.png')}).catch(()=>{});await fs.writeFile(path.join(OUT,'707-normal-report.json'),JSON.stringify({passed:false,error:String(error),combat,errors,diagnostics,toast:await page?.locator('.game-toast').textContent({timeout:500}).catch(()=>null)},null,2));throw error;}
 finally{await context?.close();await browser?.close();await new Promise(resolve=>server.close(resolve));}
 

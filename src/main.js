@@ -652,24 +652,24 @@ function normalizeFloorBossDedicatedItem(item){
  item.fixedEffectText=`${design.effect?.name??"階層固有装備"}：${design.effect?.description??`${definition.element}属性と${definition.role}戦術へ最適化`}${design.skill?`／装備中限定技「${design.skill.name}」` :""}`;
  return design;
 }
-function normalizeEquipmentState(){
- const cycleRate=syncCycleEquipment(save.state);
- save.state.equipment??=[];save.state.reserveEquipment??=[];save.state.bossEquipmentVault??=[];save.state.settings??={};
- save.state.settings.equipmentSort??="rarity";save.state.settings.equipmentSlot??="weapon";save.state.settings.equipmentStorage??="inventory";
- save.state.gacha??={firstTenUsed:false,lastDailyKey:null};save.state.codex??={encounters:{},captures:{},equipment:{}};save.state.codex.encounters??={};save.state.codex.captures??={};save.state.codex.equipment??={};save.state.rest??={lastFreeKey:null};
-  for(const item of[...save.state.equipment,...save.state.reserveEquipment,...save.state.bossEquipmentVault]){if(item?.slot==="weapon")item.handedness="either";normalizeFloorBossDedicatedItem(item);normalizeSignatureWeaponItem(item);normalizeVajraRaidWeapon(item);if(item.chapterTwoRelic394)item.fixedEffectText=relicItemText394(item)}
- const{byId}=normalizeEquipmentLoadouts(save.state);
- const abyssEffects=abyssSkillEffects(save.state);
- save.state.monsters.forEach(m=>{
+function normalizeEquipmentState(state=save.state){
+ const cycleRate=syncCycleEquipment(state);
+ state.equipment??=[];state.reserveEquipment??=[];state.bossEquipmentVault??=[];state.settings??={};
+ state.settings.equipmentSort??="rarity";state.settings.equipmentSlot??="weapon";state.settings.equipmentStorage??="inventory";
+ state.gacha??={firstTenUsed:false,lastDailyKey:null};state.codex??={encounters:{},captures:{},equipment:{}};state.codex.encounters??={};state.codex.captures??={};state.codex.equipment??={};state.rest??={lastFreeKey:null};
+  for(const item of[...state.equipment,...state.reserveEquipment,...state.bossEquipmentVault]){if(item?.slot==="weapon")item.handedness="either";normalizeFloorBossDedicatedItem(item);normalizeSignatureWeaponItem(item);normalizeVajraRaidWeapon(item);if(item.chapterTwoRelic394)item.fixedEffectText=relicItemText394(item)}
+ const{byId}=normalizeEquipmentLoadouts(state);
+ const abyssEffects=abyssSkillEffects(state);
+ state.monsters.forEach(m=>{
   m.traitId??="steady";
   const counts={},stats={},equippedItems=[],equipmentSkills=[],equipmentAuthorities=[],seenSkillIds=new Set(),seenAuthorityIds=new Set();Object.values(m.equipment).forEach(id=>{const item=byId.get(id);if(!item)return;equippedItems.push(item);const design=normalizeFloorBossDedicatedItem(item),signatureSkill=signatureWeaponGrantedSkill(item,m);if(design?.skill&&!seenSkillIds.has(design.skill.id)){seenSkillIds.add(design.skill.id);equipmentSkills.push({...design.skill,equipmentGranted:true,equipmentAuthorityId:design.effect?.id??null,equipmentAuthorityName:design.effect?.name??"階層固有能力"})}if(signatureSkill&&!seenSkillIds.has(signatureSkill.id)){seenSkillIds.add(signatureSkill.id);equipmentSkills.push({...signatureSkill,equipmentGranted:true,equipmentAuthorityId:item.signatureWeaponEffectId??null,equipmentAuthorityName:item.signatureSkill??"装備固有能力"})}if(item.floorBossWeaponEffectId&&design?.effect&&!seenAuthorityIds.has(item.floorBossWeaponEffectId)){seenAuthorityIds.add(item.floorBossWeaponEffectId);equipmentAuthorities.push({id:item.floorBossWeaponEffectId,name:design.effect.name??"階層固有能力",description:String(design.effect.description??"").replace(/。$/,""),fixedEffects:{...(design.effect.fixedEffects??{})},skillId:design.skill?.id??null,skillName:design.skill?.name??null,itemName:item.name})}const mult=equipmentStatMultiplier(item);Object.entries(item.stats??{}).forEach(([k,v])=>stats[k]=(stats[k]??0)+Math.round(v*mult));if(item.series&&(!signatureEquipmentOwnerId(item)||signatureEquipmentMatchesMonster(item,m)))counts[item.series]=(counts[item.series]??0)+1});
   const seriesEffects=aggregateSeriesEffects(counts);
-  m._chapterTwoRelics394=aggregateRelics394(equippedItems,cycleRate);m._equipmentStats=stats;m._equipmentAffixes=equipmentAffixesWithSeries(equippedItems,seriesEffects,m);m._seriesCounts=counts;m._seriesEffects=seriesEffects;m._seriesMasteryBonus=seriesMasteryBonusForMonster(save.state,counts);m._signatureBonuses=signatureStatBonuses(save.state,m);
+  m._chapterTwoRelics394=aggregateRelics394(equippedItems,cycleRate);m._equipmentStats=stats;m._equipmentAffixes=equipmentAffixesWithSeries(equippedItems,seriesEffects,m);m._seriesCounts=counts;m._seriesEffects=seriesEffects;m._seriesMasteryBonus=seriesMasteryBonusForMonster(state,counts);m._signatureBonuses=signatureStatBonuses(state,m);
   if(cycleRate<1){for(const key of ["_equipmentAffixes","_seriesEffects","_seriesMasteryBonus","_signatureBonuses"]){const values=m[key];if(values&&typeof values==="object")m[key]=Object.fromEntries(Object.entries(values).map(([k,v])=>[k,typeof v==="number"?v*cycleRate:v]));}}
   Object.defineProperty(m,"_equipmentSkills",{value:equipmentSkills,writable:true,configurable:true,enumerable:false});
   Object.defineProperty(m,"_equipmentAuthorities",{value:equipmentAuthorities,writable:true,configurable:true,enumerable:false});
   Object.defineProperty(m,"_abyssSkillEffects",{value:abyssEffects,writable:true,configurable:true,enumerable:false});
-  const natural=savedSingleStats410(calculatedStats(m),m,save.state.activeBattle),mp=maxMp(m);
+  const natural=savedSingleStats410(calculatedStats(m),m,state.activeBattle),mp=maxMp(m);
   if(m.currentHp==null||!Number.isFinite(m.currentHp))m.currentHp=natural.hp;else m.currentHp=Math.max(0,Math.min(natural.hp,m.currentHp));
   if(m.currentMp==null||!Number.isFinite(m.currentMp))m.currentMp=mp;else m.currentMp=Math.max(0,Math.min(mp,m.currentMp));
  });
@@ -1500,7 +1500,7 @@ function openChapterTwoDestinations({mode='chapterTwo',area=null}={}){
     try{
      const [worldModule,fieldModule,normalModule]=await Promise.all([import('./chapterThree/CityWorld649.js?v=city649'),import('./chapterThree/CityField649.js?v=city649'),import('./chapterThree/ChapterThreeNormal707.js')]);
      if(!modal.isConnected||battle||game?.running||saveProtectionPaused621)return;
-     const opened=normalModule.openNormalChapterThree707(save,{statsFor:calculatedStats,mpFor:maxMp,createMonster,createEquipment,createMagicCircleInstance,speciesFor:id=>SPECIES[id]});
+     const opened=normalModule.openNormalChapterThree707(save,{statsFor:calculatedStats,mpFor:maxMp,prepareParty:normalizeEquipmentState,createMonster,createEquipment,createMagicCircleInstance,speciesFor:id=>SPECIES[id]});
      if(!opened.ok){showToast(opened.message);return;}
      chapterThreeCityModules649={worldModule,fieldModule};chapterThreeNormalSession707=opened.session;
      modal.remove();screen='chapterTwoField';render();

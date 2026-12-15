@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {openNormalChapterThree707} from '../src/chapterThree/ChapterThreeNormal707.js';
 import {openNormalBattle708} from '../src/chapterThree/ChapterThreeBattle708.js';
-import {cityRememberPosition649,cityInteract649} from '../src/chapterThree/CityWorld649.js';
+import {cityRememberPosition649,cityInteract649,cityQuestDestinations682} from '../src/chapterThree/CityWorld649.js';
 import {cityGuardianRecord681} from '../src/chapterThree/CityGuardian681.js';
 import {royalCampaignStatus691,royalEnemyId691,completeRoyalEnding691,completeRoyalDeparture700} from '../src/chapterThree/RoyalCampaign691.js';
 import {chapterThreeWeaponIdentity710,recordWeaponKill,weaponMasteryDamageMultiplier} from '../src/services/WeaponMastery.js';
@@ -60,6 +60,8 @@ test('708: six royal waves remain one transaction; ending and prologue save inde
  assert.ok(n.act((s,r,b)=>({ok:completeRoyalDeparture700(s,r,b)})).ok);
  assert.ok(session(save.reload()).inspect((s,r)=>royalCampaignStatus691(r).endingRead));
  assert.equal(n.enterRegion('past704').ok,false);
+ assert.equal(cityQuestDestinations682(n.displayRun()).some(d=>d.id==='past704'),false);
+ assert.equal(cityQuestDestinations682(session(save.reload()).displayRun()).some(d=>d.id==='past704'),false);
 });
 
 function masterySource710(){
@@ -119,4 +121,29 @@ test('710: royal withdrawals commit prior defeated waves, but never surviving en
  const retreat=battle(l,next,'撤退',true);retreat.enemies[0].hp=0;markKills710(retreat);
  assert.ok(l.settle(retreat,'撤退').ok);assert.equal(save.raw,raw);assert.ok(l.commit().ok);b.done();
  assert.equal(save.reload().state.equipment[0].mastery.totalKills,499+n+1);
+});
+
+test('711: detached previews and battles regenerate non-enumerable equipment effects without writing them',()=>{
+ const save=storage(masterySource710()),prepareParty=d=>{
+  assert.notEqual(d,save.state);
+  const m=d.monsters[0];assert.equal(m.equipment.weaponRight,'sword');
+  for(const [k,value] of Object.entries({_equipmentSkills:[{id:'blade'}],_equipmentAuthorities:[{id:'skill'}],_abyssSkillEffects:{hp:10}}))
+   Object.defineProperty(m,k,{value,enumerable:false,writable:true,configurable:true});
+ };
+ const n=openNormalChapterThree707(save,{...deps,prepareParty}).session;
+ touch(n,'gate:forest_road');const raw=save.raw;
+ assert.equal(n.inspect(s=>s.monsters[0]._equipmentSkills[0].id),'blade');
+ const fight=n.beginBattle({id:'elvard'});assert.ok(fight.ok);
+ const m=fight.lease.facade.state.monsters[0];
+ assert.deepEqual(m._equipmentAuthorities,[{id:'skill'}]);assert.equal(m._abyssSkillEffects.hp,10);
+ assert.equal(Object.hasOwn(save.state.monsters[0],'_equipmentSkills'),false);assert.equal(save.raw,raw);
+ assert.ok(fight.lease.settle(battle(fight.lease),'勝利').ok);assert.ok(fight.lease.commit().ok);fight.done();
+ assert.doesNotMatch(save.raw,/_equipmentSkills|_equipmentAuthorities|_abyssSkillEffects/);
+ assert.equal(session(save.reload()).inspect((s,r)=>cityGuardianRecord681(r).cleared),true);
+});
+test('711: failure to prepare detached loadout preserves equipment, checkpoint and writer',()=>{
+ const save=storage(masterySource710()),n=openNormalChapterThree707(save,{...deps,prepareParty:d=>{d.equipment.length=0;throw Error('fixture');}}).session;
+ touch(n,'gate:forest_road');const raw=save.raw,original=save.state;
+ assert.equal(n.beginBattle({id:'elvard'}).ok,false);assert.equal(n.active(),true);
+ assert.equal(save.state,original);assert.equal(save.raw,raw);assert.equal(save.state.equipment.length,1);
 });

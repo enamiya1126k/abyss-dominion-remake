@@ -24,7 +24,7 @@ export function normalChapterThreeReady707(save,{enabled=CHAPTER_THREE_PUBLIC_EN
 }
 // 'enabled' is supplied by build configuration, never URL/session storage.
 // Unit and browser fixtures may inject it against isolated test saves.
-export function openNormalChapterThree707(save,{enabled=CHAPTER_THREE_PUBLIC_ENABLED706,statsFor,mpFor,createEquipment,createMonster,createMagicCircleInstance,speciesFor,random}={}){
+export function openNormalChapterThree707(save,{enabled=CHAPTER_THREE_PUBLIC_ENABLED706,statsFor,mpFor,createEquipment,createMonster,createMagicCircleInstance,speciesFor,random,prepareParty}={}){
  const factories={statsFor,mpFor,createEquipment,createMonster,createMagicCircleInstance,speciesFor,random};
  const ready=()=>normalChapterThreeReady707(save,{enabled});
  if(!ready())return fail();
@@ -70,6 +70,7 @@ export function openNormalChapterThree707(save,{enabled=CHAPTER_THREE_PUBLIC_ENA
   if(!active()||typeof work!=='function')return fail();
   try{
    const draft=structuredClone(save.state),{run}=readChapterThreeCheckpoint706(draft);
+   prepareParty?.(draft);
    for(const m of draft.monsters.filter(m=>draft.party.includes(m.id))){if(m.currentHp==null)m.currentHp=statsFor(m).hp;if(m.currentMp==null)m.currentMp=mpFor(m);}
    for(const p of pending)if(distance(run.position,p)!==1||!cityRememberPosition649(run,p))return fail('invalid');
    // Read scopes are detached; even an accidental mutation cannot touch
@@ -102,7 +103,7 @@ export function openNormalChapterThree707(save,{enabled=CHAPTER_THREE_PUBLIC_ENA
  function enterRegion(id){return Object.hasOwn(travel,id)?act((s,r,b)=>({ok:travel[id](s,r,b)===true})):fail('region');}
  function beginBattle(options){
   if(!active()||!flush().ok)return fail();
-  const opened=openNormalBattle708(save,{...options,enabled,statsFor,mpFor});
+  const opened=openNormalBattle708(save,{...options,enabled,statsFor,mpFor,prepareParty});
   if(!opened.ok)return opened;busy=true;let done=false;
   return {...opened,done:()=>{if(done)return;done=true;opened.lease.cancel();busy=false;recover();}};
  }

@@ -9,12 +9,15 @@ import {beginRoyalCampaign691,settleRoyalCampaign691,royalEnemyId691} from './Ro
 import {recordWeaponKill,chapterThreeWeaponIdentity710} from '../services/WeaponMastery.js';
 const consumables=['potions','highPotions','partyPotions','manaPotions','highManaPotions','partyManaPotions','fullManaPotions','partyFullManaPotions','reviveLeaves','statusCures','partyStatusCures','fullHeals','partyFullHeals'];
 const fail=reason=>({ok:false,reason,message:'第3章の戦闘記録を保存できませんでした。前回の記録を保持します。'});
-export function openNormalBattle708(real,{id,royal=false,statsFor,mpFor,enabled=CHAPTER_THREE_PUBLIC_ENABLED706}={}){
+export function openNormalBattle708(real,{id,royal=false,statsFor,mpFor,prepareParty,enabled=CHAPTER_THREE_PUBLIC_ENABLED706}={}){
  const writable=()=>enabled===true&&!globalThis.__practiceBoot450&&real?.coordination621?.ok&&!real.readOnlyReason621;
  if(!writable()||!chapterThreeUnlocked632(real.state)||real.state.activeBattle||real.state.player.inRun)return fail('locked');
  const original=real.state,signature=JSON.stringify(original);let draft,run,basis,started;
  try{
   draft=structuredClone(original);({run,basis}=readChapterThreeCheckpoint706(draft));
+  // Native skills, equipment authorities and abyss bonuses are non-enumerable.
+  // Rebuild them from the cloned loadout before computing vitals or fighting.
+  prepareParty?.(draft);
   for(const m of draft.monsters.filter(m=>draft.party.includes(m.id))){if(m.currentHp==null)m.currentHp=statsFor(m).hp;if(m.currentMp==null)m.currentMp=mpFor(m);}
   started=withNormalChapterThreeDraft706(draft,run,boot=>royal?beginRoyalCampaign691(draft,run,{boot,statsFor,mpFor}):(id==='elvard'?beginCityGuardian681:beginRegionalTrial686)(draft,run,{boot,statsFor,mpFor,id}));
  }catch{return fail('invalid');}
