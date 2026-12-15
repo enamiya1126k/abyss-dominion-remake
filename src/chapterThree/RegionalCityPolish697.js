@@ -9,6 +9,13 @@ export const REGIONAL_CITY_POLISH697=freeze({
  mercadia:{name:'交易都市メルカディア',color:'#d4a3eb',dark:'#4b3258',floor:'#b69a77',room:'archive',facades:['guild','archive','inn'],reserve:[42,31],anchors:[[10,18],[20,17],[28,22],[7,30],[15,9]],quest:'二つの署名の由来',keeper:'旅商人の記録係ノア',folk:['布を売る旅商人','荷運びの角族'],roomFolk:['商会の算盤係','文書修復師','旅の楽師'],clues:['古い市場の紋札','契約文書の余白'],hint:'南西の旅商人の宿の近くに、最初の商会の記録が残る。',secret:'共存の原契約',story:['この街では、種族ではなく約束を守れるかが信用の証なんだ。','紋札には人間と角族の印が並んでいる。','契約文書の余白に、古い宿場を示す道案内が残されていた。','争いを終わらせた最初の交易契約。その原本の写しだった。']},
  valdia:{name:'古王都ヴァルディア',color:'#e3d4a1',dark:'#514b5d',floor:'#a7a0ac',room:'memorial',facades:['sanctuary','memorial','inn'],reserve:[41,10],anchors:[[27,36],[17,24],[34,34],[5,37],[27,27]],quest:'忘れられた民の誓い',keeper:'旧騎士団の記録係エレナ',folk:['石工の老騎士','墓碑を磨く魔物'],roomFolk:['白銀鎧の修復師','史料整理の見習い','巡礼帰りの旅人'],clues:['欠けた街路紋章','記念館の名簿'],hint:'王宮の封印の先ではなく、南西の宿場近くの小さな慰霊碑を探してみて。',secret:'無名の守護騎士の誓い',story:['昔の騎士は王のためだけではなく、街に住む皆を守るために剣を取った。','欠けた紋章には民の名を刻むための空白がある。','古い名簿は、南の宿場に慰霊碑が建てられたことを示している。','名を残さなかった騎士の誓いが、人間と魔物の両方の文字で刻まれていた。']}
 });
+export const REGIONAL_LORE701=freeze({
+ filnea:'感謝状の裏には、種族の違う二人が描いた半円の印が並んでいる。森護神はその印を、戦争より古い約束の証と呼んでいた。',
+ riveria:'日誌の末尾には、現在の暦と一致しない日付と、黒い軍旗を掲げた救難船の写しがある。船は沈没したのではなく、光の裂け目へ消えたと記されていた。',
+ granbel:'鋼印の試料に、王国から持ち込まれた古い鉱片と同じ反応が残る。職人は、それが普通の武器ではなく境界に触れる器具の材料だったと記している。',
+ mercadia:'原契約の余白には近年の追記がある。王国の使者は「冠の修復に使う」と、半円の紋を持つ古い破片を買い取っていた。',
+ valdia:'誓いの裏面には、人間王国と魔王軍の研究者が並んで署名した古い記録の断片が貼られていた。二つの半円の印の片方に、後から削った跡がある。'
+});
 export const REGIONAL_MEMORY_REWARD698=Object.freeze({gold:500000,crystals:10,abyssKeys:1});
 const memoryRewardText698='500,000 GOLD・魔晶石10個・深淵の鍵1個';
 const visits=new WeakMap();
@@ -71,7 +78,7 @@ export function regionalMemoryInteract697(run,requested){
  if(o.memory697==='secret'){
   if(!s.revealed)return {ok:false};
   const first=!s.complete;s.complete=true;
-  return out(o.text+(first?'\n【隠し発見・依頼完了】'+d.quest+'\n冒険手帳に街の記憶を記録した。':''),{required679:first,...(!s.rewardClaimed698?{memoryReward698:region}:{})});
+  return out(o.text+'\n'+REGIONAL_LORE701[region]+(first?'\n【隠し発見・依頼完了】'+d.quest+'\n冒険手帳に街の記憶を記録した。':''),{required679:first,...(!s.rewardClaimed698?{memoryReward698:region}:{})});
  }
  return out(o.text);
 }

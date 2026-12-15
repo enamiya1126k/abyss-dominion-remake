@@ -1187,7 +1187,7 @@ test('Build690: knight dark counters, wraith light counters, royal formation req
  for(const id of ['alzeon','valdia_wraith','royal_marshal'])for(const frame of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},frame),regionalFrameUrl686(id,frame));
 });
 
-import {ROYAL_WAVES691,ROYAL_INTRO691,ROYAL_CAMPAIGN_STAGES691,royalEnemyId691,beginRoyalCampaign691,settleRoyalCampaign691,cancelRoyalCampaign691,royalCampaignStatus691,royalEndingPages691,completeRoyalEnding691,canBeginRoyalCampaign691,createRoyalStage691,royalAftermathJournal700,royalDeparturePages700,completeRoyalDeparture700,ROYAL_CITIZENS700} from '../src/chapterThree/RoyalCampaign691.js';
+import {ROYAL_WAVES691,ROYAL_INTRO691,ROYAL_CAMPAIGN_STAGES691,royalEnemyId691,beginRoyalCampaign691,settleRoyalCampaign691,cancelRoyalCampaign691,royalCampaignStatus691,royalEndingPages691,completeRoyalEnding691,canBeginRoyalCampaign691,createRoyalStage691,royalAftermathJournal700,royalDeparturePages700,completeRoyalDeparture700,ROYAL_CITIZENS700,reportRoyalRelief701} from '../src/chapterThree/RoyalCampaign691.js';
 import {regionalPhase686} from '../src/chapterThree/RegionalTrials686.js';
 function royalFixture691(){
  const f=fixture678(),{run,state,boot}=f,o=run.world.objects.find(o=>o.id==='defense:royal_marshal'),opts={boot,statsFor:calculatedStats,mpFor:maxMp};
@@ -1238,7 +1238,7 @@ test('Build691: royal king has irreversible three phases, turn weakness, no fake
 });
 
 import {ROYAL_STORY_CAST692,royalStoryCast692} from '../src/chapterThree/RoyalCampaign691.js';
-import {cityRoyalDamage692} from '../src/chapterThree/CityField649.js';
+import {cityRoyalDamage692,royalScar701} from '../src/chapterThree/CityField649.js';
 test('Build692: final story uses established portraits and Ionea atlas; ruined city appearance never changes collision',()=>{
  const {run,state,boot,opts,touch,members,settle}=royalFixture691();touch();
  const heroes=royalStoryCast692(ROYAL_INTRO691[2]);assert.deepEqual(heroes.map(c=>c.id),['myth_enami','myth_yori','myth_hide','myth_rion']);assert.ok(heroes.every(c=>c.asset.includes('/assets/monsters/myth_')));
@@ -1359,7 +1359,7 @@ test('Build696: fifteen region rewards use new WebP art and old paths render wit
 
 
 import {createForestWorld684} from '../src/chapterThree/CityRegion684.js';
-import {REGIONAL_CITY_POLISH697,regionalFacadeSpec697,polishRegionalWorld697,regionalMemoryInteract697,regionalMemoryDestinations697,regionalMemoryJournal697,claimRegionalMemoryReward698,REGIONAL_MEMORY_REWARD698,regionalFurnitureSpec699,regionalFurnitureRect699,regionalNPCSpec699} from '../src/chapterThree/RegionalCityPolish697.js';
+import {REGIONAL_CITY_POLISH697,regionalFacadeSpec697,polishRegionalWorld697,regionalMemoryInteract697,regionalMemoryDestinations697,regionalMemoryJournal697,claimRegionalMemoryReward698,REGIONAL_MEMORY_REWARD698,REGIONAL_LORE701,regionalFurnitureSpec699,regionalFurnitureRect699,regionalNPCSpec699} from '../src/chapterThree/RegionalCityPolish697.js';
 test('Build697: five cities and fifteen interiors have reachable distinct regional inhabitants and independent hidden memories',()=>{
  const factories={filnea:[createForestWorld684,createForestRoom685],riveria:[createRiveriaWorld687,createRiveriaRoom687],granbel:[createGranbelWorld688,createGranbelRoom688],mercadia:[createMercadiaWorld689,createMercadiaRoom689],valdia:[createValdiaWorld690,createValdiaRoom690]};
  const run={world:null,position:null},facades=new Set(),hiddenIds=[];
@@ -1416,16 +1416,16 @@ test('Build700: first finale transforms ordinary residents without combat, recor
  const {source,state,run,boot,opts,touch,members,settle}=royalFixture691(),before=structuredClone(source);
  assert.equal(royalAftermathJournal700(run),null);touch();const t=beginRoyalCampaign691(state,run,opts);
  for(const m of members())m.currentHp=0;assert.ok(settle(t,'敗北',100).ok);
- assert.equal(run.exterior.royalAftermath700,true);assert.equal(royalAftermathJournal700(run).total,6);assert.equal(royalDeparturePages700(state,run,boot),null);
+ assert.equal(run.exterior.royalAftermath700,true);assert.equal(royalAftermathJournal700(run).total,12);assert.equal(royalDeparturePages700(state,run,boot),null);
  assert.equal(completeRoyalEnding691(state,run,boot),true);
  for(const d of ROYAL_CITIZENS700){
   const o=run.world.objects.find(o=>o.id==='resident659:'+d.id);assert.ok(o);assert.equal(o.royalCitizen700,d.id);assert.equal(cityInteract649(run,o).ok,false);assert.ok(cityRememberPosition649(run,o));
   const a=cityInteract649(run,o);assert.ok(a.ok);assert.match(a.text,/市民の記録/);assert.equal(a.guardian681,undefined);
   const b=cityInteract649(run,o);assert.ok(b.ok);
  }
- const record=royalAftermathJournal700(run);assert.equal(record.seen,6);assert.equal(record.rows.find(d=>d.id==='noa').status,'changed');assert.equal(record.rows.find(d=>d.id==='toma').status,'evacuated');assert.equal(record.rows.find(d=>d.id==='lino').status,'missing');
+ const record=royalAftermathJournal700(run);assert.equal(record.seen,12);assert.equal(record.rows.find(d=>d.id==='noa').status,'changed');assert.equal(record.rows.find(d=>d.id==='toma').status,'evacuated');assert.equal(record.rows.find(d=>d.id==='lino').status,'missing');
  assert.equal(run.world.enemies.length,0);assert.equal(completeRoyalDeparture700(state,run,boot),false);touch();assert.equal(royalDeparturePages700(source,run,boot),null);assert.ok(royalDeparturePages700(state,run,boot).some(p=>/保護した/.test(p.text)));assert.ok(completeRoyalDeparture700(state,run,boot));assert.equal(royalAftermathJournal700(run).departureRead,true);
- for(const m of members())m.currentHp=100;const retry=beginRoyalCampaign691(state,run,opts);assert.ok(retry);assert.ok(cancelRoyalCampaign691(state,run,retry.ticket,{boot}));assert.equal(royalAftermathJournal700(run).seen,6);assert.deepEqual(source,before);
+ for(const m of members())m.currentHp=100;const retry=beginRoyalCampaign691(state,run,opts);assert.ok(retry);assert.ok(cancelRoyalCampaign691(state,run,retry.ticket,{boot}));assert.equal(royalAftermathJournal700(run).seen,12);assert.deepEqual(source,before);
 });
 
 test('Build700: winning with all guardians saves additional citizens without erasing missing-person clues',()=>{
@@ -1437,4 +1437,21 @@ test('Build700: winning with all guardians saves additional citizens without era
  assert.equal(run.exterior.objects.find(o=>o.id==='resident659:noa').royalCitizenAsset700,'assets/monsters/001_slime/idle1.png');
  assert.equal(run.exterior.objects.find(o=>o.id==='resident659:lino').type,'inspect');
  assert.equal(royalAftermathJournal700(run).seen,0);assert.deepEqual(source,before);
+});
+
+test('Build701: relief only registers observed changed citizens, is idempotent, preserves funds and names, and leaves passages intact',()=>{
+ const {source,state,run,boot,opts,touch,members,settle}=royalFixture691(),before=structuredClone(source),funds=structuredClone(state.player);
+ assert.equal(reportRoyalRelief701(state,run,boot).ok,false);touch();
+ const t=beginRoyalCampaign691(state,run,opts);for(const m of members())m.currentHp=0;assert.ok(settle(t,'敗北',100).ok);
+ assert.equal(reportRoyalRelief701(state,run,boot).ok,false);assert.ok(completeRoyalEnding691(state,run,boot));
+ const o=run.world.objects.find(x=>x.id==='resident659:noa');cityRememberPosition649(run,o);assert.ok(cityInteract649(run,o).ok);
+ assert.equal(reportRoyalRelief701(state,run,boot).ok,false);touch();assert.equal(reportRoyalRelief701(source,run,boot).ok,false);assert.equal(reportRoyalRelief701(state,run,boot).added,1);assert.equal(reportRoyalRelief701(state,run,boot).added,0);
+ assert.equal(royalAftermathJournal700(run).relief,1);assert.equal(royalAftermathJournal700(run).pending,0);
+ cityRememberPosition649(run,o);assert.match(cityInteract649(run,o).text,/手配が伝わっている/);
+ const door=run.exterior.objects.find(x=>x.id==='door:church');assert.equal(royalScar701(run.exterior,door.x,door.y),null);cityRememberPosition649(run,door);assert.ok(cityInteract649(run,door).transition);assert.equal(run.world.royalAftermath700,true);
+ const exit=run.world.objects.find(x=>x.type==='exit');assert.equal(royalScar701(run.world,exit.x,exit.y),null);cityRememberPosition649(run,exit);assert.ok(cityInteract649(run,exit).transition);assert.equal(run.world,run.exterior);
+ assert.deepEqual(state.player,funds);assert.deepEqual(source,before);
+});
+test('Build701: regional hidden lore is distinct in all five cities; no spoiler resolves the sender',()=>{
+ assert.deepEqual(Object.keys(REGIONAL_LORE701).sort(),Object.keys(REGIONAL_CITY_POLISH697).sort());assert.equal(new Set(Object.values(REGIONAL_LORE701)).size,5);assert.ok(Object.values(REGIONAL_LORE701).every(s=>s.length>45));
 });

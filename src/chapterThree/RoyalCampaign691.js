@@ -50,12 +50,18 @@ const CIVILIANS700=freeze([
  {id:'toma',name:'近所の子 トマ',place:'西住宅街',kind:'changed',asset:'assets/monsters/002_baby_slime/idle1.png',label:'小さなベビースライム',text:'小さな魔物が、首飾りの絵を描いた紙を抱いている。\n「……おばあ……ちゃん……」\nえなみ「トマ……？ 大丈夫。君を置いていかないよ。」'},
  {id:'seren',name:'旅芸人 セレン',place:'北大通り',kind:'changed',asset:'assets/monsters/004_bat/idle1.png',label:'歌うコウモリ',text:'コウモリが短い節を繰り返している。広場へ向かう途中、セレンが口ずさんでいた歌だ。\nより「その歌、覚えてるで。お前、セレンか？」'},
  {id:'lino',name:'花売り リノ',place:'北西公園',kind:'missing',label:'置き去りの花籠',text:'リノの花籠だけが残っている。近くの石畳には、白い裂け目へ向かって途切れた足跡がある。死を示すものは見つからない。所在を記録した。'},
- {id:'fina',name:'写本職人 フィナ',place:'図書館前',kind:'missing',label:'途切れた写本',text:'写本の途中に、二つの半円が重なる印。最後の一行は「白い光が、向こう側から……」。フィナの姿はない。所在不明として記録した。'}
+ {id:'fina',name:'写本職人 フィナ',place:'図書館前',kind:'missing',label:'途切れた写本',text:'写本の途中に、二つの半円が重なる印。最後の一行は「白い光が、向こう側から……」。フィナの姿はない。所在不明として記録した。'},
+ {id:'miri',name:'宝石商 ミリ',place:'宝飾商通り',kind:'changed',asset:'assets/monsters/006_skeleton/idle1.png',label:'宝石を抱くスケルトン',text:'骨の姿になった者が、割れた宝石を光にかざしている。\n「……持ち主……力……」\nひで「ミリさんです。宝石の話をしていた時と同じ手の動きですね。」'},
+ {id:'pino',name:'買い物客 ピノ',place:'西商店街',kind:'changed',asset:'assets/monsters/028_orc/idle1.png',label:'パン屋を見つめるオーク',text:'オークがパン屋の扉を見つめている。手にはパンの包み紙。\n「……親方の……パン……」\nより「お腹が空いたんやな。大丈夫、ちゃんと届けるよ。」'},
+ {id:'marin',name:'船旅帰りの マリン',place:'東門',kind:'missing',label:'海色の船旅札',text:'リヴェリアの船旅札と、小さな貝殻が落ちている。旅人マリンの姿はない。白い光の痕跡が船旅札のそばに途切れている。'},
+ {id:'yuri',name:'庭師 ユリ',place:'東住宅街',kind:'changed',asset:'assets/monsters/018_frost_slime/idle1.png',label:'花を守る氷結スライム',text:'冷たい体のスライムが、小さな花を踏まないように何度も位置を変えている。\n「……花……となりの……」\nリオネル「ユリさんです。寒さに強い草花の世話をされていましたね。」'},
+ {id:'garm',name:'墓守 ガルム',place:'墓地',kind:'evacuated',label:'墓守 ガルム',safeText:'「人間も魔物も、ここへ逃げてきた。花を供える場所は、皆が生きて集まる場所にもなれる。」 ガルムは元の姿のまま、避難してきた住民の名を数えている。'},
+ {id:'bram',name:'門番補佐 ブラム',place:'北門',kind:'changed',asset:'assets/monsters/006_skeleton/idle1.png',label:'門を見張るスケルトン',text:'スケルトンが門番の腕章を大切に持ち、通りの安全を確かめている。\nひで「ブラムさんも元は魔物です。人間だけに起きる現象ではないんですね。」',safeText:'「アルゼオンたちのおかげで退避できた。まだ戻らない仲間を待っている。」'}
 ]);
 export const ROYAL_CITIZENS700=CIVILIANS700;
 function aftermathRows700(e){
  return CIVILIANS700.map(d=>{
-  const safe=(d.id==='toma'&&e.support.count>=3)||(d.id==='seren'&&e.outcome==='victory'&&e.support.count>=1);
+  const safe=(d.id==='toma'&&e.support.count>=3)||(d.id==='seren'&&e.outcome==='victory'&&e.support.count>=1)||(d.id==='bram'&&e.support.allies?.some(a=>a.id==='alzeon'));
   return {...d,status:safe?'evacuated':d.kind};
  });
 }
@@ -64,7 +70,7 @@ function applyRoyalAftermath700(r,l){
  const rows=aftermathRows700(l.firstEnding),objects=r.exterior.objects;
  // Existing resident positions are authoritative; no new enemy or tile.
  for(const d of rows){if(!objects.some(o=>o.id==='resident659:'+d.id&&o.type==='npc'))throw Error('Missing finale resident '+d.id);}
- l.aftermath={rows:freeze(rows),observed:new Set(),departureRead:false};
+ l.aftermath={rows:freeze(rows),observed:new Set(),relief:new Set(),departureRead:false};
  r.exterior.objects=objects.map(o=>{
   const d=rows.find(x=>o.id==='resident659:'+x.id);if(!d)return o;
   if(d.status==='evacuated')return {...o,royalCitizen700:d.id,royalCitizenStatus700:d.status};
@@ -75,15 +81,24 @@ function applyRoyalAftermath700(r,l){
 }
 export function royalAftermathJournal700(r){
  const a=r&&sessions.get(r)?.aftermath;if(!a)return null;
- return {total:a.rows.length,seen:a.observed.size,departureRead:a.departureRead,rows:a.rows.map(d=>({id:d.id,place:d.place,seen:a.observed.has(d.id),name:a.observed.has(d.id)?d.name:null,status:a.observed.has(d.id)?d.status:null}))};
+ const pending=a.rows.filter(d=>d.status==='changed'&&a.observed.has(d.id)&&!a.relief.has(d.id)).length;
+ return {total:a.rows.length,seen:a.observed.size,relief:a.relief.size,pending,departureRead:a.departureRead,rows:a.rows.map(d=>({id:d.id,place:d.place,seen:a.observed.has(d.id),name:a.observed.has(d.id)?d.name:null,status:a.observed.has(d.id)?d.status:null,relief:a.relief.has(d.id)}))};
 }
 export function inspectRoyalCitizen700(r,o){
  const l=r&&sessions.get(r),a=l?.aftermath;
  if(!a||r.world!==r.exterior||r.interiorId||!o||!r.exterior.objects.includes(o)||r.position?.x!==o.x||r.position?.y!==o.y)return null;
  const d=a.rows.find(d=>o.id==='resident659:'+d.id&&o.royalCitizen700===d.id);if(!d)return null;
  a.observed.add(d.id);
- const detail=d.status==='evacuated'?(d.id==='toma'?'「守護者さんが、僕とおばあちゃんを逃がしてくれたんだ。」 トマは首飾りの絵を大事そうに持っている。':'「守護者に助けられたんです。……いつか、また広場で歌いたい。」'):d.text;
+ const detail=d.status==='evacuated'?(d.safeText??(d.id==='toma'?'「守護者さんが、僕とおばあちゃんを逃がしてくれたんだ。」 トマは首飾りの絵を大事そうに持っている。':'「守護者に助けられたんです。……いつか、また広場で歌いたい。」')):a.relief.has(d.id)?d.text+'\n防衛隊へ水と食料の手配が伝わっている。本人の意思を尊重し、今はこの場所で休んでもらう。':d.text;
  return {ok:true,title:o.label,text:detail+'\n【市民の記録】'+d.name+' ／ '+(d.status==='changed'?'姿が変異・生存確認':d.status==='missing'?'行方不明・手掛かり確認':'避難・生存確認'),art677:'ledger'};
+}
+// Aid does not restore a body, relocate a person or award currency.
+export function reportRoyalRelief701(s,r,b){
+ const l=r&&sessions.get(r),a=l?.aftermath;
+ if(!eligible(s,r,b)||!l?.endingRead||!a||l.active)return {ok:false,added:0};
+ const ids=a.rows.filter(d=>d.status==='changed'&&a.observed.has(d.id)&&!a.relief.has(d.id)).map(d=>d.id);
+ for(const id of ids)a.relief.add(id);
+ return {ok:true,added:ids.length,total:a.relief.size};
 }
 export function royalDeparturePages700(s,r,b){
  const l=r&&sessions.get(r),a=l?.aftermath;

@@ -363,7 +363,7 @@ export function cityInteract649(run,requested){
  }
  if(o.type==='door'){
   if(run.interiorId)return {ok:false};
-  run.returnPoint={x:o.x,y:o.y+1};run.interiorId=o.district;run.world=createCityInterior649(o.district,{archiveOpen:run.archiveOpen,prayerOpen665:['opened','complete'].includes(run.history665)});run.room=1;run.position={...run.world.start};
+  run.returnPoint={x:o.x,y:o.y+1};run.interiorId=o.district;run.world=createCityInterior649(o.district,{archiveOpen:run.archiveOpen,prayerOpen665:['opened','complete'].includes(run.history665)});if(run.exterior.royalAftermath700)run.world.royalAftermath700=true;run.room=1;run.position={...run.world.start};
   if(!run.entered.includes(o.district))run.entered.push(o.district);
   return {ok:true,transition:true};
  }
@@ -468,7 +468,7 @@ export function cityJournal680(run){
  const memories697=regionalMemoryJournal697(run);active.push(...memories697.active);complete.push(...memories697.complete);
  const finale=royalCampaignStatus691(run);if(finale.ending){(finale.endingRead?complete:active).push({id:'finale691',title:'第三章・王冠の落日',next:finale.endingRead?'終幕読了／市民の記録・次章への導入':'防衛隊長のところで結末を見る',art:'banner'});}
  const aftermath=royalAftermathJournal700(run);
- if(aftermath&&finale.endingRead){(aftermath.seen===aftermath.total?complete:active).push({id:'aftermath700',title:'失われた市民の記録',next:'所在・手掛かり確認 '+aftermath.seen+'/'+aftermath.total+'（任意）',art:'ledger'});
+ if(aftermath&&finale.endingRead){(aftermath.seen===aftermath.total?complete:active).push({id:'aftermath700',title:'失われた市民の記録',next:'所在・手掛かり確認 '+aftermath.seen+'/'+aftermath.total+'（任意）',art:'ledger'});if(aftermath.pending)active.push({id:'relief701',title:'救護の連絡',next:'防衛隊長へ連絡できる住民 '+aftermath.pending+'人（任意）',art:'ledger'});
  (aftermath.departureRead?complete:active).push({id:'departure700',title:'旧世界への導入',next:aftermath.departureRead?'導入読了／旧世界の探索は未実装':'中央広場の防衛隊長へ',art:'banner'});}
  const defense=defenseBrief690(run);if(defense.briefed||defense.cleared){(defense.cleared?complete:active).push({id:'defense690',title:'アウレシア防衛戦',next:defense.cleared?'防衛成功・探索は継続可能':'中央広場の防衛隊長へ／守護者援軍 '+defense.count+'/5（任意）',art:'banner'});}
  return {road,active,complete,discoveries,regionalMemories697:memories697.discoveries,forest,harbor,mine,trade,historyRegion,defense,finale,aftermath,found:found.length,total:allDiscoveries666.length,tokens:tokenCount666(run),tokenHint:tokenCount666(run)===3&&!foundDiscovery666(run,'garden_cache')?(run.cacheRevealed666?'南庭園の石箱を調べる':'石工オットに話す'):'',inspected:run.fixture677?.inspected?.length??0,visited:run.visited.length,entered:run.entered.length,bread:h.bread??0};
@@ -493,7 +493,8 @@ export function cityQuestDestinations682(run){
  if(!regionalTrialRecord686(run,'alzeon').cleared)main('北門・アルゼオン','gate:historic_road');
  const finale=royalCampaignStatus691(run);if(finale.ending&&!finale.endingRead)side('finale691','第3章・結末を見る','defense:royal_marshal');else if(!finale.ending)side('defense690','任意・国王軍総攻撃','defense:royal_marshal');
  const aftermath=royalAftermathJournal700(run);if(aftermath&&finale.endingRead){
-  for(const d of aftermath.rows)if(!d.seen)side('aftermath700',d.place+'・住民の手掛かり','resident659:'+d.id);
+  for(const d of aftermath.rows)if(!d.seen)side('citizen701:'+d.id,d.place+'・住民の手掛かり','resident659:'+d.id);
+  if(aftermath.pending)side('relief701','防衛隊長・救護の連絡','defense:royal_marshal');
   if(!aftermath.departureRead)side('departure700','旧世界への導入','defense:royal_marshal');
  }
  const guide=()=>side('story','任意・旅人案内所／ミレイ','npc:inside:north_avenue','north_avenue');

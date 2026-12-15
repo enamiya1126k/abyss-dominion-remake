@@ -7,7 +7,7 @@ export {openCityHospitality678,cityHospitalityActionLabel678} from './CityHospit
 
 import {ELVARD681,cityGuardianStatus681,cityGuardianPreview681} from './CityGuardian681.js';
 import {REGIONAL_TRIALS686,regionalTrialStatus686,regionalTrialPreview686,defenseBrief690} from './RegionalTrials686.js';
-import {ROYAL_INTRO691,royalCampaignStatus691,canBeginRoyalCampaign691,royalEndingPages691,completeRoyalEnding691,royalStoryCast692,royalAftermathJournal700,royalDeparturePages700,completeRoyalDeparture700} from './RoyalCampaign691.js';
+import {ROYAL_INTRO691,royalCampaignStatus691,canBeginRoyalCampaign691,royalEndingPages691,completeRoyalEnding691,royalStoryCast692,royalAftermathJournal700,royalDeparturePages700,completeRoyalDeparture700,reportRoyalRelief701} from './RoyalCampaign691.js';
 
 // City-only presentation; keep Chapters I/II and the native exploration engine intact.
 const CITY_CONTROL_STRIP652 = `
@@ -129,7 +129,7 @@ export function openCityJournal680(g,run,initial='quests'){
    else tile('メイン・守護者の試練',j.road.next+'\n守護者情報 '+j.road.count+'/5','ledger',null,'main');
    if(!cityRegionalProgress687(run))tile('任意・旅立ちの記録',j.road.storyNext+'\n街道情報 '+j.road.rumors+'/5','ledger',null,'story');
    if(!cityRegionalProgress687(run)&&!j.finale.ending)tile('任意・国王軍総攻撃','中央広場の防衛隊長へ。5部隊＋国王。開戦は自分で選べる。\n温存守護者 '+j.defense.count+'/5','banner',null,'defense690');
-   if(j.aftermath){heading('市民の所在記録');tile('確認 '+j.aftermath.seen+'/'+j.aftermath.total,'姿が変わっていても同じ住民です。調査は任意。','ledger');for(const d of j.aftermath.rows)tile(d.name??'未確認の住民',d.place+' ／ '+(d.status==='changed'?'変異・生存':d.status==='missing'?'所在不明・手掛かりあり':d.status==='evacuated'?'避難済み':'未確認'),'ledger');}
+   if(j.aftermath){heading('市民の所在記録');tile('確認 '+j.aftermath.seen+'/'+j.aftermath.total,'姿が変わっていても同じ住民です。調査は任意。\n救護連絡 '+j.aftermath.relief+'人 ／ 連絡待ち '+j.aftermath.pending+'人','ledger');for(const d of j.aftermath.rows)tile(d.name??'未確認の住民',d.place+' ／ '+(d.status==='changed'?(d.relief?'変異・救護連絡済み':'変異・生存'):d.status==='missing'?'所在不明・手掛かりあり':d.status==='evacuated'?'避難済み':'未確認'),'ledger',null,'citizen701:'+d.id);}
    heading('進行中 '+j.active.length+'件');if(!j.active.length)tile('まだ依頼を受けていない','街の住民や気になる物を調べてみよう。');for(const q of j.active)tile(q.title,q.next,q.art,null,q.id);
    heading('完了 '+j.complete.length+'件');for(const q of j.complete)tile(q.title,q.next,q.art);
   }else if(selected==='roads'){
@@ -216,6 +216,10 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,onFight=()=
    if(finale.endingRead){
     const a=royalAftermathJournal700(run),door=el('button',a?.departureRead?'旧世界への導入をもう一度見る':'記録鏡を調べる・旧世界への導入','display:block;width:100%;min-height:48px;margin:6px 0;color:#f6e1b8;background:#382b1b;border:1px solid #c8a369;font-weight:bold;');door.type='button';door.dataset.royalDepartureOpen700='';
     bindCityFreshActivation684(door,()=>{if(closed)return;close(false);openRoyalStory691(g,{state,run,boot,mode:'departure'});});panel.append(door);
+    if(a){
+     const aid=el('button','救護の連絡 '+a.pending+'人','display:block;width:100%;min-height:44px;margin:6px 0;color:#f6e1b8;background:#382b1b;border:1px solid #c8a369;'),noteAid=el('p','確認した変異市民へ水・食料を届けるよう依頼する。姿は戻さず、所在も変えない。','font-size:12px;color:#d8c6a4;');aid.type='button';aid.dataset.royalRelief701='';aid.disabled=!a.pending;
+     bindCityFreshActivation684(aid,()=>{if(closed||aid.disabled)return;const result=reportRoyalRelief701(state,run,boot);if(!result.ok)return;aid.disabled=true;aid.textContent='救護連絡済み '+result.total+'人';noteAid.textContent=result.added+'人の所在を防衛隊へ連絡した。';g.cityQuestMarkers682=cityQuestMarkers682(run);});panel.append(aid,noteAid);
+    }
     if(finale.firstEnding?.attempt!==finale.ending.attempt){const original=el('button','最初の終幕を回想する','display:block;width:100%;min-height:44px;margin:6px 0;color:#f6e1b8;background:#382b1b;border:1px solid #c8a369;');original.type='button';original.dataset.royalOriginalOpen700='';bindCityFreshActivation684(original,()=>{if(closed)return;close(false);openRoyalStory691(g,{state,run,boot,mode:'original'});});panel.append(original);}
    }
   }
@@ -536,6 +540,27 @@ export function cityRoyalDamage692(w,b){
  if(seed%3===0)return null;
  return {seed,heavy:seed%2===0};
 }
+// Static cosmetic decals: no new collision or moving object.
+export function royalScar701(w,x,y){
+ if(!w?.royalAftermath700||w.tiles[y]?.[x]!==0)return null;
+ const terrain=w.terrain[y]?.[x];if(!['road','plaza','market','stone','wood','carpet','garden'].includes(terrain))return null;
+ const seed=(Math.imul(x+7,73856093)^Math.imul(y+13,19349663))>>>0;
+ if(seed%13!==0||w.objects.some(o=>o.x===x&&o.y===y&&['door','exit'].includes(o.type)))return null;
+ return {seed,rift:!w.indoors&&seed%5===0};
+}
+function drawRoyalScars701(c,w,p,s,{minX,minY,maxX,maxY}){
+ if(!w.royalAftermath700)return;
+ c.save();c.lineWidth=Math.max(1,s*.065);
+ for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+  const d=royalScar701(w,x,y);if(!d)continue;
+  const a=p(x,y),q=s/8;
+  rect(c,a.x+q,a.y+q*2,q*6,q*4,'rgba(33,25,23,.24)');
+  c.strokeStyle=d.rift?'#d2c1e3':'#483c37';c.beginPath();c.moveTo(a.x+q,a.y+q*2);c.lineTo(a.x+3*q,a.y+3*q);c.lineTo(a.x+2*q,a.y+5*q);c.lineTo(a.x+6*q,a.y+7*q);c.stroke();
+  if(d.rift){c.strokeStyle='rgba(245,237,255,.55)';c.lineWidth=Math.max(1,s*.025);c.stroke();c.lineWidth=Math.max(1,s*.065);}
+  else {rect(c,a.x+5*q,a.y+2*q,q,q,'#766457');rect(c,a.x+6*q,a.y+q,q,q,'#aa9380');}
+ }
+ c.restore();
+}
 function drawRoyalDamage692(c,w,b,p,s){
  const damage=cityRoyalDamage692(w,b);if(!damage)return;
  const width=b.w*s,height=b.h*s,x=p.x,y=p.y;
@@ -546,7 +571,7 @@ function drawRoyalDamage692(c,w,b,p,s){
  rect(c,bx,by,width*.33,height*.22,'#292526c9');
  rect(c,bx+q,by+q,width*.26,q,'#58433b');
  for(let i=0;i<5;i++){const xx=x+width*(.18+((seed+i*5)%12)/18),yy=y+height*(.80+((seed+i)%3)*.035);rect(c,xx,yy,q*(2+(i%2)),q*2,'#49413b');rect(c,xx,yy,q*2,q,'#8b7560');}
- if(heavy){rect(c,x+width*.44,y+height*.54,width*.14,height*.25,'#32282a');rect(c,x+width*.48,y+height*.70,width*.08,q,'#a95e3e');}
+ if(heavy){rect(c,x+width*.44,y+height*.54,width*.14,height*.25,'#32282a');rect(c,x+width*.48,y+height*.70,width*.08,q,'#a95e3e');rect(c,x+width*.64,y+height*.26,width*.18,height*.19,'#3c3432');c.strokeStyle='#211b1a';c.lineWidth=Math.max(1,q*.65);c.beginPath();c.moveTo(x+width*.63,y+height*.32);c.lineTo(x+width*.59,y+height*.48);c.lineTo(x+width*.70,y+height*.54);c.lineTo(x+width*.66,y+height*.73);c.stroke();}
  c.restore();
 }
 export function drawCityField649(g,{TILE,drawParty}){
@@ -554,13 +579,14 @@ export function drawCityField649(g,{TILE,drawParty}){
  c.imageSmoothingEnabled=false;rect(c,0,0,g.canvas.width,g.canvas.height,w.indoors?'#25221d':'#33382d');
  const top=g.camera.screen(0,0),bottom=g.camera.screen(g.canvas.width,g.canvas.height),minX=Math.max(0,Math.floor(top.x/TILE)-2),minY=Math.max(0,Math.floor(top.y/TILE)-2),maxX=Math.min(w.cols-1,Math.ceil(bottom.x/TILE)+2),maxY=Math.min(w.rows-1,Math.ceil(bottom.y/TILE)+2);
  drawCityGround667(c,w,p,s,{minX,minY,maxX,maxY},g.cityGround667??(g.cityGround667=createCityGround667()));
+ drawRoyalScars701(c,w,p,s,{minX,minY,maxX,maxY});
  const scene=cityVisibleScene673(g.cityScene673??(g.cityScene673=citySceneCache673()),w,{minX,minY,maxX,maxY});
  cityDrawOrdered673(scene.entries,drawParty(),entry=>{
   const o=entry.entity,a=p(o.x,o.y);
   if(entry.kind==='building'){cityBuilding650(c,o,a,s);drawRoyalDamage692(c,w,o,a,s);}
   else if(!cityProp650(c,o,a,s))prop(c,o,a,s);
  });
- if((w.royalAttack691||w.royalAftermath700)&&!w.indoors){c.save();rect(c,0,0,g.canvas.width,g.canvas.height,w.royalAttack691?'rgba(88,35,20,.28)':'rgba(70,52,42,.16)');c.restore();}
+ if(w.royalAttack691||w.royalAftermath700){c.save();rect(c,0,0,g.canvas.width,g.canvas.height,w.royalAttack691?'rgba(88,35,20,.28)':w.indoors?'rgba(70,52,42,.10)':'rgba(70,52,42,.16)');c.restore();}
  // Build682: only active objectives get markers; ordinary NPC names remain hidden.
  drawCityQuestMarkers682(g,p,s);
  const mini=document.getElementById('miniMap');

@@ -1488,5 +1488,20 @@
   "./assets/chapter-three/polish699/regional-residents.webp",
   "./assets/monsters/001_slime/idle1.png",
   "./assets/monsters/002_baby_slime/idle1.png",
-  "./assets/monsters/004_bat/idle1.png"
+  "./assets/monsters/004_bat/idle1.png",
+  "./assets/monsters/001_slime/idle2.png",
+  "./assets/monsters/001_slime/idle3.png",
+  "./assets/monsters/002_baby_slime/idle2.png",
+  "./assets/monsters/002_baby_slime/idle3.png",
+  "./assets/monsters/004_bat/idle2.png",
+  "./assets/monsters/004_bat/idle3.png",
+  "./assets/monsters/006_skeleton/idle1.png",
+  "./assets/monsters/006_skeleton/idle2.png",
+  "./assets/monsters/006_skeleton/idle3.png",
+  "./assets/monsters/018_frost_slime/idle1.png",
+  "./assets/monsters/018_frost_slime/idle2.png",
+  "./assets/monsters/018_frost_slime/idle3.png",
+  "./assets/monsters/028_orc/idle1.png",
+  "./assets/monsters/028_orc/idle2.png",
+  "./assets/monsters/028_orc/idle3.png"
 ]
