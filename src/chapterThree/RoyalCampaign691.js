@@ -70,7 +70,7 @@ function applyRoyalAftermath700(r,l){
  const rows=aftermathRows700(l.firstEnding),objects=r.exterior.objects;
  // Existing resident positions are authoritative; no new enemy or tile.
  for(const d of rows){if(!objects.some(o=>o.id==='resident659:'+d.id&&o.type==='npc'))throw Error('Missing finale resident '+d.id);}
- l.aftermath={rows:freeze(rows),observed:new Set(),relief:new Set(),departureRead:false};
+ l.aftermath={rows:freeze(rows),observed:new Set(),relief:new Set(),located704:new Map(),departureRead:false};
  r.exterior.objects=objects.map(o=>{
   const d=rows.find(x=>o.id==='resident659:'+x.id);if(!d)return o;
   if(d.status==='evacuated')return {...o,royalCitizen700:d.id,royalCitizenStatus700:d.status};
@@ -82,13 +82,22 @@ function applyRoyalAftermath700(r,l){
 export function royalAftermathJournal700(r){
  const a=r&&sessions.get(r)?.aftermath;if(!a)return null;
  const pending=a.rows.filter(d=>d.status==='changed'&&a.observed.has(d.id)&&!a.relief.has(d.id)).length;
- return {total:a.rows.length,seen:a.observed.size,relief:a.relief.size,pending,departureRead:a.departureRead,rows:a.rows.map(d=>({id:d.id,place:d.place,seen:a.observed.has(d.id),name:a.observed.has(d.id)?d.name:null,status:a.observed.has(d.id)?d.status:null,relief:a.relief.has(d.id)}))};
+ return {total:a.rows.length,seen:a.observed.size,relief:a.relief.size,pending,departureRead:a.departureRead,rows:a.rows.map(d=>({id:d.id,place:a.located704.get(d.id)??d.place,originalPlace:d.place,seen:a.observed.has(d.id),name:a.observed.has(d.id)?d.name:null,status:a.observed.has(d.id)?(a.located704.has(d.id)?'protected':d.status):null,relief:a.relief.has(d.id)}))};
+}
+// A discovered refugee is the same individual, not a copy or resurrection.
+// The physical present-world trace remains on its original tile.
+export function recordRoyalPastCitizen704(r,o){
+ const l=r&&sessions.get(r),a=l?.aftermath;
+ if(!a?.departureRead||l.active||!r.world?.pastThreshold704||!r.world.objects.includes(o)||r.position?.x!==o.x||r.position?.y!==o.y||!['旧世界・治療所','旧世界・兵舎'].includes(o.pastPlace704))return false;
+ const d=a.rows.find(x=>x.id===o.pastCitizen704&&x.status==='missing');if(!d)return false;
+ a.observed.add(d.id);a.located704.set(d.id,o.pastPlace704);return true;
 }
 export function inspectRoyalCitizen700(r,o){
  const l=r&&sessions.get(r),a=l?.aftermath;
  if(!a||r.world!==r.exterior||r.interiorId||!o||!r.exterior.objects.includes(o)||r.position?.x!==o.x||r.position?.y!==o.y)return null;
  const d=a.rows.find(d=>o.id==='resident659:'+d.id&&o.royalCitizen700===d.id);if(!d)return null;
  a.observed.add(d.id);
+ if(a.located704.has(d.id))return {ok:true,title:o.label,text:d.text.split('。')[0]+'。\n【市民の記録】'+d.name+'は'+a.located704.get(d.id)+'で生存を確認した。ここにあるのは転移前に残った手掛かり。',art677:'ledger'};
  const detail=d.status==='evacuated'?(d.safeText??(d.id==='toma'?'「守護者さんが、僕とおばあちゃんを逃がしてくれたんだ。」 トマは首飾りの絵を大事そうに持っている。':'「守護者に助けられたんです。……いつか、また広場で歌いたい。」')):a.relief.has(d.id)?d.text+'\n防衛隊へ水と食料の手配が伝わっている。本人の意思を尊重し、今はこの場所で休んでもらう。':d.text;
  return {ok:true,title:o.label,text:detail+'\n【市民の記録】'+d.name+' ／ '+(d.status==='changed'?'姿が変異・生存確認':d.status==='missing'?'行方不明・手掛かり確認':'避難・生存確認'),art677:'ledger'};
 }
@@ -108,7 +117,7 @@ export function royalDeparturePages700(s,r,b){
   {title:'かつての軍旗',art:asset('time-rift'),cast:['lionel','sairan'],speaker:'サイラーン',text:'鏡に映った旗をよく見せろ。……その紋は、余の軍のものだ。今の軍ではない。滅びる前の、我が軍だ。'},
   {title:'帰る道を残して',art:asset('time-rift'),cast:['ionea'],speaker:'原母イオネア',text:'私はこの世界を消しません。あなたたちが歩んだ時間は、そのまま残します。向こう側への道を開きましょう。戻る道も、必ず残します。'},
   {title:'見知らぬ救援者',art:asset('time-rift'),speaker:'記録鏡の声',text:'……境界監視隊より報告。裂け目から流れ着いた者を保護した。種族は不問。生きている者を、すべて城へ運べ。'},
-  {title:'CHAPTER IV — 旧魔王軍の時代',art:asset('time-rift'),speaker:'第3章・終幕',text:'懐かしい軍旗が風に揺れる。鏡の向こうでは、滅びたはずの城に明かりがともっていた。\n次章へ続く。GM試遊ではこの導入まで。旧世界の探索は未実装。現世の街と市民の記録はこの試遊中、引き続き確認できます。'}
+  {title:'CHAPTER IV — 旧魔王軍の時代',art:asset('time-rift'),speaker:'第3章・終幕',text:'懐かしい軍旗が風に揺れる。鏡の向こうでは、滅びたはずの城に明かりがともっていた。\n次章へ続く。防衛隊長から記録鏡を通り、旧世界・境界監視砦へ渡れる。現世の街には自由に戻れる。GM試遊では砦と保護された住民との再会まで。'}
  ];
 }
 export function completeRoyalDeparture700(s,r,b){

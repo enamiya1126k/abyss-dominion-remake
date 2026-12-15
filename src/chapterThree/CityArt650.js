@@ -691,7 +691,37 @@ function drawRegionalNPC699(c,o,p,s){
  const spec=regionalNPCSpec699(o),img=regionalDetailImage699(spec);if(!img)return false;
  c.imageSmoothingEnabled=false;c.drawImage(img,...spec.rect,p.x-s*.24,p.y-s*.91,s*1.48,s*1.97);return true;
 }
+// New old-world threshold structures: lightweight pixel geometry for the
+// first playable draft, not a replacement for the approved city atlases.
+function drawPastStructure704(c,b,p,s){
+ const k=b.pastStructure704;if(!k)return false;
+ const x=p.x,y=p.y,w=b.w*s,h=b.h*s,q=Math.max(1,s/12);
+ c.save();c.imageSmoothingEnabled=false;
+ if(k==='torch'){
+  fill(c,x+s*.37,y-s*.42,s*.26,s*1.22,'#3b303b');fill(c,x+s*.25,y-s*.47,s*.50,s*.23,'#9e7959');fill(c,x+s*.40,y-s*.81,s*.20,s*.35,'#eea963');fill(c,x+s*.46,y-s*.88,s*.10,s*.35,'#fff0bb');
+ }else if(k==='column'){
+  fill(c,x+s*.18,y-s*.35,s*.65,h+s*.35,'#3f3a46');fill(c,x+s*.29,y-s*.31,s*.12,h,'#807486');fill(c,x+s*.08,y+h-s*.23,s*.84,s*.22,'#5d5265');
+ }else if(k==='bed'){
+  fill(c,x,y,w,h,'#352c35');fill(c,x+q*2,y+q*2,w-q*4,h-q*4,'#b5aaa0');fill(c,x+q*4,y+q*4,w*.24,h-q*8,'#e0d5bf');fill(c,x+w*.35,y+q*3,w*.59,h-q*6,'#694e60');
+ }else if(k==='table'){
+  fill(c,x+q,y+q,w-q*2,h-q*2,'#413541');fill(c,x+q*2,y+q*2,w-q*4,h*.52,'#7a6257');for(let i=0;i<4;i++)fill(c,x+q*4+i*w*.21,y+q*4,w*.13,q*3,'#d2ba94');
+ }else{
+  fill(c,x,y-s*.75,w,h+s*.75,'#312c38');fill(c,x+q*2,y-s*.45,w-q*4,h*.62,'#514958');
+  for(let j=0;j<Math.ceil(h/s);j++){const yy=y+j*s*.68;fill(c,x+q,yy,w-q*2,q,'#302c35');for(let i=0;i<Math.ceil(w/s);i++){const xx=x+i*s+((j%2)*s*.5);if(xx<x+w-q)fill(c,xx,yy,q,s*.6,'#403845');}}
+  fill(c,x,y-s*.55,w,s*.24,'#817184');for(let i=0;i<b.w;i+=2){fill(c,x+i*s,y-s*.95,s,s*.44,'#514955');fill(c,x+i*s,y-s*.95,s,q*2,'#938191');}
+  const doorWidth=s*(k==='gate'?3:1.65),doorX=x+w*.5-doorWidth/2,doorY=y+h-s*1.85;
+  fill(c,doorX-q*3,doorY-q*3,doorWidth+q*6,s*1.85+q*3,'#9a7a60');fill(c,doorX,doorY,doorWidth,s*1.85,'#201d28');
+  if(k!=='gate'){
+   fill(c,doorX+q,doorY+q,doorWidth-q*2,s*1.7,'#49333b');fill(c,doorX+doorWidth*.49,doorY+q,2*q,s*1.65,'#ad9065');
+   for(const frac of [.24,.76]){const bx=x+w*frac-s*.36;fill(c,bx,y+s*.25,s*.72,s*1.5,k==='infirmary'?'#526877':'#704053');fill(c,bx+s*.26,y+s*.51,s*.20,s*.77,'#d5b782');}
+  }else{
+   for(const frac of [.18,.82]){const bx=x+w*frac;fill(c,bx-s*.5,y-s*.85,s,s*3.8,'#39333f');fill(c,bx-s*.6,y-s*1.05,s*1.2,s*.28,'#8b7666');}
+  }
+ }
+ c.restore();return true;
+}
 export function cityBuilding650(c,b,p,s){
+ if(drawPastStructure704(c,b,p,s))return;
  if(drawRegionalFurniture699(c,b,p,s)||drawRegionalFacade697(c,b,p,s)||drawValdiaArt690(c,b,p,s)||drawMercadiaArt689(c,b,p,s)||drawGranbelArt688(c,b,p,s)||drawRiveriaArt687(c,b,p,s)||drawFilneaFacade685(c,b,p,s)||drawCityDetail672(c,b,p,s)||drawCityOutdoorAtlas670(c,b,p,s)||drawCityGenerated667(c,b,p,s)||drawCityFurniture669(c,b,p,s))return;
  const key=[b.id,b.kind,b.w,b.h,b.variant??0,b.x,b.y,b.door?.x,b.room658??'out'].join(':');let a=cacheRead658(spriteCache,key);
  const pad=16,top=40,w=b.w*P+pad*2,h=b.h*P+top+pad;
@@ -970,7 +1000,12 @@ function drawRoyalCitizen700(c,o,p,s){
  const ratio=Math.min(s*1.7/im.naturalWidth,s*1.8/im.naturalHeight),w=im.naturalWidth*ratio,h=im.naturalHeight*ratio;
  c.imageSmoothingEnabled=false;c.drawImage(im,p.x+s*.5-w/2,p.y+s*.95-h,w,h);return true;
 }
+function drawPastPortal704(c,o,p,s){
+ if(!o.pastPortal704)return false;
+ const x=p.x+s*.5,y=p.y+s*.67;c.save();c.fillStyle='#372b48';c.strokeStyle='#b5a0d4';c.lineWidth=Math.max(1,s*.10);c.beginPath();c.ellipse(x,y-s*.62,s*.68,s*.92,0,0,Math.PI*2);c.fill();c.stroke();c.strokeStyle='#ebd7ff';c.lineWidth=Math.max(1,s*.035);c.beginPath();c.ellipse(x,y-s*.62,s*.47,s*.72,0,0,Math.PI*2);c.stroke();c.restore();return true;
+}
 export function cityProp650(c,o,p,s){
+ if(drawPastPortal704(c,o,p,s))return true;
  if(drawRoyalCitizen700(c,o,p,s))return true;
  if(drawCityExit677(c,o,p,s))return true;
  if(drawCityInspect675(c,o,p,s))return true;

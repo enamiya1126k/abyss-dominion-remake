@@ -1529,3 +1529,31 @@ test('Build703: preparation examines equipped attack types and recovery without 
  const p=chapterReadiness703(s,{statsFor:()=>({hp:100}),mpFor:()=>100,skillsFor:m=>{m.extra='only clone';return [{type:'attack',power:1,element:m.attribute},{type:'multiAttack',power:1,element:'thunder'},{type:'buff',power:1,element:'light'}];}});
  assert.equal(p.alive,1);assert.equal(p.hp,40);assert.equal(p.mp,60);assert.deepEqual(p.coverage,{fire:1,lightning:1,light:0,dark:0});assert.ok(p.hints.some(x=>/4体/.test(x)));assert.deepEqual(s,before);
 });
+
+import {createPastWorld704,createPastRoom704,enterPastThreshold704,pastActive704,pastRecord704,PAST_THRESHOLD704} from '../src/chapterThree/PastThreshold704.js';
+import {cityProfile649} from '../src/chapterThree/CityWorld649.js';
+test('Build704: fortress and two rooms have unique reachable interactions, safe entrances and no enemy or loot',()=>{
+ const worlds=[createPastWorld704(),...Object.keys(PAST_THRESHOLD704.rooms).map(createPastRoom704)];
+ assert.equal(worlds[0].cols,38);assert.equal(worlds[0].rows,30);
+ for(const w of worlds){
+  const seen=flood(w,w.start),coords=new Set();assert.equal(w.enemies.length,0);assert.equal(w.chests.length,0);
+  for(const o of w.objects){const k=o.x+','+o.y;assert.ok(seen.has(k),o.id);assert.ok(!coords.has(k));coords.add(k);assert.equal(w.tiles[o.y][o.x],0);}
+  for(const b of w.buildings.filter(b=>b.door)){assert.equal(w.tiles[b.door.y+1][b.door.x],0);}
+ }
+});
+test('Build704: genuine ending unlocks independent old world, real contact confirms three missing citizens, round trip preserves both histories',()=>{
+ const {source,state,run,boot,opts,touch,members,settle}=royalFixture691();source.magicCircles={instances:[],unlocked:{}};state.magicCircles=structuredClone(source.magicCircles);const original=structuredClone(source),exterior=run.exterior;
+ assert.equal(enterPastThreshold704(state,run,boot),false);touch();let t=beginRoyalCampaign691(state,run,opts);assert.ok(t);
+ for(const m of members())m.currentHp=0;assert.ok(settle(t,'敗北',100).ok);assert.equal(enterPastThreshold704(state,run,boot),false);
+ assert.ok(completeRoyalEnding691(state,run,boot));assert.equal(enterPastThreshold704(state,run,boot),false);assert.ok(completeRoyalDeparture700(state,run,boot));
+ const after=structuredClone(state),present=JSON.stringify(exterior.tiles),missing=exterior.objects.find(o=>o.id==='resident659:lino');
+ assert.equal(enterPastThreshold704(source,run,boot),false);assert.equal(enterPastThreshold704(state,run,{...boot,city649:false}),false);
+ assert.ok(enterPastThreshold704(state,run,boot));assert.ok(pastActive704(run));assert.equal(cityProfile649(run).chapterLabel,'第4章・GM序幕');assert.equal(enterPastThreshold704(state,run,boot),false);assert.match(cityMapMarkup649(run),/境界監視砦/);
+ const contact=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));const result=cityInteract649(run,o);assert.ok(result.ok,id);return result;};
+ assert.match(contact('past:warden').text,/種族が何だ/);contact('past:banner');assert.ok(contact('door:past-infirmary').transition);assert.equal(cityRegionalContext687(run).room,'past-infirmary');assert.match(cityMapMarkup649(run),/治療所/);
+ const lino=run.world.objects.find(o=>o.id==='past:lino');assert.equal(cityInteract649(run,lino).ok,false);contact('past:medic');assert.match(contact('past:lino').text,/生存確認/);contact('past:lino');contact('past:fina');assert.ok(contact('exit:past-infirmary').transition);
+ assert.ok(contact('door:past-barracks').transition);contact('past:marin');assert.ok(contact('exit:past-barracks').transition);assert.equal(pastRecord704(run).found,6);assert.equal(pastRecord704(run).protected,3);assert.ok(contact('exit:past').transition);
+ assert.equal(run.world,exterior);assert.equal(pastActive704(run),false);assert.equal(cityProfile649(run).chapterLabel,'第3章・GM');assert.equal(JSON.stringify(exterior.tiles),present);
+ const rows=royalAftermathJournal700(run).rows;for(const id of ['lino','fina','marin'])assert.equal(rows.find(d=>d.id===id).status,'protected');assert.equal(exterior.objects.find(o=>o.id===missing.id),missing);assert.match(contact(missing.id).text,/生存を確認/);
+ touch();assert.ok(enterPastThreshold704(state,run,boot));assert.equal(pastRecord704(run).visits,2);assert.equal(pastRecord704(run).protected,3);assert.ok(contact('exit:past').transition);assert.deepEqual(state,after);assert.deepEqual(source,original);
+});

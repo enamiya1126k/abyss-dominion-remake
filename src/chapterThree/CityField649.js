@@ -155,19 +155,25 @@ export function openCityJournal680(g,run,initial='quests',{state,boot,createMons
    }
    content.append(el('p','GM試遊を終了すると獲得物・召喚記録は破棄されます。街の確定報酬も引き続き入手できます。','font-size:12px;color:#c7b69a;line-height:1.5;'));
   }else if(selected==='quests'){
+   if(j.past?.active){
+    tile('第4章・序幕　旧世界','旧魔王軍の砦を自由に探索できる。発見 '+j.past.found+'/'+j.past.total+' ／ 保護された住民 '+j.past.protected+'/3。元の歴史や育成データは変わらない。','banner');
+    for(const d of cityQuestDestinations682(run))tile(d.title,d.kind==='main'?'旧魔王軍と話す':'任意・探索','ledger',null,d.id);
+    return;
+   }
    if(cityRegionalProgress687(run))tile(cityRegionalProgress687(run).name,'施設を訪ね、任意依頼や隠された力を探す。帰還は自由。','ledger',null,'return-aurecia');
    else tile('メイン・守護者の試練',j.road.next+'\n守護者情報 '+j.road.count+'/5','ledger',null,'main');
    if(!cityRegionalProgress687(run))tile('任意・旅立ちの記録',j.road.storyNext+'\n街道情報 '+j.road.rumors+'/5','ledger',null,'story');
    if(sections.preparation)tile('戦備・攻略報酬','HP・MP、属性構成と初回攻略報酬を戦備タブで確認できます。','banner');
    if(sections.summon)tile('五護神召喚','守護者の試練で解放済み。上部の五護神召喚タブから利用できます。','banner');
    if(!cityRegionalProgress687(run)&&!j.finale.ending)tile('任意・国王軍総攻撃','中央広場の防衛隊長へ。5部隊＋国王。開戦は自分で選べる。\n温存守護者 '+j.defense.count+'/5','banner',null,'defense690');
-   if(j.aftermath){heading('市民の所在記録');tile('確認 '+j.aftermath.seen+'/'+j.aftermath.total,'姿が変わっていても同じ住民です。調査は任意。\n救護連絡 '+j.aftermath.relief+'人 ／ 連絡待ち '+j.aftermath.pending+'人','ledger');for(const d of j.aftermath.rows)tile(d.name??'未確認の住民',d.place+' ／ '+(d.status==='changed'?(d.relief?'変異・救護連絡済み':'変異・生存'):d.status==='missing'?'所在不明・手掛かりあり':d.status==='evacuated'?'避難済み':'未確認'),'ledger',null,'citizen701:'+d.id);}
+   if(j.aftermath){heading('市民の所在記録');tile('確認 '+j.aftermath.seen+'/'+j.aftermath.total,'姿が変わっていても同じ住民です。調査は任意。\n救護連絡 '+j.aftermath.relief+'人 ／ 連絡待ち '+j.aftermath.pending+'人','ledger');for(const d of j.aftermath.rows)tile(d.name??'未確認の住民',d.place+' ／ '+(d.status==='changed'?(d.relief?'変異・救護連絡済み':'変異・生存'):d.status==='missing'?'所在不明・手掛かりあり':d.status==='protected'?'旧世界で保護・生存確認':d.status==='evacuated'?'避難済み':'未確認'),'ledger',null,'citizen701:'+d.id);}
    heading('進行中 '+j.active.length+'件');if(!j.active.length)tile('まだ依頼を受けていない','街の住民や気になる物を調べてみよう。');for(const q of j.active)tile(q.title,q.next,q.art,null,q.id);
    heading('完了 '+j.complete.length+'件');for(const q of j.complete)tile(q.title,q.next,q.art);
   }else if(selected==='roads'){
    tile('旅立ちの準備',j.road.next+'\n情報登録 '+j.road.count+'/5','ledger');
    for(const v of j.road.routes)tile(v.gate+'・'+v.city,v.guardian+'\n'+(v.briefed?'記録済み ／ '+v.role+'\n'+v.trial:v.known?'酒場の情報あり・門で確認':'酒場で情報を確認')+'\n'+(v.trialStatus==='cleared'?'試練クリア済み・再戦可能／'+v.city+'へ通行可能':v.trialStatus==='ready'?v.gate+'で自由に挑戦可能／撃破で'+v.city+'解放':v.trialStatus==='locked'?'現在は挑戦できない':'戦闘・通行は開発中'),'banner',v.portrait);
   }else if(selected==='discoveries'){
+   if(j.past?.visits){tile('旧世界の探索記録','訪問 '+j.past.visits+'回 ／ 発見 '+j.past.found+'/'+j.past.total+' ／ 保護確認 '+j.past.protected+'/3','banner');for(const d of j.past.discoveries)tile(d.title,'旧世界で確認','ledger');}
    if(j.historyRegion){tile('ヴァルディアの探索記録','発見 '+j.historyRegion.discoveries.length+'/4 ／ 施設 '+j.historyRegion.entered+'/3 ／ 訪問 '+j.historyRegion.visits+'回','ledger');for(const d of j.historyRegion.discoveries)tile(d.title,d.place,d.art);}
    if(j.trade){tile('メルカディアの探索記録','発見 '+j.trade.discoveries.length+'/4 ／ 施設 '+j.trade.entered+'/3 ／ 訪問 '+j.trade.visits+'回','ledger');for(const d of j.trade.discoveries)tile(d.title,d.place,d.art);}
    if(j.mine){tile('グランベルの探索記録','発見 '+j.mine.discoveries.length+'/4 ／ 施設 '+j.mine.entered+'/3 ／ 訪問 '+j.mine.visits+'回','ledger');for(const d of j.mine.discoveries)tile(d.title,d.place,d.art);}
@@ -249,6 +255,9 @@ export function openCityGuardian681(g,{state,run,boot,statsFor,mpFor,skillsFor,o
    if(finale.endingRead){
     const a=royalAftermathJournal700(run),door=el('button',a?.departureRead?'旧世界への導入をもう一度見る':'記録鏡を調べる・旧世界への導入','display:block;width:100%;min-height:48px;margin:6px 0;color:#f6e1b8;background:#382b1b;border:1px solid #c8a369;font-weight:bold;');door.type='button';door.dataset.royalDepartureOpen700='';
     bindCityFreshActivation684(door,()=>{if(closed)return;close(false);openRoyalStory691(g,{state,run,boot,mode:'departure'});});panel.append(door);
+    if(a?.departureRead&&typeof onTravel==='function'){
+     const cross=el('button','過去世界へ渡る・境界監視砦','display:block;width:100%;min-height:52px;margin:6px 0;color:#f4dfc1;background:#443047;border:1px solid #bf9dc7;font-weight:bold;');cross.type='button';cross.dataset.pastTravel704='';bindCityFreshActivation684(cross,()=>{if(closed)return;close(false);onTravel('past704');});panel.append(cross,el('p','現世の街と旧世界は別々に存在する。砦の記録鏡からいつでも戻れる。','font-size:12px;color:#d8c6a4;'));
+    }
     if(a){
      const aid=el('button','救護の連絡 '+a.pending+'人','display:block;width:100%;min-height:44px;margin:6px 0;color:#f6e1b8;background:#382b1b;border:1px solid #c8a369;'),noteAid=el('p','確認した変異市民へ水・食料を届けるよう依頼する。姿は戻さず、所在も変えない。','font-size:12px;color:#d8c6a4;');aid.type='button';aid.dataset.royalRelief701='';aid.disabled=!a.pending;
      bindCityFreshActivation684(aid,()=>{if(closed||aid.disabled)return;const result=reportRoyalRelief701(state,run,boot);if(!result.ok)return;aid.disabled=true;aid.textContent='救護連絡済み '+result.total+'人';noteAid.textContent=result.added+'人の所在を防衛隊へ連絡した。';g.cityQuestMarkers682=cityQuestMarkers682(run);});panel.append(aid,noteAid);
@@ -619,6 +628,7 @@ export function drawCityField649(g,{TILE,drawParty}){
   if(entry.kind==='building'){cityBuilding650(c,o,a,s);drawRoyalDamage692(c,w,o,a,s);}
   else if(!cityProp650(c,o,a,s))prop(c,o,a,s);
  });
+ if(w.pastThreshold704){c.save();rect(c,0,0,g.canvas.width,g.canvas.height,'rgba(31,24,44,.20)');c.restore();}
  if(w.royalAttack691||w.royalAftermath700){c.save();rect(c,0,0,g.canvas.width,g.canvas.height,w.royalAttack691?'rgba(88,35,20,.28)':w.indoors?'rgba(70,52,42,.10)':'rgba(70,52,42,.16)');c.restore();}
  // Build682: only active objectives get markers; ordinary NPC names remain hidden.
  drawCityQuestMarkers682(g,p,s);

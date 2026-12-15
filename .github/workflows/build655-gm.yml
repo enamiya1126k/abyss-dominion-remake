@@ -106,6 +106,7 @@ jobs:
             /assets/monsters/018_frost_slime/idle*.png
             /assets/monsters/028_orc/idle*.png
             /assets/monsters/032_stone_golem/idle*.png
+            /assets/monsters/048_dark_knight/idle*.png
             /assets/monsters/008_acid_slime/**
             /assets/monsters/myth_enami/idle1.png
             /assets/monsters/myth_yori/idle1.png

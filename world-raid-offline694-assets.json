@@ -1506,5 +1506,9 @@
   "./assets/monsters/028_orc/idle3.png",
   "./src/chapterThree/GuardianAllies702.js",
   "./src/chapterThree/GuardianSummon702.js",
-  "./src/chapterThree/ChapterThreeProgress703.js"
+  "./src/chapterThree/ChapterThreeProgress703.js",
+  "./src/chapterThree/PastThreshold704.js",
+  "./assets/monsters/048_dark_knight/idle1.png",
+  "./assets/monsters/048_dark_knight/idle2.png",
+  "./assets/monsters/048_dark_knight/idle3.png"
 ]

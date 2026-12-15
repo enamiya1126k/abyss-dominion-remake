@@ -8076,7 +8076,7 @@ async function challengePlayer450(playerId,button){
 function travelCityRegion687(guardianId='elvard'){
  const run=chapterThreeCityRun649,boot=globalThis.__practiceBoot450;
  if(battle||!game?.city649||!game.running||!run||!boot?.city649||!boot.preview634||saveProtectionPaused621)return false;
- const world=chapterThreeCityModules649?.worldModule,enter=guardianId==='elvard'?world?.enterForest684:guardianId==='nerevas'?world?.enterHarbor687:guardianId==='gradios'?world?.enterMine688:guardianId==='velx'?world?.enterTrade689:guardianId==='alzeon'?world?.enterHistory690:null;
+ const world=chapterThreeCityModules649?.worldModule,enter=guardianId==='elvard'?world?.enterForest684:guardianId==='nerevas'?world?.enterHarbor687:guardianId==='gradios'?world?.enterMine688:guardianId==='velx'?world?.enterTrade689:guardianId==='alzeon'?world?.enterHistory690:guardianId==='past704'?world?.enterPastThreshold704:null;
  if(!enter?.(save.state,run,boot)){showToast('地域へ移動できませんでした。');return false;}
  screen='chapterTwoField';render();return true;
 }
