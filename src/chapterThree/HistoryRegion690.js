@@ -122,7 +122,7 @@ export function historyInteract690(run,requested){
   if(id){const q=quests[id];if(l.claimed.includes(id))return {ok:true,title:o.label,text:'騎士の誓いを、仲間のために使ってくれ。'};
    if(!l.quests[id]){l.quests[id]='accepted';return {ok:true,title:o.label,text:o.text+'\n【依頼更新】'+q.title+'\n報酬：'+HISTORY_REWARDS690[id].name,required679:true,art677:'ledger'};}
    if(ready(l,id))return {ok:true,title:o.label,text:'必要な記録が揃った。聖騎士の力を授けよう。',historyReward690:id,required679:true,art677:'ledger'};
-   return {ok:true,title:o.label,text:'未確認：'+q.needs.filter(k=>!l.discoveries.includes(k)).map(k=>HISTORY_DISCOVERIES690[k]).join('、')};
+   return {ok:true,title:o.label,text:'未確認：'+remaining(l,q).map(k=>HISTORY_DISCOVERIES690[k]).join('、')};
   }
   if(o.id==='valdia:warden'){l.bossHint690=true;return {ok:true,title:o.label,text:o.text+'\n【任意依頼】王宮跡の亡霊を鎮める。',required679:true};}
   return {ok:true,title:o.label,text:o.text,...(o.id==='valdia:innkeeper'?{historyRest690:true}:{})};

@@ -1,5 +1,5 @@
 import {normalChapterThreeDraft706} from './ChapterThreeSaveCodec706.js';
-// Build678: city-only hospitality and preparation journal. No network or persistent save.
+// Normal visits commit through the city session. GM visits use only their copy.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 import {calculatedStats} from '../models/Monster.js?v=3.1.90-build410';
 import {maxMp} from '../battle/SkillSystem.js?v=3.1.89-build409';
@@ -16,6 +16,17 @@ const facilityTitle=Object.freeze({inn:'安息の宿',west_market:'焼きたて�
 const initial=()=>({bread:0,bought:0,eaten:0,rests:0,rumors:[],meal:'unseen',prologue:'unseen'});
 const read=r=>r.hospitality678??initial();
 const ledger=r=>r.hospitality678??(r.hospitality678=initial());
+// A player who ate all ten loaves can still finish Rosa's errand. The
+// additional purchase has no healing value and may only be delivered once.
+export const canOrder714=h=>h.meal==='accepted'&&h.bought===CITY_BREAD678.stock&&h.eaten===h.bought&&h.bread===0;
+const carryingOrder714=h=>h.bought===CITY_BREAD678.stock+1&&h.meal==='accepted'&&h.bread===1;
+export function validCityBread714({bread,bought,eaten,meal}){
+ if(![bread,bought,eaten].every(valid)||!['unseen','accepted','delivered','complete'].includes(meal))return false;
+ const delivered=meal==='delivered'||meal==='complete';
+ if(bread+eaten+Number(delivered)!==bought)return false;
+ return bought<=CITY_BREAD678.stock||
+  (bought===CITY_BREAD678.stock+1&&eaten===CITY_BREAD678.stock&&(meal==='accepted'||delivered));
+}
 export const CITY_RUMORS678=Object.freeze([
  Object.freeze({id:'forest',label:'西・森林都市の話',text:'森護神エルヴァードは森の安全を守る者だ。長く戦う相手には回復と毒への備えが欠かせない。力だけで押し通さず、森を傷つけない意思を伝えるといい。'}),
  Object.freeze({id:'harbor',label:'東・港湾都市の話',text:'蒼海竜ネレヴァスは海の守り手だ。海賊の噂と竜の行動は同じとは限らない。水の力や速度を奪う技に備え、宿帳の証言も確かめておくといい。'}),
@@ -33,6 +44,7 @@ export function cityHospitalityNpc678(r,o,text){
  if(r.interiorId||o?.id!=='resident659:rosa')return {text};
  const h=read(r);
  if(h.meal==='accepted'){
+  if(canOrder714(h))return {text:text+'\n売り切れでも、パン屋さんに私の分を一つだけ特注できるそうよ。'};
   if(!valid(h.bread)||h.bread===0)return {text:text+'\n酒場の店主から聞いたの？ パン屋の旅のパンを一つ持ってきてくれたら嬉しいわ。'};
   const v=ledger(r);v.bread--;v.meal='delivered';
   return {text:text+'\nありがとう！ 旅の途中で食べるつもりだったの。これで安心して出発できるわ。酒場の店主にもお礼を伝えてね。\n【依頼更新】旅人の昼食',art677:'bread'};
@@ -41,9 +53,10 @@ export function cityHospitalityNpc678(r,o,text){
  return {text};
 }
 export function cityHospitalityJournal678(r){
- const h=read(r),meal=({unseen:'未受注',accepted:'パンを買い、宿屋前のローザへ',delivered:'酒場へ報告',complete:'完了'})[h.meal]??'未受注';
+ const h=read(r),meal=({unseen:'未受注',accepted:h.bread?'宿屋前のローザへ届ける':canOrder714(h)?'パン屋で配達用のパンを特注する':'パンを買い、宿屋前のローザへ',delivered:'酒場へ報告',complete:'完了'})[h.meal]??'未受注';
  const prologue=({unseen:'案内所で開始',started:'街道の情報を集めて案内所へ',complete:'旅立ちの記録・序章完了'})[h.prologue]??'未開始';
- return '【旅支度の記録】\n旅のパン：'+h.bread+'個／購入 '+h.bought+'/'+CITY_BREAD678.stock+'個\n宿泊：'+h.rests+'回\n街道の情報：'+h.rumors.length+'/5\n旅人の昼食：'+meal+'\n第3章 序章：'+prologue;
+ const stock=CITY_BREAD678.stock,order=h.bought>stock?'／配達用1個'+(carryingOrder714(h)?'所持':'配達済み'):'';
+ return '【旅支度の記録】\n旅のパン：'+(carryingOrder714(h)?0:h.bread)+'個／購入 '+Math.min(h.bought,stock)+'/'+stock+'個'+order+'\n宿泊：'+h.rests+'回\n街道の情報：'+h.rumors.length+'/5\n旅人の昼食：'+meal+'\n第3章 序章：'+prologue;
 }
 function allowed(s,r,b,facility){
  if(normalChapterThreeDraft706(s,r,b))return Object.hasOwn(names,facility)&&r?.interiorId===facility&&r.world?.interiorId===facility;
@@ -69,7 +82,7 @@ function partyPlan(s,b,mode){
 export function cityHospitalityActions678(r,facility){
  const h=read(r);
  if(facility==='inn')return [{id:'rest',label:'部隊を休ませる'},{id:'eat',label:'旅のパンを食べる'}];
- if(facility==='west_market')return [{id:'buy',label:'旅のパンを1個買う'},{id:'eat',label:'旅のパンを食べる'}];
+ if(facility==='west_market')return [{id:'buy',label:canOrder714(h)?'配達用のパンを特注する':'旅のパンを1個買う'},{id:'eat',label:'旅のパンを食べる'}];
  if(facility==='tavern')return [...CITY_RUMORS678.map(v=>({id:'rumor:'+v.id,label:v.label+(h.rumors.includes(v.id)?'（記録済）':'')})),{id:h.meal==='delivered'?'meal-report':'meal-start',label:h.meal==='delivered'?'昼食の依頼を報告':'依頼・旅人の昼食'}];
  if(facility==='north_avenue')return [{id:h.prologue==='unseen'?'story-start':'story-finish',label:h.prologue==='unseen'?'序章・旅立ちの記録を始める':'序章・集めた情報を報告する'}];
  return [];
@@ -78,9 +91,10 @@ export function cityHospitalityQuote678(s,r,b,facility,action){
  if(!allowed(s,r,b,facility))return no('locked','該当する施設でのみ利用できます。');
  if(!cityHospitalityActions678(r,facility).some(x=>x.id===action))return no('action','利用できない項目です。');
  const h=read(r),gold=s.player.gold;
- if(!valid(gold)||![h.bread,h.bought,h.eaten,h.rests].every(valid)||h.bread>h.bought||h.bought>CITY_BREAD678.stock||h.eaten>h.bought||!Array.isArray(h.rumors)||new Set(h.rumors).size!==h.rumors.length||h.rumors.some(id=>!CITY_RUMORS678.some(v=>v.id===id))||!['unseen','accepted','delivered','complete'].includes(h.meal)||!['unseen','started','complete'].includes(h.prologue))return no('balance','所持金と在庫を確認できません。');
+ if(!valid(gold)||!validCityBread714(h)||!valid(h.rests)||!Array.isArray(h.rumors)||new Set(h.rumors).size!==h.rumors.length||h.rumors.some(id=>!CITY_RUMORS678.some(v=>v.id===id))||!['unseen','started','complete'].includes(h.prologue))return no('balance','所持金と在庫を確認できません。');
  let cost=0,reward=0,rows=[],detail='',title='',art='';
  if(action==='rest'||action==='eat'){
+  if(action==='eat'&&carryingOrder714(h))return no('delivery','配達用のパンは食べられません。宿屋前のローザに届けてください。');
   if(action==='eat'&&h.bread===0)return no('bread','パン屋で旅のパンを購入してください。');
   rows=partyPlan(s,b,action);if(!rows)return no('party','編成中の仲間の状態を確認できません。');
   const hp=rows.reduce((n,x)=>n+Math.max(0,x.afterHp-x.hp),0),mp=rows.reduce((n,x)=>n+Math.max(0,x.afterMp-x.mp),0),ailments=action==='rest'?rows.reduce((n,x)=>n+x.ailments.length,0):0;
@@ -88,6 +102,9 @@ export function cityHospitalityQuote678(s,r,b,facility,action){
   if(action==='rest')cost=Math.max(20,Math.ceil(hp/250+mp/8+ailments*50));
   title=action==='rest'?'宿泊・全回復':'旅のパン・食事';art=action==='eat'?'bread':'woodExit';
   detail='編成中の'+rows.length+'体\nHP ＋'+fmt(hp)+'／MP ＋'+fmt(mp)+(action==='rest'?'\n状態異常解除 '+ailments+'件・戦闘不能も回復':'\n戦闘不能・状態異常は回復しません。旅のパン1個を消費。');
+ }else if(action==='buy'&&canOrder714(h)){
+  cost=CITY_BREAD678.price;title='ローザの昼食';art='bread';
+  detail='売り切れのため、配達用のパンを1個だけ特注します。宿屋前のローザに届けてください。部隊の回復には使えません。';
  }else if(action==='buy'){
   if(h.bought>=CITY_BREAD678.stock)return no('stock','旅のパンは売り切れです。');
   cost=CITY_BREAD678.price;title='旅のパン';art='bread';detail='旅のパンを1個購入。宿屋またはパン屋で食べられます。\n生存中の部隊の最大HPの25%・最大MPの10%を回復。\n購入可能 残り'+(CITY_BREAD678.stock-h.bought)+'個';
@@ -108,7 +125,7 @@ export function cityHospitalityQuote678(s,r,b,facility,action){
   if(h.prologue==='complete')return no('story','序章は完了しています。');
   if(h.prologue!=='started')return no('story','案内所で記録を始めてください。');
   if(h.rumors.length!==CITY_RUMORS678.length)return no('rumors','酒場の未確認の街道情報を集めてください。確認 '+h.rumors.length+'/5');
-  title='序章・五つの街道';art='ledger';detail='ミレイ：五つの街道には、それぞれ守るべきものがあります。旅の目的はただ勝つことではなく、向こうの暮らしを知ること。これで旅立ちの記録がまとまりました。\n【序章完了】守護者に挑む順番は自由。現在実装済みの西門の森護神には、その場で挑戦できます。街道の通行は開発中。';
+  title='序章・五つの街道';art='ledger';detail='ミレイ「五つの街道には、それぞれ守るべきものがあります。どうか、門の向こうで暮らす人たちにも会ってみてくださいね」\n【序章完了】守護者に挑む順番は自由。試練を越えると、その先の街へ行き来できます。';
  }else return no('action','利用できない項目です。');
  return {ok:true,title,detail,art,cost,reward,rows,affordable:gold>=cost,signature:JSON.stringify([facility,action,gold,h,rows,cost,reward])};
 }
@@ -127,7 +144,7 @@ export function cityHospitalityApply678(s,r,b,facility,action,signature){
  else if(action==='story-start')h.prologue='started';
  else if(action==='story-finish')h.prologue='complete';
  s.player.gold=s.player.gold-q.cost+q.reward;
- const message=action==='rest'?'部隊の休息が完了しました。':action==='eat'?'旅のパンを食べました。':action==='buy'?'旅のパンを1個購入しました。':action.startsWith('rumor:')?'街道の情報を記録しました。':action==='meal-start'?'【依頼開始】旅人の昼食':action==='meal-report'?'【依頼完了】旅人の昼食 ／ 3,000G':action==='story-start'?'【序章開始】旅立ちの記録':'【序章完了】五つの街道';
+ const message=action==='rest'?'部隊の休息が完了しました。':action==='eat'?'旅のパンを食べました。':action==='buy'?(carryingOrder714(h)?'配達用のパンを1個購入しました。宿屋前のローザに届けましょう。':'旅のパンを1個購入しました。'):action.startsWith('rumor:')?'街道の情報を記録しました。':action==='meal-start'?'【依頼開始】旅人の昼食':action==='meal-report'?'【依頼完了】旅人の昼食 ／ 3,000G':action==='story-start'?'【序章開始】旅立ちの記録':'【序章完了】五つの街道';
  return {ok:true,message,gold:s.player.gold};
 }
 export function openCityHospitality678(g,{state,run,boot,facility,onClose=()=>{},normal=null}={}){
@@ -152,15 +169,33 @@ export function openCityHospitality678(g,{state,run,boot,facility,onClose=()=>{}
  const footer=el('div',undefined,'display:flex;gap:6px;clear:both;');confirm.style.flex='1';footer.append(confirm);
  panel.append(h,exit,note,journal,buttons,summary,status,footer);
  const inert=[...Array.from(screen.children).filter(n=>n!==stage),...Array.from(stage.children)].map(n=>[n,n.inert]);
- let selection=cityHospitalityActions678(run,facility)[0]?.id,changed=false,closed=false,lastDetail=null;
+ let selection,changed=false,closed=false,lastDetail=null,displayedQuote=null;
  const instant=id=>id?.startsWith('rumor:')||['story-start','story-finish','meal-start','meal-report'].includes(id);
- const quote=()=>readNormal((s,r,b)=>cityHospitalityQuote678(s,r,b,facility,selection));
  const show=(n,yes)=>{n.hidden=!yes;n.style.display=yes?'block':'none';};
  function render(message){
-  const options=cityHospitalityActions678(run,facility);if(!options.some(v=>v.id===selection))selection=options[0]?.id;
+  // Normal saves replace the state and its city ledger after each operation.
+  // Build the whole menu from one fresh inspection, never the initial objects.
+  const view=readNormal((s,r,b)=>{
+   if(!allowed(s,r,b,facility))return no('locked','施設を開き直してください。');
+   const options=cityHospitalityActions678(r,facility),data=read(r);
+   const id=options.some(v=>v.id===selection)?selection:options[0]?.id;
+   const bread=carryingOrder714(data)?'配達用のパン 1個':'旅のパン '+data.bread+'個';
+   const info='所持GOLD '+fmt(s.player.gold)+'G ／ '+bread+'\n街道情報 '+data.rumors.length+'/5'+(facility==='north_avenue'?'\n'+cityHospitalityJournal678(r):'');
+   return {ok:true,options,id,info,q:cityHospitalityQuote678(s,r,b,facility,id)};
+  });
   buttons.replaceChildren();
-  for(const v of options){const n=button(v.label);n.dataset.cityHospitalityAction678=v.id;n.setAttribute('aria-pressed',String(v.id===selection));if(v.id===selection){n.style.borderColor='#f3d79b';n.style.color='#f3d79b';}n.addEventListener('click',()=>{if(closed)return;selection=v.id;lastDetail=null;if(instant(v.id))execute();else render();});buttons.append(n);}
-  const q=quote(),data=read(run);journal.textContent='所持GOLD '+fmt(state.player.gold)+'G ／ 旅のパン '+data.bread+'個\n街道情報 '+data.rumors.length+'/5'+(facility==='north_avenue'?'\n'+cityHospitalityJournal678(run):'');
+  if(!view?.ok){
+   displayedQuote=null;lastDetail=null;confirm.disabled=true;show(confirm,false);
+   journal.textContent='';description.textContent='';art.style.display='none';
+   status.textContent=message??view?.message??'施設を開き直してください。';return;
+  }
+  const {options,q}=view;selection=view.id;displayedQuote=q;journal.textContent=view.info;
+  for(const v of options){
+   const n=button(v.label);n.dataset.cityHospitalityAction678=v.id;n.setAttribute('aria-pressed',String(v.id===selection));
+   if(v.id===selection){n.style.borderColor='#f3d79b';n.style.color='#f3d79b';}
+   n.addEventListener('click',()=>{if(closed||n.isConnected===false)return;selection=v.id;lastDetail=null;if(instant(v.id))execute();else render();});
+   buttons.append(n);
+  }
   const visible=lastDetail??q;const spec=visible.ok?cityQuestArtSpec677(visible.art):null;art.style.display=spec?'block':'none';if(spec){art.style.backgroundImage='url("'+spec.url+'")';art.style.backgroundPosition=(spec.rect[0]/192*100)+'% 0';art.setAttribute('role','img');art.setAttribute('aria-label',spec.label);}
   if(!spec){art.removeAttribute('role');art.removeAttribute('aria-label');}
   description.textContent=visible.ok?visible.title+'\n'+visible.detail+(visible.cost?'\n支払 '+fmt(visible.cost)+'G':'')+(visible.reward?'\n受取 '+fmt(visible.reward)+'G':''):visible.message;
@@ -172,7 +207,21 @@ export function openCityHospitality678(g,{state,run,boot,facility,onClose=()=>{}
  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
  g.paused=true;g.player?.setPath?.([]);g.input?.pts?.clear();if(g.input){g.input.pinch=null;g.input.drag=false;}
  for(const [n] of inert)n.inert=true;g.cityService662={close};
- function execute(){if(closed)return;const q=quote();if(!q.ok||!q.affordable)return render(q.message??'GOLDが不足しています。');const result=writeNormal((s,r,b)=>cityHospitalityApply678(s,r,b,facility,selection,q.signature));if(result.ok){changed=true;lastDetail=q;if(normal){close(false);onClose(result);return;}}render(result.message);}
+ function execute(){
+  if(closed)return;
+  const free=instant(selection);
+  // Paid actions must still match the price and effects that were displayed.
+  const q=free?readNormal((s,r,b)=>cityHospitalityQuote678(s,r,b,facility,selection)):displayedQuote;
+  if(!q?.ok)return render();
+  if(!q.affordable)return render('GOLDが不足しています。');
+  const result=writeNormal((s,r,b)=>cityHospitalityApply678(s,r,b,facility,selection,q.signature));
+  if(result.ok){
+   changed=true;
+   if(free)lastDetail=q;
+   else if(normal){close(false);onClose(result);return;}
+  }
+  render(result.message);
+ }
  confirm.addEventListener('click',()=>{if(!instant(selection)){lastDetail=null;execute();}});exit.addEventListener('click',()=>close());doc.addEventListener('keydown',key);
  stage.append(panel);render();exit.focus?.({preventScroll:true});return true;
 }

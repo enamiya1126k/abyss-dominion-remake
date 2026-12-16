@@ -1598,7 +1598,7 @@ function renderNormalChapterThree707(){
  if(!run){chapterThreeNormalSession707=null;screen='home';return render();}
  const profile={...worldModule.cityProfile649(run),chapterLabel:'第3章'};
  app.innerHTML=ChapterTwoScreen(save.state,profile);
- fieldModule.installCityLayout657(app.querySelector('.explore-screen'));
+ fieldModule.installCityLayout657(app.querySelector('.explore-screen'),profile.area(run).name);
  const current=()=>screen==='chapterTwoField'&&chapterThreeNormalSession707===normal;
  const repaint=(receipt)=>{if(!current())return;if(receipt?.message)showToast(receipt.message);render();};
  const serviceOptions={state:save.state,run,normal,onClose:repaint};
@@ -1616,7 +1616,7 @@ function renderNormalChapterThree707(){
   blocked:()=>Boolean(battle||!normal.active()||invalidWalk||document.querySelector('.game-modal')),
   onPosition:()=>{if(!syncPosition()){invalidWalk=true;normal.discardWalk();requestAnimationFrame(()=>{if(current())repaint({message:'移動を保存できませんでした。'});});}},
   onWalkEnd:()=>flush(),
-  interact:o=>normal.contact(o),
+  viewOwner:normal,interact:o=>normal.contact(o),
   onResult:result=>{
    // A transaction may have replaced every ledger and SaveService state.
    // Remount before opening any modal; do not retain stale world references.
@@ -1661,7 +1661,7 @@ function renderChapterThreeCity649(){
  const run=chapterThreeCityRun649,{worldModule,fieldModule}=chapterThreeCityModules649,profile=worldModule.cityProfile649(run);
  if(!run.layoutInitialized657){save.state.settings.explorePartyHudCollapsed=true;run.layoutInitialized657=true;}
  app.innerHTML=ChapterTwoScreen(save.state,profile);
- fieldModule.installCityLayout657(app.querySelector('.explore-screen'));
+ fieldModule.installCityLayout657(app.querySelector('.explore-screen'),profile.area(run).name);
  const summonOptions702={state:save.state,boot:globalThis.__practiceBoot450,createMonster,speciesFor:id=>SPECIES[id],createEquipment,createMagicCircleInstance,statsFor:calculatedStats,mpFor:maxMp,skillsFor:learnedSkills,onSummonChange:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run){game?.saveChapterTwo?.();render();}}};
  const help=()=>fieldModule.openCityJournal680(game,run,'quests',summonOptions702);
  const map=()=>{game?.saveChapterTwo?.();fieldModule.openCityJournal680(game,run,'map',summonOptions702);};

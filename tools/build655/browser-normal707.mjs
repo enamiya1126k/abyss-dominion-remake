@@ -53,10 +53,15 @@ Object.defineProperty(globalThis,'__combatInfo711',{value:()=>normalBattle708&&b
   effects:['_equipmentSkills','_equipmentAuthorities','_abyssSkillEffects'].every(k=>Object.hasOwn(m,k)&&!Object.prototype.propertyIsEnumerable.call(m,k))})),
  enemies:battle.enemies.map(e=>({id:e.cityGuardian681,hp:e.hp,max:e.maxHp}))
 }:null});
+// Synthetic observer only. Set a non-default magnification before the real tap.
+Object.defineProperty(globalThis,'__zoom714',{value:()=>{
+ game.camera.z=Math.min(2.25,game.camera.z*1.08);game.camera.clamp(game.world);
+ return game.camera.z;
+}});
 Object.defineProperty(globalThis,'__normalObserve707',{value:(destination=null)=>{
  if(!game?.normal707||!game.running)return null;
  const r=chapterThreeNormalSession707.displayRun(),w=game.world,canvas=game.canvas,rect=canvas.getBoundingClientRect();
- const v={position:{x:game.player.x,y:game.player.y},moving:game.player.path.length,interior:r.interiorId,objects:w.objects.map(o=>({id:o.id,x:o.x,y:o.y,type:o.type})),gm:Boolean(globalThis.__practiceBoot450)};
+ const v={zoom:game.camera.z,position:{x:game.player.x,y:game.player.y},moving:game.player.path.length,interior:r.interiorId,objects:w.objects.map(o=>({id:o.id,x:o.x,y:o.y,type:o.type})),gm:Boolean(globalThis.__practiceBoot450)};
  if(destination){
   const goal={x:destination.x,y:destination.y},doors=w.objects.filter(o=>['door','exit'].includes(o.type)&&!(o.x===goal.x&&o.y===goal.y)&&!(o.x===game.player.x&&o.y===game.player.y));
   const copy={...w,tiles:w.tiles.map(row=>row.slice())};for(const d of doors)copy.tiles[d.y][d.x]=1;
@@ -128,10 +133,25 @@ try{
  };
  await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await boot();await open();
  const initial=await raw();assert.ok(initial.chapterThree706);assert.equal(initial.chapterThree706.capital.interior,null);
+ const map714=page.locator('[data-city-journal680]');
+ await page.locator('#miniMapToggle').tap();
+ await map714.locator('[data-city-route-target714="gate:harbor_road"]').tap();
+ assert.equal(await map714.locator('[data-city-quest-destination682="main"][aria-pressed="true"]').count(),1);
+ assert.match(await map714.locator('[data-city-route714]').textContent(),/東門・ネレヴァス/);
+ assert.equal(await map714.locator('svg [data-city-marker-object682] circle[stroke-dasharray]').count(),1);
+ await map714.getByRole('button',{name:'冒険手帳を閉じる'}).tap();
  await walk(await get('door:exchange'));assert.equal((await raw()).chapterThree706.capital.interior,'exchange');
+ const zoom714=await page.evaluate(()=>window.__zoom714());
  const service=page.locator('[data-city-service662="exchange"]');await walk(await get('npc:inside:exchange'),service);
+ assert.equal((await read()).zoom,zoom714,'zoom survives normal NPC remount');
+ const painted714=()=>page.waitForFunction(()=>{
+  const canvas=document.getElementById('gameCanvas');
+  return canvas?.getContext('2d').getImageData(canvas.width>>1,canvas.height>>1,1,1).data[3]===255;
+ });
+ await painted714();
  await service.locator('[data-city-service-secondary662]').fill('2');
  await service.locator('[data-city-service-confirm662]').tap();await service.locator('[data-city-service-pay662]').tap();await service.waitFor({state:'detached'});
+ assert.equal((await read()).zoom,zoom714,'zoom survives facility purchase');
  const paid=await raw();assert.equal(paid.player.gold,initial.player.gold-2000000);assert.equal(paid.player.crystals,initial.player.crystals+2);assert.equal(paid.chapterThree706.capital.exchange,2);
  await page.screenshot({path:path.join(OUT,'707-normal-exchange.png')});
  await page.reload({waitUntil:'domcontentloaded'});await boot();await open();
@@ -362,6 +382,29 @@ try{
  assert.equal(lossRestored.player.crystals,defeated.player.crystals+100);
  assert.equal(lossRestored.chapterThree706.royal.wins,0);assert.deepEqual(errors,[]);
  console.log('Normal guardian and royal defeats, first ending and independent reward restored');
+ // Check free conversation in a separate normal save without affecting the battles above.
+ await context.close();await attach(fixture(cases.find(c=>c.id==='complete')));
+ await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await boot();await open();
+ await walk(await get('door:tavern'));
+ const action714=page.locator('[data-city-hospitality-open678]');
+ await walk(await get('npc:inside:tavern'),action714);
+ await painted714();
+ await action714.tap();
+ const tavern714=page.locator('[data-city-hospitality678="tavern"]');
+ const gold714=(await raw()).player.gold;
+ for(const [i,id,name] of [[1,'harbor','ネレヴァス'],[2,'mine','グラディオス']]){
+  await tavern714.locator('[data-city-hospitality-action678="rumor:'+id+'"]').tap();
+  assert.ok((await tavern714.locator('[data-city-hospitality-summary678]').textContent()).includes(name));
+  assert.ok((await tavern714.locator('[data-city-hospitality-journal678]').textContent()).includes('街道情報 '+i+'/5'));
+ }
+ await page.screenshot({path:path.join(OUT,'714-normal-tavern.png')});
+ await tavern714.getByRole('button',{name:'施設を閉じる'}).tap();
+ await page.reload({waitUntil:'domcontentloaded'});await boot();await open();
+ const restored714=await raw();
+ assert.equal(restored714.player.gold,gold714);
+ assert.deepEqual(restored714.chapterThree706.capital.hospitality.rumors,['harbor','mine']);
+ assert.deepEqual(errors,[]);
+ console.log('Normal map focus, paused background, zoom and tavern records restored');
  await fs.writeFile(path.join(OUT,'707-normal-report.json'),JSON.stringify({passed:true,scope:'Chromium synthetic save, real canvas touches, ordinary entry, purchase, reload, menu return, home return, native guardian retreat and reload, actual victory with strengthened synthetic party, mastery, first reward, deterministic test-only summon, formation, mid-campaign reload, six royal battles, ending, prologue, guardian and royal defeats, rewards and reload',errors},null,2));
 }catch(error){
  const combat=await page?.evaluate(()=>window.__combatInfo711?.()).catch(()=>null);

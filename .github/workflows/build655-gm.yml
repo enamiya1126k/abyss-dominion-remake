@@ -15,6 +15,7 @@ on:
       - 'tests/build711-restore.test.mjs'
       - 'tests/build712-*.test.mjs'
       - 'tests/build713-*.test.mjs'
+      - 'tests/build714-*.test.mjs'
       - 'src/data/equipmentAffixes.js'
       - 'src/core/EquipmentAffixSystem.js'
       - 'tools/build631/native-harness.mjs'
@@ -33,6 +34,7 @@ on:
       - 'tests/build711-restore.test.mjs'
       - 'tests/build712-*.test.mjs'
       - 'tests/build713-*.test.mjs'
+      - 'tests/build714-*.test.mjs'
       - 'src/data/equipmentAffixes.js'
       - 'src/core/EquipmentAffixSystem.js'
       - 'tools/build631/native-harness.mjs'
@@ -74,6 +76,7 @@ jobs:
             /tests/build711-restore.test.mjs
             /tests/build712-*.test.mjs
             /tests/build713-*.test.mjs
+            /tests/build714-*.test.mjs
             /tools/build631/native-harness.mjs
             /tools/build655/balance712.mjs
       - uses: actions/setup-node@v4
@@ -97,7 +100,7 @@ jobs:
           node --check src/ui/MonsterVisual.js
           node --check src/battle/BattleRules.js
           node --check src/ui/screens/BattleScreen.js
-          node --experimental-vm-modules --test tests/build633-gm-preview.test.mjs tests/build649-city-walk.test.mjs tests/build650-city-detail.test.mjs tests/build655-gm-integration.test.mjs tests/build689-trade-draft.test.mjs tests/build706-chapter-three-save.test.mjs tests/build707-normal-city.test.mjs tests/build708-normal-battle.test.mjs tests/build709-normal-assets.test.mjs tests/build711-restore.test.mjs tests/build712-*.test.mjs tests/build713-*.test.mjs
+          node --experimental-vm-modules --test tests/build633-gm-preview.test.mjs tests/build649-city-walk.test.mjs tests/build650-city-detail.test.mjs tests/build655-gm-integration.test.mjs tests/build689-trade-draft.test.mjs tests/build706-chapter-three-save.test.mjs tests/build707-normal-city.test.mjs tests/build708-normal-battle.test.mjs tests/build709-normal-assets.test.mjs tests/build711-restore.test.mjs tests/build712-*.test.mjs tests/build713-*.test.mjs tests/build714-*.test.mjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
