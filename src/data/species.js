@@ -1,4 +1,5 @@
 import {frontierAllySpecies638} from '../chapterThree/FrontierAllies638.js';
+import {guardianAllySpecies702,guardianCatalog709} from '../chapterThree/GuardianAllies702.js';
 import {applyChapterTwoPairName406} from './chapterTwoPairNames406.js?v=3.1.86-build406';
 import {CHAPTER_TWO_SPECIES392} from './chapterTwoSpecies392.js?v=3.1.72-build392';
 import {CHAPTER_TWO_SPECIES391} from './chapterTwoSpecies391.js?v=3.1.71-build391';
@@ -85,8 +86,10 @@ const ALL_SPECIES={...BASE_SPECIES,...EXPANDED_SPECIES,...ADDITIONAL_SPECIES,...
 const resolvedSpecies638=Object.fromEntries(
   Object.entries(ALL_SPECIES).map(([id,species])=>[id,applyChapterTwoPairName406(applyMonsterNameOverride(highRarityStrategicIdentity({...species,element:canonicalAttribute(species.element,id)})))])
 );
-// Only the GM child can resolve the loan IDs. Keep ordinary enumeration intact.
-for(const species of frontierAllySpecies638(globalThis.__practiceBoot450)){
+// GM loan IDs stay isolated. Guardian metadata is non-enumerable so existing
+// saves can always resolve legitimately acquired allies without widening pools.
+const gmGuardians709=guardianAllySpecies702(globalThis.__practiceBoot450);
+for(const species of [...frontierAllySpecies638(globalThis.__practiceBoot450),...(gmGuardians709.length?gmGuardians709:guardianCatalog709())]){
  Object.defineProperty(resolvedSpecies638,species.id,{value:species,enumerable:false});
 }
 export const SPECIES=Object.freeze(resolvedSpecies638);

@@ -86,10 +86,10 @@ test('bottom dialogue stops motion, reveals full text on tap, advances pages, re
  const panel=stage.children[0],advance=panel.children[1],body=advance.children[0],hint=advance.children[1];
  assert.equal(panel.attrs.role,'dialog');assert.equal(g.paused,true);assert.equal(header.inert,true);assert.equal(g.input.pts.size,0);
  assert.equal(openCityDialogue657(g,{title:'二重'}),false);assert.equal(body.textContent,'こ');
- advance.handlers.click();assert.equal(body.textContent,'こんにちは。');assert.match(hint.textContent,/次へ/);
- advance.handlers.click();assert.equal(body.textContent,'二');
- advance.handlers.click();assert.equal(body.textContent,'二つ目の台詞。');
- advance.handlers.click();assert.equal(stage.children.length,0);assert.equal(g.paused,false);assert.equal(header.inert,false);assert.equal(nav.inert,true);assert.equal(g.cityDialogue657,undefined);assert.equal(doc.handlers.keydown,undefined);assert.ok(focus.focused);
+ advance.handlers.click({detail:0});assert.equal(body.textContent,'こんにちは。');assert.match(hint.textContent,/次へ/);
+ advance.handlers.click({detail:0});assert.equal(body.textContent,'二');
+ advance.handlers.click({detail:0});assert.equal(body.textContent,'二つ目の台詞。');
+ advance.handlers.click({detail:0});assert.equal(stage.children.length,0);assert.equal(g.paused,false);assert.equal(header.inert,false);assert.equal(nav.inert,true);assert.equal(g.cityDialogue657,undefined);assert.equal(doc.handlers.keydown,undefined);assert.ok(focus.focused);
 });
 test('reduced-motion dialogue displays immediately; escape and disposal are idempotent',()=>{
  const {g,stage,doc}=mockCityDialogue657(true);assert.equal(openCityDialogue657(g,{title:'記録',text:'全文表示'}),true);
@@ -135,7 +135,7 @@ test('Build677: illustrated subtitles preserve dialogue interaction and map labe
  assert.ok(openCityDialogue657(g,{title:'発見',text:'水滴の木札を見つけた。',art677:'water'}));
  const advance=stage.children[0].children[1],art=advance.children[0],body=advance.children[1];
  assert.equal(art.dataset.cityQuestArt677,'water');assert.equal(art.attrs.role,'img');assert.match(art.attrs.style,/aurecia677\/quest-2\.webp/);
- assert.equal(body.textContent,'水滴の木札を見つけた。');advance.handlers.click();assert.equal(stage.children.length,0);
+ assert.equal(body.textContent,'水滴の木札を見つけた。');advance.handlers.click({detail:0});assert.equal(stage.children.length,0);
  const code=fs.readFileSync(new URL('../src/chapterThree/CityField649.js',import.meta.url),'utf8');
  assert.doesNotMatch(code.slice(code.indexOf('export function drawCityField649')),/for\(const o of scene\.labels\)/);
 });
@@ -148,7 +148,7 @@ test('Build679 backdrop tap skips normal conversation but never required text, w
  assert.ok(openCityDialogue657(g,{title:'重要',text:'一行目\n二行目',required679:true}));
  const panel=stage.children[0],advance=panel.children[1],guard=stage.children.find(n=>n.dataset.cityDialogueBackdrop679!==undefined);
  assert.equal(panel.children.length,2);guard.handlers.pointerdown(pointer);guard.handlers.pointerup(pointer);guard.handlers.click({preventDefault(){},stopPropagation(){}});doc.handlers.keydown({key:'Escape',preventDefault(){},stopPropagation(){}});assert.ok(g.paused);assert.equal(advance.children[0].textContent,'一行目');
- advance.handlers.click();assert.equal(advance.children[0].textContent,'二行目');advance.handlers.click();assert.equal(g.paused,false);assert.equal(stage.children.length,0);
+ advance.handlers.click({detail:0});assert.equal(advance.children[0].textContent,'二行目');advance.handlers.click({detail:0});assert.equal(g.paused,false);assert.equal(stage.children.length,0);
 });
 
 test('Build682: field marker stays on screen for a distant main destination, but not distant side quests',()=>{
@@ -169,4 +169,16 @@ test('Build683 follow-up: a newly opened guardian action rejects the opening map
  handlers.pointerdown(p);handlers.pointerup({...p,clientY:100});click(1);assert.equal(count,0);
  handlers.pointerdown(p);handlers.pointerup(p);click(1);assert.equal(count,1);
  click(1);assert.equal(count,1);click(0);assert.equal(count,2);
+});
+
+
+test('Build699: an opening canvas click never advances a fresh dialogue; pointer and keyboard activation still work',()=>{
+ const {g,stage}=mockCityDialogue657(true);assert.ok(openCityDialogue657(g,{title:'記録',text:'再調査した。'}));
+ const panel=stage.children[0],advance=panel.children[1];let prevented=0;const click={detail:1,target:advance,preventDefault(){prevented++},stopPropagation(){}};
+ advance.handlers.click(click);assert.equal(prevented,1);assert.equal(g.paused,true);
+ panel.handlers.click({...click,target:panel});assert.equal(g.paused,true);
+ const p={pointerId:1,isPrimary:true,button:0,clientX:12,clientY:12};
+ advance.handlers.pointerdown(p);advance.handlers.pointerup(p);advance.handlers.click(click);
+ assert.equal(g.paused,false);assert.equal(stage.children.length,0);
+ assert.ok(openCityDialogue657(g,{title:'記録',text:'再調査した。'}));stage.children[0].children[1].handlers.click({detail:0});assert.equal(stage.children.length,0);
 });

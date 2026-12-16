@@ -1,7 +1,9 @@
+import {normalChapterThreeDraft706,regionData706,decodeRegion706,require706} from './ChapterThreeSaveCodec706.js';
+import {polishRegionalWorld697} from './RegionalCityPolish697.js';
 // GM-only coastal exploration. No writes to the original save, server or
 // ordinary Chapter I/II progression. Independent of Filnea and its quest ledger.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
-import {regionalTrialRecord686,regionalTrialStatus686,REGIONAL_TRIALS686} from './RegionalTrials686.js';
+import {chapterThreeGearLevel713,regionalTrialRecord686,regionalTrialStatus686,REGIONAL_TRIALS686} from './RegionalTrials686.js';
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 export const RIVERIA687=freeze({id:'riveria',name:'港湾都市リヴェリア',route:'harbor_road'});
 export const RIVERIA_ROOMS687=freeze({shipyard:'潮鋼の造船工房',lighthouse:'蒼潮の灯台',inn:'潮風亭'});
@@ -10,9 +12,9 @@ export const RIVERIA_CIRCLE687='ch3_nerevas_tide687';
 const asset=id=>'assets/chapter-three/riveria687/'+id+'.svg';
 const affix=(id,value)=>({id,value,quality:'legendary',locked:false});
 export const RIVERIA_REWARDS687=freeze({
- trident:{name:'蒼海竜の潮牙槍',slot:'weapon',weaponType:'spear',stats:{atk:80,matk:75,spd:15},affixes:[affix('atkPct',15),affix('waterDamage',20),affix('critRate',9),affix('bossDamage',18)],visualAsset:asset('trident')},
+ trident:{name:'蒼海竜の潮牙槍',slot:'weapon',weaponType:'spear',stats:{atk:80,matk:75,spd:15},affixes:[affix('atkPct',15),affix('waterDamage',20),affix('critRate',9),affix('bossDamage',18)],visualAsset:'assets/chapter-three/riveria687/trident.webp'},
  tide:{name:'蒼海竜・逆潮の奔流陣',circleId:RIVERIA_CIRCLE687,visualAsset:'assets/chapter-three/riveria687/circle.webp'},
- scale:{name:'蒼海竜の潮鱗鎧',slot:'armor',stats:{hp:140,def:52,mdef:68},affixes:[affix('hpPct',18),affix('damageReduction',10),affix('spdPct',14),affix('mpCostReduction',12)],visualAsset:asset('armor')}
+ scale:{name:'蒼海竜の潮鱗鎧',slot:'armor',stats:{hp:140,def:52,mdef:68},affixes:[affix('hpPct',18),affix('damageReduction',10),affix('spdPct',14),affix('mpCostReduction',12)],visualAsset:'assets/chapter-three/riveria687/armor.webp'}
 });
 const quests=freeze({
  trident:{title:'海に流された積荷',room:'shipyard',npc:'riveria:shipwright',needs:['riveria:cargo','riveria:tide-mark'],art:'ledger'},
@@ -67,7 +69,7 @@ export function createRiveriaWorld687(){
  add(w,{id:'riveria:boss-thalass',type:'gate',label:REGIONAL_TRIALS686.thalass.name,text:'南の桟橋に深海甲獣が現れた。討伐は任意。',x:40,y:29,kind:'guardian'});
  inspect(w,'riveria:cargo',RIVERIA_DISCOVERIES687['riveria:cargo'],40,8,'park_box','積荷の木箱に造船工房の印がある。船から流れ着いた部品を確認した。');
  inspect(w,'riveria:tide-mark',RIVERIA_DISCOVERIES687['riveria:tide-mark'],33,29,'stone','石柱に満潮と干潮の高さが刻まれている。古い水路の入り口を示す記号も見つけた。');
- return w;
+ return polishRegionalWorld697(w,'riveria');
 }
 export function createRiveriaRoom687(key){
  if(!Object.hasOwn(RIVERIA_ROOMS687,key))return null;
@@ -80,13 +82,14 @@ export function createRiveriaRoom687(key){
   inspect(w,'riveria:chart',RIVERIA_DISCOVERIES687['riveria:chart'],3,5,'record','航海図に点灯装置の調整手順が残っていた。');
   inspect(w,'riveria:beacon','灯台の点灯装置',14,6,'forge','航海図の手順で装置を調整すると、蒼い灯が港を照らし始めた。');
  }
- if(key==='inn')npc(w,'riveria:innkeeper','潮風亭の主人',9,5,'tavern','旅の間に消耗した部隊を休ませていきなさい。GM試遊では無料だよ。');
- add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='lighthouse'?'church':'inn',label:'港へ戻る',x:9,y:14,kind:'exit'});return w;
+ if(key==='inn')npc(w,'riveria:innkeeper','潮風亭の主人',9,5,'tavern','旅の間に消耗した部隊を休ませていきなさい。ここでは無料だよ。');
+ add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='lighthouse'?'church':'inn',label:'港へ戻る',x:9,y:14,kind:'exit'});return polishRegionalWorld697(w,'riveria');
 }
 export function harborActive687(run){const l=run&&ledgers.get(run);return Boolean(l?.active&&run.world===(l.room?l.rooms[l.room]:l.world)&&run.interiorId==null);}
 export function harborRecord687(run){const l=run&&ledgers.get(run);return {active:harborActive687(run),visits:l?.visits??0,room:l?.room??null,discoveries:[...(l?.discoveries??[])],entered:[...(l?.entered??[])],quests:{...(l?.quests??{})},claimed:[...(l?.claimed??[])],beaconLit:l?.discoveries.includes('riveria:beacon')??false};}
 export function harborContext687(run,overview=false){if(!harborActive687(run))return null;const l=ledgers.get(run);return {world:overview?l.world:run.world,room:!overview&&l.room?roomId(l.room):null,position:overview&&l.room?l.returnPoint:run.position,title:!overview&&l.room?RIVERIA_ROOMS687[l.room]:RIVERIA687.name};}
 function allowed(s,r,b){
+ if(normalChapterThreeDraft706(s,r,b))return true;
  return Boolean(s&&r&&b?.preview634===true&&b.city649===true&&chapterThreeUnlocked632(s)&&chapterThreeUnlocked632(b.state)&&s!==b.state&&s.player&&s.player!==b.state.player&&s.inventory&&s.inventory!==b.state.inventory&&Array.isArray(s.party)&&s.party!==b.state.party&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&!s.monsters.some(m=>b.state.monsters?.includes(m))&&Array.isArray(s.equipment)&&s.equipment!==b.state.equipment&&!s.equipment.some(i=>b.state.equipment?.includes(i))&&(!s.magicCircles||s.magicCircles!==b.state.magicCircles));
 }
 export function enterHarbor687(s,r,b){
@@ -163,8 +166,9 @@ export function claimHarborReward687(s,r,b,id,{createEquipment,createMagicCircle
  const l=ledgers.get(r),d=RIVERIA_REWARDS687[id];if(l.claimed.includes(id))return fail('claimed');
  const o=r.world.objects.find(v=>v.id===(id==='scale'?hidden:quests[id].npc));
  if(!same(r.position,o)||(id==='scale'?l.room||!l.hiddenRevealed:l.room!==quests[id].room||!ready(l,id)))return fail('contact');
+ const receipt={ok:true,name:d.name,visualAsset:d.visualAsset};
  if(d.circleId){
-  if(typeof createMagicCircleInstance!=='function'||s.magicCircles?.instances?.some(i=>i.circleId===d.circleId))return fail('conflict');
+  if(typeof createMagicCircleInstance!=='function'||s.magicCircles?.instances?.some(i=>i.circleId===d.circleId&&i.source!=='guardianSummon702'))return fail('conflict');
   const item=createMagicCircleInstance(s,d.circleId,{level:1,source:'riveria687',locked:true,favorite:true});
   if(!item||item.circleId!==d.circleId||!s.magicCircles?.instances?.some(i=>i.instanceId===item.instanceId))return fail('invalid');
   s.magicCircles.unlocked[d.circleId]=true;
@@ -172,11 +176,20 @@ export function claimHarborReward687(s,r,b,id,{createEquipment,createMagicCircle
   if(s.equipment.length>=equipmentLimit)return fail('full');
   if(typeof createEquipment!=='function'||s.equipment.some(i=>i.harborReward687===id))return fail('conflict');
   const members=s.party.map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean);if(!members.length)return fail('invalid');
-  const level=Math.max(1,Math.min(1000,...members.map(m=>Math.floor(Number(m.level)||1))));
+  const level=chapterThreeGearLevel713(members);
   const item=createEquipment(d.slot,{rarity:'深淵',base:{name:d.name,stats:{...d.stats},...(d.weaponType?{weaponType:d.weaponType}:{})},weaponType:d.weaponType,ruleOverrides:{unsellable:true,...(d.slot==='armor'?{subslot:'armorBody'}:{})},affixes:structuredClone(d.affixes)});
   if(!item?.id||item.name!==d.name||item.slot!==d.slot||s.equipment.some(i=>i.id===item.id))return fail('invalid');
-  Object.assign(item,{level,harborReward687:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);
+  Object.assign(item,{level,harborReward687:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);receipt.level=level;
  }
- l.claimed.push(id);if(id!=='scale')l.quests[id]='complete';return {ok:true,name:d.name,visualAsset:d.visualAsset};
+ l.claimed.push(id);if(id!=='scale')l.quests[id]='complete';return receipt;
 }
 export function harborRestAllowed687(s,r,b){const l=r&&ledgers.get(r);return Boolean(allowed(s,r,b)&&harborActive687(r)&&l.room==='inn'&&same(r.position,r.world.objects.find(o=>o.id==='riveria:innkeeper')));}
+
+export function exportHarbor706(run){return regionData706(ledgers.get(run),'bossHint687');}
+export function restoreHarbor706(run,data){
+ if(data===null)return null;
+ require706(regionalTrialRecord686(run,'nerevas').cleared,'Region locked');
+ const l=decodeRegion706(data,{rooms:RIVERIA_ROOMS687,discoveries:RIVERIA_DISCOVERIES687,rewards:RIVERIA_REWARDS687,quests,prerequisites:[['riveria:beacon',['riveria:chart']]],world:createRiveriaWorld687(),makeRoom:createRiveriaRoom687,region:'riveria',restoreGeometry:l=>{if(l.discoveries.includes('riveria:beacon')){const tower=l.world.buildings.find(b=>b.harborFacade687==='lighthouse');if(tower)tower.beaconLit687=true;}},reveal:reveal,bossHint:'bossHint687'});
+ ledgers.set(run,l);
+ return {world:l.world,room:l.room,active:l.active,activeWorld:l.room?l.rooms[l.room]:l.world};
+}

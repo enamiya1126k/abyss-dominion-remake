@@ -4,16 +4,40 @@ on:
     branches: [main]
     paths:
       - 'src/chapterThree/**'
+      - 'src/services/WeaponMastery.js'
       - 'src/main.js'
       - 'index.html'
       - 'tests/build655-gm-integration.test.mjs'
+      - 'tests/build706-chapter-three-save.test.mjs'
+      - 'tests/build707-normal-city.test.mjs'
+      - 'tests/build708-normal-battle.test.mjs'
+      - 'tests/build709-normal-assets.test.mjs'
+      - 'tests/build711-restore.test.mjs'
+      - 'tests/build712-*.test.mjs'
+      - 'tests/build713-*.test.mjs'
+      - 'tests/build714-*.test.mjs'
+      - 'src/data/equipmentAffixes.js'
+      - 'src/core/EquipmentAffixSystem.js'
+      - 'tools/build631/native-harness.mjs'
       - 'tools/build655/**'
       - '.github/workflows/build655-gm.yml'
   pull_request:
     branches: [main]
     paths:
       - 'src/chapterThree/**'
+      - 'src/services/WeaponMastery.js'
       - 'tests/build650-city-detail.test.mjs'
+      - 'tests/build706-chapter-three-save.test.mjs'
+      - 'tests/build707-normal-city.test.mjs'
+      - 'tests/build708-normal-battle.test.mjs'
+      - 'tests/build709-normal-assets.test.mjs'
+      - 'tests/build711-restore.test.mjs'
+      - 'tests/build712-*.test.mjs'
+      - 'tests/build713-*.test.mjs'
+      - 'tests/build714-*.test.mjs'
+      - 'src/data/equipmentAffixes.js'
+      - 'src/core/EquipmentAffixSystem.js'
+      - 'tools/build631/native-harness.mjs'
       - 'tools/build655/**'
       - 'assets/chapter-three/**'
       - 'index.html'
@@ -45,11 +69,23 @@ jobs:
             /tests/build650-city-detail.test.mjs
             /tests/build689-trade-draft.test.mjs
             /tests/build655-gm-integration.test.mjs
+            /tests/build706-chapter-three-save.test.mjs
+            /tests/build707-normal-city.test.mjs
+            /tests/build708-normal-battle.test.mjs
+            /tests/build709-normal-assets.test.mjs
+            /tests/build711-restore.test.mjs
+            /tests/build712-*.test.mjs
+            /tests/build713-*.test.mjs
+            /tests/build714-*.test.mjs
+            /tools/build631/native-harness.mjs
+            /tools/build655/balance712.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - run: |
           node --check src/main.js
+          node --check src/services/WeaponMastery.js
+          node --check src/chapterThree/ChapterThreeBattle708.js
           node --check src/chapterThree/CityField649.js
           node --check src/chapterThree/CityRegion684.js
           node --check src/chapterThree/RegionalTrials686.js
@@ -57,15 +93,17 @@ jobs:
           node --check src/chapterThree/MineRegion688.js
           node --check src/chapterThree/TradeRegion689.js
           node --check src/chapterThree/HistoryRegion690.js
+          node --check src/chapterThree/RoyalCampaign691.js
+          node --check src/chapterThree/RegionalCityPolish697.js
           node --check src/core/MagicCircleSystem.js
           node --check src/chapterThree/ElvardCombat681.js
           node --check src/ui/MonsterVisual.js
           node --check src/battle/BattleRules.js
           node --check src/ui/screens/BattleScreen.js
-          node --experimental-vm-modules --test tests/build633-gm-preview.test.mjs tests/build649-city-walk.test.mjs tests/build650-city-detail.test.mjs tests/build655-gm-integration.test.mjs tests/build689-trade-draft.test.mjs
+          node --experimental-vm-modules --test tests/build633-gm-preview.test.mjs tests/build649-city-walk.test.mjs tests/build650-city-detail.test.mjs tests/build655-gm-integration.test.mjs tests/build689-trade-draft.test.mjs tests/build706-chapter-three-save.test.mjs tests/build707-normal-city.test.mjs tests/build708-normal-battle.test.mjs tests/build709-normal-assets.test.mjs tests/build711-restore.test.mjs tests/build712-*.test.mjs tests/build713-*.test.mjs tests/build714-*.test.mjs
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -89,13 +127,27 @@ jobs:
             /assets/chapter-three/granbel688/**
             /assets/chapter-three/mercadia689/**
             /assets/chapter-three/valdia690/**
+            /assets/chapter-three/finale691/**
+            /assets/chapter-three/polish697/**
+            /assets/chapter-three/polish699/**
             /assets/ui/**
             /assets/icons/**
             /assets/fonts/**
             /fonts/**
             /assets/magic-circles/**
             /assets/monsters/001_slime/**
+            /assets/monsters/002_baby_slime/idle*.png
+            /assets/monsters/004_bat/idle*.png
+            /assets/monsters/006_skeleton/idle*.png
+            /assets/monsters/018_frost_slime/idle*.png
+            /assets/monsters/028_orc/idle*.png
+            /assets/monsters/032_stone_golem/idle*.png
+            /assets/monsters/048_dark_knight/idle*.png
             /assets/monsters/008_acid_slime/**
+            /assets/monsters/myth_enami/idle1.png
+            /assets/monsters/myth_yori/idle1.png
+            /assets/monsters/myth_hide/idle1.png
+            /assets/monsters/myth_rion/idle1.png
             /assets/story/**
             /tools/build631/native-harness.mjs
             /tools/build655/**
@@ -105,6 +157,7 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: sudo apt-get install -y fonts-noto-cjk
+      - run: node --experimental-vm-modules tools/build655/browser-normal707.mjs
       - run: node --experimental-vm-modules tools/build655/browser-city.mjs
       - uses: actions/upload-artifact@v4
         if: always()

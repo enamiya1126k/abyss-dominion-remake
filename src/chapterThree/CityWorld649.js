@@ -1,9 +1,14 @@
+import {affixDefinition} from '../data/equipmentAffixes.js?v=3.1.55-build375';
+import {object706,int706,bool706,enum706,ids706,point706,require706,battleBasis706} from "./ChapterThreeSaveCodec706.js";
+import {pastActive704,pastContext704,pastRecord704,pastInteract704,pastDestinations704,enterPastThreshold704,PAST_THRESHOLD704} from './PastThreshold704.js';
+export {pastRecord704,enterPastThreshold704};
+import {regionalMemoryInteract697,regionalMemoryJournal697,regionalMemoryDestinations697,claimRegionalMemoryReward698} from './RegionalCityPolish697.js';
 import {CITY_DISTRICTS648,CITY_DETAIL648,CITY_INTERIORS648,CITY_ROUTES648,CITY_RESIDENTS659} from './CitySession648.js?v=city648';
 
 import {cityFixtureTarget677,cityFixtureInteract677,cityFixtureNpc677,cityFixtureJournal677,CITY_FIXTURE_QUESTS677} from './CityFixtures677.js?v=3.1.348-build677';
 export {cityFixtureCells677,cityFixtureTarget677,cityFixtureJournal677,CITY_FIXTURE_QUESTS677} from './CityFixtures677.js?v=3.1.348-build677';
 
-import {cityHospitalityOffer678,cityHospitalityNpc678,cityHospitalityJournal678,CITY_RUMORS678} from './CityHospitality678.js?v=3.1.349-build678';
+import {cityHospitalityOffer678,cityHospitalityNpc678,cityHospitalityJournal678,CITY_RUMORS678,validCityBread714,canOrder714} from './CityHospitality678.js?v=3.1.349-build678';
 
 import {ELVARD681,cityGuardianRecord681} from './CityGuardian681.js';
 import {REGIONAL_TRIALS686,regionalTrialRecord686,defenseBrief690} from './RegionalTrials686.js';
@@ -12,12 +17,19 @@ import {RIVERIA687,RIVERIA_DISCOVERIES687,enterHarbor687,harborActive687,harborR
 import {GRANBEL688,GRANBEL_DISCOVERIES688,enterMine688,mineActive688,mineRecord688,mineContext688,mineInteract688,mineDestinations688,mineJournal688,claimMineReward688,mineRestAllowed688} from './MineRegion688.js';
 import {MERCADIA689,TRADE_DISCOVERIES689,enterTrade689,tradeActive689,tradeRecord689,tradeContext689,tradeInteract689,tradeDestinations689,tradeJournal689,claimTradeReward689,tradeRestAllowed689} from './TradeRegion689.js';
 import {VALDIA690,HISTORY_DISCOVERIES690,enterHistory690,historyActive690,historyRecord690,historyContext690,historyInteract690,historyDestinations690,historyJournal690,claimHistoryReward690,historyRestAllowed690} from './HistoryRegion690.js';
+import {royalCampaignStatus691,royalAftermathJournal700,inspectRoyalCitizen700} from './RoyalCampaign691.js';
+export {royalCampaignStatus691};
 export {enterHistory690,historyActive690,historyRecord690,claimHistoryReward690,historyRestAllowed690,HISTORY_DISCOVERIES690,defenseBrief690};
 export {enterTrade689,tradeActive689,tradeRecord689,claimTradeReward689,tradeRestAllowed689,TRADE_DISCOVERIES689};
 export {enterForest684,forestRegionActive684,forestRegionRecord684,forestMapContext685,claimForestReward685,forestRestAllowed685,FILNEA_DISCOVERIES685,enterHarbor687,harborActive687,harborRecord687,claimHarborReward687,harborRestAllowed687,RIVERIA_DISCOVERIES687,enterMine688,mineActive688,mineRecord688,claimMineReward688,mineRestAllowed688,GRANBEL_DISCOVERIES688};
-export const cityRegionalContext687=(run,overview=false)=>forestMapContext685(run,overview)??harborContext687(run,overview)??mineContext688(run,overview)??tradeContext689(run,overview)??historyContext690(run,overview);
-export const cityRegionalProgress687=run=>forestRegionActive684(run)?{name:FOREST_REGION684.name,found:forestRegionRecord684(run).discoveries.length,total:Object.keys(FILNEA_DISCOVERIES685).length}:harborActive687(run)?{name:RIVERIA687.name,found:harborRecord687(run).discoveries.length,total:Object.keys(RIVERIA_DISCOVERIES687).length}:mineActive688(run)?{name:GRANBEL688.name,found:mineRecord688(run).discoveries.length,total:Object.keys(GRANBEL_DISCOVERIES688).length}:tradeActive689(run)?{name:MERCADIA689.name,found:tradeRecord689(run).discoveries.length,total:Object.keys(TRADE_DISCOVERIES689).length}:historyActive690(run)?{name:VALDIA690.name,found:historyRecord690(run).discoveries.length,total:Object.keys(HISTORY_DISCOVERIES690).length}:null;
+export const cityRegionalContext687=(run,overview=false)=>pastContext704(run,overview)??forestMapContext685(run,overview)??harborContext687(run,overview)??mineContext688(run,overview)??tradeContext689(run,overview)??historyContext690(run,overview);
+export const cityRegionalProgress687=run=>pastActive704(run)?{name:PAST_THRESHOLD704.name,found:pastRecord704(run).found,total:pastRecord704(run).total}:forestRegionActive684(run)?{name:FOREST_REGION684.name,found:forestRegionRecord684(run).discoveries.length,total:Object.keys(FILNEA_DISCOVERIES685).length}:harborActive687(run)?{name:RIVERIA687.name,found:harborRecord687(run).discoveries.length,total:Object.keys(RIVERIA_DISCOVERIES687).length}:mineActive688(run)?{name:GRANBEL688.name,found:mineRecord688(run).discoveries.length,total:Object.keys(GRANBEL_DISCOVERIES688).length}:tradeActive689(run)?{name:MERCADIA689.name,found:tradeRecord689(run).discoveries.length,total:Object.keys(TRADE_DISCOVERIES689).length}:historyActive690(run)?{name:VALDIA690.name,found:historyRecord690(run).discoveries.length,total:Object.keys(HISTORY_DISCOVERIES690).length}:null;
 
+export function cityClaimRegionalMemory698(state,run,boot,region){
+ const active=cityRegionalContext687(run);
+ if(!active||run.world?.regionPolish697!==region)return {ok:false};
+ return claimRegionalMemoryReward698(state,run,boot,region);
+}
 export const CITY_SIZE649=72;
 const unit=14;
 const districts=new Map(CITY_DISTRICTS648.map(d=>[d.id,d]));
@@ -339,6 +351,8 @@ function discoveryDialogue666(run,o,text){
  return row&&foundDiscovery666(run,row[0])?text+'\n'+row[1]:text;
 }
 export function cityInteract649(run,requested){
+ if(pastActive704(run))return pastInteract704(run,requested);
+ if(run?.world?.regionPolish697&&cityRegionalContext687(run)){const result=regionalMemoryInteract697(run,requested);if(result!==null)return result;}
  if(forestRegionActive684(run))return forestInteract684(run,requested);
  if(harborActive687(run))return harborInteract687(run,requested);
  if(mineActive688(run))return mineInteract688(run,requested);
@@ -347,13 +361,14 @@ export function cityInteract649(run,requested){
  if(requested?.type==='fixture')return cityFixtureInteract677(run,requested);
  const o=run.world.objects.find(o=>o.id===requested?.id);
  if(!o||!same(run.position,o))return {ok:false};
+ const aftermath=inspectRoyalCitizen700(run,o);if(aftermath)return aftermath;
  if(o.id==='defense:royal_marshal'&&run.world===run.exterior&&!run.interiorId){
   run.defenseBriefed690=true;const p=defenseBrief690(run);
-  return {ok:true,title:o.label,text:p.cleared?'防衛成功。探索と模擬再戦は引き続き自由だ。':'国王軍が迫っている。開戦は自分で選べる。温存した守護者 '+p.count+'/5体が各方面を守ってくれる。',guardian681:'royal_marshal',required679:false,art677:'banner'};
+  return {ok:true,title:o.label,text:royalAftermathJournal700(run)?'市民の所在を記録しよう。記録鏡の反応も確認できる。模擬再戦で最初の歴史は変わらない。':p.cleared?'防衛成功。探索と模擬再戦は引き続き自由だ。':'国王軍が迫っている。元帥との前哨戦・五部隊と国王本人との総力戦を選べる。開戦は自分で選べる。温存した守護者 '+p.count+'/5体が各方面を守ってくれる。',guardian681:'royal_marshal',required679:false,art677:'banner'};
  }
  if(o.type==='door'){
   if(run.interiorId)return {ok:false};
-  run.returnPoint={x:o.x,y:o.y+1};run.interiorId=o.district;run.world=createCityInterior649(o.district,{archiveOpen:run.archiveOpen,prayerOpen665:['opened','complete'].includes(run.history665)});run.room=1;run.position={...run.world.start};
+  run.returnPoint={x:o.x,y:o.y+1};run.interiorId=o.district;run.world=createCityInterior649(o.district,{archiveOpen:run.archiveOpen,prayerOpen665:['opened','complete'].includes(run.history665)});if(run.exterior.royalAftermath700)run.world.royalAftermath700=true;run.room=1;run.position={...run.world.start};
   if(!run.entered.includes(o.district))run.entered.push(o.district);
   return {ok:true,transition:true};
  }
@@ -420,6 +435,23 @@ export function cityInteract649(run,requested){
 // Build680: read-only journal derived from the real quest flags. No parallel
 // quest state; hidden discoveries/undiscovered fixture titles stay hidden.
 const routeLabels680=Object.freeze({forest_road:['西門','森林都市','forest'],harbor_road:['東門','港湾都市','harbor'],mine_road:['南門','鉱山都市','mine'],trade_road:['旧街道口','交易都市','trade'],historic_road:['北門','古王都','history']});
+const questRegions714=[FOREST_REGION684,RIVERIA687,GRANBEL688,MERCADIA689,VALDIA690];
+// Only journal entries that are already active may produce a route across
+// towns. Keep local puzzles and hidden sites under their own visibility rules.
+function questTransfers714(run,active){
+ if(pastActive704(run))return [];
+ const here=run.world?.regionPolish697,transfers=[];
+ for(const q of active){
+  if(q.id==='past704')continue;
+  const city=questRegions714.find(c=>q.id.startsWith(c.id+'-')||q.id==='memory697:'+c.id+':quest');
+  if(city?city.id===here:!here)continue;
+  const via=city?routeLabels680[city.route][0]+'から'+city.name+'へ':'';
+  const direction=here?'アウレシアへ戻る'+(city?' → '+via:''):via;
+  q.next=direction+'\n'+q.next;
+  transfers.push({id:q.id,kind:'side',title:q.title+'・'+direction,target:here?'exit:'+here:'gate:'+city.route,room:null});
+ }
+ return transfers;
+}
 export function cityRoadPreparation680(run){
  const h=run.hospitality678??{},heard=new Set(h.rumors??[]),briefed=new Set(run.routeBriefings680??[]);
  const rumors=CITY_RUMORS678.filter(v=>heard.has(v.id)).length;
@@ -445,7 +477,7 @@ export function cityJournal680(run){
  add('rumor','港からの噂',run.rumor664==='unseen'?null:run.rumor664,run.rumor664==='verified'?'酒場に証言を報告':'宿屋の宿帳を調べる','ledger');
  const history=run.history665==='unseen'?null:run.history665;
  add('history','封じられた祈り',history,history==='authorized'?'教会の母神像の台座を調べる':history==='opened'?'教会の隠し区画の記録を調べる':missingHistory665(run).length?'史料 '+(historyClues665.length-missingHistory665(run).length)+'/4：'+missingHistory665(run).map(([,name])=>name).join('、'):'教会の司祭に報告','ledger');
- add('meal','旅人の昼食',h.meal==='unseen'?null:h.meal,h.meal==='delivered'?'酒場へ報告':h.bread>0?'宿屋通りのローザへ届ける':'パン屋で旅のパンを買う','bread');
+ add('meal','旅人の昼食',h.meal==='unseen'?null:h.meal,h.meal==='delivered'?'酒場へ報告':h.bread>0?'宿屋通りのローザへ届ける':canOrder714(h)?'パン屋で配達用のパンを特注する':'パン屋で旅のパンを買う','bread');
  const destinations={'return-slip':'図書館の司書へ','traveler-letter':'旅人案内所のミレイへ','harbor-tag':'東商店街のルカへ','archive-copy':'旧記念館の学芸員へ'};
  for(const q of CITY_FIXTURE_QUESTS677){const status=run.fixture677?.quests?.[q.id];if(status)add(q.id,q.title,status,destinations[q.id],q.art);}
  const found=allDiscoveries666.filter(d=>foundDiscovery666(run,d.key));
@@ -455,28 +487,39 @@ export function cityJournal680(run){
  const mine=mineJournal688(run);if(mine){active.push(...mine.active);complete.push(...mine.complete);}
  const trade=tradeJournal689(run);if(trade){active.push(...trade.active);complete.push(...trade.complete);}
  const historyRegion=historyJournal690(run);if(historyRegion){active.push(...historyRegion.active);complete.push(...historyRegion.complete);}
+ const memories697=regionalMemoryJournal697(run);active.push(...memories697.active);complete.push(...memories697.complete);
+ const finale=royalCampaignStatus691(run);if(finale.ending){(finale.endingRead?complete:active).push({id:'finale691',title:'第三章・王冠の落日',next:finale.endingRead?'終幕読了／市民の記録・次章への導入':'防衛隊長のところで結末を見る',art:'banner'});}
+ const aftermath=royalAftermathJournal700(run);
+ if(aftermath&&finale.endingRead){(aftermath.seen===aftermath.total?complete:active).push({id:'aftermath700',title:'失われた市民の記録',next:'所在・手掛かり確認 '+aftermath.seen+'/'+aftermath.total+'（任意）',art:'ledger'});if(aftermath.pending)active.push({id:'relief701',title:'救護の連絡',next:'防衛隊長へ連絡できる住民 '+aftermath.pending+'人（任意）',art:'ledger'});
+ (aftermath.departureRead?complete:active).push({id:'departure700',title:'旧世界への導入',next:aftermath.departureRead?(battleBasis706(run)?'序幕読了／第4章本編は開発中':'序幕読了／第4章本編は開発中（GM砦試遊可）'):'中央広場の防衛隊長へ',art:'banner'});}
+ const past=pastRecord704(run);if(past.visits)(past.found===past.total?complete:active).push({id:'past704',title:'旧世界・境界監視砦',next:'発見 '+past.found+'/'+past.total+' ／ 保護確認 '+past.protected+'/3',art:'ledger'});
  const defense=defenseBrief690(run);if(defense.briefed||defense.cleared){(defense.cleared?complete:active).push({id:'defense690',title:'アウレシア防衛戦',next:defense.cleared?'防衛成功・探索は継続可能':'中央広場の防衛隊長へ／守護者援軍 '+defense.count+'/5（任意）',art:'banner'});}
- return {road,active,complete,discoveries,forest,harbor,mine,trade,historyRegion,defense,found:found.length,total:allDiscoveries666.length,tokens:tokenCount666(run),tokenHint:tokenCount666(run)===3&&!foundDiscovery666(run,'garden_cache')?(run.cacheRevealed666?'南庭園の石箱を調べる':'石工オットに話す'):'',inspected:run.fixture677?.inspected?.length??0,visited:run.visited.length,entered:run.entered.length,bread:h.bread??0};
+ const transfers714=questTransfers714(run,active);
+ return {road,active,complete,transfers714,discoveries,regionalMemories697:memories697.discoveries,forest,harbor,mine,trade,historyRegion,defense,finale,aftermath,past,found:found.length,total:allDiscoveries666.length,tokens:tokenCount666(run),tokenHint:tokenCount666(run)===3&&!foundDiscovery666(run,'garden_cache')?(run.cacheRevealed666?'南庭園の石箱を調べる':'石工オットに話す'):'',inspected:run.fixture677?.inspected?.length??0,visited:run.visited.length,entered:run.entered.length,bread:h.bread??0};
 }
 // Build682: navigation derived exclusively from the existing quest flags.
 // A destination names the real interaction object, not an invented map coordinate.
-export function cityQuestDestinations682(run){
- if(forestRegionActive684(run))return forestQuestDestinations685(run);
- if(harborActive687(run))return harborDestinations687(run);
- if(mineActive688(run))return mineDestinations688(run);
- if(tradeActive689(run))return tradeDestinations689(run);
- if(historyActive690(run))return historyDestinations690(run);
- const h=run.hospitality678??{},road=cityRoadPreparation680(run),out=[];
+export function cityQuestDestinations682(run,journal=null){
+ if(pastActive704(run))return pastDestinations704(run);
+ const {transfers714,road}=journal??cityJournal680(run);
+ const local=forestRegionActive684(run)?forestQuestDestinations685:harborActive687(run)?harborDestinations687:mineActive688(run)?mineDestinations688:tradeActive689(run)?tradeDestinations689:historyActive690(run)?historyDestinations690:null;
+ if(local)return [...local(run),...regionalMemoryDestinations697(run),...transfers714];
+ const h=run.hospitality678??{},out=[];
  const add=(id,kind,title,target,room=null)=>out.push({id,kind,title,target,room});
  const main=(title,target,room=null)=>add('main','main',title,target,room);
  const side=(id,title,target,room=null)=>add(id,'side',title,target,room);
- // One real challenge is currently implemented. Story information is optional.
+ // Uncleared gates remain independent main objectives.
  if(!cityGuardianRecord681(run).cleared)main('西門・エルヴァード','gate:forest_road');
  if(!regionalTrialRecord686(run,'nerevas').cleared)main('東門・ネレヴァス','gate:harbor_road');
  if(!regionalTrialRecord686(run,'gradios').cleared)main('南門・グラディオス','gate:mine_road');
  if(!regionalTrialRecord686(run,'velx').cleared)main('旧街道口・ヴェルクス','gate:trade_road');
  if(!regionalTrialRecord686(run,'alzeon').cleared)main('北門・アルゼオン','gate:historic_road');
- if(!defenseBrief690(run).cleared)side('defense690','任意・アウレシア防衛戦','defense:royal_marshal');
+ const finale=royalCampaignStatus691(run);if(finale.ending&&!finale.endingRead)side('finale691','第3章・結末を見る','defense:royal_marshal');else if(!finale.ending)side('defense690','任意・国王軍総攻撃','defense:royal_marshal');
+ const aftermath=royalAftermathJournal700(run);if(aftermath&&finale.endingRead){
+  for(const d of aftermath.rows)if(!d.seen)side('citizen701:'+d.id,d.place+'・住民の手掛かり','resident659:'+d.id);
+  if(aftermath.pending)side('relief701','防衛隊長・救護の連絡','defense:royal_marshal');
+  if(!aftermath.departureRead)side('departure700','旧世界への導入','defense:royal_marshal');else if(!battleBasis706(run)&&!pastRecord704(run).visits)side('past704','GM限定・境界監視砦の試遊','defense:royal_marshal');
+ }
  const guide=()=>side('story','任意・旅人案内所／ミレイ','npc:inside:north_avenue','north_avenue');
  if(h.prologue!=='started'&&h.prologue!=='complete')guide();
  else if(road.rumors<5)side('story','任意・酒場／街道情報 '+road.rumors+'/5','npc:inside:tavern','tavern');
@@ -497,28 +540,36 @@ export function cityQuestDestinations682(run){
  }
  if(run.history665==='authorized')side('history','教会・母神像の台座','prop:inside:church:altar','church');
  if(run.history665==='opened')side('history','教会・隠し区画の記録','prop:inside:church:prayer_record','church');
- if(h.meal==='accepted')h.bread>0?side('meal','宿屋通り・ローザ','resident659:rosa'):side('meal','パン屋・旅のパン','npc:inside:west_market','west_market');
+ if(h.meal==='accepted')h.bread>0?side('meal','宿屋通り・ローザ','resident659:rosa'):side('meal',canOrder714(h)?'パン屋・配達用のパンを特注':'パン屋・旅のパン','npc:inside:west_market','west_market');
  if(h.meal==='delivered')side('meal','酒場・昼食の報告','npc:inside:tavern','tavern');
  for(const q of CITY_FIXTURE_QUESTS677)if(run.fixture677?.quests?.[q.id]==='found'){
   const room=q.target.startsWith('npc:inside:')?q.target.split(':')[2]:null;
   side(q.id,room?(CITY_INTERIORS648[room]?.name??'届け先')+'・届け物': '東商店街・ルカ',q.target,room);
  }
  if(tokenCount666(run)===3&&!foundDiscovery666(run,'garden_cache'))run.cacheRevealed666?side('tokens','南庭園・石箱','discovery666:garden_cache'):side('tokens','石工オット','resident659:otto');
- return out;
+ return [...out,...transfers714];
 }
-export function cityQuestMarkers682(run,{overview=false}={}){
+export function cityQuestMarkers682(run,{overview=false,focus=null}={}){
  const forest=cityRegionalContext687(run,overview),w=forest?.world??(overview?run.exterior:run.world),room=forest?forest.room:overview?null:run.interiorId,groups=new Map();
  for(const q of cityQuestDestinations682(run)){
   const target=room?(q.room===room?q.target:'exit:'+room):q.room?'door:'+q.room:q.target;
   const o=w.objects.find(v=>v.id===target);if(!o)continue;
-  const k=target,prior=groups.get(k);
-  if(prior){prior.quests.push(q.id);prior.titles.push(q.title);continue;}
-  groups.set(k,{...q,objectId:o.id,x:o.x,y:o.y,type:o.type,quests:[q.id],titles:[q.title],viaExit:o.type==='exit',viaDoor:o.type==='door'});
+  // Match the underlying destination before coalescing it onto a shared
+  // door or exit. A quest link selects every stop, a list row just one.
+  const selected=typeof focus==='string'?q.id===focus:focus?.id===q.id&&focus?.target===q.target;
+  const prior=groups.get(target);
+  if(prior){
+   if(!prior.quests.includes(q.id))prior.quests.push(q.id);
+   if(!prior.titles.includes(q.title))prior.titles.push(q.title);
+   if(selected)prior.selected=true;
+   continue;
+  }
+  groups.set(target,{...q,objectId:o.id,x:o.x,y:o.y,type:o.type,quests:[q.id],titles:[q.title],selected,viaExit:o.type==='exit',viaDoor:o.type==='door'});
  }
  return [...groups.values()];
 }
 export function cityProfile649(run){
- return {run,chapterLabel:'第3章・GM',districtCount:25,area:()=>({name:cityRegionalProgress687(run)?.name??'中央都市アウレシア'}),rooms:()=>[{name:cityDistrict649(run)},{name:cityDistrict649(run)}],theme:()=>run.world.theme??worldTheme,objective:()=>({title:'冒険手帳',detail:cityRoadPreparation680(run).next,seals:2}),progress:()=>{const r=cityRegionalProgress687(run);return r?r.found/r.total*100:run.visited.length/25*100;}};
+ return {run,chapterLabel:pastActive704(run)?'第4章・GM序幕':'第3章・GM',districtCount:25,area:()=>({name:cityRegionalProgress687(run)?.name??'中央都市アウレシア'}),rooms:()=>[{name:cityDistrict649(run)},{name:cityDistrict649(run)}],theme:()=>run.world.theme??worldTheme,objective:()=>({title:'冒険手帳',detail:pastActive704(run)?'旧魔王軍の砦を探索する':cityRoadPreparation680(run).next,seals:2}),progress:()=>{const r=cityRegionalProgress687(run);return r?r.found/r.total*100:run.visited.length/25*100;}};
 }
 const shortFacility682={north_avenue:'案内所',south_avenue:'衛兵詰所',accessory:'アクセ屋',exchange:'両替所',west_market:'パン屋',east_market:'雑貨屋',residence_w:'西民家',residence_e:'東民家',memorial:'記念館'};
 const mapEscape682=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -544,11 +595,82 @@ export function cityMapMarkup649(run,{overview=false,focus=null}={}){
  const entrances=w.objects.filter(o=>['door','exit','gate'].includes(o.type)).map(o=>'<circle cx="'+(o.x*scale+2)+'" cy="'+(o.y*scale+2)+'" r="'+(room?1.5:2.5)+'" fill="#f2d583"/>');
  const p=forest?.position??(overview&&run.interiorId?run.returnPoint:run.position);
  const here=p?'<circle cx="'+(p.x*scale+2)+'" cy="'+(p.y*scale+2)+'" r="'+(room?2:3.5)+'" fill="#78f8a6" stroke="#fff" stroke-width="'+(room?.5:1)+'"/>':'';
- const markers=cityQuestMarkers682(run,{overview}).slice().sort((a,b)=>(a.kind==='main')-(b.kind==='main')).map(o=>{
-  const x=o.x*scale+2,y=o.y*scale+2,m=o.kind==='main',r=room?(m?3:1.7):(m?6:3),selected=focus&&o.quests.includes(focus);
+ const markers=cityQuestMarkers682(run,{overview,focus}).slice().sort((a,b)=>(a.kind==='main')-(b.kind==='main')).map(o=>{
+  const x=o.x*scale+2,y=o.y*scale+2,m=o.kind==='main',r=room?(m?3:1.7):(m?6:3),selected=o.selected;
   return '<g data-city-map-marker682="'+o.kind+'" data-city-marker-object682="'+mapEscape682(o.objectId)+'" transform="translate('+x+' '+y+')"><title>'+mapEscape682(o.titles.join('／'))+'</title>'+(selected?'<circle r="'+(r*2.3)+'" fill="none" stroke="#fff2aa" stroke-width="'+(room?.6:1.4)+'" stroke-dasharray="2 1"/>':'')+(m?'<circle class="city-main-pulse682" r="'+(r*1.7)+'" fill="#ff4545" opacity=".36"/>':'')+'<circle r="'+r+'" fill="'+(m?'#e63232':'#42adff')+'" stroke="#fff" stroke-width="'+(room?.65:1.1)+'"/>'+(m?'<text y="'+(r*.57)+'" text-anchor="middle" font-size="'+(r*1.65)+'" font-weight="bold" fill="#fff">!</text>':'')+'</g>';
  });
- if(forest&&!room){const exit=w.objects.find(o=>o.id==='exit:filnea'||o.id==='exit:riveria'||o.id==='exit:granbel'||o.id==='exit:mercadia'||o.id==='exit:valdia');if(exit){const east=exit.x>w.cols/2;labels.push('<text x="'+((exit.x+(east?-1:1))*scale)+'" y="'+((exit.y<4?exit.y+3:exit.y-2)*scale)+'" text-anchor="'+(east?'end':'start')+'" font-size="6" fill="#fff5d9" stroke="#201b14" stroke-width="1.5" paint-order="stroke">アウレシアへ</text>');}}
+ if(forest&&!room){const exit=w.objects.find(o=>o.id==='exit:filnea'||o.id==='exit:riveria'||o.id==='exit:granbel'||o.id==='exit:mercadia'||o.id==='exit:valdia'||o.id==='exit:past');if(exit){const east=exit.x>w.cols/2;labels.push('<text x="'+((exit.x+(east?-1:1))*scale)+'" y="'+((exit.y<4?exit.y+3:exit.y-2)*scale)+'" text-anchor="'+(east?'end':'start')+'" font-size="6" fill="#fff5d9" stroke="#201b14" stroke-width="1.5" paint-order="stroke">'+(w.pastThreshold704?'現世へ':'アウレシアへ')+'</text>');}}
  const title=forest?.title??(room?CITY_INTERIORS648[room].name:'中央都市アウレシア');
  return '<div class="chapter-two-map-dialog"><p style="margin:3px 0;color:#f0d3a0;font-weight:bold">'+mapEscape682(title)+'</p><svg viewBox="0 0 '+w.cols*scale+' '+w.rows*scale+'" role="img" aria-label="'+mapEscape682(title)+'の地図" style="background:#28251d;border:1px solid #8a7650;border-radius:4px">'+tiles.join('')+entrances.join('')+labels.join('')+here+markers.join('')+'</svg><p style="font-size:11px;line-height:1.6;margin:5px 0"><b style="color:#ff7770">●！ メイン</b>　<b style="color:#64b9ff">● サブ</b>　<b style="color:#78f8a6">● 現在地</b>　<span style="color:#f2d583">● 入口</span></p></div>';
+}
+
+// Persistence projection for the capital. All geometry comes from authored
+// factories; unopened rooms remain closed. Services retain their usage counters.
+export function exportCapital706(run){
+ return {
+  interior:run.interiorId,visited:[...run.visited],entered:[...run.entered],clues:[...run.clues],quest:run.quest,
+  delivery:run.delivery663,rumor:run.rumor664,history:run.history665,discoveries:[...run.discoveries666],
+  cacheRevealed:run.cacheRevealed666,archiveOpen:run.archiveOpen,residentTalks:{...run.residentTalks659},
+  briefings:[...(run.routeBriefings680??[])],defenseBriefed:run.defenseBriefed690===true,
+  fixture:structuredClone(run.fixture677??null),hospitality:structuredClone(run.hospitality678??null),
+  exchange:run.exchangeUsed662??0,supplies:{...run.supplyUsed664},workshop:structuredClone(run.workshopUpgrade679??[])
+ };
+}
+export function restoreCapital706(run,v){
+ object706(v,['interior','visited','entered','clues','quest','delivery','rumor','history','discoveries','cacheRevealed','archiveOpen','residentTalks','briefings','defenseBriefed','fixture','hospitality','exchange','supplies','workshop']);
+ run.interiorId=enum706(v.interior,[null,...interiorIds]);
+ run.visited=ids706(v.visited,CITY_DISTRICTS648.map(d=>d.id));require706(run.visited.includes(getDistrict(run.exterior.start).id));
+ run.entered=ids706(v.entered,interiorIds);require706(!run.interiorId||run.entered.includes(run.interiorId));
+ run.quest=enum706(v.quest,['unseen','accepted','found','complete']);
+ run.delivery663=enum706(v.delivery,['unseen','carrying','delivered','complete']);
+ run.rumor664=enum706(v.rumor,['unseen','heard','verified','complete']);
+ run.history665=enum706(v.history,['unseen','researching','authorized','opened','complete']);
+ run.discoveries666=ids706(v.discoveries,allDiscoveries666.map(d=>d.key));
+ run.cacheRevealed666=bool706(v.cacheRevealed);require706(!run.cacheRevealed666||tokenCount666(run)===3);
+ require706(!foundDiscovery666(run,'garden_cache')||run.cacheRevealed666);
+ if(run.cacheRevealed666)addDiscovery666(run.exterior,cache666);
+ run.archiveOpen=bool706(v.archiveOpen);
+ const interiors=Object.fromEntries(interiorIds.map(id=>[id,createCityInterior649(id,{archiveOpen:run.archiveOpen,prayerOpen665:['opened','complete'].includes(run.history665)})]));
+ const worlds=[run.exterior,...Object.values(interiors)],objects=worlds.flatMap(w=>w.objects);
+ run.clues=ids706(v.clues,objects.filter(o=>['stone','grave','altar','painting','chronicle','shelf','portrait','record'].includes(o.key)).map(o=>o.id));
+ require706(!['authorized','opened','complete'].includes(run.history665)||historyClues665.every(([id])=>run.clues.includes(id)));
+ run.residentTalks659={};for(const [id,n] of Object.entries(object706(v.residentTalks,objects.filter(o=>o.resident659).map(o=>o.resident659))))run.residentTalks659[id]=int706(n,1,100000);
+ run.routeBriefings680=ids706(v.briefings,CITY_ROUTES648.map(r=>r.id));
+ run.defenseBriefed690=bool706(v.defenseBriefed);
+ if(v.fixture!==null){
+  const f=object706(v.fixture,['inspected','quests','rewards']),known=worlds.flatMap(w=>w.buildings.filter(b=>!b.door).map(b=>(w.interiorId??'outdoor')+':'+b.id));
+  const inspected=ids706(f.inspected,known),quests={},rewards={};
+  for(const [id,status] of Object.entries(object706(f.quests,CITY_FIXTURE_QUESTS677.map(q=>q.id)))){
+   const q=CITY_FIXTURE_QUESTS677.find(q=>q.id===id);require706(inspected.includes(q.fixture));quests[id]=enum706(status,['found','complete']);
+  }
+  const gifts={'outdoor:bench:0':1000,'outdoor:flowers:2':1500,'outdoor:bench:4':2000};
+  const expected={};for(const q of CITY_FIXTURE_QUESTS677)if(quests[q.id]==='complete')expected['quest:'+q.id]=q.gold;
+  for(const [id,gold] of Object.entries(gifts))if(inspected.includes(id))expected['gift:'+id]=gold;
+  object706(f.rewards,Object.keys(expected));require706(Object.keys(f.rewards).length===Object.keys(expected).length,'Missing fixture reward receipt');
+  for(const [id,entry] of Object.entries(f.rewards)){object706(entry,['gold','claimed']);require706(entry.gold===expected[id]);rewards[id]={gold:entry.gold,claimed:bool706(entry.claimed)};}
+  run.fixture677={inspected,quests,rewards};
+ }
+ if(v.hospitality!==null){
+  const h=object706(v.hospitality,['bread','bought','eaten','rests','rumors','meal','prologue']);
+  require706(validCityBread714(h));
+  const {bought,bread,eaten}=h,rests=int706(h.rests),rumors=ids706(h.rumors,CITY_RUMORS678.map(x=>x.id));
+  const meal=enum706(h.meal,['unseen','accepted','delivered','complete']),prologue=enum706(h.prologue,['unseen','started','complete']);
+  require706(prologue!=='complete'||rumors.length===5);
+  run.hospitality678={bread,bought,eaten,rests,rumors,meal,prologue};
+ }
+ run.exchangeUsed662=int706(v.exchange,0,100);
+ const caps={potions:30,captureCrystals:20,abyssKeys:10};run.supplyUsed664={};
+ for(const [id,n] of Object.entries(object706(v.supplies,Object.keys(caps))))run.supplyUsed664[id]=int706(n,0,caps[id]);
+ require706(Array.isArray(v.workshop)&&v.workshop.length<=20000);
+ const keys=new Set();run.workshopUpgrade679=v.workshop.map(row=>{
+  object706(row,['itemId','index','affixId','count']);
+  require706(typeof row.itemId==='string'&&row.itemId.length>=1&&row.itemId.length<=128&&typeof row.affixId==='string'&&affixDefinition(row.affixId)!=null);
+  const index=int706(row.index,0,3),count=int706(row.count,1,151),key=JSON.stringify([row.itemId,index,row.affixId]);require706(!keys.has(key));keys.add(key);
+  return {itemId:row.itemId,index,affixId:row.affixId,count};
+ });
+ if(run.interiorId){
+  const door=run.exterior.objects.find(o=>o.type==='door'&&o.district===run.interiorId);require706(door);
+  run.returnPoint=point706({x:door.x,y:door.y+1},run.exterior);run.world=interiors[run.interiorId];run.room=1;
+ }
+ return run;
 }

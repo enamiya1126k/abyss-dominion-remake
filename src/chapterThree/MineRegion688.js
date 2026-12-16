@@ -1,7 +1,9 @@
+import {normalChapterThreeDraft706,regionData706,decodeRegion706,require706} from './ChapterThreeSaveCodec706.js';
+import {polishRegionalWorld697} from './RegionalCityPolish697.js';
 // GM-only mining city. Independently unlocked after Gradios; the real mine
 // corridor stays blocked until the control-room power sequence is completed.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
-import {regionalTrialRecord686,regionalTrialStatus686,REGIONAL_TRIALS686} from './RegionalTrials686.js';
+import {chapterThreeGearLevel713,regionalTrialRecord686,regionalTrialStatus686,REGIONAL_TRIALS686} from './RegionalTrials686.js';
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 export const GRANBEL688=freeze({id:'granbel',name:'鉱山都市グランベル',route:'mine_road'});
 export const GRANBEL_ROOMS688=freeze({forge:'鋼脈の鍛冶工房',control:'坑道制御所',inn:'鉱灯亭'});
@@ -10,9 +12,9 @@ export const GRANBEL_CIRCLE688='ch3_gradios_oath688';
 const asset=id=>'assets/chapter-three/granbel688/'+id+'.svg';
 const affix=(id,value)=>({id,value,quality:'legendary',locked:false});
 export const GRANBEL_REWARDS688=freeze({
- hammer:{name:'鋼殻機兵の震鉄槌',slot:'weapon',weaponType:'hammer',stats:{atk:155,hp:55,def:28},affixes:[affix('atkPct',15),affix('earthDamage',20),affix('counterDamage',30),affix('bossDamage',18)],visualAsset:asset('hammer')},
+ hammer:{name:'鋼殻機兵の震鉄槌',slot:'weapon',weaponType:'hammer',stats:{atk:155,hp:55,def:28},affixes:[affix('atkPct',15),affix('earthDamage',20),affix('counterDamage',30),affix('bossDamage',18)],visualAsset:'assets/chapter-three/granbel688/hammer.webp'},
  oath:{name:'鋼殻機兵・不壊の鋼誓陣',circleId:GRANBEL_CIRCLE688,visualAsset:'assets/chapter-three/granbel688/circle.webp'},
- plate:{name:'鋼殻機兵の黒鋼重鎧',slot:'armor',stats:{hp:165,def:95,mdef:42},affixes:[affix('hpPct',18),affix('defPct',15),affix('guardPower',18),affix('damageReduction',10)],visualAsset:asset('armor')}
+ plate:{name:'鋼殻機兵の黒鋼重鎧',slot:'armor',stats:{hp:165,def:95,mdef:42},affixes:[affix('hpPct',18),affix('defPct',15),affix('guardPower',18),affix('damageReduction',10)],visualAsset:'assets/chapter-three/granbel688/armor.webp'}
 });
 const quests=freeze({
  hammer:{title:'黒鋼と雷晶の鍛造',room:'forge',npc:'granbel:smith',needs:['granbel:ore','granbel:crystal'],art:'ledger'},
@@ -48,7 +50,7 @@ export function createGranbelWorld688(){
  add(w,{id:'granbel:boss-ferrogon',type:'gate',label:REGIONAL_TRIALS686.ferrogon.name,text:'坑道の奥で熔核機獣が暴走している。討伐は任意。',x:22,y:33,kind:'guardian'});
  inspect(w,'granbel:ore',GRANBEL_DISCOVERIES688['granbel:ore'],5,13,'stone','黒鋼鉱の硬度と純度を確認した。工房に役立つ記録だ。');
  inspect(w,'granbel:crystal',GRANBEL_DISCOVERIES688['granbel:crystal'],36,17,'stone','雷晶石の組成を記録した。黒鋼と合わせると鋼殻機兵の武器を再現できる。');
- return w;
+ return polishRegionalWorld697(w,'granbel');
 }
 export function createGranbelRoom688(key){
  if(!Object.hasOwn(GRANBEL_ROOMS688,key))return null;
@@ -61,13 +63,14 @@ export function createGranbelRoom688(key){
   inspect(w,'granbel:blueprint',GRANBEL_DISCOVERIES688['granbel:blueprint'],3,5,'record','制御図に安全な電源復旧手順が記されていた。');
   inspect(w,'granbel:power','坑道電源盤',14,6,'forge','制御図の手順で電源を復旧した。南の坑道の遮断機が開いた。');
  }
- if(key==='inn')npc(w,'granbel:innkeeper','鉱灯亭の主人',9,5,'tavern','消耗した部隊を休ませていきなさい。GM試遊では無料だよ。');
- add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='control'?'church':'inn',label:'鉱山へ戻る',x:9,y:14,kind:'exit'});return w;
+ if(key==='inn')npc(w,'granbel:innkeeper','鉱灯亭の主人',9,5,'tavern','消耗した部隊を休ませていきなさい。ここでは無料だよ。');
+ add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='control'?'church':'inn',label:'鉱山へ戻る',x:9,y:14,kind:'exit'});return polishRegionalWorld697(w,'granbel');
 }
 export function mineActive688(run){const l=run&&ledgers.get(run);return Boolean(l?.active&&run.world===(l.room?l.rooms[l.room]:l.world)&&run.interiorId==null);}
 export function mineRecord688(run){const l=run&&ledgers.get(run);return {active:mineActive688(run),visits:l?.visits??0,room:l?.room??null,discoveries:[...(l?.discoveries??[])],entered:[...(l?.entered??[])],quests:{...(l?.quests??{})},claimed:[...(l?.claimed??[])],powered:l?.discoveries.includes('granbel:power')??false};}
 export function mineContext688(run,overview=false){if(!mineActive688(run))return null;const l=ledgers.get(run);return {world:overview?l.world:run.world,room:!overview&&l.room?roomId(l.room):null,position:overview&&l.room?l.returnPoint:run.position,title:!overview&&l.room?GRANBEL_ROOMS688[l.room]:GRANBEL688.name};}
 function allowed(s,r,b){
+ if(normalChapterThreeDraft706(s,r,b))return true;
  return Boolean(s&&r&&b?.preview634===true&&b.city649===true&&chapterThreeUnlocked632(s)&&chapterThreeUnlocked632(b.state)&&s!==b.state&&s.player&&s.player!==b.state.player&&s.inventory&&s.inventory!==b.state.inventory&&Array.isArray(s.party)&&s.party!==b.state.party&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&!s.monsters.some(m=>b.state.monsters?.includes(m))&&Array.isArray(s.equipment)&&s.equipment!==b.state.equipment&&!s.equipment.some(i=>b.state.equipment?.includes(i))&&(!s.magicCircles||s.magicCircles!==b.state.magicCircles));
 }
 export function enterMine688(s,r,b){
@@ -144,8 +147,9 @@ export function claimMineReward688(s,r,b,id,{createEquipment,createMagicCircleIn
  const l=ledgers.get(r),d=GRANBEL_REWARDS688[id];if(l.claimed.includes(id))return fail('claimed');
  const o=r.world.objects.find(v=>v.id===(id==='plate'?hidden:quests[id].npc));
  if(!same(r.position,o)||(id==='plate'?l.room||!l.hiddenRevealed:l.room!==quests[id].room||!ready(l,id)))return fail('contact');
+ const receipt={ok:true,name:d.name,visualAsset:d.visualAsset};
  if(d.circleId){
-  if(typeof createMagicCircleInstance!=='function'||s.magicCircles?.instances?.some(i=>i.circleId===d.circleId))return fail('conflict');
+  if(typeof createMagicCircleInstance!=='function'||s.magicCircles?.instances?.some(i=>i.circleId===d.circleId&&i.source!=='guardianSummon702'))return fail('conflict');
   const item=createMagicCircleInstance(s,d.circleId,{level:1,source:'granbel688',locked:true,favorite:true});
   if(!item||item.circleId!==d.circleId||!s.magicCircles?.instances?.some(i=>i.instanceId===item.instanceId))return fail('invalid');
   s.magicCircles.unlocked[d.circleId]=true;
@@ -153,11 +157,20 @@ export function claimMineReward688(s,r,b,id,{createEquipment,createMagicCircleIn
   if(s.equipment.length>=equipmentLimit)return fail('full');
   if(typeof createEquipment!=='function'||s.equipment.some(i=>i.mineReward688===id))return fail('conflict');
   const members=s.party.map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean);if(!members.length)return fail('invalid');
-  const level=Math.max(1,Math.min(1000,...members.map(m=>Math.floor(Number(m.level)||1))));
+  const level=chapterThreeGearLevel713(members);
   const item=createEquipment(d.slot,{rarity:'深淵',base:{name:d.name,stats:{...d.stats},...(d.weaponType?{weaponType:d.weaponType}:{})},weaponType:d.weaponType,ruleOverrides:{unsellable:true,...(d.slot==='armor'?{subslot:'armorBody'}:{})},affixes:structuredClone(d.affixes)});
   if(!item?.id||item.name!==d.name||item.slot!==d.slot||s.equipment.some(i=>i.id===item.id))return fail('invalid');
-  Object.assign(item,{level,mineReward688:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);
+  Object.assign(item,{level,mineReward688:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);receipt.level=level;
  }
- l.claimed.push(id);if(id!=='plate')l.quests[id]='complete';return {ok:true,name:d.name,visualAsset:d.visualAsset};
+ l.claimed.push(id);if(id!=='plate')l.quests[id]='complete';return receipt;
 }
 export function mineRestAllowed688(s,r,b){const l=r&&ledgers.get(r);return Boolean(allowed(s,r,b)&&mineActive688(r)&&l.room==='inn'&&same(r.position,r.world.objects.find(o=>o.id==='granbel:innkeeper')));}
+
+export function exportMine706(run){return regionData706(ledgers.get(run),'bossHint688');}
+export function restoreMine706(run,data){
+ if(data===null)return null;
+ require706(regionalTrialRecord686(run,'gradios').cleared,'Region locked');
+ const l=decodeRegion706(data,{rooms:GRANBEL_ROOMS688,discoveries:GRANBEL_DISCOVERIES688,rewards:GRANBEL_REWARDS688,quests,prerequisites:[['granbel:power',['granbel:blueprint']]],world:createGranbelWorld688(),makeRoom:createGranbelRoom688,region:'granbel',restoreGeometry:l=>{if(l.discoveries.includes('granbel:power')){for(let y=24;y<=25;y++)for(let x=21;x<=23;x++){l.world.tiles[y][x]=0;l.world.terrain[y][x]='rail';}l.world.mineOpened688=true;const control=l.world.buildings.find(b=>b.mineFacade688==='control');if(control)control.powerOn688=true;}},reveal:reveal,bossHint:'bossHint688'});
+ ledgers.set(run,l);
+ return {world:l.world,room:l.room,active:l.active,activeWorld:l.room?l.rooms[l.room]:l.world};
+}

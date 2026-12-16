@@ -1,7 +1,9 @@
+import {normalChapterThreeDraft706,regionData706,decodeRegion706,require706} from './ChapterThreeSaveCodec706.js';
+import {polishRegionalWorld697} from './RegionalCityPolish697.js';
 // First regional exploration prototype. No persistent save, reward or network writes.
 import {cityGuardianStatus681,cityGuardianRecord681} from './CityGuardian681.js';
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
-import {regionalTrialRecord686,REGIONAL_TRIALS686} from './RegionalTrials686.js';
+import {chapterThreeGearLevel713,regionalTrialRecord686,REGIONAL_TRIALS686} from './RegionalTrials686.js';
 export const FOREST_REGION684=Object.freeze({id:'filnea',name:'森林都市フィルネア',route:'forest_road'});
 const ledgers=new WeakMap();
 export const FILNEA_DISCOVERIES685=Object.freeze({'filnea:stone':'古樹の石碑','filnea:spring':'森の小さな泉','filnea:relief':'樹冠の祭祀記録'});
@@ -10,9 +12,9 @@ export const FILNEA_CIRCLE_ID685='ch3_elvard_canopy685';
 const art685=id=>'assets/chapter-three/filnea685/'+id+'.svg';
 const affix=(id,value)=>Object.freeze({id,value,quality:'legendary',locked:false});
 const rewards=Object.freeze({
- branch:Object.freeze({id:'branch',name:'森護神の古樹槍',slot:'weapon',weaponType:'spear',stats:Object.freeze({atk:85,hp:45,spd:8}),affixes:Object.freeze([affix('atkPct',15),affix('earthDamage',20),affix('bossDamage',18),affix('lifeSteal',8)]),visualAsset:art685('spear')}),
+ branch:Object.freeze({id:'branch',name:'森護神の古樹槍',slot:'weapon',weaponType:'spear',stats:Object.freeze({atk:85,hp:45,spd:8}),affixes:Object.freeze([affix('atkPct',15),affix('earthDamage',20),affix('bossDamage',18),affix('lifeSteal',8)]),visualAsset:'assets/chapter-three/filnea685/spear.webp'}),
  canopy:Object.freeze({id:'canopy',name:'森護神・樹冠結界陣',circleId:FILNEA_CIRCLE_ID685,visualAsset:'assets/chapter-three/filnea685/circle.webp'}),
- bark:Object.freeze({id:'bark',name:'森護神の万年樹甲',slot:'armor',stats:Object.freeze({hp:130,def:60,mdef:45}),affixes:Object.freeze([affix('hpPct',18),affix('defPct',15),affix('damageReduction',10),affix('regen',6)]),visualAsset:art685('armor')})
+ bark:Object.freeze({id:'bark',name:'森護神の万年樹甲',slot:'armor',stats:Object.freeze({hp:130,def:60,mdef:45}),affixes:Object.freeze([affix('hpPct',18),affix('defPct',15),affix('damageReduction',10),affix('regen',6)]),visualAsset:'assets/chapter-three/filnea685/armor.webp'})
 });
 export const FILNEA_REWARDS685=rewards;
 const quests=Object.freeze({
@@ -45,7 +47,7 @@ export function createForestWorld684(){
  add({id:'filnea:stone',type:'inspect',label:'古樹の石碑',text:'炎に弱い樹皮と、再生する若葉が刻まれている。森護神の権能を表した古い記録のようだ。',x:25,y:28,kind:'stone'});
  add({id:'filnea:boss-valgrow',type:'gate',label:REGIONAL_TRIALS686.valgrow.name,text:'森の奥に暴走した巨獣がいる。挑戦は任意。',x:5,y:7,kind:'guardian'});
  add({id:'filnea:spring',type:'inspect',label:'森の小さな泉',text:'木漏れ日に水面がきらめく。葉の影が、波紋に合わせて揺れている。',x:9,y:8,kind:'fountain'});
- return w;
+ return polishRegionalWorld697(w,'filnea');
 }
 export function createForestRoom685(room){
  if(!Object.hasOwn(FILNEA_ROOMS685,room))return null;
@@ -60,9 +62,9 @@ export function createForestRoom685(room){
  const npc=(id,label,text,role)=>add({id,type:'npc',district:w.interiorId,label,text,x:9,y:5,kind:'human',species659:'human',role659:role,look659:6});
  if(room==='workshop')npc('filnea:workshop-master','古樹工房の親方','森の記録を読んでこそ、古樹の力を受け継げる。','smith');
  if(room==='shrine'){npc('filnea:shrine-keeper','樹冠の司祭','古い祈りを読み解く者に、森の結界を授けよう。','priest');add({id:'filnea:relief',type:'inspect',district:w.interiorId,label:'樹冠の祭祀記録',text:'古樹の石碑と泉を結ぶ祈りが刻まれている。木の根の近くに、守護神からの贈り物が眠るという。',x:14,y:5,kind:'record'});}
- if(room==='lodge')npc('filnea:innkeeper','宿の主人','森の旅人には休息が必要です。GM試遊中は部隊を無料で休ませられます。','tavern');
+ if(room==='lodge')npc('filnea:innkeeper','宿の主人','森の旅人には休息が必要です。ここでは部隊を無料で休ませられます。','tavern');
  add({id:'exit:'+w.interiorId,type:'exit',district:room==='shrine'?'church':'inn',label:'街へ戻る',x:9,y:14,kind:'exit'});
- return w;
+ return polishRegionalWorld697(w,'filnea');
 }
 function createForestWorldShape685(cols,rows,indoors){
  const tiles=grid(cols,rows,(x,y)=>x===0||y===0||x===cols-1||y===rows-1?1:0),terrain=grid(cols,rows,(x,y)=>tiles[y][x]?'wall':indoors?'wood':'grass');
@@ -142,6 +144,7 @@ export function forestJournal685(run){
  return {active,complete,discoveries:l.discoveries.map(id=>({id,title:FILNEA_DISCOVERIES685[id],place:FOREST_REGION684.name,art:'ledger'})),entered:l.entered.length,visits:l.visits,claimed:[...l.claimed]};
 }
 function allowed685(s,r,b){
+ if(normalChapterThreeDraft706(s,r,b))return forestRegionActive684(r)&&cityGuardianRecord681(r).cleared;
  return Boolean(forestRegionActive684(r)&&cityGuardianRecord681(r).cleared&&b?.preview634===true&&b.city649===true&&chapterThreeUnlocked632(b.state)&&chapterThreeUnlocked632(s)&&s!==b.state&&s?.player&&s.player!==b.state.player&&s.inventory&&s.inventory!==b.state.inventory&&Array.isArray(s.party)&&s.party!==b.state.party&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&!s.monsters.some(m=>b.state.monsters?.includes(m))&&Array.isArray(s.equipment)&&s.equipment!==b.state.equipment&&!s.equipment.some(i=>b.state.equipment?.includes(i))&&(!s.magicCircles||s.magicCircles!==b.state.magicCircles));
 }
 export function claimForestReward685(s,r,b,id,{createEquipment,createMagicCircleInstance,equipmentLimit=500}={}){
@@ -149,9 +152,10 @@ export function claimForestReward685(s,r,b,id,{createEquipment,createMagicCircle
  const l=ledgers.get(r),d=rewards[id];if(l.claimed.includes(id))return fail('claimed');
  const target=id==='bark'?hiddenId:quests[id].npc,o=r.world.objects.find(v=>v.id===target);
  if(!o||!same(r.position,o)||(id==='bark'?!l.hiddenRevealed||!!l.room:!ready(l,id)||l.room!==quests[id].room))return fail('contact');
+ const receipt={ok:true,name:d.name,visualAsset:d.visualAsset};
  if(d.circleId){
   if(typeof createMagicCircleInstance!=='function')return fail('invalid');
-  if(s.magicCircles?.instances?.some(i=>i.circleId===d.circleId))return fail('conflict');
+  if(s.magicCircles?.instances?.some(i=>i.circleId===d.circleId&&i.source!=='guardianSummon702'))return fail('conflict');
   const item=createMagicCircleInstance(s,d.circleId,{level:1,source:'filnea685',locked:true,favorite:true});
   if(!item||item.circleId!==d.circleId||!s.magicCircles?.instances?.some(i=>i.instanceId===item.instanceId))return fail('invalid');
   s.magicCircles.unlocked[d.circleId]=true;
@@ -159,13 +163,22 @@ export function claimForestReward685(s,r,b,id,{createEquipment,createMagicCircle
   if(s.equipment.length>=equipmentLimit)return fail('full');
   if(s.equipment.some(i=>i.filneaReward685===id)||typeof createEquipment!=='function')return fail('conflict');
   const members=s.party.map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean);if(!members.length)return fail('invalid');
-  const level=Math.max(1,Math.min(1000,...members.map(m=>Math.floor(Number(m.level)||1))));
+  const level=chapterThreeGearLevel713(members);
   const item=createEquipment(d.slot,{rarity:'深淵',base:{name:d.name,stats:{...d.stats},...(d.weaponType?{weaponType:d.weaponType}:{})},weaponType:d.weaponType,ruleOverrides:{unsellable:true,...(d.slot==='armor'?{subslot:'armorBody'}:{})},affixes:structuredClone(d.affixes)});
   if(!item?.id||item.name!==d.name||item.slot!==d.slot||s.equipment.some(i=>i.id===item.id))return fail('invalid');
-  Object.assign(item,{level,filneaReward685:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);
+  Object.assign(item,{level,filneaReward685:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);receipt.level=level;
  }
- l.claimed.push(id);if(id!=='bark')l.quests[id]='complete';return {ok:true,name:d.name,visualAsset:d.visualAsset};
+ l.claimed.push(id);if(id!=='bark')l.quests[id]='complete';return receipt;
 }
 export function forestRestAllowed685(s,r,b){
  if(!allowed685(s,r,b))return false;const l=ledgers.get(r),npc=r.world.objects.find(o=>o.id==='filnea:innkeeper');return l.room==='lodge'&&same(r.position,npc);
+}
+
+export function exportForest706(run){return regionData706(ledgers.get(run),'bossHint686');}
+export function restoreForest706(run,data){
+ if(data===null)return null;
+ require706(cityGuardianRecord681(run).cleared,'Region locked');
+ const l=decodeRegion706(data,{rooms:FILNEA_ROOMS685,discoveries:FILNEA_DISCOVERIES685,rewards:FILNEA_REWARDS685,quests,prerequisites:[],world:createForestWorld684(),makeRoom:createForestRoom685,region:'filnea',restoreGeometry:l=>{},reveal:revealCache,bossHint:'bossHint686'});
+ ledgers.set(run,l);
+ return {world:l.world,room:l.room,active:l.active,activeWorld:l.room?l.rooms[l.room]:l.world};
 }

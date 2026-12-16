@@ -714,7 +714,7 @@ test('Build683: forest guardian requires authenticated cloned state and real gat
  const intro=touch('gate:forest_road');assert.equal(intro.required679,false);assert.equal(intro.guardian681,true);assert.equal(run.hospitality678,undefined);
  assert.equal(cityGuardianStatus681(state,run,boot).status,'ready');
  for(const [s,b] of [[source,boot],[state,{...boot,preview634:false}],[state,{...boot,city649:false}],[{...state,monsters:source.monsters},boot],[{...state,party:source.party},boot],[{...state,player:source.player},boot],[{...state,inventory:source.inventory},boot]])assert.equal(beginCityGuardian681(s,run,{...options,boot:b}),null);
- const preview=cityGuardianPreview681(state,run,options);assert.ok(duelReady450(preview.party));assert.equal(preview.party[0].customVisualAsset,ELVARD681.asset);assert.equal(preview.party[0].duel.stats.hp,Math.floor(state.party.map(id=>calculatedStats(state.monsters.find(m=>m.id===id)).hp).reduce((x,y)=>x+y,0)*7.5));assert.equal(cityGuardianRecord681(run).attempts,0);
+ const preview=cityGuardianPreview681(state,run,options);assert.ok(duelReady450(preview.party));assert.equal(preview.party[0].customVisualAsset,ELVARD681.asset);assert.equal(preview.party[0].duel.stats.hp,Math.floor(state.party.map(id=>calculatedStats(state.monsters.find(m=>m.id===id)).hp).reduce((x,y)=>x+y,0)*5.6));assert.equal(cityGuardianRecord681(run).attempts,0);
  const first=beginCityGuardian681(state,run,options);assert.ok(first);assert.equal(beginCityGuardian681(state,run,options),null);
  const enemy=makeDuelEnemy450(first.opponent.party[0],0,{species:{role:'tank',race:'construct',emoji:'?'},circle:null});enemy.cityGuardian681=ELVARD681.id;enemy.floorBossPassive={...ELVARD681.passive};
  assert.ok(enemy.uncapturable&&enemy.noItemDrops);enemy.duel450.skills=structuredClone(ELVARD681.skills);registerDuelSkills450(enemy);
@@ -744,10 +744,10 @@ test('Build681: fire marks are once per source per round; third mark breaks defe
  assert.equal(hit('a','earth'),40);assert.equal(hit('a'),54);assert.equal(hit('a'),54);assert.equal(e.elvardCombat681.char,1);
  assert.equal(hit('b'),54);assert.equal(e.elvardCombat681.char,2);
  assert.equal(hit('c'),216);assert.ok(elvardBroken681(b,e));assert.equal(hit('a','earth'),160);assert.equal(elvardIncoming681(b,e,1000000,{sourceId:'a',element:'earth'}),3000);assert.equal(elvardRegen681(b,e,4),0);assert.match(elvardSubtitle681(b,e),/再生停止/);assert.ok(log.some(t=>t.includes('ブレイク')));
- b.turn=2;assert.ok(elvardBroken681(b,e));b.turn=3;assert.equal(elvardBroken681(b,e),false);assert.equal(elvardRegen681(b,e,4),.12);assert.equal(hit('a','earth'),40);assert.equal(elvardIncoming681(b,e,1000000,{sourceId:'a',element:'earth'}),1200);assert.equal(elvardOffense683(b,e,true),.35);
+ b.turn=2;assert.ok(elvardBroken681(b,e));b.turn=3;assert.equal(elvardBroken681(b,e),false);assert.equal(elvardRegen681(b,e,4),.06);assert.equal(hit('a','earth'),40);assert.equal(elvardIncoming681(b,e,1000000,{sourceId:'a',element:'earth'}),1200);assert.equal(elvardOffense683(b,e,true),.35);
  e.hp=5900;assert.equal(elvardPhase681(b,e),2);assert.match(elvardChooseAction681(b,e),/judgment$/);assert.equal(elvardCommitAction681(b,e,ELVARD681.skills.find(s=>s.id.endsWith('judgment'))),'attack');assert.equal(e.elvardEffectKind691,'judgment');
  b.turn=4;assert.match(elvardChooseAction681(b,e),/renew$/);assert.equal(elvardCommitAction681(b,e,ELVARD681.skills.find(s=>s.id.endsWith('renew'))),'idle3');assert.equal(e.elvardEffectKind691,'renew');assert.ok(hit('a','earth')>40);
- b.turn=6;e.hp=2400;assert.equal(elvardPhase681(b,e),3);assert.match(elvardChooseAction681(b,e),/rebirth$/);assert.equal(elvardRegen681(b,e,3),.04);assert.equal(hit('a','earth'),65);assert.equal(elvardOffense683(b,e,false),1.4);assert.ok(Math.abs(elvardOffense683(b,e,true)-.49)<1e-9);
+ b.turn=6;e.hp=2400;assert.equal(elvardPhase681(b,e),3);assert.match(elvardChooseAction681(b,e),/rebirth$/);assert.equal(elvardRegen681(b,e,3),.025);assert.equal(hit('a','earth'),65);assert.equal(elvardOffense683(b,e,false),1.4);assert.ok(Math.abs(elvardOffense683(b,e,true)-.49)<1e-9);
  e.hp=9000;assert.equal(elvardPhase681(b,e),3,'phase never rolls back after healing');
  const live={...b,cityGuardianTicket681:null};assert.equal(elvardIncoming681(live,e,100,{sourceId:'a',element:'fire'}),100);assert.equal(elvardChooseAction681(live,e),null);assert.equal(elvardRegen681(live,e,4),0);assert.equal(elvardOffense683(live,e,true),0);assert.equal(elvardOffense683(live,e,false),1);
 });
@@ -868,7 +868,7 @@ test('Build685: three physical facilities, optional quests, genuine exclusive it
  assert.ok(touch('filnea:relief').ok);assert.ok(exterior.objects.some(o=>o.id==='filnea:hidden-cache'));
  assert.equal(cityQuestDestinations682(run).some(q=>q.target==='filnea:hidden-cache'),false);
  assert.equal(touch('filnea:shrine-keeper').forestReward685,'canopy');
- assert.equal(magicCircleById(FILNEA_CIRCLE_ID685).id,'none');
+ assert.equal(magicCircleById(FILNEA_CIRCLE_ID685).id,FILNEA_CIRCLE_ID685);
  assert.equal(createMagicCircleInstance(state,FILNEA_CIRCLE_ID685),null);
  const previous=globalThis.__practiceBoot450;globalThis.__practiceBoot450=boot;
  try{
@@ -882,7 +882,7 @@ test('Build685: three physical facilities, optional quests, genuine exclusive it
   assert.equal(magicCircleLevelEffect(profile,1).shieldRate,.8);assert.equal(circleOffense443(profile),1.32);
   const clone=structuredClone(state);assert.equal(equippedMagicCircle(clone.monsters[0],clone).id,FILNEA_CIRCLE_ID685,'GM rollback clone retains circle');
  }finally{if(previous===undefined)delete globalThis.__practiceBoot450;else globalThis.__practiceBoot450=previous;}
- assert.equal(magicCircleById(FILNEA_CIRCLE_ID685).id,'none');
+ assert.equal(magicCircleById(FILNEA_CIRCLE_ID685).id,FILNEA_CIRCLE_ID685);
  assert.ok(touch('exit:filnea-shrine').transition);assert.equal(touch('filnea:hidden-cache').forestReward685,'bark');assert.ok(claim('bark').ok);
  assert.equal(claim('bark').reason,'claimed');assert.equal(state.equipment.length,2);
  assert.ok(touch('door:filnea-lodge').transition);assert.equal(forestRestAllowed685(state,run,boot),false);assert.equal(touch('filnea:innkeeper').forestRest685,true);assert.ok(forestRestAllowed685(state,run,boot));
@@ -1091,7 +1091,7 @@ test('Build688: steel shell and heat advance once per round, counter and cooling
  const party=['a','b','c'].map(id=>({id,currentHp:1000})),mk=id=>{const e={cityGuardian681:id,id,hp:10000,maxHp:10000,currentMp:100,duel450:{skills:structuredClone(REGIONAL_TRIALS686[id].skills)}};return {e,b:{specialBattleType:'practice450',cityGuardianTicket681:{guardianId:id},enemies:[e],party,turn:1}};};
  const g=mk('gradios'),hit=(id,element='neutral',damageClass='physical',direct=true)=>regionalIncoming686(g.b,g.e,1000,{sourceId:id,element,damageClass,direct});
  assert.match(regionalSubtitle686(g.b,g.e),/鋼殻 3層/);assert.equal(hit('a'),300);assert.equal(hit('a'),300);assert.equal(hit('b'),300);assert.match(regionalChooseAction686(g.b,g.e),/riposte$/);
- assert.equal(hit('a','fire','magic'),600);assert.equal(hit('a','fire','magic'),600);assert.equal(hit('b','lightning','magic',false),500);assert.equal(hit('b','thunder','magic'),840);assert.equal(hit('c','fire','magic'),1740);assert.ok(regionalBroken686(g.b,g.e));
+ assert.equal(hit('a','fire','magic'),600);assert.equal(hit('a','fire','magic'),600);assert.equal(hit('b','lightning','magic',false),500);assert.equal(hit('b','thunder','magic'),1050);assert.equal(hit('c','fire','magic'),1740);assert.ok(regionalBroken686(g.b,g.e));
  g.b.turn=2;assert.match(regionalSubtitle686(g.b,g.e),/鋼殻崩壊/);g.b.turn=3;assert.match(regionalSubtitle686(g.b,g.e),/鋼殻 3層/);g.e.hp=4000;assert.match(regionalSubtitle686(g.b,g.e),/鋼殻 2層/);assert.equal(regionalOffense686(g.b,g.e,false),1.3);
  const f=mk('ferrogon'),cool=(id,element='water',direct=true)=>regionalIncoming686(f.b,f.e,1000,{sourceId:id,element,damageClass:'magic',direct});
  assert.match(regionalSubtitle686(f.b,f.e),/熱量 2\/5/);assert.equal(regionalOffense686(f.b,f.e),1.2);assert.ok([937,938].includes(cool('a')));assert.ok([937,938].includes(cool('a')));assert.equal(cool('b','ice',false),750);assert.equal(cool('b','ice'),1750);assert.ok(regionalBroken686(f.b,f.e));
@@ -1187,6 +1187,91 @@ test('Build690: knight dark counters, wraith light counters, royal formation req
  for(const id of ['alzeon','valdia_wraith','royal_marshal'])for(const frame of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},frame),regionalFrameUrl686(id,frame));
 });
 
+import {ROYAL_WAVES691,ROYAL_INTRO691,ROYAL_CAMPAIGN_STAGES691,royalEnemyId691,beginRoyalCampaign691,settleRoyalCampaign691,cancelRoyalCampaign691,royalCampaignStatus691,royalEndingPages691,completeRoyalEnding691,canBeginRoyalCampaign691,createRoyalStage691,royalAftermathJournal700,royalDeparturePages700,completeRoyalDeparture700,ROYAL_CITIZENS700,reportRoyalRelief701} from '../src/chapterThree/RoyalCampaign691.js';
+import {regionalPhase686} from '../src/chapterThree/RegionalTrials686.js';
+function royalFixture691(){
+ const f=fixture678(),{run,state,boot}=f,o=run.world.objects.find(o=>o.id==='defense:royal_marshal'),opts={boot,statsFor:calculatedStats,mpFor:maxMp};
+ const touch=()=>{assert.ok(cityRememberPosition649(run,o));assert.equal(cityInteract649(run,o).guardian681,'royal_marshal');};
+ const members=()=>state.party.map(id=>state.monsters.find(m=>m.id===id));
+ const battle=(t,hp=0)=>({royalCampaignTicket691:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:t.opponent.party.map((p,i)=>({id:royalEnemyId691(t.ticket.stage,i),cityGuardian681:p.cityGuardian681,hp})),party:members()});
+ const settle=(t,result='勝利',hp=0)=>settleRoyalCampaign691(state,run,t.ticket,battle(t,hp),result,{boot});
+ return {...f,opts,touch,members,battle,settle};
+}
+test('Build691: five four-unit waves then king, immutable support, no fake victory or normal save effects',()=>{
+ const {source,state,run,boot,opts,touch,members,battle,settle}=royalFixture691(),before=structuredClone(source);
+ assert.equal(ROYAL_CAMPAIGN_STAGES691,6);assert.equal(ROYAL_WAVES691.length,5);assert.ok(ROYAL_WAVES691.every(w=>w.roles.length===4));assert.equal(ROYAL_INTRO691.length,8);
+ assert.equal(beginRoyalCampaign691(state,run,opts),null);touch();assert.equal(beginRoyalCampaign691(source,run,opts),null);assert.equal(beginRoyalCampaign691(state,run,{...opts,boot:{...boot,city649:false}}),null);
+ assert.equal(regionalTrialRecord686(run,'royal_marshal').cleared,false);assert.equal(regionalTrialStatus686(state,run,boot,'royal_king').status,'locked');
+ let t=beginRoyalCampaign691(state,run,opts);assert.ok(t);assert.equal(t.ticket.defenseSupport690.count,5);assert.ok(Object.isFrozen(t.ticket.defenseSupport690));assert.equal(run.exterior.royalAttack691,true);assert.equal(beginRoyalCampaign691(state,run,opts),null);
+ const hp=members()[0].currentHp,mp=members()[0].currentMp;
+ assert.equal(settle(t,'勝利',1).ok,false);assert.equal(settleRoyalCampaign691(state,run,{...t.ticket},battle(t),'勝利',{boot}).ok,false);
+ const wrong=battle(t);wrong.enemies[0].id='forged';assert.equal(settleRoyalCampaign691(state,run,t.ticket,wrong,'勝利',{boot}).ok,false);
+ for(let stage=1;stage<=6;stage++){
+  assert.equal(t.ticket.stage,stage);assert.equal(t.opponent.party.length,stage===6?1:4);assert.ok(duelReady450(t.opponent.party));assert.equal(t.ticket.defenseSupport690.count,5);assert.equal(members()[0].currentHp,hp);assert.equal(members()[0].currentMp,mp);
+  const prev=t,v=settle(t);assert.ok(v.ok);assert.equal(settle(prev).ok,false);
+  if(stage<6){assert.ok(v.next);assert.equal(royalCampaignStatus691(run).ending,null);t=v.next;}
+  else{assert.equal(v.ending.outcome,'victory');assert.equal(v.ending.stage,6);assert.equal(royalCampaignStatus691(run).wins,1);}
+ }
+ assert.equal(royalCampaignStatus691(run).active,false);assert.equal(royalCampaignStatus691(run).endingRead,false);assert.equal(canBeginRoyalCampaign691(state,run,boot),false);assert.equal(royalEndingPages691(source,run,boot),null);assert.ok(royalEndingPages691(state,run,boot).some(p=>/イオネア/.test(p.speaker)));assert.ok(royalEndingPages691(state,run,boot).some(p=>/リオネルとサイラーン/.test(p.text)));
+ assert.ok(cityJournal680(run).active.some(q=>q.id==='finale691'));assert.ok(completeRoyalEnding691(state,run,boot));assert.equal(run.exterior.royalAttack691,false);assert.equal(royalCampaignStatus691(run).endingRead,true);assert.ok(cityJournal680(run).complete.some(q=>q.id==='finale691'));assert.deepEqual(source,before);
+});
+test('Build691: defeat reaches the same chapter IV hook; retreat is not a story ending; replay support is recomputed',()=>{
+ const {source,state,run,boot,opts,touch,members,settle}=royalFixture691(),before=structuredClone(source);touch();
+ let t=beginRoyalCampaign691(state,run,opts);assert.ok(t);assert.equal(settle(t,'敗北',10).ok,false);assert.ok(settle(t,'撤退',10).retreated);assert.equal(royalCampaignStatus691(run).ending,null);assert.equal(run.exterior.royalAttack691,false);assert.equal(completeRoyalEnding691(state,run,boot),false);
+ t=beginRoyalCampaign691(state,run,opts);assert.ok(t);const firstStats=t.opponent.party[0].duel.stats;const vitals=members().map(m=>m.currentHp);
+ for(const m of members())m.currentHp=0;
+ const end=settle(t,'敗北',10);assert.ok(end.ok);assert.equal(end.ending.outcome,'defeat');assert.equal(end.ending.stage,1);assert.equal(royalCampaignStatus691(run).wins,0);assert.ok(royalEndingPages691(state,run,boot).some(p=>p.title==='名前を、記録する'));assert.ok(completeRoyalEnding691(state,run,boot));assert.ok(royalDeparturePages700(state,run,boot).at(-1).title.includes('CHAPTER IV'));
+ members().forEach((m,i)=>m.currentHp=vitals[i]);
+ const gate=run.world.objects.find(o=>o.id==='gate:historic_road');assert.ok(cityRememberPosition649(run,gate));cityInteract649(run,gate);
+ const trial=beginRegionalTrial686(state,run,{...opts,id:'alzeon'});assert.ok(trial);assert.ok(settleRegionalTrial686(state,run,trial.ticket,{cityGuardianTicket681:trial.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:'alzeon',hp:0}],party:members()},'勝利',{boot}).ok);
+ touch();const replay=beginRoyalCampaign691(state,run,opts);assert.ok(replay);assert.equal(replay.ticket.defenseSupport690.count,4);assert.ok(replay.opponent.party[0].duel.stats.hp>firstStats.hp);assert.ok(Object.isFrozen(replay.ticket.defenseSupport690));assert.ok(cancelRoyalCampaign691(state,run,replay.ticket,{boot}));assert.equal(royalCampaignStatus691(run).firstEnding.outcome,'defeat');assert.deepEqual(source,before);
+});
+test('Build691: royal king has irreversible three phases, turn weakness, no fake campaign, final counter and sprite coverage',()=>{
+ const ticket={guardianId:'royal_king',defenseSupport690:{count:4}},e={id:'king',cityGuardian681:'royal_king',hp:10000,maxHp:10000,currentMp:200,duel450:{skills:structuredClone(REGIONAL_TRIALS686.royal_king.skills)}},party=['a','b','c'].map(id=>({id,currentHp:1000})),b={specialBattleType:'practice450',cityGuardianTicket681:ticket,royalCampaignTicket691:ticket,enemies:[e],party,turn:1};
+ const hit=(id,element,direct=true)=>regionalIncoming686(b,e,1000,{sourceId:id,element,damageClass:'magic',direct});
+ assert.equal(regionalIncoming686({...b,royalCampaignTicket691:null},e,1000,{sourceId:'a',element:'dark'}),1000);
+ assert.equal(regionalPhase686(b,e),1);assert.equal(hit('a','dark'),455);assert.equal(hit('a','dark'),455);assert.equal(hit('b','light'),350);assert.equal(hit('b','dark'),1950>3000?3000:1950);assert.ok(regionalBroken686(b,e));
+ b.turn=3;e.hp=6500;assert.equal(regionalPhase686(b,e),2);assert.equal(regionalOffense686(b,e),1.3);assert.match(regionalChooseAction686(b,e),/usurp$/);
+ b.turn=4;e.hp=2500;assert.equal(regionalPhase686(b,e),3);assert.equal(regionalOffense686(b,e),1.6);assert.equal(hit('a','fire'),600);assert.equal(hit('b','earth'),1500);assert.ok(regionalBroken686(b,e));assert.match(regionalChooseAction686(b,e),/last$/);
+ e.hp=9000;assert.equal(regionalPhase686(b,e),3);assert.match(regionalSubtitle686(b,e),/6\/6.*4\/5/);
+ for(const id of ['royal_king','royal_blade','royal_shield','royal_mage','royal_medic','royal_hunter'])for(const pose of REGIONAL_FRAMES686)assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),regionalFrameUrl686(id,pose));
+});
+
+import {ROYAL_STORY_CAST692,royalStoryCast692} from '../src/chapterThree/RoyalCampaign691.js';
+import {cityRoyalDamage692,royalScar701} from '../src/chapterThree/CityField649.js';
+test('Build692: final story uses established portraits and Ionea atlas; ruined city appearance never changes collision',()=>{
+ const {run,state,boot,opts,touch,members,settle}=royalFixture691();touch();
+ const heroes=royalStoryCast692(ROYAL_INTRO691[2]);assert.deepEqual(heroes.map(c=>c.id),['myth_enami','myth_yori','myth_hide','myth_rion']);assert.ok(heroes.every(c=>c.asset.includes('/assets/monsters/myth_')));
+ assert.equal(ROYAL_STORY_CAST692.ionea.asset,'assets/ui/primordial/ionea422.png');assert.deepEqual(ROYAL_STORY_CAST692.ionea.atlas.box,[450,0,824,416]);
+ const layout=JSON.stringify({tiles:run.world.tiles,buildings:run.world.buildings,objects:run.world.objects});assert.ok(run.world.buildings.every(b=>cityRoyalDamage692(run.world,b)===null));
+ const t=beginRoyalCampaign691(state,run,opts);assert.ok(t);assert.ok(run.world.buildings.filter(b=>cityRoyalDamage692(run.world,b)).length>0);
+ assert.ok(run.world.buildings.filter(b=>!b.door).every(b=>cityRoyalDamage692(run.world,b)===null));
+ assert.deepEqual(JSON.stringify({tiles:run.world.tiles,buildings:run.world.buildings,objects:run.world.objects}),layout);
+ for(const m of members())m.currentHp=0;assert.ok(settle(t,'敗北',100).ok);
+ const pages=royalEndingPages691(state,run,boot);assert.deepEqual(royalStoryCast692(pages.find(p=>p.title==='閉じない世界')).map(c=>c.id),['ionea']);assert.deepEqual(royalStoryCast692(pages.find(p=>p.title==='向こう側からの反応')).map(c=>c.id),['lionel','sairan']);
+ assert.ok(completeRoyalEnding691(state,run,boot));assert.ok(run.world.buildings.some(b=>cityRoyalDamage692(run.world,b)!==null));const original=JSON.parse(layout);assert.deepEqual(run.world.tiles,original.tiles);assert.deepEqual(run.world.buildings,original.buildings);assert.deepEqual(run.world.objects.map(o=>[o.id,o.x,o.y]),original.objects.map(o=>[o.id,o.x,o.y]));
+});
+test('Build692: all 32 guardian support combinations reduce every stage monotonically without overflow',()=>{
+ const base={hp:10000,partyHp:40000,atk:1000,matk:900,def:700,mdef:650,spd:500,mp:120,level:300},stats=new Map();
+ const routes=[['forest_road','elvard'],['harbor_road','nerevas'],['mine_road','gradios'],['trade_road','velx'],['historic_road','alzeon']];
+ for(let mask=0;mask<32;mask++){
+  const {run,state,boot}=fixture678(),opts={boot,statsFor:calculatedStats,mpFor:maxMp},touch=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(cityRememberPosition649(run,o));return cityInteract649(run,o);};
+  for(let i=0;i<5;i++)if(mask&(1<<i)){
+   const [route,id]=routes[i];touch('gate:'+route);
+   const t=id==='elvard'?beginCityGuardian681(state,run,opts):beginRegionalTrial686(state,run,{...opts,id});assert.ok(t);
+   const b={cityGuardianTicket681:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:id,hp:0}],party:state.monsters};
+   assert.ok((id==='elvard'?settleCityGuardian681:settleRegionalTrial686)(state,run,t.ticket,b,'勝利',{boot}).ok);
+  }
+  const support=defenseSupport690(run),waves=Array.from({length:6},(_,i)=>createRoyalStage691(i+1,base,support));assert.equal(support.count,5-mask.toString(2).replaceAll('0','').length);
+  for(const [i,w] of waves.entries()){assert.equal(w.party.length,i===5?1:4);assert.ok(duelReady450(w.party));assert.ok(w.party.every(p=>Object.values(p.duel.stats).every(v=>Number.isFinite(v)&&v>=0&&v<=1e12)));}
+  stats.set(mask,waves);
+ }
+ for(let mask=0;mask<32;mask++)for(let i=0;i<5;i++)if(!(mask&(1<<i))){
+  const a=stats.get(mask),b=stats.get(mask|(1<<i));
+  for(let w=0;w<6;w++)for(let j=0;j<a[w].party.length;j++)for(const k of ['hp','atk','matk','def','mdef'])assert.ok(a[w].party[j].duel.stats[k]<=b[w].party[j].duel.stats[k],mask+':'+i+':'+w+':'+k);
+ }
+});
+
 
 test('Build691: both guardians use exactly the original eight separately named WebP frames',()=>{
  const expected=['idle1','idle2','idle3','walk1','walk2','attack','damage','down'];
@@ -1196,7 +1281,7 @@ test('Build691: both guardians use exactly the original eight separately named W
  for(const pose of ['riposte','thunder','overdrive','break','bind','slash','cast','special']){assert.equal(regionalFrameUrl686('gradios',pose),regionalFrameUrl686('gradios','idle1'));assert.equal(elvardFrameUrl681(pose),elvardFrameUrl681('idle1'));}
  assert.equal(regionalFrameUrl686('nerevas','riposte'),regionalFrameUrl686('nerevas','idle1'));
  for(const id of ['nerevas','velx','alzeon'])for(const pose of expected){assert.match(regionalFrameUrl686(id,pose),new RegExp(id+'-'+pose+'\\.webp'));assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),regionalFrameUrl686(id,pose));}
- assert.ok(regionalFrameUrl686('valgrow','riposte').endsWith('valgrow-idle1.svg'));
+ assert.match(regionalFrameUrl686('valgrow','riposte'),/valgrow-idle1\.webp\?/);
 });
 
 
@@ -1208,9 +1293,280 @@ test('Build691: five guardian reward circles use the new approved WebP art witho
  const {boot,source,state}=fixture678(),previous=globalThis.__practiceBoot450;
  try{
   delete globalThis.__practiceBoot450;
-  for(const [id] of expected)assert.equal(magicCircleById(id).id,'none');
+  for(const [id] of expected)assert.equal(magicCircleById(id).id,id);
   globalThis.__practiceBoot450=boot;
   assert.equal(magicCircleCatalogForState685(source),MAGIC_CIRCLES);
   for(const [id,folder,effect] of expected){const entry=magicCircleById(id);assert.equal(entry.id,id);assert.equal(entry.asset,'./assets/chapter-three/'+folder+'/circle.webp');assert.deepEqual(entry.frames,[entry.asset]);assert.equal(entry.effect,effect);assert.ok(!MAGIC_CIRCLES.some(c=>c.id===id));}
  }finally{if(previous===undefined)delete globalThis.__practiceBoot450;else globalThis.__practiceBoot450=previous;}
+});
+
+
+test('Build693: region boss effects stay separate from guardian circles, with correct native poses and skill classes',async()=>{const {REGIONAL_BOSS_VISUAL693,regionalBossSkillVisual693,GUARDIAN_ART692}=await import('../src/chapterThree/RegionalTrials686.js');assert.deepEqual(Object.keys(REGIONAL_BOSS_VISUAL693),['valgrow','thalass','ferrogon','mercadia_mimic','valdia_wraith']);for(const [id,art] of Object.entries(REGIONAL_BOSS_VISUAL693)){assert.ok(!Object.hasOwn(GUARDIAN_ART692,id));for(const skill of REGIONAL_TRIALS686[id].skills){const v=regionalBossSkillVisual693(id,'practice450:enemy-city-'+id+':'+skill.id);assert.equal(v.kind,skill.id.split('-').at(-1));assert.equal(v.magic,skill.damageClass==='magic'||skill.type==='buff');}for(const pose of REGIONAL_FRAMES686){const u=regionalFrameUrl686(id,pose);assert.ok(u.includes(id+'-'+pose+(art.pixel?'.webp?':'.svg')));assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),u);}}assert.equal(regionalBossSkillVisual693('gradios','anything'),null);assert.equal(regionalBossSkillVisual693('royal_marshal','anything'),null);});
+
+test('Build693: Thalass uses all eight high-resolution WebP frames',()=>{for(const pose of REGIONAL_FRAMES686)assert.match(regionalFrameUrl686('thalass',pose),new RegExp('thalass-'+pose+'\\.webp\\?'));});
+
+test('Build693: Ferrogon uses exactly the eight native WebP frames',()=>{assert.equal(REGIONAL_FRAMES686.length,8);for(const pose of REGIONAL_FRAMES686){assert.match(regionalFrameUrl686('ferrogon',pose),new RegExp('ferrogon-'+pose+'\\.webp\\?'));assert.equal(monsterSpriteUrl({cityGuardian681:'ferrogon',speciesId:'slime'},pose),regionalFrameUrl686('ferrogon',pose));}assert.equal(regionalFrameUrl686('ferrogon','special'),regionalFrameUrl686('ferrogon','idle1'));});
+
+test('Build693: Vaul uses exactly the eight native WebP frames',()=>{assert.equal(REGIONAL_FRAMES686.length,8);for(const pose of REGIONAL_FRAMES686){assert.match(regionalFrameUrl686('mercadia_mimic',pose),new RegExp('mercadia_mimic-'+pose+'\\.webp\\?'));assert.equal(monsterSpriteUrl({cityGuardian681:'mercadia_mimic',speciesId:'slime'},pose),regionalFrameUrl686('mercadia_mimic',pose));}assert.equal(regionalFrameUrl686('mercadia_mimic','special'),regionalFrameUrl686('mercadia_mimic','idle1'));});
+
+test('Build693: all five region bosses use exactly eight WebP battle frames',async()=>{const {REGIONAL_BOSS_VISUAL693}=await import('../src/chapterThree/RegionalTrials686.js');assert.equal(REGIONAL_FRAMES686.length,8);assert.equal(Object.keys(REGIONAL_BOSS_VISUAL693).length,5);for(const [id,art] of Object.entries(REGIONAL_BOSS_VISUAL693)){assert.equal(art.pixel,true);const urls=REGIONAL_FRAMES686.map(pose=>regionalFrameUrl686(id,pose));assert.equal(new Set(urls).size,8);for(const pose of REGIONAL_FRAMES686){assert.match(regionalFrameUrl686(id,pose),new RegExp(id+'-'+pose+'\\.webp\\?'));assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),regionalFrameUrl686(id,pose));}assert.equal(regionalFrameUrl686(id,'special'),regionalFrameUrl686(id,'idle1'));}});
+
+test('Build693 r2: Regnas uses a distinct refreshed art revision for all native poses',()=>{for(const pose of REGIONAL_FRAMES686)assert.ok(regionalFrameUrl686('valdia_wraith',pose).endsWith('.webp?v=3.1.362-region693-r2'));assert.ok(regionalFrameUrl686('ferrogon','idle1').endsWith('.webp?v=3.1.362-region693'));});
+
+
+test('Build694: human Valzen uses eight distinct WebP frame URLs and four independent royal skill effects',async()=>{const {ROYAL_BOSS_VISUAL694,REGIONAL_PRESENTATION694,royalBossSkillVisual694,REGIONAL_BOSS_VISUAL693,GUARDIAN_ART692}=await import('../src/chapterThree/RegionalTrials686.js');const id='royal_marshal';assert.equal(REGIONAL_TRIALS686[id].race,'human');assert.equal(ROYAL_BOSS_VISUAL694[id].pixel,true);assert.equal(Object.keys(REGIONAL_BOSS_VISUAL693).length,5);assert.ok(!Object.hasOwn(GUARDIAN_ART692,id));assert.equal(REGIONAL_PRESENTATION694[id],ROYAL_BOSS_VISUAL694[id]);const urls=REGIONAL_FRAMES686.map(pose=>regionalFrameUrl686(id,pose));assert.equal(new Set(urls).size,8);for(const pose of REGIONAL_FRAMES686){assert.match(regionalFrameUrl686(id,pose),new RegExp(id+'-'+pose+'\\.webp\\?'));assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),regionalFrameUrl686(id,pose));}assert.equal(regionalFrameUrl686(id,'special'),regionalFrameUrl686(id,'idle1'));for(const skill of REGIONAL_TRIALS686[id].skills){const v=royalBossSkillVisual694(id,'practice450:enemy-city-'+id+':'+skill.id);assert.equal(v.kind,skill.id.split('-').at(-1));assert.equal(v.magic,skill.damageClass==='magic'||skill.type==='buff');}assert.equal(royalBossSkillVisual694('ferrogon','anything'),null);});
+
+test('Build694: human king uses eight independent WebP frames and four royal skill effects',async()=>{const {ROYAL_BOSS_VISUAL694,REGIONAL_PRESENTATION694,royalBossSkillVisual694,REGIONAL_BOSS_VISUAL693,GUARDIAN_ART692}=await import('../src/chapterThree/RegionalTrials686.js');const id='royal_king';assert.equal(REGIONAL_TRIALS686[id].race,'human');assert.equal(ROYAL_BOSS_VISUAL694[id].pixel,true);assert.equal(Object.keys(REGIONAL_BOSS_VISUAL693).length,5);assert.ok(!Object.hasOwn(GUARDIAN_ART692,id));assert.equal(REGIONAL_PRESENTATION694[id],ROYAL_BOSS_VISUAL694[id]);assert.equal(REGIONAL_FRAMES686.length,8);const urls=REGIONAL_FRAMES686.map(pose=>regionalFrameUrl686(id,pose));assert.equal(new Set(urls).size,8);for(const pose of REGIONAL_FRAMES686){assert.match(regionalFrameUrl686(id,pose),new RegExp(id+'-'+pose+'\\.webp\\?'));assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),regionalFrameUrl686(id,pose));}assert.equal(regionalFrameUrl686(id,'special'),regionalFrameUrl686(id,'idle1'));for(const skill of REGIONAL_TRIALS686[id].skills){const v=royalBossSkillVisual694(id,'practice450:enemy-city-'+id+':'+skill.id);assert.equal(v.kind,skill.id.split('-').at(-1));assert.equal(v.magic,skill.damageClass==='magic'||skill.type==='buff');}assert.equal(royalBossSkillVisual694('royal_blade','anything'),null);});
+
+
+// Build695 dark royal presentation: keep the original royal combat definitions intact.
+test('Build695: all five royal roles have eight WebP poses and isolated skill presentation',async()=>{
+ const {ROYAL_TROOP_VISUAL695,REGIONAL_PRESENTATION694,REGIONAL_BOSS_VISUAL693,GUARDIAN_ART692,isRoyalTroopVisual695,royalTroopSkillVisual695,isRegionalTrial686}=await import('../src/chapterThree/RegionalTrials686.js');
+ const {createRoyalStage691}=await import('../src/chapterThree/RoyalCampaign691.js');
+ const ids=['royal_blade','royal_shield','royal_mage','royal_medic','royal_hunter'];assert.deepEqual(Object.keys(ROYAL_TROOP_VISUAL695).sort(),ids.slice().sort());assert.equal(Object.keys(REGIONAL_BOSS_VISUAL693).length,5);
+ const base={hp:1000,partyHp:4000,atk:100,matk:100,def:50,mdef:50,spd:10,mp:120,level:100},support={hpRate:1,attackRate:1,defenseRate:1};const seen=new Set(),urls=new Set();
+ for(const id of ids){assert.equal(REGIONAL_PRESENTATION694[id],ROYAL_TROOP_VISUAL695[id]);assert.ok(!Object.hasOwn(GUARDIAN_ART692,id));for(const pose of REGIONAL_FRAMES686){const url=regionalFrameUrl686(id,pose);assert.ok(url.endsWith(id+'-'+pose+'.webp?v=3.1.364-royal695-dark'));assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),url);urls.add(url);}assert.equal(regionalFrameUrl686(id,'special'),regionalFrameUrl686(id,'idle1'));}assert.equal(urls.size,40);
+ for(let stage=1;stage<=5;stage++){const wave=createRoyalStage691(stage,base,support),battle={specialBattleType:'practice450',royalCampaignTicket691:{stage,guardianId:'royal_wave'},enemies:wave.party};assert.equal(wave.party.length,4);for(const e of wave.party){const id=e.cityGuardian681;seen.add(id);assert.equal(e.race,'human');assert.equal(e.customVisualAsset,regionalFrameUrl686(id,'idle1'));assert.ok(isRoyalTroopVisual695(battle,e));assert.ok(!isRegionalTrial686(battle,e));assert.ok(!isRoyalTroopVisual695({...battle,royalCampaignTicket691:null},e));assert.ok(!isRoyalTroopVisual695({...battle,specialBattleType:'chapterTwo'},e));assert.ok(!isRoyalTroopVisual695({...battle,royalCampaignTicket691:{stage:6,guardianId:'royal_king'}},e));assert.ok(!isRoyalTroopVisual695(battle,{...e}));for(const skill of e.duel.skills){const fx=royalTroopSkillVisual695(id,'practice450:enemy:'+skill.id);assert.equal(fx.kind,skill.id.replace(/^royal691-/,''));assert.equal(fx.magic,skill.damageClass==='magic'||['buff','allHeal'].includes(skill.type));assert.equal(fx.ranged,id==='royal_hunter');}}}assert.deepEqual([...seen].sort(),ids.slice().sort());assert.equal(royalTroopSkillVisual695('royal_king','anything'),null);
+ assert.ok(regionalFrameUrl686('royal_king','idle1').endsWith('royal_king-idle1.webp?v=3.1.364-royal695-dark'));assert.ok(regionalFrameUrl686('royal_marshal','idle1').endsWith('royal_marshal-idle1.webp?v=3.1.364-royal695-dark'));
+});
+
+
+test('Build695: all seven royal units use the approved dark revision and exactly 56 manifest frames',async()=>{
+ const {ROYAL_TROOP_VISUAL695,ROYAL_BOSS_VISUAL694}=await import('../src/chapterThree/RegionalTrials686.js');
+ const {readFile}=await import('node:fs/promises');const manifest=JSON.parse(await readFile(new URL('../world-raid-offline694-assets.json',import.meta.url),'utf8'));
+ const ids=[...Object.keys(ROYAL_BOSS_VISUAL694),...Object.keys(ROYAL_TROOP_VISUAL695)];assert.equal(ids.length,7);assert.equal(REGIONAL_FRAMES686.length,8);const paths=new Set();
+ for(const id of ids){for(const pose of REGIONAL_FRAMES686){const url=regionalFrameUrl686(id,pose);assert.ok(url.endsWith(id+'-'+pose+'.webp?v=3.1.364-royal695-dark'));assert.equal(monsterSpriteUrl({cityGuardian681:id,speciesId:'slime'},pose),url);const path='./'+url.split('?')[0];assert.equal(manifest.filter(x=>x===path).length,1);assert.ok(path.endsWith('.webp'));assert.ok(!manifest.includes(path.slice(0,-5)+'.svg'));paths.add(path);}assert.equal(regionalFrameUrl686(id,'special'),regionalFrameUrl686(id,'idle1'));}assert.equal(paths.size,56);
+});
+
+
+// Build696: presentation-only regional equipment refresh. Legacy saves are read-only.
+test('Build696: fifteen region rewards use new WebP art and old paths render without mutating saves',async()=>{
+ const {HISTORY_REWARDS690}=await import('../src/chapterThree/HistoryRegion690.js');
+ const {VALGROW_REWARD686,THALASS_REWARD687,FERROGON_REWARD688,MERCADIA_REWARD689,VALDIA_REWARD690,DEFENSE_REWARD690}=await import('../src/chapterThree/RegionalTrials686.js');
+ const {equipmentVisual,equipmentVisualAsset696}=await import('../src/ui/components/EquipmentVisual.js');
+ const {readFile}=await import('node:fs/promises');const manifest=JSON.parse(await readFile(new URL('../world-raid-offline694-assets.json',import.meta.url),'utf8'));
+ const rewards=[FILNEA_REWARDS685.branch,FILNEA_REWARDS685.bark,VALGROW_REWARD686,RIVERIA_REWARDS687.trident,RIVERIA_REWARDS687.scale,THALASS_REWARD687,GRANBEL_REWARDS688.hammer,GRANBEL_REWARDS688.plate,FERROGON_REWARD688,TRADE_REWARDS689.staff,TRADE_REWARDS689.mantle,MERCADIA_REWARD689,HISTORY_REWARDS690.sword,HISTORY_REWARDS690.armor,VALDIA_REWARD690];
+ const expected=["assets/chapter-three/filnea685/spear.webp","assets/chapter-three/filnea685/armor.webp","assets/chapter-three/guardians686/valgrow-amulet.webp","assets/chapter-three/riveria687/trident.webp","assets/chapter-three/riveria687/armor.webp","assets/chapter-three/riveria687/pearl.webp","assets/chapter-three/granbel688/hammer.webp","assets/chapter-three/granbel688/armor.webp","assets/chapter-three/granbel688/gear.webp","assets/chapter-three/mercadia689/staff.webp","assets/chapter-three/mercadia689/mantle.webp","assets/chapter-three/mercadia689/seal.webp","assets/chapter-three/valdia690/sword.webp","assets/chapter-three/valdia690/armor.webp","assets/chapter-three/valdia690/crown.webp"];assert.deepEqual(rewards.map(x=>x.visualAsset),expected);assert.equal(new Set(expected).size,15);
+ for(const [i,path] of expected.entries()){
+  const old=path.replace(/\.webp$/,'.svg'),saved=Object.freeze({name:rewards[i].name,slot:rewards[i].slot??'accessory',visualAsset:old,level:100}),before=structuredClone(saved);
+  assert.equal(equipmentVisualAsset696(old),path);assert.equal(equipmentVisualAsset696('./'+old),path);assert.equal(equipmentVisualAsset696(path),path);
+  assert.ok(equipmentVisual(saved).includes('src="'+path+'"'));assert.ok(equipmentVisual({...saved,visualAsset:path}).includes('src="'+path+'"'));assert.deepEqual(saved,before);
+  assert.equal(manifest.filter(x=>x==='./'+path).length,1);assert.equal(manifest.filter(x=>x==='./'+old).length,1);
+ }
+ const unrelated='assets/ui/equipment/old-icon.png';assert.equal(equipmentVisualAsset696(unrelated),unrelated);assert.equal(DEFENSE_REWARD690.visualAsset,'assets/chapter-three/valdia690/medal.svg');
+ for(const circle of [FILNEA_REWARDS685.canopy,RIVERIA_REWARDS687.tide,GRANBEL_REWARDS688.oath,TRADE_REWARDS689.covenant,HISTORY_REWARDS690.remembrance]){assert.ok(circle.visualAsset.endsWith('/circle.webp'));assert.equal(equipmentVisualAsset696(circle.visualAsset),circle.visualAsset);}
+});
+
+
+import {createForestWorld684} from '../src/chapterThree/CityRegion684.js';
+import {REGIONAL_CITY_POLISH697,regionalFacadeSpec697,polishRegionalWorld697,regionalMemoryInteract697,regionalMemoryDestinations697,regionalMemoryJournal697,claimRegionalMemoryReward698,REGIONAL_MEMORY_REWARD698,REGIONAL_LORE701,regionalFurnitureSpec699,regionalFurnitureRect699,regionalNPCSpec699} from '../src/chapterThree/RegionalCityPolish697.js';
+test('Build697: five cities and fifteen interiors have reachable distinct regional inhabitants and independent hidden memories',()=>{
+ const factories={filnea:[createForestWorld684,createForestRoom685],riveria:[createRiveriaWorld687,createRiveriaRoom687],granbel:[createGranbelWorld688,createGranbelRoom688],mercadia:[createMercadiaWorld689,createMercadiaRoom689],valdia:[createValdiaWorld690,createValdiaRoom690]};
+ const run={world:null,position:null},facades=new Set(),hiddenIds=[];
+ const {state,source,boot}=fixture678(),before=structuredClone(source),funds={gold:state.player.gold,crystals:state.player.crystals,abyssKeys:state.inventory.abyssKeys??0};
+ for(const [region,d] of Object.entries(REGIONAL_CITY_POLISH697)){
+  const [outside,inside]=factories[region],w=outside(),rooms=d.facades.map(inside);
+  assert.equal(w.regionPolish697,region);assert.equal(w.buildings.filter(b=>b.door).length,3);
+  assert.equal(w.objects.filter(o=>o.type==='npc'&&o.memory697).length,3);
+  const noDoors=flood(w,w.start,true);
+  for(const o of w.objects.filter(o=>o.memory697)){assert.ok(noDoors.has(o.x+','+o.y),o.id);assert.notDeepEqual([o.x,o.y],d.reserve);}
+  for(const r of rooms){assert.equal(r.regionPolish697,region);assert.equal(r.objects.filter(o=>o.type==='npc'&&o.memory697).length,1);const f=flood(r,r.start,true);for(const o of r.objects.filter(o=>o.memory697))assert.ok(f.has(o.x+','+o.y),o.id);}
+  for(const r of [w,...rooms]){const ids=new Set(),coords=new Set();for(const o of r.objects){assert.ok(!ids.has(o.id),o.id);assert.ok(!coords.has(o.x+','+o.y),o.id);ids.add(o.id);coords.add(o.x+','+o.y);}const n=r.objects.length;assert.equal(polishRegionalWorld697(r,region),r);assert.equal(r.objects.length,n);}
+  for(const b of w.buildings.filter(b=>b.door)){const spec=regionalFacadeSpec697(b);assert.ok(spec?.path.startsWith('assets/chapter-three/polish697/'));facades.add(spec.path);}
+  const touch=(world,key)=>{run.world=world;const o=world.objects.find(o=>o.id==='memory697:'+region+':'+key);assert.ok(o,key);run.position={x:o.x,y:o.y};return regionalMemoryInteract697(run,o);};
+  run.world=w;run.position={...w.start};const keeper=w.objects.find(o=>o.memory697==='keeper');assert.equal(regionalMemoryInteract697(run,keeper).ok,false);assert.equal(regionalMemoryInteract697(run,{id:'forged'}),null);
+  assert.deepEqual(regionalMemoryDestinations697(run),[]);assert.ok(!w.objects.some(o=>o.memory697==='secret'));assert.ok(touch(w,'clue-a').ok);
+  assert.ok(touch(w,'keeper').required679);assert.equal(regionalMemoryDestinations697(run).length,2);assert.ok(touch(w,'clue-a').required679);
+  const room=rooms[d.facades.indexOf(d.room)];assert.ok(touch(room,'clue-b').required679);assert.equal(regionalMemoryDestinations697(run)[0].target,'memory697:'+region+':keeper');
+  assert.ok(touch(w,'keeper').required679);assert.deepEqual(regionalMemoryDestinations697(run),[]);assert.equal(w.objects.filter(o=>o.memory697==='secret').length,1);
+  assert.ok(touch(w,'keeper').ok);assert.equal(w.objects.filter(o=>o.memory697==='secret').length,1);const secret=w.objects.find(o=>o.memory697==='secret');assert.ok(noDoors.has(secret.x+','+secret.y));assert.notDeepEqual([secret.x,secret.y],d.reserve);
+  const discovered=touch(w,'secret');assert.ok(discovered.required679);assert.equal(discovered.memoryReward698,region);
+  assert.equal(claimRegionalMemoryReward698(source,run,boot,region).ok,false);assert.equal(claimRegionalMemoryReward698(state,run,{...boot,city649:false},region).ok,false);run.position={...w.start};assert.equal(claimRegionalMemoryReward698(state,run,boot,region).ok,false);run.position={x:secret.x,y:secret.y};
+  const savedGold=state.player.gold;state.player.gold=Number.MAX_SAFE_INTEGER;assert.equal(claimRegionalMemoryReward698(state,run,boot,region).ok,false);state.player.gold=savedGold;
+  assert.deepEqual(claimRegionalMemoryReward698(state,run,boot,region),{ok:true,...REGIONAL_MEMORY_REWARD698});assert.equal(claimRegionalMemoryReward698(state,run,boot,region).ok,false);assert.equal(touch(w,'secret').required679,false);assert.equal(touch(w,'secret').memoryReward698,undefined);hiddenIds.push(secret.id);
+ }
+ assert.equal(facades.size,15);assert.ok([...facades].every(p=>p.endsWith('.webp')));assert.deepEqual(source,before);assert.equal(state.player.gold,funds.gold+5*REGIONAL_MEMORY_REWARD698.gold);assert.equal(state.player.crystals,funds.crystals+5*REGIONAL_MEMORY_REWARD698.crystals);assert.equal(state.inventory.abyssKeys,funds.abyssKeys+5*REGIONAL_MEMORY_REWARD698.abyssKeys);const journal=regionalMemoryJournal697(run);assert.equal(journal.active.length,0);assert.equal(journal.complete.length,5);assert.deepEqual(journal.discoveries.map(d=>d.id),hiddenIds);
+ assert.deepEqual(regionalMemoryJournal697({}),{active:[],complete:[],discoveries:[]});
+});
+
+
+
+test('Build699: each regional facility has a dedicated furniture sprite and all thirty new residents have distinct native atlas cells',async()=>{
+ const factories={filnea:[createForestWorld684,createForestRoom685],riveria:[createRiveriaWorld687,createRiveriaRoom687],granbel:[createGranbelWorld688,createGranbelRoom688],mercadia:[createMercadiaWorld689,createMercadiaRoom689],valdia:[createValdiaWorld690,createValdiaRoom690]};
+ const furnishings=new Set(),cells=new Set();
+ const {readFile}=await import('node:fs/promises'),manifest=JSON.parse(await readFile(new URL('../world-raid-offline694-assets.json',import.meta.url),'utf8'));
+ for(const [region,d] of Object.entries(REGIONAL_CITY_POLISH697)){
+  const [outside,inside]=factories[region],w=outside(),rooms=d.facades.map(inside);
+  for(const room of rooms){
+   const before=JSON.stringify(room.tiles),found=room.buildings.filter(b=>regionalFurnitureSpec699(b));assert.ok(found.length>0,room.interiorId);
+   for(const b of found){const spec=regionalFurnitureSpec699(b);assert.equal(spec.width,128);assert.equal(spec.height,112);assert.ok(manifest.includes('./'+spec.path));furnishings.add(spec.path);const p={x:64,y:128},s=32,r=regionalFurnitureRect699(b,p,s);assert.ok(Object.values(r).every(Number.isFinite));assert.ok(r.w<=b.w*s);assert.ok(Math.abs(r.w/r.h-128/112)<1e-8);assert.ok(r.y+r.h<=p.y+(b.h+.2)*s);}
+   assert.equal(JSON.stringify(room.tiles),before);
+  }
+  for(const room of [w,...rooms])for(const o of room.objects){
+   const spec=regionalNPCSpec699(o);
+   if(o.type==='npc'&&o.memory697){assert.ok(spec,o.id);assert.ok(manifest.includes('./'+spec.path));assert.equal(spec.width,288);assert.equal(spec.height,320);const [x,y,sw,sh]=spec.rect;assert.equal(sw,48);assert.equal(sh,64);assert.ok(x>=0&&y>=0&&x+sw<=spec.width&&y+sh<=spec.height);cells.add(spec.rect.join(','));}
+   else assert.equal(spec,null,o.id);
+  }
+ }
+ assert.equal(furnishings.size,15);assert.equal(cells.size,30);assert.equal(regionalFurnitureSpec699({kind:'bed',room658:'ordinary-inn',w:4,h:3}),null);assert.equal(regionalNPCSpec699({type:'npc',id:'foreign',region697:'filnea',memory697:'keeper'}),null);
+});
+
+
+test('Build700: first finale transforms ordinary residents without combat, records real contact and preserves the original history',()=>{
+ const {source,state,run,boot,opts,touch,members,settle}=royalFixture691(),before=structuredClone(source);
+ assert.equal(royalAftermathJournal700(run),null);touch();const t=beginRoyalCampaign691(state,run,opts);
+ for(const m of members())m.currentHp=0;assert.ok(settle(t,'敗北',100).ok);
+ assert.equal(run.exterior.royalAftermath700,true);assert.equal(royalAftermathJournal700(run).total,12);assert.equal(royalDeparturePages700(state,run,boot),null);
+ assert.equal(completeRoyalEnding691(state,run,boot),true);
+ for(const d of ROYAL_CITIZENS700){
+  const o=run.world.objects.find(o=>o.id==='resident659:'+d.id);assert.ok(o);assert.equal(o.royalCitizen700,d.id);assert.equal(cityInteract649(run,o).ok,false);assert.ok(cityRememberPosition649(run,o));
+  const a=cityInteract649(run,o);assert.ok(a.ok);assert.match(a.text,/市民の記録/);assert.equal(a.guardian681,undefined);
+  const b=cityInteract649(run,o);assert.ok(b.ok);
+ }
+ const record=royalAftermathJournal700(run);assert.equal(record.seen,12);assert.equal(record.rows.find(d=>d.id==='noa').status,'changed');assert.equal(record.rows.find(d=>d.id==='toma').status,'evacuated');assert.equal(record.rows.find(d=>d.id==='lino').status,'missing');
+ assert.equal(run.world.enemies.length,0);assert.equal(completeRoyalDeparture700(state,run,boot),false);touch();assert.equal(royalDeparturePages700(source,run,boot),null);assert.ok(royalDeparturePages700(state,run,boot).some(p=>/保護した/.test(p.text)));assert.ok(completeRoyalDeparture700(state,run,boot));assert.equal(royalAftermathJournal700(run).departureRead,true);
+ for(const m of members())m.currentHp=100;const retry=beginRoyalCampaign691(state,run,opts);assert.ok(retry);assert.ok(cancelRoyalCampaign691(state,run,retry.ticket,{boot}));assert.equal(royalAftermathJournal700(run).seen,12);assert.deepEqual(source,before);
+});
+
+test('Build700: winning with all guardians saves additional citizens without erasing missing-person clues',()=>{
+ const {source,state,run,boot,opts,touch,settle}=royalFixture691(),before=structuredClone(source);touch();
+ let t=beginRoyalCampaign691(state,run,opts);for(let stage=1;stage<=6;stage++){const v=settle(t);assert.ok(v.ok);if(stage<6)t=v.next;}
+ assert.ok(completeRoyalEnding691(state,run,boot));
+ assert.equal(run.exterior.objects.find(o=>o.id==='resident659:toma').royalCitizenStatus700,'evacuated');
+ assert.equal(run.exterior.objects.find(o=>o.id==='resident659:seren').royalCitizenStatus700,'evacuated');
+ assert.equal(run.exterior.objects.find(o=>o.id==='resident659:noa').royalCitizenAsset700,'assets/monsters/001_slime/idle1.png');
+ assert.equal(run.exterior.objects.find(o=>o.id==='resident659:lino').type,'inspect');
+ assert.equal(royalAftermathJournal700(run).seen,0);assert.deepEqual(source,before);
+});
+
+test('Build701: relief only registers observed changed citizens, is idempotent, preserves funds and names, and leaves passages intact',()=>{
+ const {source,state,run,boot,opts,touch,members,settle}=royalFixture691(),before=structuredClone(source),funds=structuredClone(state.player);
+ assert.equal(reportRoyalRelief701(state,run,boot).ok,false);touch();
+ const t=beginRoyalCampaign691(state,run,opts);for(const m of members())m.currentHp=0;assert.ok(settle(t,'敗北',100).ok);
+ assert.equal(reportRoyalRelief701(state,run,boot).ok,false);assert.ok(completeRoyalEnding691(state,run,boot));
+ const o=run.world.objects.find(x=>x.id==='resident659:noa');cityRememberPosition649(run,o);assert.ok(cityInteract649(run,o).ok);
+ assert.equal(reportRoyalRelief701(state,run,boot).ok,false);touch();assert.equal(reportRoyalRelief701(source,run,boot).ok,false);assert.equal(reportRoyalRelief701(state,run,boot).added,1);assert.equal(reportRoyalRelief701(state,run,boot).added,0);
+ assert.equal(royalAftermathJournal700(run).relief,1);assert.equal(royalAftermathJournal700(run).pending,0);
+ cityRememberPosition649(run,o);assert.match(cityInteract649(run,o).text,/手配が伝わっている/);
+ const door=run.exterior.objects.find(x=>x.id==='door:church');assert.equal(royalScar701(run.exterior,door.x,door.y),null);cityRememberPosition649(run,door);assert.ok(cityInteract649(run,door).transition);assert.equal(run.world.royalAftermath700,true);
+ const exit=run.world.objects.find(x=>x.type==='exit');assert.equal(royalScar701(run.world,exit.x,exit.y),null);cityRememberPosition649(run,exit);assert.ok(cityInteract649(run,exit).transition);assert.equal(run.world,run.exterior);
+ assert.deepEqual(state.player,funds);assert.deepEqual(source,before);
+});
+test('Build701: regional hidden lore is distinct in all five cities; no spoiler resolves the sender',()=>{
+ assert.deepEqual(Object.keys(REGIONAL_LORE701).sort(),Object.keys(REGIONAL_CITY_POLISH697).sort());assert.equal(new Set(Object.values(REGIONAL_LORE701)).size,5);assert.ok(Object.values(REGIONAL_LORE701).every(s=>s.length>45));
+});
+
+import {SPECIES as SPECIES702} from '../src/data/species.js';
+import {GUARDIAN_IDS702,GUARDIAN_ALLY_IDS702,guardianAllySpecies702,guardianSpeciesId702} from '../src/chapterThree/GuardianAllies702.js';
+import {guardianSummonStatus702,guardianUnlocked702,drawGuardianSummon702,exchangeGuardian702,GUARDIAN_SUMMON_RATES702} from '../src/chapterThree/GuardianSummon702.js';
+function summonFixture702(){
+ const f=fixture678();f.source.magicCircles={instances:[],unlocked:{}};f.state.magicCircles=structuredClone(f.source.magicCircles);f.state.player.crystals=20000;
+ const defs=new Map(guardianAllySpecies702(f.boot).map(s=>[s.id,s]));let seq=0;
+ const deps={speciesFor:id=>defs.get(id),createMonster:(id,opts)=>({id:'guardian-test-'+(++seq),speciesId:id,...opts}),createEquipment,createMagicCircleInstance};
+ const touch=id=>{const o=f.run.world.objects.find(v=>v.id===id);assert.ok(o);assert.ok(cityRememberPosition649(f.run,o));assert.ok(cityInteract649(f.run,o).ok);};
+ const win=(id,gate)=>{touch(gate);const opts={boot:f.boot,statsFor:calculatedStats,mpFor:maxMp};const t=id==='elvard'?beginCityGuardian681(f.state,f.run,opts):beginRegionalTrial686(f.state,f.run,{...opts,id});assert.ok(t);const b={cityGuardianTicket681:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:[{cityGuardian681:id,hp:0}],party:f.state.monsters};const result=id==='elvard'?settleCityGuardian681(f.state,f.run,t.ticket,b,'勝利',{boot:f.boot}):settleRegionalTrial686(f.state,f.run,t.ticket,b,'勝利',{boot:f.boot});assert.ok(result.ok);};
+ return {...f,deps,win};
+}
+test('Build702: only genuine GM guardian victories unlock summons, ordinary catalog unchanged',()=>{
+ const {source,state,boot,run,deps,win}=summonFixture702(),before=structuredClone(source);
+ assert.equal(guardianAllySpecies702(null).length,0);assert.equal(guardianAllySpecies702({...boot,city649:false}).length,0);
+ const species=guardianAllySpecies702(boot);assert.equal(species.length,5);assert.ok(species.every(s=>s.skills.length===4&&s.gachaExcluded&&s.fieldEncounter===false&&s.captureRate===0));assert.ok(GUARDIAN_ALLY_IDS702.every(id=>!Object.keys(SPECIES702).includes(id)&&SPECIES702[id]?.chapterThreeGuardian709));
+ assert.equal(Object.values(GUARDIAN_SUMMON_RATES702).reduce((a,b)=>a+b,0),100);
+ assert.equal(guardianSummonStatus702(state,run,boot).available,false);assert.equal(drawGuardianSummon702(state,run,boot,1,deps).reason,'locked');
+ win('elvard','gate:forest_road');assert.deepEqual(guardianUnlocked702(run),['elvard']);
+ assert.equal(drawGuardianSummon702(source,run,boot,1,deps).ok,false);assert.equal(drawGuardianSummon702(state,run,{...boot,city649:false},1,deps).ok,false);assert.equal(drawGuardianSummon702(state,createCityRun649(),boot,1,deps).ok,false);
+ assert.equal(exchangeGuardian702(state,run,boot,'nerevas','ticket',deps).ok,false);
+ const result=drawGuardianSummon702(state,run,boot,1,{...deps,random:()=>0});assert.ok(result.ok);assert.equal(result.results[0].id,'elvard');assert.equal(state.monsters.at(-1).speciesId,guardianSpeciesId702('elvard'));assert.equal(state.monsters.at(-1).equippedSkills.length,4);assert.equal(state.player.crystals,19900);
+ assert.match(monsterSpriteUrl(state.monsters.at(-1),'attack'),/elvard.*attack/);
+ const duplicate=drawGuardianSummon702(state,run,boot,1,{...deps,random:()=>0});assert.equal(duplicate.results[0].kind,'fragment');assert.equal(guardianSummonStatus702(state,run,boot).entries[0].fragments,20);assert.equal(state.monsters.length,2);assert.deepEqual(source,before);
+});
+test('Build702: draw branches, atomic rejection, circle factory and exchange',()=>{
+ const {source,state,boot,run,deps,win}=summonFixture702(),before=structuredClone(source);win('elvard','gate:forest_road');const snapshot=structuredClone(state);
+ assert.equal(drawGuardianSummon702(state,run,boot,10,{...deps,equipmentLimit:1}).reason,'full');assert.deepEqual(state,snapshot);
+ assert.equal(drawGuardianSummon702(state,run,boot,1,{...deps,random:()=>NaN}).reason,'invalid');assert.deepEqual(state,snapshot);
+ assert.equal(drawGuardianSummon702(state,run,boot,1,{...deps,random:()=>0,createMonster:()=>null}).reason,'invalid');assert.deepEqual(state,snapshot);
+ const stream=xs=>{let i=0;return()=>xs[i++]??.9};
+ assert.equal(drawGuardianSummon702(state,run,boot,1,{...deps,random:stream([.03,0,0])}).results[0].kind,'equipment');assert.equal(state.equipment[0].guardianSummon702,'elvard');
+ const previous=globalThis.__practiceBoot450;globalThis.__practiceBoot450=boot;
+ try{const result=drawGuardianSummon702(state,run,boot,1,{...deps,random:stream([.09,0])});assert.equal(result.ok,true);assert.equal(result.results[0].kind,'circle');assert.equal(state.magicCircles.instances.at(-1).source,'guardianSummon702');}finally{globalThis.__practiceBoot450=previous;}
+ assert.equal(drawGuardianSummon702(state,run,boot,1,{...deps,random:stream([.15,0])}).results[0].kind,'fragment');
+ assert.equal(drawGuardianSummon702(state,run,boot,1,{...deps,random:()=>.9}).results[0].kind,'training');assert.equal(state.inventory.experienceItemsLarge,3);
+ const ten=drawGuardianSummon702(state,run,boot,10,{...deps,random:stream(Array.from({length:10},()=>[.15,0]).flat())});assert.ok(ten.ok);assert.equal(guardianSummonStatus702(state,run,boot).entries[0].fragments,110);
+ assert.ok(exchangeGuardian702(state,run,boot,'elvard','fragment',deps).ok);assert.equal(guardianSummonStatus702(state,run,boot).entries[0].fragments,10);
+ assert.equal(exchangeGuardian702(state,run,boot,'elvard','fragment',deps).ok,false);
+ win('nerevas','gate:harbor_road');assert.deepEqual(guardianUnlocked702(run),['elvard','nerevas']);
+ assert.equal(exchangeGuardian702(state,run,boot,'nerevas','ticket',deps).reason,'short');
+ for(let i=0;i<9;i++)assert.ok(drawGuardianSummon702(state,run,boot,10,{...deps,random:()=>.9}).ok);
+ assert.ok(exchangeGuardian702(state,run,boot,'nerevas','ticket',deps).ok);assert.equal(guardianSummonStatus702(state,run,boot).tickets,4);assert.equal(state.monsters.at(-1).speciesId,guardianSpeciesId702('nerevas'));
+ assert.deepEqual(source,before);
+});
+
+import {chapterProgress703,claimChapterProgress703,chapterReadiness703,CHAPTER_THREE_REWARD_TOTAL703} from '../src/chapterThree/ChapterThreeProgress703.js';
+test('Build703: all guardian difficulty uses initial party even before first encounter, and upgrades remain effective',()=>{
+ const {source,state,boot,run}=fixture678(),initial=structuredClone(source),gate=run.world.objects.find(o=>o.id==='gate:forest_road');
+ cityRememberPosition649(run,gate);cityInteract649(run,gate);const opts={boot,statsFor:calculatedStats,mpFor:maxMp};
+ const before=cityGuardianPreview681(state,run,opts);state.monsters[0].level=300;state.monsters[0].currentHp=calculatedStats(state.monsters[0]).hp;assert.ok(calculatedStats(state.monsters[0]).hp>calculatedStats(source.monsters[0]).hp);
+ assert.deepEqual(cityGuardianPreview681(state,run,opts),before);assert.deepEqual(beginCityGuardian681(state,run,opts).opponent,before);assert.deepEqual(source,initial);
+});
+test('Build703: verified milestones provide exactly one chapter reward each, no duplicate payout or parent mutation',()=>{
+ const {source,state,boot,run,win}=summonFixture702(),before=structuredClone(source),wallet=state.player.crystals;
+ const p=chapterProgress703(state,run,boot);assert.equal(p.rows.reduce((n,x)=>n+x.value,0),CHAPTER_THREE_REWARD_TOTAL703);assert.equal(p.available,0);
+ assert.equal(claimChapterProgress703(state,run,boot).ok,false);assert.equal(claimChapterProgress703(source,run,boot).ok,false);
+ win('elvard','gate:forest_road');assert.equal(chapterProgress703(state,run,boot).available,100);assert.equal(claimChapterProgress703(state,run,boot).amount,100);assert.equal(state.player.crystals,wallet+100);assert.equal(claimChapterProgress703(state,run,boot).ok,false);
+ win('nerevas','gate:harbor_road');assert.equal(chapterProgress703(state,run,boot).available,100);
+ assert.equal(claimChapterProgress703(state,run,{...boot,city649:false}).ok,false);assert.equal(claimChapterProgress703(state,run,boot).amount,100);assert.equal(chapterProgress703(state,run,boot).received,200);
+ const commander=run.world.objects.find(o=>o.id==='defense:royal_marshal');cityRememberPosition649(run,commander);cityInteract649(run,commander);
+ let t=beginRoyalCampaign691(state,run,{boot,statsFor:calculatedStats,mpFor:maxMp});assert.ok(t);assert.equal(claimChapterProgress703(state,run,boot).ok,false);
+ for(let stage=1;stage<=6;stage++){
+  const res=settleRoyalCampaign691(state,run,t.ticket,{royalCampaignTicket691:t.ticket,specialBattleType:'practice450',resultSettled:true,enemies:t.opponent.party.map((p,i)=>({id:royalEnemyId691(stage,i),cityGuardian681:p.cityGuardian681,hp:0})),party:state.monsters},'勝利',{boot});
+  assert.ok(res.ok);if(stage<6)t=res.next;
+ }
+ assert.equal(chapterProgress703(state,run,boot).available,100);assert.ok(completeRoyalEnding691(state,run,boot));assert.equal(chapterProgress703(state,run,boot).available,200);assert.equal(claimChapterProgress703(state,run,boot).amount,200);assert.equal(chapterProgress703(state,run,boot).received,400);
+ assert.equal(state.player.crystals,wallet+400);assert.deepEqual(source,before);
+});
+test('Build703: preparation examines equipped attack types and recovery without mutating party',()=>{
+ const s={party:['a','b'],monsters:[{id:'a',level:90,nickname:'A',currentHp:80,currentMp:20,attribute:'fire'},{id:'b',level:91,nickname:'B',currentHp:0,currentMp:100,attribute:'dark'}]},before=structuredClone(s);
+ const p=chapterReadiness703(s,{statsFor:()=>({hp:100}),mpFor:()=>100,skillsFor:m=>{m.extra='only clone';return [{type:'attack',power:1,element:m.attribute},{type:'multiAttack',power:1,element:'thunder'},{type:'buff',power:1,element:'light'}];}});
+ assert.equal(p.alive,1);assert.equal(p.hp,40);assert.equal(p.mp,60);assert.deepEqual(p.coverage,{fire:1,lightning:1,light:0,dark:0});assert.ok(p.hints.some(x=>/4体/.test(x)));assert.deepEqual(s,before);
+});
+
+import {createPastWorld704,createPastRoom704,enterPastThreshold704,pastActive704,pastRecord704,PAST_THRESHOLD704} from '../src/chapterThree/PastThreshold704.js';
+import {cityProfile649} from '../src/chapterThree/CityWorld649.js';
+test('Build704: fortress and two rooms have unique reachable interactions, safe entrances and no enemy or loot',()=>{
+ const worlds=[createPastWorld704(),...Object.keys(PAST_THRESHOLD704.rooms).map(createPastRoom704)];
+ assert.equal(worlds[0].cols,38);assert.equal(worlds[0].rows,30);
+ for(const w of worlds){
+  const seen=flood(w,w.start),coords=new Set();assert.equal(w.enemies.length,0);assert.equal(w.chests.length,0);
+  for(const o of w.objects){const k=o.x+','+o.y;assert.ok(seen.has(k),o.id);assert.ok(!coords.has(k));coords.add(k);assert.equal(w.tiles[o.y][o.x],0);}
+  for(const b of w.buildings.filter(b=>b.door)){assert.equal(w.tiles[b.door.y+1][b.door.x],0);}
+ }
+});
+test('Build704: genuine ending unlocks independent old world, real contact confirms three missing citizens, round trip preserves both histories',()=>{
+ const {source,state,run,boot,opts,touch,members,settle}=royalFixture691();source.magicCircles={instances:[],unlocked:{}};state.magicCircles=structuredClone(source.magicCircles);const original=structuredClone(source),exterior=run.exterior;
+ assert.equal(enterPastThreshold704(state,run,boot),false);touch();let t=beginRoyalCampaign691(state,run,opts);assert.ok(t);
+ for(const m of members())m.currentHp=0;assert.ok(settle(t,'敗北',100).ok);assert.equal(enterPastThreshold704(state,run,boot),false);
+ assert.ok(completeRoyalEnding691(state,run,boot));assert.equal(enterPastThreshold704(state,run,boot),false);assert.ok(completeRoyalDeparture700(state,run,boot));
+ const after=structuredClone(state),present=JSON.stringify(exterior.tiles),missing=exterior.objects.find(o=>o.id==='resident659:lino');
+ assert.equal(enterPastThreshold704(source,run,boot),false);assert.equal(enterPastThreshold704(state,run,{...boot,city649:false}),false);
+ assert.ok(enterPastThreshold704(state,run,boot));assert.ok(pastActive704(run));assert.equal(cityProfile649(run).chapterLabel,'第4章・GM序幕');assert.equal(enterPastThreshold704(state,run,boot),false);assert.match(cityMapMarkup649(run),/境界監視砦/);
+ const contact=id=>{const o=run.world.objects.find(v=>v.id===id);assert.ok(o,id);assert.ok(cityRememberPosition649(run,o));const result=cityInteract649(run,o);assert.ok(result.ok,id);return result;};
+ assert.match(contact('past:warden').text,/種族が何だ/);contact('past:banner');assert.ok(contact('door:past-infirmary').transition);assert.equal(cityRegionalContext687(run).room,'past-infirmary');assert.match(cityMapMarkup649(run),/治療所/);
+ const lino=run.world.objects.find(o=>o.id==='past:lino');assert.equal(cityInteract649(run,lino).ok,false);contact('past:medic');assert.match(contact('past:lino').text,/生存確認/);contact('past:lino');contact('past:fina');assert.ok(contact('exit:past-infirmary').transition);
+ assert.ok(contact('door:past-barracks').transition);contact('past:marin');assert.ok(contact('exit:past-barracks').transition);assert.equal(pastRecord704(run).found,6);assert.equal(pastRecord704(run).protected,3);assert.ok(contact('exit:past').transition);
+ assert.equal(run.world,exterior);assert.equal(pastActive704(run),false);assert.equal(cityProfile649(run).chapterLabel,'第3章・GM');assert.equal(JSON.stringify(exterior.tiles),present);
+ const rows=royalAftermathJournal700(run).rows;for(const id of ['lino','fina','marin'])assert.equal(rows.find(d=>d.id===id).status,'protected');assert.equal(exterior.objects.find(o=>o.id===missing.id),missing);assert.match(contact(missing.id).text,/生存を確認/);
+ touch();assert.ok(enterPastThreshold704(state,run,boot));assert.equal(pastRecord704(run).visits,2);assert.equal(pastRecord704(run).protected,3);assert.ok(contact('exit:past').transition);assert.deepEqual(state,after);assert.deepEqual(source,original);
+});
+
+import {CHAPTER_FOUR_PROLOGUE705} from '../src/chapterThree/RoyalCampaign691.js';
+test('Build705: Chapter IV prologue is the release cliffhanger; no new exploration is opened by reading individual pages',()=>{
+ const {source,state,run,boot,opts,touch,members,settle}=royalFixture691(),before=structuredClone(source);touch();
+ assert.equal(royalDeparturePages700(state,run,boot),null);
+ const t=beginRoyalCampaign691(state,run,opts);assert.ok(t);for(const m of members())m.currentHp=0;assert.ok(settle(t,'敗北',100).ok);
+ assert.ok(completeRoyalEnding691(state,run,boot));
+ const p=royalDeparturePages700(state,run,boot);assert.equal(p.length,10);assert.equal(p.at(-1).chapterCard705,true);assert.match(p.at(-1).title,/CHAPTER IV/);assert.equal(p.filter(x=>x.chapterCard705).length,1);
+ assert.equal(royalAftermathJournal700(run).departureRead,false);assert.equal(enterPastThreshold704(state,run,boot),false);
+ p[0].title='changed';p[0].cast.length=0;assert.equal(CHAPTER_FOUR_PROLOGUE705[0].title,'鏡の向こうの救難信号');assert.ok(CHAPTER_FOUR_PROLOGUE705[0].cast.length>0);
+ assert.ok(completeRoyalDeparture700(state,run,boot));assert.equal(royalAftermathJournal700(run).departureRead,true);assert.deepEqual(source,before);
+ assert.equal(royalDeparturePages700(source,run,boot),null);
 });

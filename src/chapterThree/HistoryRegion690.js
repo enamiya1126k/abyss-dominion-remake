@@ -1,6 +1,8 @@
+import {normalChapterThreeDraft706,regionData706,decodeRegion706,require706} from './ChapterThreeSaveCodec706.js';
+import {polishRegionalWorld697} from './RegionalCityPolish697.js';
 // GM-only old capital; independent of other regions and ordinary saves.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
-import {regionalTrialStatus686,regionalTrialRecord686} from './RegionalTrials686.js';
+import {chapterThreeGearLevel713,regionalTrialStatus686,regionalTrialRecord686} from './RegionalTrials686.js';
 
 const deepFreeze=v=>{if(v&&typeof v==='object'&&!Object.isFrozen(v)){for(const x of Object.values(v))deepFreeze(x);Object.freeze(v);}return v;};
 export const VALDIA690=deepFreeze({id:'valdia',name:'古王都ヴァルディア',route:'historic_road',guardian:'alzeon'});
@@ -10,9 +12,9 @@ export const HISTORY_CIRCLE690='ch3_alzeon_remembrance690';
 const asset=id=>'assets/chapter-three/valdia690/'+id+'.svg';
 const affix=(id,value)=>({id,value,quality:'legendary',locked:false});
 export const HISTORY_REWARDS690=deepFreeze({
- sword:{name:'忘却の聖騎士の誓光剣',slot:'weapon',weaponType:'sword',stats:{atk:155,matk:55,spd:20},affixes:[affix('atkPct',15),affix('lightDamage',20),affix('critDamage',35),affix('bossDamage',18)],visualAsset:asset('sword')},
+ sword:{name:'忘却の聖騎士の誓光剣',slot:'weapon',weaponType:'sword',stats:{atk:155,matk:55,spd:20},affixes:[affix('atkPct',15),affix('lightDamage',20),affix('critDamage',35),affix('bossDamage',18)],visualAsset:'assets/chapter-three/valdia690/sword.webp'},
  remembrance:{name:'忘却の聖騎士・誓光の追憶陣',circleId:HISTORY_CIRCLE690,visualAsset:'assets/chapter-three/valdia690/circle.webp'},
- armor:{name:'忘却の聖騎士の白銀鎧',slot:'armor',stats:{hp:170,def:75,mdef:75},affixes:[affix('hpPct',18),affix('defPct',15),affix('mdefPct',15),affix('damageReduction',10)],visualAsset:asset('armor')}
+ armor:{name:'忘却の聖騎士の白銀鎧',slot:'armor',stats:{hp:170,def:75,mdef:75},affixes:[affix('hpPct',18),affix('defPct',15),affix('mdefPct',15),affix('damageReduction',10)],visualAsset:'assets/chapter-three/valdia690/armor.webp'}
 });
 const quests=deepFreeze({
  sword:{title:'忘れられた騎士の武具',room:'sanctuary',npc:'valdia:armorer',needs:['valdia:crest','valdia:epitaph']},
@@ -57,7 +59,7 @@ export function createValdiaWorld690(){
  inspect(w,'valdia:crest',HISTORY_DISCOVERIES690['valdia:crest'],5,28,'record','古い騎士団の紋章に、民を守る誓いが刻まれていた。');
  inspect(w,'valdia:epitaph',HISTORY_DISCOVERIES690['valdia:epitaph'],39,27,'record','墓碑には、人間と魔物が共に戦った記録が残る。');
  add(w,{id:'valdia:boss-wraith',type:'gate',label:'廃王の残影レグナス',text:'北の王宮跡に残る、戦いを終えられない亡霊。討伐は任意。',x:23,y:6,kind:'guardian'});
- return w;
+ return polishRegionalWorld697(w,'valdia');
 }
 export function createValdiaRoom690(key){
  if(!Object.hasOwn(HISTORY_ROOMS690,key))return null;
@@ -70,13 +72,14 @@ export function createValdiaRoom690(key){
   inspect(w,'valdia:chronicle',HISTORY_DISCOVERIES690['valdia:chronicle'],3,5,'record','騎士団の誓いと民を守った戦いの記録を読んだ。');
   inspect(w,'valdia:reconcile','誓約の祭壇',14,6,'record','記録を照合し、旧騎士団の誓いを復元した。北の王宮跡への封印が解除された。');
  }
- if(key==='inn')npc(w,'valdia:innkeeper','灯火の宿の主人',9,5,'tavern','消耗した部隊を休ませていきなさい。GM試遊では無料だよ。');
- add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='memorial'?'memorial':'inn',label:'古王都へ戻る',x:9,y:14,kind:'exit'});return w;
+ if(key==='inn')npc(w,'valdia:innkeeper','灯火の宿の主人',9,5,'tavern','消耗した部隊を休ませていきなさい。ここでは無料だよ。');
+ add(w,{id:'exit:'+w.interiorId,type:'exit',district:key==='memorial'?'memorial':'inn',label:'古王都へ戻る',x:9,y:14,kind:'exit'});return polishRegionalWorld697(w,'valdia');
 }
 export function historyActive690(run){const l=run&&ledger.get(run);return Boolean(l?.active&&run.world===(l.room?l.rooms[l.room]:l.world)&&run.interiorId==null);}
 export function historyRecord690(run){const l=run&&ledger.get(run);return {active:historyActive690(run),visits:l?.visits??0,room:l?.room??null,discoveries:[...(l?.discoveries??[])],entered:[...(l?.entered??[])],quests:{...(l?.quests??{})},claimed:[...(l?.claimed??[])],reconciled:l?.discoveries.includes('valdia:reconcile')??false};}
 export function historyContext690(run,overview=false){if(!historyActive690(run))return null;const l=ledger.get(run);return {world:overview?l.world:run.world,room:!overview&&l.room?roomId(l.room):null,position:overview&&l.room?l.returnPoint:run.position,title:!overview&&l.room?HISTORY_ROOMS690[l.room]:VALDIA690.name};}
 function allowed(s,r,b){
+ if(normalChapterThreeDraft706(s,r,b))return true;
  return Boolean(s&&r&&b?.preview634===true&&b.city649===true&&chapterThreeUnlocked632(s)&&chapterThreeUnlocked632(b.state)&&s!==b.state&&s.player&&s.player!==b.state.player&&s.inventory&&s.inventory!==b.state.inventory&&Array.isArray(s.party)&&s.party!==b.state.party&&Array.isArray(s.monsters)&&s.monsters!==b.state.monsters&&!s.monsters.some(m=>b.state.monsters?.includes(m))&&Array.isArray(s.equipment)&&s.equipment!==b.state.equipment&&!s.equipment.some(i=>b.state.equipment?.includes(i))&&(!s.magicCircles||s.magicCircles!==b.state.magicCircles));
 }
 export function enterHistory690(s,r,b){
@@ -119,7 +122,7 @@ export function historyInteract690(run,requested){
   if(id){const q=quests[id];if(l.claimed.includes(id))return {ok:true,title:o.label,text:'騎士の誓いを、仲間のために使ってくれ。'};
    if(!l.quests[id]){l.quests[id]='accepted';return {ok:true,title:o.label,text:o.text+'\n【依頼更新】'+q.title+'\n報酬：'+HISTORY_REWARDS690[id].name,required679:true,art677:'ledger'};}
    if(ready(l,id))return {ok:true,title:o.label,text:'必要な記録が揃った。聖騎士の力を授けよう。',historyReward690:id,required679:true,art677:'ledger'};
-   return {ok:true,title:o.label,text:'未確認：'+q.needs.filter(k=>!l.discoveries.includes(k)).map(k=>HISTORY_DISCOVERIES690[k]).join('、')};
+   return {ok:true,title:o.label,text:'未確認：'+remaining(l,q).map(k=>HISTORY_DISCOVERIES690[k]).join('、')};
   }
   if(o.id==='valdia:warden'){l.bossHint690=true;return {ok:true,title:o.label,text:o.text+'\n【任意依頼】王宮跡の亡霊を鎮める。',required679:true};}
   return {ok:true,title:o.label,text:o.text,...(o.id==='valdia:innkeeper'?{historyRest690:true}:{})};
@@ -157,19 +160,29 @@ export function claimHistoryReward690(s,r,b,id,{createEquipment,createMagicCircl
  const l=ledger.get(r),d=HISTORY_REWARDS690[id];if(l.claimed.includes(id))return fail('claimed');
  const o=r.world.objects.find(v=>v.id===(id==='armor'?hidden:quests[id].npc));
  if(!same(r.position,o)||(id==='armor'?l.room||!l.hiddenRevealed:l.room!==quests[id].room||!ready(l,id)))return fail('contact');
+ const receipt={ok:true,name:d.name,visualAsset:d.visualAsset};
  if(d.circleId){
-  if(typeof createMagicCircleInstance!=='function'||s.magicCircles?.instances?.some(i=>i.circleId===d.circleId))return fail('conflict');
+  if(typeof createMagicCircleInstance!=='function'||s.magicCircles?.instances?.some(i=>i.circleId===d.circleId&&i.source!=='guardianSummon702'))return fail('conflict');
   const item=createMagicCircleInstance(s,d.circleId,{level:1,source:'valdia690',locked:true,favorite:true});
   if(!item||item.circleId!==d.circleId||!s.magicCircles?.instances?.some(i=>i.instanceId===item.instanceId))return fail('invalid');s.magicCircles.unlocked[d.circleId]=true;
  }else{
   if(s.equipment.length>=equipmentLimit)return fail('full');
   if(typeof createEquipment!=='function'||s.equipment.some(i=>i.historyReward690===id))return fail('conflict');
   const members=s.party.map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean);if(!members.length)return fail('invalid');
-  const level=Math.max(1,Math.min(1000,...members.map(m=>Math.floor(Number(m.level)||1))));
+  const level=chapterThreeGearLevel713(members);
   const item=createEquipment(d.slot,{rarity:'深淵',base:{name:d.name,stats:{...d.stats},...(d.weaponType?{weaponType:d.weaponType}:{})},weaponType:d.weaponType,ruleOverrides:{unsellable:true,...(d.slot==='armor'?{subslot:'armorBody'}:{})},affixes:structuredClone(d.affixes)});
   if(!item?.id||item.name!==d.name||item.slot!==d.slot||s.equipment.some(i=>i.id===item.id))return fail('invalid');
-  Object.assign(item,{level,historyReward690:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);
+  Object.assign(item,{level,historyReward690:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);receipt.level=level;
  }
- l.claimed.push(id);if(id!=='armor')l.quests[id]='complete';return {ok:true,name:d.name,visualAsset:d.visualAsset};
+ l.claimed.push(id);if(id!=='armor')l.quests[id]='complete';return receipt;
 }
 export function historyRestAllowed690(s,r,b){const l=r&&ledger.get(r);return Boolean(allowed(s,r,b)&&historyActive690(r)&&l.room==='inn'&&same(r.position,r.world.objects.find(o=>o.id==='valdia:innkeeper')));}
+
+export function exportHistory706(run){return regionData706(ledger.get(run),'bossHint690');}
+export function restoreHistory706(run,data){
+ if(data===null)return null;
+ require706(regionalTrialRecord686(run,'alzeon').cleared,'Region locked');
+ const l=decodeRegion706(data,{rooms:HISTORY_ROOMS690,discoveries:HISTORY_DISCOVERIES690,rewards:HISTORY_REWARDS690,quests,prerequisites:[['valdia:reconcile',reconcilePrereqs]],world:createValdiaWorld690(),makeRoom:createValdiaRoom690,region:'valdia',restoreGeometry:l=>{if(l.discoveries.includes('valdia:reconcile')){for(let x=22;x<=24;x++)for(let y=14;y<=15;y++){l.world.tiles[y][x]=0;l.world.terrain[y][x]='plaza';}l.world.historyOpened690=true;}},reveal:reveal,bossHint:'bossHint690'});
+ ledger.set(run,l);
+ return {world:l.world,room:l.room,active:l.active,activeWorld:l.room?l.rooms[l.room]:l.world};
+}

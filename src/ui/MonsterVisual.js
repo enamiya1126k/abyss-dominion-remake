@@ -1,3 +1,4 @@
+import {guardianVisualId702} from '../chapterThree/GuardianAllies702.js';
 import {ELVARD_FRAMES681,ELVARD_IDLE683,elvardFrameUrl681} from '../chapterThree/ElvardCombat681.js';
 import {regionalFrameUrl686,REGIONAL_FRAMES686,REGIONAL_IDLE686} from '../chapterThree/RegionalTrials686.js';
 import {endgameSpriteBounds399,ENDGAME_SPRITE_VERSION399} from './EndgameSprite399.js?v=3.1.79-build399';
@@ -40,8 +41,9 @@ function customSpriteBase(subject){
 }
 
 export function monsterSpriteUrl(subject,frame="idle"){
-  if(subject?.cityGuardian681==="elvard")return elvardFrameUrl681(frame);
-  const regional=regionalFrameUrl686(subject?.cityGuardian681,frame);if(regional)return regional;
+  const guardian=subject?.cityGuardian681??guardianVisualId702(subject);
+  if(guardian==="elvard")return elvardFrameUrl681(frame);
+  const regional=regionalFrameUrl686(guardian,frame);if(regional)return regional;
   const atlas=chapterTwoSprite383(subject);if(atlas)return atlas.url;
   const customBase=customSpriteBase(subject);
   if(customBase)return`${customBase}-${fileFrame(frame)}.png?v=${SPRITE_ASSET_VERSION}`;
@@ -51,7 +53,7 @@ export function monsterSpriteUrl(subject,frame="idle"){
 }
 
 export function hasMonsterSprite(subject){
-  return Boolean(chapterTwoSprite383(subject))||Boolean(customSpriteBase(subject))||Boolean(typeof subject==="object"&&subject?.customVisualAsset)||Boolean(MONSTER_SPRITE_FOLDERS[monsterVisualId(subject)]);
+  return Boolean(guardianVisualId702(subject))||Boolean(chapterTwoSprite383(subject))||Boolean(customSpriteBase(subject))||Boolean(typeof subject==="object"&&subject?.customVisualAsset)||Boolean(MONSTER_SPRITE_FOLDERS[monsterVisualId(subject)]);
 }
 
 // Floor bosses and endgame characters share the visible-pixel art layout.
@@ -65,12 +67,13 @@ export function monsterVisual(subject,fallbackEmoji="👹",{frame="idle",classNa
   const enlarged=partyArt&&partyMonsterArtScale(subject)>1;
   const classes=["monster-visual",url?"has-pixel-sprite":"emoji-only",className,enlarged?"party-floor-boss-art":"",endgame?"has-endgame-sprite399":""].filter(Boolean).join(" ");
   const art=content=>enlarged?`<span class="party-monster-art-layer">${content}</span>`:content;
-  if(subject?.cityGuardian681==="elvard"){
+  const guardian=subject?.cityGuardian681??guardianVisualId702(subject);
+  if(guardian==="elvard"){
    const animated=frame==="idle",pose=animated?ELVARD_IDLE683[idleStep]:ELVARD_FRAMES681.includes(frame)?frame:"idle1",src=elvardFrameUrl681(pose);
    return `<span class="${classes} has-custom-sprite" data-monster-species="elvard"><img src="${src}" alt="" draggable="false" data-monster-custom data-monster-sprite data-elvard-sprite681 data-frame="${pose}" data-animation-state="${animated?"idle":"static"}" onerror="this.dataset.spriteFailed=\'1\';this.hidden=true;this.nextElementSibling.hidden=false"><span class="monster-visual-fallback" hidden>${escapeHtml(fallbackEmoji)}</span></span>`;
   }
-  if(regionalFrameUrl686(subject?.cityGuardian681)){
-   const id=subject.cityGuardian681,resting=frame==='idle',pose=resting?REGIONAL_IDLE686[idleStep]:REGIONAL_FRAMES686.includes(frame)?frame:'idle1';
+  if(regionalFrameUrl686(guardian)){
+   const id=guardian,resting=frame==='idle',pose=resting?REGIONAL_IDLE686[idleStep]:REGIONAL_FRAMES686.includes(frame)?frame:'idle1';
    return `<span class="${classes} has-custom-sprite" data-monster-species="${id}"><img src="${regionalFrameUrl686(id,pose)}" alt="" draggable="false" data-monster-custom data-monster-sprite data-regional-sprite686="${id}" data-frame="${pose}" data-animation-state="${resting?'idle':'static'}" onerror="this.dataset.spriteFailed='1';this.hidden=true;this.nextElementSibling.hidden=false"><span class="monster-visual-fallback" hidden>${escapeHtml(fallbackEmoji)}</span></span>`;
   }
   const fallback=`<span class="monster-visual-fallback"${url?" hidden":""}>${escapeHtml(fallbackEmoji)}</span>`;

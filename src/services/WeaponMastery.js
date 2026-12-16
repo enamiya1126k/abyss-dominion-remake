@@ -1,5 +1,20 @@
 import{SPECIES}from"../data/species.js?v=3.1.72-build392";
 
+import {ELVARD681} from '../chapterThree/CityGuardian681.js';
+import {REGIONAL_TRIALS686} from '../chapterThree/RegionalTrials686.js';
+
+// Chapter III native duel shells use slime for compatibility. Mastery must
+// use the authored enemy identity, not the compatibility shell.
+const royalTroops710=new Set(['royal_blade','royal_shield','royal_mage','royal_medic','royal_hunter']);
+export function chapterThreeWeaponIdentity710(id){
+ const race=id===ELVARD681.id?ELVARD681.race:Object.hasOwn(REGIONAL_TRIALS686,id)?REGIONAL_TRIALS686[id].race:royalTroops710.has(id)?'human':null;
+ return race?{speciesId:'chapter3_'+id,race:race==='machine'?'construct':race}:null;
+}
+function masteryIdentity710(enemy){
+ if(enemy.normalCityMastery710===true)return chapterThreeWeaponIdentity710(enemy.cityGuardian681);
+ return {speciesId:enemy.speciesId,race:SPECIES[enemy.speciesId]?.race??'unknown'};
+}
+
 export const WEAPON_MASTERY_TIERS=[
  {level:1,kills:500,bonus:.05,label:"Ⅰ"},
  {level:2,kills:1000,bonus:.10,label:"Ⅱ"},
@@ -17,7 +32,8 @@ export const WEAPON_RACE_TRAITS={
  reptile:{name:"鱗断ち",icon:"🦎"},
  flying:{name:"翼落とし",icon:"🪽"},
  spirit:{name:"精霊祓い",icon:"✨"},
- construct:{name:"機巧壊し",icon:"⚙️"}
+ construct:{name:"機巧壊し",icon:"⚙️"},
+ human:{name:"対人特効",icon:"⚔️"}
 };
 
 export function normalizeWeaponMastery(item){
@@ -40,14 +56,14 @@ export function nextMasteryTier(kills=0){return WEAPON_MASTERY_TIERS.find(tier=>
 export function recordWeaponKill(state,monsterId,enemy){
  if(!state||!monsterId||!enemy||enemy.captured)return[];
  const monster=state.monsters?.find(entry=>entry.id===monsterId);if(!monster)return[];
- const species=SPECIES[enemy.speciesId],race=species?.race??"unknown";
+ const identity=masteryIdentity710(enemy);if(!identity)return[];const {speciesId,race}=identity;
  const ids=[monster.equipment?.weaponRight,monster.equipment?.weaponLeft].filter(Boolean);
  const updated=[];
  for(const id of new Set(ids)){
   const item=state.equipment?.find(entry=>entry.id===id);if(!item||item.slot!=="weapon")continue;
   const mastery=normalizeWeaponMastery(item);mastery.totalKills++;
   mastery.byRace[race]=(mastery.byRace[race]??0)+1;
-  mastery.bySpecies[enemy.speciesId]=(mastery.bySpecies[enemy.speciesId]??0)+1;
+  mastery.bySpecies[speciesId]=(mastery.bySpecies[speciesId]??0)+1;
   updated.push({item,race,kills:mastery.byRace[race],tier:masteryTierForKills(mastery.byRace[race])})
  }
  return updated
@@ -55,7 +71,7 @@ export function recordWeaponKill(state,monsterId,enemy){
 
 export function weaponMasteryDamageMultiplier(state,monster,enemy){
  if(!state||!monster||!enemy)return 1;
- const race=SPECIES[enemy.speciesId]?.race;if(!race)return 1;
+ const race=masteryIdentity710(enemy)?.race;if(!race||race==="unknown")return 1;
  const ids=[monster.equipment?.weaponRight,monster.equipment?.weaponLeft].filter(Boolean);
  let bonus=0;
  for(const id of new Set(ids)){

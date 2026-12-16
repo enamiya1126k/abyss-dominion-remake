@@ -55,6 +55,10 @@ export const AFFIX_DEFINITIONS=[
 const COUNT_RANGES={N:[0,1],R:[1,1],SR:[1,2],SSR:[2,3],UR:[3,3],LR:[3,4],"神話":[3,4],"深淵":[4,4],"十神":[4,4]};
 const RARITY_LUCK={N:0,R:.05,SR:.12,SSR:.22,UR:.28,LR:.34,"神話":.40,"深淵":.46,"十神":.52};
 const byId=new Map(AFFIX_DEFINITIONS.map(x=>[x.id,x]));
+// Authored affixes are readable and upgradeable. Keep them outside every
+// random loot, reroll, enemy and workshop slot-unlock pool.
+byId.set("matkPct",{id:"matkPct",label:"魔法ATK",suffix:"%",min:2,max:15,slots:["weapon","accessory"]});
+byId.set("mdefPct",{id:"mdefPct",label:"魔法DEF",suffix:"%",min:2,max:15,slots:["armor"]});
 export const LEGENDARY_AFFIX_IDS=new Set(AFFIX_DEFINITIONS.filter(x=>x.legendaryOnly).map(x=>x.id));
 // LR以上でも固有オプションは「狙って初めて出会える」枠にする。
 // 通常のランダム枠数・ジャンルのばらつきは従来どおり維持する。
