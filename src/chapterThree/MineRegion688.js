@@ -3,7 +3,7 @@ import {polishRegionalWorld697} from './RegionalCityPolish697.js';
 // GM-only mining city. Independently unlocked after Gradios; the real mine
 // corridor stays blocked until the control-room power sequence is completed.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
-import {regionalTrialRecord686,regionalTrialStatus686,REGIONAL_TRIALS686} from './RegionalTrials686.js';
+import {chapterThreeGearLevel713,regionalTrialRecord686,regionalTrialStatus686,REGIONAL_TRIALS686} from './RegionalTrials686.js';
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 export const GRANBEL688=freeze({id:'granbel',name:'鉱山都市グランベル',route:'mine_road'});
 export const GRANBEL_ROOMS688=freeze({forge:'鋼脈の鍛冶工房',control:'坑道制御所',inn:'鉱灯亭'});
@@ -147,6 +147,7 @@ export function claimMineReward688(s,r,b,id,{createEquipment,createMagicCircleIn
  const l=ledgers.get(r),d=GRANBEL_REWARDS688[id];if(l.claimed.includes(id))return fail('claimed');
  const o=r.world.objects.find(v=>v.id===(id==='plate'?hidden:quests[id].npc));
  if(!same(r.position,o)||(id==='plate'?l.room||!l.hiddenRevealed:l.room!==quests[id].room||!ready(l,id)))return fail('contact');
+ const receipt={ok:true,name:d.name,visualAsset:d.visualAsset};
  if(d.circleId){
   if(typeof createMagicCircleInstance!=='function'||s.magicCircles?.instances?.some(i=>i.circleId===d.circleId&&i.source!=='guardianSummon702'))return fail('conflict');
   const item=createMagicCircleInstance(s,d.circleId,{level:1,source:'granbel688',locked:true,favorite:true});
@@ -156,12 +157,12 @@ export function claimMineReward688(s,r,b,id,{createEquipment,createMagicCircleIn
   if(s.equipment.length>=equipmentLimit)return fail('full');
   if(typeof createEquipment!=='function'||s.equipment.some(i=>i.mineReward688===id))return fail('conflict');
   const members=s.party.map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean);if(!members.length)return fail('invalid');
-  const level=Math.max(1,Math.min(1000,...members.map(m=>Math.floor(Number(m.level)||1))));
+  const level=chapterThreeGearLevel713(members);
   const item=createEquipment(d.slot,{rarity:'深淵',base:{name:d.name,stats:{...d.stats},...(d.weaponType?{weaponType:d.weaponType}:{})},weaponType:d.weaponType,ruleOverrides:{unsellable:true,...(d.slot==='armor'?{subslot:'armorBody'}:{})},affixes:structuredClone(d.affixes)});
   if(!item?.id||item.name!==d.name||item.slot!==d.slot||s.equipment.some(i=>i.id===item.id))return fail('invalid');
-  Object.assign(item,{level,mineReward688:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);
+  Object.assign(item,{level,mineReward688:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);receipt.level=level;
  }
- l.claimed.push(id);if(id!=='plate')l.quests[id]='complete';return {ok:true,name:d.name,visualAsset:d.visualAsset};
+ l.claimed.push(id);if(id!=='plate')l.quests[id]='complete';return receipt;
 }
 export function mineRestAllowed688(s,r,b){const l=r&&ledgers.get(r);return Boolean(allowed(s,r,b)&&mineActive688(r)&&l.room==='inn'&&same(r.position,r.world.objects.find(o=>o.id==='granbel:innkeeper')));}
 

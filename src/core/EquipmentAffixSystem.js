@@ -2,6 +2,10 @@ import{aggregateAffixes}from"../data/equipmentAffixes.js?v=3.1.55-build375";
 import{signatureEquipmentOwnerId,signatureEquipmentMatchesMonster}from"./SignatureWeaponSystem.js";
 export function equipmentAffixesWithSeries(items,seriesEffects,monster=null){
  const result=aggregateAffixes(items);
+ // An authored magic slot overrides the generic slot on that item alone.
+ // Preserve the legacy aggregate fallback when no such slot is equipped,
+ // including the older fixed authorities which supply their own magic stat.
+ const magicAtk=result.matkPct,magicDef=result.mdefPct;
  const appliedAuthorities=new Set();
  for(const item of items??[]){
   if(monster&&signatureEquipmentOwnerId(item)&&!signatureEquipmentMatchesMonster(item,monster))continue;
@@ -13,6 +17,18 @@ export function equipmentAffixesWithSeries(items,seriesEffects,monster=null){
   if(authorityId)appliedAuthorities.add(authorityId);
   for(const[key,value]of Object.entries(item.fixedEffects??{})){const amount=Number(value);if(Number.isFinite(amount))result[key]=(result[key]??0)+amount}
  }
+ function retainGeneric(magic,stat,original){
+  if(original==null||result[magic]!==original||!result[stat])return;
+  let fallback=result[stat];
+  for(const item of items){
+   if(item.affixes.some(a=>a.id===magic)){
+    for(const a of item.affixes)if(a.id===stat)fallback-=Number(a.value??0);
+   }
+  }
+  result[magic]+=fallback;
+ }
+ retainGeneric("matkPct","atkPct",magicAtk);
+ retainGeneric("mdefPct","defPct",magicDef);
  const addRate=(target,key=target)=>{
   const rate=Number(seriesEffects[key])||0;
   if(rate)result[target]=(result[target]??0)+rate*100;

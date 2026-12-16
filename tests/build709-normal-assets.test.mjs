@@ -1,3 +1,4 @@
+import {cityWorkshopQuote661,cityWorkshopApply661} from '../src/chapterThree/CityWorkshop661.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {openNormalChapterThree707} from '../src/chapterThree/ChapterThreeNormal707.js';
@@ -9,6 +10,7 @@ import {maxMp,allLearnedSkills,learnedSkills,skillById,recordSkillUse} from '../
 import {MAGIC_CIRCLES,magicCircleById,magicCircleCatalogForState685,createMagicCircleInstance,normalizeMagicCircleState,equipMagicCircle,equippedMagicCircle,unlockMagicCircleFromTree,buyOrUpgradeMagicCircle} from '../src/core/MagicCircleSystem.js';
 import {GUARDIAN_ALLY_IDS702,guardianSpeciesId702} from '../src/chapterThree/GuardianAllies702.js';
 import {guardianSummonStatus702} from '../src/chapterThree/GuardianSummon702.js';
+import {chapterThreeGearLevel713} from '../src/chapterThree/RegionalTrials686.js';
 const circles=['ch3_elvard_canopy685','ch3_nerevas_tide687','ch3_gradios_oath688','ch3_velx_covenant689','ch3_alzeon_remembrance690'];
 const deps={enabled:true,statsFor:calculatedStats,mpFor:maxMp,createMonster,createEquipment,createMagicCircleInstance,speciesFor:id=>SPECIES[id]};
 function source(){const m=createMonster('slime',{level:100});m.currentHp=calculatedStats(m).hp;m.currentMp=maxMp(m);return {chapterTwo376:{areaClears378:{4:1}},primordial422:{cleared:true,endingRead:true},player:{inRun:false,gold:5000000000,crystals:20000},inventory:{abyssKeys:5,potions:3,experienceItemsLarge:0},equipment:[],magicCircles:{instances:[],unlocked:{}},monsters:[m],party:[m.id],codex:{encounters:{}},otherChapter:{kept:true}};}
@@ -18,6 +20,20 @@ function pos(n,id){assert.ok(n.act((s,r)=>{const o=r.world.objects.find(v=>v.id=
 function touch(n,id){pos(n,id);const o=n.displayRun().world.objects.find(v=>v.id===id);const v=n.contact(o);assert.ok(v.ok,id+':'+JSON.stringify(v));return v;}
 function win(n,id){const v=n.beginBattle({id});assert.ok(v.ok,id+':'+JSON.stringify(v));const l=v.lease,t=l.started.ticket;assert.ok(l.settle({normalCityBattle708:true,specialBattleType:'practice450',resultSettled:true,cityGuardianTicket681:t,party:l.facade.state.monsters.filter(m=>l.facade.state.party.includes(m.id)),enemies:[{cityGuardian681:id,hp:0}]},'勝利').ok);assert.ok(l.commit().ok);v.done();}
 function unlock(n,id,road){touch(n,'gate:'+road);win(n,id);}
+function mixedParty713(levels){
+ const s=source();
+ s.monsters=[...levels,4000].map(level=>createMonster('slime',{level}));
+ for(const m of s.monsters){m.currentHp=calculatedStats(m).hp;m.currentMp=maxMp(m);}
+ s.party=s.monsters.slice(0,-1).map(m=>m.id); // Last member stays in reserve.
+ return s;
+}
+test('713: active party gear level rounds down and never exceeds 1000',()=>{
+ const level=(...levels)=>chapterThreeGearLevel713(levels.map(level=>({level})));
+ assert.equal(level(380),380);
+ assert.equal(level(903,100),501);
+ assert.equal(level(0,-25,3),1);
+ assert.equal(level(99999,1,1,1),1000);
+});
 test('709: metadata resolves all five allies and circles, but legacy pools and unauthorized acquisition stay closed',()=>{
  const s=source();for(const id of GUARDIAN_ALLY_IDS702){assert.ok(SPECIES[id]?.chapterThreeGuardian709);assert.equal(Object.keys(SPECIES).includes(id),false);assert.equal(SPECIES[id].fieldEncounter,false);assert.equal(SPECIES[id].gachaExcluded,true);assert.equal(SPECIES[id].authoredSkills.length,4);assert.ok(SPECIES[id].authoredSkills.every(k=>skillById(k.id)));}
  for(const id of circles){assert.equal(magicCircleById(id).id,id);assert.equal(MAGIC_CIRCLES.some(c=>c.id===id),false);assert.equal(createMagicCircleInstance(s,id,{source:'guardianSummon702'}),null);assert.equal(unlockMagicCircleFromTree(s,id).ok,false);}
@@ -31,7 +47,7 @@ const scenarios=[
  ['alzeon','historic_road','valdia','sanctuary','valdia:armorer',['valdia:crest','valdia:epitaph'],'memorial','valdia:historian',['valdia:chronicle','valdia:reconcile'],'valdia:sealed-cache']
 ];
 for(let i=0;i<scenarios.length;i++)test('709: '+scenarios[i][2]+' weapon, circle, armor and one-time receipts survive reload',()=>{
- const [id,road,region,room,npc,outer,room2,npc2,inner,cache]=scenarios[i];let save=storage(),n=open(save);unlock(n,id,road);assert.ok(n.enterRegion(id).ok);
+ const [id,road,region,room,npc,outer,room2,npc2,inner,cache]=scenarios[i];let save=storage(mixedParty713([903,100])),n=open(save);unlock(n,id,road);assert.ok(n.enterRegion(id).ok);
  for(const o of outer)touch(n,o);touch(n,'door:'+region+'-'+room);touch(n,npc);touch(n,npc);assert.equal(save.state.equipment.length,1);touch(n,npc);assert.equal(save.state.equipment.length,1);
  touch(n,'exit:'+region+'-'+room);touch(n,'door:'+region+'-'+room2);touch(n,npc2);for(const o of inner)touch(n,o);
  pos(n,npc2);const target=n.displayRun().world.objects.find(o=>o.id===npc2);const before=save.raw;save.fail=true;assert.equal(n.contact(target).ok,false);assert.equal(save.raw,before);assert.equal(save.state.magicCircles.instances.length,0);save.fail=false;assert.ok(n.contact(target).ok);
@@ -40,6 +56,7 @@ for(let i=0;i<scenarios.length;i++)test('709: '+scenarios[i][2]+' weapon, circle
  // no assets granted from generic creation outside a transaction
  assert.equal(createMagicCircleInstance(save.state,circles[i],{source:'guardianSummon702'}),null);
  touch(n,'exit:'+region+'-'+room2);touch(n,cache);assert.equal(n.inspect(s=>s.equipment.length),2);touch(n,cache);assert.equal(n.inspect(s=>s.equipment.length),2);
+ assert.deepEqual(save.reload().state.equipment.map(item=>[item.slot,item.level]),[['weapon',501],['armor',501]]);
 });
 test('709: actual SaveService reload preserves summon ally, skills, equipment, assigned circle and exchange receipts',async()=>{
  const {SaveService}=await import('../src/services/SaveService.js');
@@ -72,7 +89,38 @@ test('709: boss accessory receipt retries on failed save, then cannot be collect
  const receipt=n.claimBoss('valgrow');assert.ok(receipt.ok,JSON.stringify(receipt));assert.equal(save.state.equipment.filter(i=>i.regionalReward686==='valgrow').length,1);
  save=save.reload();n=open(save);assert.equal(n.claimBoss('valgrow').ok,false);
 });
+test('713: mixed-level boss reward is capped at receipt, survives party changes and cannot be reissued',()=>{
+ let save=storage(mixedParty713([2000,2000,2000,1])),n=open(save);
+ touch(n,'defense:royal_marshal');win(n,'royal_marshal');
+ const reward=n.claimBoss('royal_marshal');
+ assert.ok(reward.ok);assert.equal(reward.level,1000);
+ const gear=save.state.equipment[0];
+ assert.equal(gear.name,reward.name);assert.equal(gear.level,1000);assert.equal(gear.slot,'accessory');
+ save.state.party=save.state.party.slice(-1);assert.ok(save.save());
+ save=save.reload();n=open(save);assert.equal(n.claimBoss('royal_marshal').ok,false);
+ assert.deepEqual(save.state.equipment.map(item=>[item.id,item.level]),[[gear.id,1000]]);
+});
 test('709: native uninitialized HP is treated as full only on a detached battle draft',()=>{
  const s=source();s.monsters[0].currentHp=null;s.monsters[0].currentMp=null;const save=storage(s),n=open(save);touch(n,'gate:forest_road');const raw=save.raw;
  const opened=n.beginBattle({id:'elvard'});assert.ok(opened.ok);assert.ok(opened.lease.facade.state.monsters[0].currentHp>0);assert.equal(save.raw,raw);opened.done();assert.equal(save.state.monsters[0].currentHp,null);
+});
+
+test('713: normal Velx summon and saved workshop upgrade use the same gear and retain the price on reload',()=>{
+ let save=storage(mixedParty713([903,100])),n=open(save,()=>.04);
+ unlock(n,'velx','trade_road');
+ const before=save.state.player.crystals,draw=n.summon(1);
+ assert.equal(draw.results[0].level,501);
+ const gear=save.state.equipment[0];
+ assert.equal(gear.name,'契約魔の黒印杖');
+ assert.equal(gear.level,501);assert.equal(gear.guardianSummon702,'velx');
+ touch(n,'door:weapon');touch(n,'npc:inside:weapon');
+ const request={slot:'weapon',itemId:gear.id,action:'upgrade',affixId:'matkPct'};
+ const quote=()=>n.inspect((s,r,b)=>cityWorkshopQuote661(s,r,b,request));
+ const q=quote();assert.equal(q.cost.crystals,10);
+ const pay=()=>n.act((s,r,b)=>cityWorkshopApply661(s,r,b,request,q.signature));
+ const raw=save.raw;save.fail=true;assert.equal(pay().ok,false);assert.equal(save.raw,raw);
+ save.fail=false;assert.ok(pay().ok);save=save.reload();n=open(save);
+ assert.equal(save.state.player.crystals,before-110);
+ assert.equal(quote().previous.value,16);assert.equal(quote().cost.crystals,13);
+ assert.equal(save.state.equipment.length,1);
 });

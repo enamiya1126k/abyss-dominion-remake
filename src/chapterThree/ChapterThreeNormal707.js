@@ -92,7 +92,7 @@ export function openNormalChapterThree707(save,{enabled=CHAPTER_THREE_PUBLIC_ENA
    if(regional){
     const receipt=withChapterThreeAssetGrant709(state,run,boot,state,()=>regional[1](state,run,boot,result[regional[0]],factories));
     if(!receipt.ok)return fail(receipt.reason,receipt.reason==='full'?'所持枠が満杯です。空きを作って再び訪ねてください。':'報酬を確定できませんでした。未受領の記録を保持します。');
-    result.text+='\n【獲得】'+receipt.name+'。装備・魔法陣画面から確認できます。';
+    result.text+='\n【獲得】'+receipt.name+(receipt.level?' Lv.'+receipt.level:'')+'。装備・魔法陣画面から確認できます。';
    }
    return result;
   });

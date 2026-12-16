@@ -1,8 +1,8 @@
 import {normalChapterThreeDraft706} from './ChapterThreeSaveCodec706.js';
-import {AFFIX_DEFINITIONS,formatAffix} from '../data/equipmentAffixes.js?v=3.1.55-build375';
+import {AFFIX_DEFINITIONS,affixDefinition,formatAffix} from '../data/equipmentAffixes.js?v=3.1.55-build375';
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 
-// Build661: only the isolated GM city child can change its copied resources and equipment.
+// Normal play uses a save transaction. The GM city acts on isolated copies.
 const plans={
  weapon:{name:'武器屋・刻印工房',desc:'攻撃・クリティカル・属性など、武器の追加効果を鍛える。',ids:['atkPct','critRate','critDamage','bossDamage','normalDamage','statusChance','dotDamage','fireDamage','waterDamage','iceDamage','thunderDamage','windDamage','earthDamage','lightDamage','darkDamage','poisonDamage','lifeSteal','skillMasteryGain']},
  armor:{name:'防具屋・守護工房',desc:'防御・耐久・回復など、生存を支える効果を鍛える。',ids:['hpPct','defPct','mpPct','evasion','damageReduction','guardPower','counterDamage','regen','healPower','startMp']},
@@ -22,7 +22,7 @@ function owned(s,b,slot,id){
  const matches=s.equipment.filter(i=>i?.id===id),i=matches.length===1?matches[0]:null;
  return i&&typeof i.id==='string'&&i.slot===slot&&Array.isArray(i.affixes)&&!b.state.equipment?.some(x=>x===i||x?.affixes===i.affixes)?i:null;
 }
-// GM-only progressive upgrade: +1 point per purchase; random generation retains its native ranges.
+// Progressive upgrade: +1 point per purchase; random generation retains its native ranges.
 const expensive679=new Set(['critRate','evasion','damageReduction','mpCostReduction','lifeSteal','regen','captureRate','dropRate','startMp','statusChance','guardPower','unyielding','arcaneEcho','treasureSense']);
 // Existing battle/party caps remain unchanged. Values with no existing
 // relevant combat ceiling have no workshop ceiling (apart from integer safety).
@@ -42,7 +42,7 @@ export function cityWorkshopUpgradeCost679(def,count){
 }
 // Retain a high-water count both for the effect identity and physical slot.
 // Existing rerolls can replace the affix object; neither reroll nor equip/unequip
-// must reset previously paid progression. The ledger lives only in the GM run.
+// must reset previously paid progression. Normal saves retain it across reloads.
 function upgradeHistory679(r,i,affixId){
  const index=i.affixes.findIndex(a=>a.id===affixId),ledger=r.workshopUpgrade679??[];
  if(index<0||!Array.isArray(ledger))return null;
@@ -63,8 +63,8 @@ export function cityWorkshopOptions661(s,r,b,slot,id){
  const i=owned(s,b,slot,id);
  if(!i||i.affixes.length>4||i.affixes.some(a=>!a||typeof a.id!=='string'))return [];
  return i.affixes.flatMap(a=>{
-  const d=AFFIX_DEFINITIONS.find(d=>d.id===a.id&&d.slots.includes(slot));
-  if(!d||!Number.isSafeInteger(a.value)||a.value<d.min||i.affixes.filter(v=>v.id===a.id).length!==1)return [];
+  const d=affixDefinition(a.id);
+  if(!d?.slots.includes(slot)||!Number.isSafeInteger(a.value)||a.value<d.min||i.affixes.filter(v=>v.id===a.id).length!==1)return [];
   const h=upgradeHistory679(r,i,a.id),max=upgradeLimit679(d);
   if(!h)return [];
   const cost=cityWorkshopUpgradeCost679(d,h.count);
@@ -83,8 +83,8 @@ export function cityWorkshopQuote661(s,r,b,{slot,itemId,action,affixId}={}){
   if(!candidates.length)return fail('affix','解放可能な追加効果がありません。');
   cost={...prices[before]};after++;
  }else if(action==='upgrade'){
-  const a=i.affixes.find(a=>a.id===affixId),d=AFFIX_DEFINITIONS.find(d=>d.id===affixId&&d.slots.includes(slot));
-  if(!a||!d||!Number.isSafeInteger(a.value)||a.value<d.min)return fail('affix','現在の追加効果を選んでください。');
+  const a=i.affixes.find(a=>a.id===affixId),d=affixDefinition(affixId);
+  if(!a||!d?.slots.includes(slot)||!Number.isSafeInteger(a.value)||a.value<d.min)return fail('affix','現在の追加効果を選んでください。');
   maximum=upgradeLimit679(d);
   if(maximum!==null&&a.value>=maximum)return fail('max','既存の戦闘・報酬計算での有効上限に達しています。');
   if(!Number.isSafeInteger(a.value+1))return fail('overflow','安全に扱える数値の範囲を超えます。');

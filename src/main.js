@@ -1681,7 +1681,7 @@ function renderChapterThreeCity649(){
   if(result.service662&&fieldModule.openCityService662(game,{state:save.state,run,boot:globalThis.__practiceBoot450,service:result.service662,monsterName:displayName,onClose:()=>{if(screen==='chapterTwoField'&&chapterThreeCityRun649===run)render();}}))return;
   if(result.forestReward685||result.harborReward687||result.mineReward688||result.tradeReward689||result.historyReward690){
    const receipt=result.historyReward690?worldModule.claimHistoryReward690(save.state,run,globalThis.__practiceBoot450,result.historyReward690,{createEquipment,createMagicCircleInstance}):result.tradeReward689?worldModule.claimTradeReward689(save.state,run,globalThis.__practiceBoot450,result.tradeReward689,{createEquipment,createMagicCircleInstance}):result.mineReward688?worldModule.claimMineReward688(save.state,run,globalThis.__practiceBoot450,result.mineReward688,{createEquipment,createMagicCircleInstance}):result.harborReward687?worldModule.claimHarborReward687(save.state,run,globalThis.__practiceBoot450,result.harborReward687,{createEquipment,createMagicCircleInstance}):worldModule.claimForestReward685(save.state,run,globalThis.__practiceBoot450,result.forestReward685,{createEquipment,createMagicCircleInstance});
-   if(receipt.ok){result.text+='\n【GM試遊報酬】'+receipt.name+'を獲得！ 装備画面で仲間に装着できます。';}
+   if(receipt.ok){result.text+='\n【GM試遊報酬】'+receipt.name+(receipt.level?' Lv.'+receipt.level:'')+'を獲得！ 装備画面で仲間に装着できます。';}
    else result.text+='\n'+(receipt.reason==='full'?'装備欄が満杯です。空きを作って再び訪ねてください。':'報酬を受け取れませんでした。条件を確認してもう一度訪ねてください。');
    if(game?.city649){game.cityQuestMarkers682=worldModule.cityQuestMarkers682(run);onPosition();}
   }
@@ -8191,13 +8191,13 @@ function travelCityRegion687(guardianId='elvard'){
 function receiveRegionalReward687(id='valgrow'){
  const run=chapterThreeCityRun649,boot=globalThis.__practiceBoot450;if(battle||!game?.city649||!game.running||saveProtectionPaused621)return false;
  const result=claimRegionalReward687(save.state,run,boot,id,{createEquipment});render();
- showToast(result.ok?result.name+'を獲得！':result.reason==='full'?'装備欄が満杯です。空きを作って再訪してください。':'報酬受領条件を確認してください。');return result.ok;
+ showToast(result.ok?result.name+(result.level?' Lv.'+result.level:'')+'を獲得！':result.reason==='full'?'装備欄が満杯です。空きを作って再訪してください。':'報酬受領条件を確認してください。');return result.ok;
 }
 function openNormalGuardian708(id,result=null){
  const normal=chapterThreeNormalSession707,field=chapterThreeCityModules649?.fieldModule;
  if(!normal?.active()||!field||!game?.normal707)return false;
  const repaint=receipt=>{render();if(receipt?.message)showToast(receipt.message);};
- return normal.inspect((state,run,boot)=>field.openCityGuardian681(game,{state,run,boot,normal,guardianId:id,result,statsFor:calculatedStats,mpFor:maxMp,skillsFor:learnedSkills,onFight:startNormalGuardian708,onRoyalCampaign:startNormalRoyal708,onTravel:id=>repaint(normal.enterRegion(id)),onReward:id=>{const result=normal.claimBoss(id);repaint(result.ok?{message:result.name+'を獲得！'}:result);},onNormalChange:repaint}));
+ return normal.inspect((state,run,boot)=>field.openCityGuardian681(game,{state,run,boot,normal,guardianId:id,result,statsFor:calculatedStats,mpFor:maxMp,skillsFor:learnedSkills,onFight:startNormalGuardian708,onRoyalCampaign:startNormalRoyal708,onTravel:id=>repaint(normal.enterRegion(id)),onReward:id=>{const result=normal.claimBoss(id);repaint(result.ok?{message:result.name+(result.level?' Lv.'+result.level:'')+'を獲得！'}:result);},onNormalChange:repaint}));
 }
 function acquireNormalBattle708(options){
  if(battle||normalBattle708||save!==realSave708||!game?.normal707||!game.running||saveProtectionPaused621)return null;
@@ -8316,7 +8316,7 @@ function finishCityGuardianPractice681(current,result){
  const id=ticket?.guardianId,elvard=id==='elvard';
  const receipt=(elvard?settleCityGuardian681:settleRegionalTrial686)(save.state,run,ticket,current,result,{boot});
  if(!receipt.ok)(elvard?cancelCityGuardian681:cancelRegionalTrial686)(save.state,run,ticket,{boot});
- if(['valgrow','thalass','ferrogon','mercadia_mimic','valdia_wraith','royal_marshal'].includes(id)&&receipt.ok&&receipt.won){const reward=claimRegionalReward687(save.state,run,boot,id,{createEquipment});if(reward.ok)showToast(reward.name+'を獲得！');}
+ if(['valgrow','thalass','ferrogon','mercadia_mimic','valdia_wraith','royal_marshal'].includes(id)&&receipt.ok&&receipt.won){const reward=claimRegionalReward687(save.state,run,boot,id,{createEquipment});if(reward.ok)showToast(reward.name+(reward.level?' Lv.'+reward.level:'')+'を獲得！');}
  clearPartySynergy();clearBattleCheckpoint({saveNow:false});
  if(result==='敗北')fullyRecoverParty();
  document.querySelector('.battle-screen')?.remove();app.classList.remove('battle-active');battle=null;

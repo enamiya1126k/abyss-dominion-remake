@@ -1,5 +1,5 @@
 import {chapterProgress703,claimChapterProgress703,chapterReadiness703,guardianAdvice712} from './ChapterThreeProgress703.js';
-import {guardianSummonStatus702,drawGuardianSummon702,exchangeGuardian702} from './GuardianSummon702.js';
+import {guardianSummonStatus702,drawGuardianSummon702,exchangeGuardian702,GUARDIAN_SUMMON_COST702,GUARDIAN_SUMMON_RATES702,GUARDIAN_EXCHANGE_COST713,GUARDIAN_FRAGMENTS713} from './GuardianSummon702.js';
 import {createCityGround667,drawCityGround667,cityBuilding650,cityProp650,cityQuestArtSpec677} from './CityArt650.js?v=city650';
 import {cityRememberPosition649,cityContact649,cityTarget649,cityInteract649,cityDistrict649,cityJournal680,cityMapMarkup649,cityQuestDestinations682,cityQuestMarkers682,cityRegionalContext687,cityRegionalProgress687} from './CityWorld649.js?v=city649';
 
@@ -151,16 +151,28 @@ export function openCityJournal680(g,run,initial='quests',{state,boot,createMons
    const info=summonInfo(),deps={createMonster,speciesFor,createEquipment,createMagicCircleInstance,statsFor,mpFor};
    if(!info?.entries)return;
    const runAction=action=>{if(closed||summonBusy)return;summonBusy=true;try{const result=action();if(result.ok){summonDirty=true;summonResults=result.results;summonNotice='獲得しました。編成・装備・魔法陣から確認できます。';}else{summonResults=[];summonNotice=({locked:'解禁条件を確認してください。',crystals:'魔晶石が不足しています。',full:'魔物・装備・魔法陣の所持枠に空きを作ってください。',short:'交換に必要な証・欠片が足りません。',invalid:'召喚を確定できませんでした。魔晶石は消費されていません。'})[result.reason]??'召喚できませんでした。';}}finally{summonBusy=false;}render();};
-   heading('CHAPTER III / 五護神召喚');
-   tile(normal?'守護者との契約':'試遊限定・守護者との契約','試練に勝利した守護者のみ抽選対象。国王軍と地域ボスは排出されません。\n魔晶石 '+Number(info.crystals).toLocaleString()+' ／ 召喚の証 '+info.tickets+' ／ 累計 '+info.draws+'回','banner');
-   const rates=el('p','守護者 2%・専用装備 6%・魔法陣 2%・契約欠片10%・育成素材80%\n解禁済み守護者で均等抽選。重複キャラはその守護者の欠片20個へ。1回につき証1枚。','white-space:pre-line;color:#e4ceaa;font-size:12px;line-height:1.6;');content.append(rates);
-   const pulls=el('div',undefined,'display:grid;grid-template-columns:1fr 1fr;gap:6px;');
-   for(const n of [1,10]){const b=el('button',n+'回召喚 / 💎'+(n*100),'min-height:50px;background:#382b1b;color:#f6e1b8;border:1px solid #c8a369;font-weight:bold;');b.type='button';b.dataset.guardianSummon702=String(n);b.disabled=!info.available||info.crystals<n*100;bindCityFreshActivation684(b,()=>{if(b.disabled||!b.isConnected)return;runAction(()=>normal?normal.summon(n):drawGuardianSummon702(state,run,boot,n,deps));});pulls.append(b);}content.append(pulls);
+   const rates=GUARDIAN_SUMMON_RATES702,exchange=GUARDIAN_EXCHANGE_COST713,fragments=GUARDIAN_FRAGMENTS713;
+   const rounded=Number(info.perGuardianRate.toFixed(2)),odds=(rounded===info.perGuardianRate?'':'約')+rounded+'%';
+   const fmt=n=>Number(n).toLocaleString('ja-JP');
+   tile((normal?'':'試遊限定・')+'五護神召喚　解禁 '+info.unlockedCount+'/'+info.entries.length+'体',
+    '魔晶石 '+fmt(info.crystals)+'個 ／ 累計 '+fmt(info.draws)+'回\n召喚の証 '+fmt(info.tickets)+' / '+exchange+'枚（1回につき1枚）','banner');
+   content.append(el('p','守護者 合計'+rates.guardian+'% ／ 解禁済み1体あたり'+odds+'\n専用装備 '+rates.equipment+'%・魔法陣 '+rates.circle+'%・契約欠片 '+rates.fragment+'%・育成素材 '+rates.training+'%\n欠片は'+fragments.draw+'個。契約済みの守護者は欠片'+fragments.duplicate+'個に変換。\n10回召喚も同じ確率。確定枠なし。','white-space:pre-line;color:#e4ceaa;font-size:12px;line-height:1.5;margin:7px 0;'));
+   const pulls=el('div',undefined,'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;');
+   for(const n of [1,10]){
+    const cost=n*GUARDIAN_SUMMON_COST702,balance=info.crystals-cost;
+    const b=el('button',n+'回召喚 / 💎'+fmt(cost),'min-height:54px;background:#382b1b;color:#f6e1b8;border:1px solid #c8a369;padding:5px 2px;font-size:13px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;font-weight:bold;');
+    b.type='button';b.dataset.guardianSummon702=String(n);b.disabled=!info.available||balance<0;
+    if(b.disabled)b.style.setProperty('opacity','.72','important');
+    b.append(el('small',(balance<0?'不足 ':'召喚後 ')+fmt(Math.abs(balance))+'個','display:block;font-size:12px;font-weight:normal;'));
+    bindCityFreshActivation684(b,()=>{if(b.disabled||!b.isConnected)return;runAction(()=>normal?normal.summon(n):drawGuardianSummon702(state,run,boot,n,deps));});
+    pulls.append(b);
+   }
+   content.append(pulls);
    if(summonNotice)content.append(el('p',summonNotice,'color:#e8d7af;line-height:1.5;font-size:13px;'));
-   if(summonResults.length){heading('召喚結果');for(const x of summonResults)tile(x.name,({guardian:'神話・守護者加入',equipment:'深淵・専用装備',circle:'専用魔法陣',fragment:'契約欠片',training:'育成素材'})[x.kind],'ledger',x.asset);}
+   if(summonResults.length){heading('召喚結果');for(const x of summonResults)tile(x.name+(x.level?' Lv.'+x.level:''),({guardian:'神話・守護者加入',equipment:'深淵・専用装備',circle:'専用魔法陣',fragment:'契約欠片',training:'育成素材'})[x.kind],'ledger',x.asset);}
    heading('守護者の契約');
-   for(const x of info.entries){const row=el('article',undefined,'border:1px solid #80694488;padding:8px;margin:6px 0;overflow:hidden;');const img=el('img',undefined,'float:left;width:64px;height:64px;object-fit:contain;margin:0 8px 3px 0;image-rendering:pixelated;');img.src=x.asset;img.alt='';row.append(img,el('strong',x.name,'font-size:14px;color:#f6d8a0;display:block;'),el('div',!x.unlocked?'未解禁・試練に勝利すると解放':x.owned?'契約済み・欠片 '+x.fragments:'排出対象・契約欠片 '+x.fragments+'/100','font-size:12px;color:#e7dac5;'));
-    if(x.unlocked&&!x.owned)for(const [kind,label,ready] of [['ticket','証100枚で契約',info.tickets>=100],['fragment','欠片100個で契約',x.fragments>=100]]){const b=el('button',label,'min-height:38px;margin:4px 2px;background:#382b1b;color:#f6e1b8;border:1px solid #c8a369;');b.type='button';b.dataset.guardianExchange702=x.id+':'+kind;b.disabled=!ready;bindCityFreshActivation684(b,()=>{if(b.disabled||!b.isConnected)return;runAction(()=>normal?normal.exchangeGuardian(x.id,kind):exchangeGuardian702(state,run,boot,x.id,kind,deps));});row.append(b);}content.append(row);
+   for(const x of info.entries){const row=el('article',undefined,'border:1px solid #80694488;padding:8px;margin:6px 0;overflow:hidden;');const img=el('img',undefined,'float:left;width:64px;height:64px;object-fit:contain;margin:0 8px 3px 0;image-rendering:pixelated;');img.src=x.asset;img.alt='';row.append(img,el('strong',x.name,'font-size:14px;color:#f6d8a0;display:block;'),el('div',!x.unlocked?'未解禁・試練に勝利すると解放':x.owned?'契約済み・欠片 '+fmt(x.fragments)+'個':'排出対象・契約欠片 '+fmt(x.fragments)+' / '+exchange+'個','font-size:12px;color:#e7dac5;'));
+    if(x.unlocked&&!x.owned)for(const [kind,label,ready] of [['ticket','証'+exchange+'枚で契約',info.tickets>=exchange],['fragment','欠片'+exchange+'個で契約',x.fragments>=exchange]]){const b=el('button',label,'min-height:44px;margin:4px 2px;background:#382b1b;color:#f6e1b8;border:1px solid #c8a369;');b.type='button';b.dataset.guardianExchange702=x.id+':'+kind;b.disabled=!ready;bindCityFreshActivation684(b,()=>{if(b.disabled||!b.isConnected)return;runAction(()=>normal?normal.exchangeGuardian(x.id,kind):exchangeGuardian702(state,run,boot,x.id,kind,deps));});row.append(b);}content.append(row);
    }
    content.append(el('p',normal?'召喚結果と消費魔晶石は一括保存されます。街の確定報酬も引き続き入手できます。':'GM試遊を終了すると獲得物・召喚記録は破棄されます。街の確定報酬も引き続き入手できます。','font-size:12px;color:#c7b69a;line-height:1.5;'));
   }else if(selected==='quests'){

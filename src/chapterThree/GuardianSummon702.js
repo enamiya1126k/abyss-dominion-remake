@@ -1,9 +1,9 @@
 import {normalChapterThreeDraft706,withChapterThreeAssetGrant709,object706,int706,require706} from './ChapterThreeSaveCodec706.js';
-// Draws and exchange receipts live only in the authorized GM child and its city
-// run. Real character/equipment/circle factories are used on an isolated draft.
+// Normal and GM cities both use an isolated draft. Only normal transactions
+// publish the completed draw or exchange together with its receipt.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
 import {ELVARD681,cityGuardianRecord681} from './CityGuardian681.js';
-import {REGIONAL_TRIALS686,regionalTrialRecord686} from './RegionalTrials686.js';
+import {REGIONAL_TRIALS686,regionalTrialRecord686,chapterThreeGearLevel713,chapterThreePartyLevel713} from './RegionalTrials686.js';
 import {GUARDIAN_IDS702,guardianSpeciesId702} from './GuardianAllies702.js';
 import {FILNEA_REWARDS685} from './CityRegion684.js';
 import {RIVERIA_REWARDS687} from './HarborRegion687.js';
@@ -12,6 +12,13 @@ import {TRADE_REWARDS689} from './TradeRegion689.js';
 import {HISTORY_REWARDS690} from './HistoryRegion690.js';
 export const GUARDIAN_SUMMON_RATES702=Object.freeze({guardian:2,equipment:6,circle:2,fragment:10,training:80});
 export const GUARDIAN_SUMMON_COST702=100;
+export const GUARDIAN_EXCHANGE_COST713=100;
+export const GUARDIAN_FRAGMENTS713=Object.freeze({draw:10,duplicate:20});
+// Add integer percentages before conversion so each original boundary stays exact.
+const summonBands713=(()=>{
+ let percent=0;
+ return Object.entries(GUARDIAN_SUMMON_RATES702).map(([kind,rate])=>({kind,limit:(percent+=rate)/100}));
+})();
 const rewards={elvard:FILNEA_REWARDS685,nerevas:RIVERIA_REWARDS687,gradios:GRANBEL_REWARDS688,velx:TRADE_REWARDS689,alzeon:HISTORY_REWARDS690};
 const record=new WeakMap();
 const current=r=>record.get(r)??{draws:0,tickets:0,fragments:{}};
@@ -26,14 +33,15 @@ export function guardianSummonAllowed702(s,r,b){
 export function guardianUnlocked702(r){return GUARDIAN_IDS702.filter(id=>id==='elvard'?cityGuardianRecord681(r).cleared:regionalTrialRecord686(r,id).cleared);}
 export function guardianSummonStatus702(s,r,b){
  const l=current(r),unlocked=guardianSummonAllowed702(s,r,b)?guardianUnlocked702(r):[];
- return {available:unlocked.length>0,draws:l.draws,tickets:l.tickets,crystals:s?.player?.crystals??0,entries:GUARDIAN_IDS702.map(id=>({id,name:def(id).name,asset:def(id).asset,unlocked:unlocked.includes(id),owned:s?.monsters?.some(m=>m.speciesId===guardianSpeciesId702(id))??false,fragments:l.fragments[id]??0}))};
+ return {available:unlocked.length>0,unlockedCount:unlocked.length,perGuardianRate:unlocked.length?GUARDIAN_SUMMON_RATES702.guardian/unlocked.length:0,
+  draws:l.draws,tickets:l.tickets,crystals:s?.player?.crystals??0,entries:GUARDIAN_IDS702.map(id=>({id,name:def(id).name,asset:def(id).asset,unlocked:unlocked.includes(id),owned:s?.monsters?.some(m=>m.speciesId===guardianSpeciesId702(id))??false,fragments:l.fragments[id]??0}))};
 }
 function draftFor(s){return {...s,player:{...s.player},inventory:{...s.inventory},party:[...s.party],monsters:structuredClone(s.monsters),equipment:structuredClone(s.equipment),magicCircles:structuredClone(s.magicCircles)};}
-function levelFor(s){const members=s.party.map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean);return Math.max(1,Math.min(10000,Math.floor(members.reduce((sum,m)=>sum+Math.max(1,Math.min(10000,Number(m.level)||1)),0)/Math.max(1,members.length))));}
+const activeMembers=s=>s.party.map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean);
 function addGuardian(s,id,deps){
  const sid=guardianSpeciesId702(id),sp=deps.speciesFor?.(sid);
  if(!(sp?.gmGuardian702||sp?.chapterThreeGuardian709)||s.monsters.length>=(deps.monsterLimit??3000))throw Error('monster');
- const m=deps.createMonster(sid,{level:levelFor(s),nickname:sp.name,rank:1,locked:true,favorite:true,obtainedMethod:'guardianSummon702',equippedSkills:sp.authoredSkills.map(x=>x.id),skillLoadoutInitialized:true});
+ const m=deps.createMonster(sid,{level:chapterThreePartyLevel713(activeMembers(s)),nickname:sp.name,rank:1,locked:true,favorite:true,obtainedMethod:'guardianSummon702',equippedSkills:sp.authoredSkills.map(x=>x.id),skillLoadoutInitialized:true});
  if(m?.speciesId!==sid||!m.id||s.monsters.some(x=>x.id===m.id))throw Error('monster');
  m.summonRarity='神話';m.summonTier='神話';m.customVisualAsset=sp.customVisualAsset;m.guardianAlly702=id;
  if(typeof deps.statsFor==='function'&&typeof deps.mpFor==='function'){const hp=deps.statsFor(m)?.hp,mp=deps.mpFor(m);if(!Number.isFinite(hp)||hp<=0||!Number.isFinite(mp)||mp<=0)throw Error('vitals');m.currentHp=Math.floor(hp);m.currentMp=Math.floor(mp);}
@@ -43,8 +51,8 @@ function addGear(s,id,d,deps){
  if(s.equipment.length>=(deps.equipmentLimit??500))throw Error('equipment');
  const item=deps.createEquipment(d.slot,{rarity:'深淵',base:{name:d.name,stats:{...d.stats},...(d.weaponType?{weaponType:d.weaponType}:{})},weaponType:d.weaponType,ruleOverrides:{unsellable:true,...(d.slot==='armor'?{subslot:'armorBody'}:{})},affixes:structuredClone(d.affixes)});
  if(!item?.id||item.name!==d.name||item.slot!==d.slot||s.equipment.some(x=>x.id===item.id))throw Error('equipment');
- Object.assign(item,{level:Math.min(1000,levelFor(s)),guardianSummon702:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);
- return {kind:'equipment',id,name:d.name,asset:d.visualAsset};
+ Object.assign(item,{level:chapterThreeGearLevel713(activeMembers(s)),guardianSummon702:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);
+ return {kind:'equipment',id,name:d.name,asset:d.visualAsset,level:item.level};
 }
 function addCircle(s,id,d,deps){
  if((s.magicCircles?.instances??[]).length>=1000)throw Error('circle');
@@ -73,11 +81,11 @@ export function drawGuardianSummon702(s,r,b,count,deps={}){
   const circleDeps=normalChapterThreeDraft706(s,r,b)?{...deps,createMagicCircleInstance:(destination,id,opts)=>withChapterThreeAssetGrant709(s,r,b,destination,()=>deps.createMagicCircleInstance(destination,id,opts))}:deps;
   if(!natural(l.draws+count)||!natural(l.tickets+count))return reject('limit');
   for(let i=0;i<count;i++){
-   const x=rand(deps),id=pick(ids,deps);
-   if(x<.02){results.push(d.monsters.some(m=>m.speciesId===guardianSpeciesId702(id))?addFragments(l,id,20):addGuardian(d,id,deps));}
-   else if(x<.08){results.push(addGear(d,id,pick(Object.values(rewards[id]).filter(v=>v.slot),deps),deps));}
-   else if(x<.10){results.push(addCircle(d,id,Object.values(rewards[id]).find(v=>v.circleId),circleDeps));}
-   else if(x<.20){results.push(addFragments(l,id,10));}
+   const x=rand(deps),id=pick(ids,deps),{kind}=summonBands713.find(band=>x<band.limit);
+   if(kind==='guardian'){results.push(d.monsters.some(m=>m.speciesId===guardianSpeciesId702(id))?addFragments(l,id,GUARDIAN_FRAGMENTS713.duplicate):addGuardian(d,id,deps));}
+   else if(kind==='equipment'){results.push(addGear(d,id,pick(Object.values(rewards[id]).filter(v=>v.slot),deps),deps));}
+   else if(kind==='circle'){results.push(addCircle(d,id,Object.values(rewards[id]).find(v=>v.circleId),circleDeps));}
+   else if(kind==='fragment'){results.push(addFragments(l,id,GUARDIAN_FRAGMENTS713.draw));}
    else{const n=d.inventory.experienceItemsLarge??0;if(!natural(n)||!natural(n+3))throw Error('inventory');d.inventory.experienceItemsLarge=n+3;results.push({kind:'training',name:'大経験値結晶 ×3'});}
   }
   d.player.crystals-=cost;l.draws+=count;l.tickets+=count;commit(s,r,d,l);return {ok:true,results};
@@ -86,7 +94,9 @@ export function drawGuardianSummon702(s,r,b,count,deps={}){
 export function exchangeGuardian702(s,r,b,id,kind,deps={}){
  if(!guardianSummonAllowed702(s,r,b)||!guardianUnlocked702(r).includes(id)||!['ticket','fragment'].includes(kind)||s.monsters.some(m=>m.speciesId===guardianSpeciesId702(id)))return reject('locked');
  if(s.monsters.length>=(deps.monsterLimit??3000))return reject('full');
- try{const d=draftFor(s),l=structuredClone(current(r));if(kind==='ticket'){if(l.tickets<100)return reject('short');l.tickets-=100;}else{if((l.fragments[id]??0)<100)return reject('short');l.fragments[id]-=100;}
+ try{const d=draftFor(s),l=structuredClone(current(r)),cost=GUARDIAN_EXCHANGE_COST713;
+  if(kind==='ticket'){if(l.tickets<cost)return reject('short');l.tickets-=cost;}
+  else{if((l.fragments[id]??0)<cost)return reject('short');l.fragments[id]-=cost;}
   const result=addGuardian(d,id,deps);commit(s,r,d,l);return {ok:true,results:[result]};
  }catch{return reject('invalid');}
 }

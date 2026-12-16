@@ -198,6 +198,14 @@ try{
  await journal.locator('[data-chapter-reward703]').tap();await journal.waitFor({state:'detached'});
  const rewarded=await raw();assert.equal(rewarded.player.crystals,won.player.crystals+100);assert.deepEqual(rewarded.chapterThree706.progressClaims,['elvard']);
  await page.locator('#resourceHelp').tap();await journal.locator('[data-city-journal-tab680="summon"]').tap();
+ const odds713=await journal.locator('[data-city-journal-content680]').textContent();
+ assert.match(odds713,/解禁 1\/5体.*1体あたり2%.*確定枠なし/s);
+ for(const n of [1,10]){
+  const pull=journal.locator('[data-guardian-summon702="'+n+'"]'),left=rewarded.player.crystals-100*n;
+  assert.equal(await pull.isDisabled(),left<0);
+  assert.ok((await pull.textContent()).includes((left<0?'不足 ':'召喚後 ')+Math.abs(left).toLocaleString('ja-JP')+'個'));
+  assert.ok(await pull.evaluate(b=>b.scrollWidth<=b.clientWidth+1));
+ }
  await journal.locator('[data-guardian-summon702="1"]').tap();
  await journal.getByText('獲得しました。編成・装備・魔法陣から確認できます。').waitFor();
  const summoned=await raw(),ally=summoned.monsters.find(m=>m.speciesId==='guardian_elvard702');

@@ -1,4 +1,4 @@
-import {AFFIX_DEFINITIONS} from '../data/equipmentAffixes.js?v=3.1.55-build375';
+import {affixDefinition} from '../data/equipmentAffixes.js?v=3.1.55-build375';
 import {object706,int706,bool706,enum706,ids706,point706,require706,battleBasis706} from "./ChapterThreeSaveCodec706.js";
 import {pastActive704,pastContext704,pastRecord704,pastInteract704,pastDestinations704,enterPastThreshold704,PAST_THRESHOLD704} from './PastThreshold704.js';
 export {pastRecord704,enterPastThreshold704};
@@ -640,7 +640,7 @@ export function restoreCapital706(run,v){
  require706(Array.isArray(v.workshop)&&v.workshop.length<=20000);
  const keys=new Set();run.workshopUpgrade679=v.workshop.map(row=>{
   object706(row,['itemId','index','affixId','count']);
-  require706(typeof row.itemId==='string'&&row.itemId.length>=1&&row.itemId.length<=128&&typeof row.affixId==='string'&&AFFIX_DEFINITIONS.some(d=>d.id===row.affixId));
+  require706(typeof row.itemId==='string'&&row.itemId.length>=1&&row.itemId.length<=128&&typeof row.affixId==='string'&&affixDefinition(row.affixId)!=null);
   const index=int706(row.index,0,3),count=int706(row.count,1,151),key=JSON.stringify([row.itemId,index,row.affixId]);require706(!keys.has(key));keys.add(key);
   return {itemId:row.itemId,index,affixId:row.affixId,count};
  });

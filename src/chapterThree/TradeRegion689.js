@@ -2,7 +2,7 @@ import {normalChapterThreeDraft706,regionData706,decodeRegion706,require706} fro
 import {polishRegionalWorld697} from './RegionalCityPolish697.js';
 // GM-only trading city; independent of other regions and ordinary saves.
 import {chapterThreeUnlocked632} from './ChapterThreeGate632.js';
-import {regionalTrialStatus686,regionalTrialRecord686} from './RegionalTrials686.js';
+import {chapterThreeGearLevel713,regionalTrialStatus686,regionalTrialRecord686} from './RegionalTrials686.js';
 
 const deepFreeze=v=>{if(v&&typeof v==='object'&&!Object.isFrozen(v)){for(const x of Object.values(v))deepFreeze(x);Object.freeze(v);}return v;};
 export const MERCADIA689=deepFreeze({id:'mercadia',name:'交易都市メルカディア',route:'trade_road',guardian:'velx'});
@@ -160,6 +160,7 @@ export function claimTradeReward689(s,r,b,id,{createEquipment,createMagicCircleI
  const l=ledger.get(r),d=TRADE_REWARDS689[id];if(l.claimed.includes(id))return fail('claimed');
  const o=r.world.objects.find(v=>v.id===(id==='mantle'?hidden:quests[id].npc));
  if(!same(r.position,o)||(id==='mantle'?l.room||!l.hiddenRevealed:l.room!==quests[id].room||!ready(l,id)))return fail('contact');
+ const receipt={ok:true,name:d.name,visualAsset:d.visualAsset};
  if(d.circleId){
   if(typeof createMagicCircleInstance!=='function'||s.magicCircles?.instances?.some(i=>i.circleId===d.circleId&&i.source!=='guardianSummon702'))return fail('conflict');
   const item=createMagicCircleInstance(s,d.circleId,{level:1,source:'mercadia689',locked:true,favorite:true});
@@ -168,12 +169,12 @@ export function claimTradeReward689(s,r,b,id,{createEquipment,createMagicCircleI
   if(s.equipment.length>=equipmentLimit)return fail('full');
   if(typeof createEquipment!=='function'||s.equipment.some(i=>i.tradeReward689===id))return fail('conflict');
   const members=s.party.map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean);if(!members.length)return fail('invalid');
-  const level=Math.max(1,Math.min(1000,...members.map(m=>Math.floor(Number(m.level)||1))));
+  const level=chapterThreeGearLevel713(members);
   const item=createEquipment(d.slot,{rarity:'深淵',base:{name:d.name,stats:{...d.stats},...(d.weaponType?{weaponType:d.weaponType}:{})},weaponType:d.weaponType,ruleOverrides:{unsellable:true,...(d.slot==='armor'?{subslot:'armorBody'}:{})},affixes:structuredClone(d.affixes)});
   if(!item?.id||item.name!==d.name||item.slot!==d.slot||s.equipment.some(i=>i.id===item.id))return fail('invalid');
-  Object.assign(item,{level,tradeReward689:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);
+  Object.assign(item,{level,tradeReward689:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);receipt.level=level;
  }
- l.claimed.push(id);if(id!=='mantle')l.quests[id]='complete';return {ok:true,name:d.name,visualAsset:d.visualAsset};
+ l.claimed.push(id);if(id!=='mantle')l.quests[id]='complete';return receipt;
 }
 export function tradeRestAllowed689(s,r,b){const l=r&&ledger.get(r);return Boolean(allowed(s,r,b)&&tradeActive689(r)&&l.room==='inn'&&same(r.position,r.world.objects.find(o=>o.id==='mercadia:innkeeper')));}
 

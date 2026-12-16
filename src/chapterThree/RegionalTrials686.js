@@ -262,6 +262,14 @@ export const FERROGON_REWARD688=freeze({name:'熔核の歯車環',visualAsset:'a
 export const MERCADIA_REWARD689=freeze({name:'真契約の印章環',visualAsset:'assets/chapter-three/mercadia689/seal.webp',stats:{mp:90,matk:55,mdef:35},affixes:[{id:'matkPct',value:15,quality:'legendary',locked:false},{id:'darkDamage',value:20,quality:'legendary',locked:false},{id:'mpCostReduction',value:12,quality:'legendary',locked:false},{id:'bossDamage',value:18,quality:'legendary',locked:false}]});
 export const VALDIA_REWARD690=freeze({name:'追憶の王冠環',visualAsset:'assets/chapter-three/valdia690/crown.webp',stats:{hp:100,atk:50,mdef:45},affixes:[{id:'lightDamage',value:20,quality:'legendary',locked:false},{id:'darkDamage',value:20,quality:'legendary',locked:false},{id:'critDamage',value:35,quality:'legendary',locked:false},{id:'damageReduction',value:10,quality:'legendary',locked:false}]});
 export const DEFENSE_REWARD690=freeze({name:'アウレシアの防衛勲章',visualAsset:'assets/chapter-three/valdia690/medal.svg',stats:{hp:160,atk:65,matk:65},affixes:[{id:'hpPct',value:18,quality:'legendary',locked:false},{id:'atkPct',value:15,quality:'legendary',locked:false},{id:'matkPct',value:15,quality:'legendary',locked:false},{id:'bossDamage',value:18,quality:'legendary',locked:false}]});
+// Scale new gear by the active party's average at receipt. A single trainee
+// must not set the whole reward to Lv.1. Never rescale existing equipment.
+export function chapterThreePartyLevel713(members){
+ if(!members.length)return 1;
+ const total=members.reduce((sum,m)=>sum+Math.max(1,Math.min(10000,Number(m.level)||1)),0);
+ return Math.floor(total/members.length);
+}
+export function chapterThreeGearLevel713(members){return Math.min(1000,chapterThreePartyLevel713(members));}
 export function claimValgrowReward686(s,r,b,options={}){return claimRegionalReward687(s,r,b,'valgrow',options);}
 export function claimRegionalReward687(s,r,b,id,{createEquipment,equipmentLimit=500}={}){
  const l=read(r,id),d=id==='valgrow'?VALGROW_REWARD686:id==='thalass'?THALASS_REWARD687:id==='ferrogon'?FERROGON_REWARD688:id==='mercadia_mimic'?MERCADIA_REWARD689:id==='valdia_wraith'?VALDIA_REWARD690:id==='royal_marshal'?DEFENSE_REWARD690:null;const no=reason=>({ok:false,reason});
@@ -271,7 +279,8 @@ export function claimRegionalReward687(s,r,b,id,{createEquipment,equipmentLimit=
  const members=s.party.map(id=>s.monsters.find(m=>m.id===id)).filter(Boolean);if(!members.length)return no('invalid');
  const item=createEquipment('accessory',{rarity:'深淵',base:{name:d.name,stats:{...d.stats}},ruleOverrides:{subslot:['valgrow','royal_marshal'].includes(id)?'accessoryNeck':'accessoryFinger',unsellable:true},affixes:structuredClone(d.affixes)});
  if(!item?.id||item.name!==d.name||item.slot!=='accessory'||s.equipment.some(i=>i.id===item.id))return no('invalid');
- Object.assign(item,{level:Math.max(1,Math.min(1000,...members.map(m=>bounded(m.level)))),regionalReward686:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);l.rewarded=true;return {ok:true,name:d.name};
+ const level=chapterThreeGearLevel713(members);
+ Object.assign(item,{level,regionalReward686:id,visualAsset:d.visualAsset,locked:true,favorite:true,equippedBy:null});s.equipment.push(item);l.rewarded=true;return {ok:true,name:d.name,level};
 }
 export function isRegionalTrial686(b,e){return Boolean(e&&REGIONAL_TRIALS686[e.cityGuardian681]&&b?.specialBattleType==='practice450'&&b.cityGuardianTicket681?.guardianId===e.cityGuardian681&&(e.cityGuardian681!=='royal_king'||b.royalCampaignTicket691===b.cityGuardianTicket681)&&b.enemies?.includes(e));}
 const turn=b=>Math.max(1,Math.floor(Number(b.turn)||1));
